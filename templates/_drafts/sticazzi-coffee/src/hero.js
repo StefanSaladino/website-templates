@@ -5,9 +5,41 @@ function paint(){frame=0;x+=(tx-x)*.16;y+=(ty-y)*.16;if(Math.abs(tx-x)<.001)x=tx
 function queue(){art.setAttribute('data-moving','');if(!frame)frame=requestAnimationFrame(paint)}
 function reset(){cancelAnimationFrame(frame);frame=0;x=y=tx=ty=0;paint()}
 art.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches||e.pointerType!=='mouse')return;const b=art.getBoundingClientRect();tx=clamp((e.clientX-b.left)/b.width*2-1);ty=clamp((e.clientY-b.top)/b.height*2-1);queue()},{passive:true});art.addEventListener('pointerleave',()=>{tx=ty=0;queue()});fine.addEventListener('change',reset);reduced.addEventListener('change',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
-const roasts=document.querySelector('.roasts'),controls=roasts.querySelector('.roast-options'),buttons=[...controls.querySelectorAll('button')],panels=[...roasts.querySelectorAll('article')];let request=0;async function select(name){const n=++request;const pic=roasts.querySelector('[data-photo="'+name+'"]');if(!pic)return;try{await pic.decode()}catch{return}if(n!==request)return;roasts.dataset.active=name;panels.forEach(p=>p.hidden=p.dataset.panel!==name);buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roast===name)))};roasts.dataset.enhanced='true';controls.hidden=false;select(location.hash==='#filter'?'filter':'espresso');controls.addEventListener('click',e=>{const b=e.target.closest('button[data-roast]');if(b)select(b.dataset.roast)});window.addEventListener('hashchange',()=>{if(location.hash==='#filter')select('filter')});
+const roasts=document.querySelector('.roasts'),controls=roasts.querySelector('.roast-options'),buttons=[...controls.querySelectorAll('button')],panels=[...roasts.querySelectorAll('article')];let request=0;async function select(name){const n=++request;const pic=roasts.querySelector('[data-photo="'+name+'"]');if(!pic)return;try{await pic.decode()}catch{return}if(n!==request)return;roasts.dataset.active=name;roasts.querySelector('.roast-word').textContent=name.toUpperCase();const heroPouch=art.querySelector('.pouch');heroPouch.src=pic.getAttribute('src');heroPouch.alt=document.documentElement.lang==='it'?'Confezione in carta kraft con scritta STICAZZI '+(name==='filter'?'Filter':'Espresso'):'Real kraft coffee pouch with STICAZZI '+(name==='filter'?'Filter':'Espresso')+' lettering';panels.forEach(p=>p.hidden=p.dataset.panel!==name);buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roast===name)))};roasts.dataset.enhanced='true';controls.hidden=false;select(location.hash==='#filter'?'filter':'espresso');controls.addEventListener('click',e=>{const b=e.target.closest('button[data-roast]');if(b)select(b.dataset.roast)});window.addEventListener('hashchange',()=>{if(location.hash==='#filter')select('filter')});
 // N03: reversible restrained text travel over fixed photographic frames; native scroll.
 const chapters=[...document.querySelectorAll('.photo-chapter')];let chapterFrame=0;
 function paintChapters(){chapterFrame=0;const h=innerHeight;for(const c of chapters){const b=c.getBoundingClientRect();const t=reduced.matches?0:Math.max(0,Math.min(1,b.top/(h*.75)));c.querySelector('.chapter-copy').style.setProperty('--entrance',(t*18).toFixed(2)+'px')}}
 function queueChapters(){if(!chapterFrame)chapterFrame=requestAnimationFrame(paintChapters)}
 addEventListener('scroll',queueChapters,{passive:true});addEventListener('resize',queueChapters,{passive:true});reduced.addEventListener('change',queueChapters);queueChapters();
+
+// N04: one visible traveling photographic pouch between the two existing
+// endpoints. Uniform width interpolation, rotation and translation only.
+const hero=document.querySelector('.hero'),source=art.querySelector('.pouch');
+const travel=document.createElement('img');travel.className='travel-pouch';travel.alt='';travel.setAttribute('aria-hidden','true');travel.hidden=true;document.body.append(travel);
+let journeyFrame=0;
+const unit=n=>Math.max(0,Math.min(1,n));
+const mix=(a,b,t)=>a+(b-a)*t;
+function endJourney(){travel.hidden=true;document.body.removeAttribute('data-pouch-transit')}
+function geometry(el){const r=el.getBoundingClientRect();const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);return{x:r.left+r.width/2,y:r.top+r.height/2,w:el.offsetWidth,h:el.offsetHeight,angle:Math.atan2(m.b,m.a)*180/Math.PI}}
+function paintJourney(){journeyFrame=0;
+ if(reduced.matches||innerHeight<420||document.hidden){endJourney();return}
+ const h=innerHeight,edge=hero.getBoundingClientRect().bottom;
+ const p=unit((h*.86-edge)/(h*.72));
+ if(p<=0||p>=1){endJourney();return}
+ const target=roasts.querySelector('[data-photo="'+roasts.dataset.active+'"]');
+ if(!source.complete||!source.naturalWidth||!target||!target.complete||!target.naturalWidth){endJourney();return}
+ const from=geometry(source),to=geometry(target),t=p*p*(3-2*p);
+ if(!from.w||!to.w){endJourney();return}
+ if(travel.getAttribute('src')!==source.getAttribute('src'))travel.src=source.getAttribute('src');
+ const w=mix(from.w,to.w,t),height=w*source.naturalHeight/source.naturalWidth;
+ travel.style.width=w.toFixed(3)+'px';
+ travel.style.transform='translate3d('+(mix(from.x,to.x,t)-w/2).toFixed(3)+'px,'+(mix(from.y,to.y,t)-height/2).toFixed(3)+'px,0) rotate('+mix(from.angle,to.angle,t).toFixed(3)+'deg)';
+ travel.hidden=false;document.body.setAttribute('data-pouch-transit','');
+}
+function queueJourney(){if(!journeyFrame)journeyFrame=requestAnimationFrame(paintJourney)}
+addEventListener('scroll',queueJourney,{passive:true});addEventListener('resize',queueJourney,{passive:true});reduced.addEventListener('change',queueJourney);document.addEventListener('visibilitychange',queueJourney);
+source.addEventListener('load',queueJourney);roasts.querySelectorAll('[data-photo]').forEach(img=>img.addEventListener('load',queueJourney));
+const observer=new MutationObserver(queueJourney);observer.observe(roasts,{attributes:true,attributeFilter:['data-active']});
+queueJourney();
+function closingMotion(){const section=document.querySelector('.closing');const p=reduced.matches?0:unit(section.getBoundingClientRect().top/(innerHeight*.85));section.style.setProperty('--closing-setup',(p*24).toFixed(2)+'px')}
+addEventListener('scroll',closingMotion,{passive:true});addEventListener('resize',closingMotion,{passive:true});reduced.addEventListener('change',closingMotion);closingMotion();

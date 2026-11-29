@@ -15,11 +15,11 @@ with sync_playwright() as p:
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=w<600,is_mobile=w<600,reduced_motion='reduce' if mode=='reduce' else 'no-preference',java_script_enabled=mode!='nojs')
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(base+filename,wait_until='networkidle')
-   for chapter,height in [('about',900),('last-word',1067)]:
+   for chapter,height in [('about',1600),('last-word',1067)]:
     section=page.locator('#'+chapter)
     section.scroll_into_view_if_needed()
     img=section.locator('img')
-    assert img.evaluate('i=>i.decode().then(()=>i.naturalWidth===1600 && i.naturalHeight==='+str(height)+')')
+    assert img.evaluate('i=>i.decode().then(()=>i.naturalWidth==='+str(900 if chapter=='about' else 1600)+' && i.naturalHeight==='+str(height)+')')
     assert img.evaluate('i=>getComputedStyle(i).transform==="none"')
     assert section.locator('h2').is_visible()
     assert section.locator('.text-link').is_visible()

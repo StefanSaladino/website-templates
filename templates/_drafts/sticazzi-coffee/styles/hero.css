@@ -41,3 +41,60 @@
 /* N03 visual review: keep photographed cup clear; fade photo edges only. */
 @media(min-width:761px){.ritual .chapter-copy{justify-self:end;width:min(48%,41rem)}.ritual::after{background:linear-gradient(270deg,#100907f7 0%,#100907e3 22%,#100907a0 43%,#10090708 68%),linear-gradient(180deg,#10090744,transparent 18%,transparent 85%,#10090780)}.ritual h2{font-size:clamp(3rem,6.2vw,7rem)}.closing .chapter-copy{justify-self:start}}
 @media(max-width:760px){.chapter-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,#100907 100%);pointer-events:none}.ritual .chapter-copy,.closing .chapter-copy{justify-self:start}.ritual .chapter-photo img{object-position:31% center}}
+
+/* N04 — art direction: photographic layers only, never deformed. */
+.hero{background:radial-gradient(ellipse at 76% 44%,#8c5029 0%,#482312 28%,#21110b 53%,#100907 82%)}
+.hero::before{background:linear-gradient(90deg,#100907ed 0%,#10090770 34%,transparent 67%),linear-gradient(0deg,#100907 0%,transparent 23%)}
+.product{filter:drop-shadow(16px 23px 20px #10090799)}
+.art .pouch{width:min(60%,calc(100svh * .39));right:2%;top:0}
+.art .cup{width:min(45%,calc(100svh * .31));left:7%;bottom:3%}
+.text-link .link-mark{display:inline-block;width:11px;height:11px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;position:relative;flex:none}
+.text-link .link-mark::after{content:"";position:absolute;height:1.5px;width:14px;background:currentColor;right:-1px;top:4px;transform:rotate(-45deg)}
+.text-link{transition:color .2s,border-color .2s}
+.hero-meta a::after{content:"";display:inline-block;width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);margin-left:.65rem;margin-top:-.2rem}
+.roasts{background:#e9dbc7;transition:background-color .65s ease,color .5s ease;grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+.roasts[data-active=filter]{background:#cbd0b5;color:#262b1c}
+.roasts[data-active=filter] .eyebrow{color:#454e33}
+.roast-art{isolation:isolate}
+.roast-word{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(4rem,12vw,12rem);font-weight:900;letter-spacing:-.085em;color:#694a3323;z-index:-1;pointer-events:none;line-height:1}
+.roasts[data-active=filter] .roast-word{color:#46533529}
+.roast-art img{transition:opacity .16s ease,transform .32s ease;transform:rotate(-6deg)}
+.roast-art img[data-photo=filter],.roasts[data-active=filter] .roast-art img[data-photo=espresso]{transform:rotate(-6deg)}
+.roast-options{gap:1rem;align-items:stretch}
+.roast-options button{flex:1;min-height:52px;text-align:left;border-top:1px solid #6c503445;border-bottom:2px solid transparent;font-size:clamp(.82rem,1.25vw,1.05rem);transition:color .2s,border-color .2s}
+.roast-options button[aria-pressed=true]{border-bottom-color:currentColor}
+.format{letter-spacing:.085em;text-wrap:pretty}
+.roast-copy{position:relative;z-index:2}
+.roasts::before{content:"";position:absolute;inset:0 0 auto;height:clamp(2.5rem,13vh,8rem);background:linear-gradient(180deg,#100907,transparent);z-index:-1;pointer-events:none}
+/* Only the traveling image is visible during the handoff. Endpoint layers
+   retain their natural layout boxes, allowing reversible geometry sampling. */
+body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{visibility:hidden}
+.travel-pouch{position:fixed;z-index:2;left:0;top:0;pointer-events:none;width:1px;height:auto;transform-origin:center;filter:drop-shadow(12px 18px 16px #10090770);will-change:transform}
+.ritual.photo-chapter{background:#1b0e08}
+.ritual .chapter-photo{inset:0 46% 0 0}
+.ritual .chapter-photo img{object-position:50% 52%;object-fit:cover}
+.ritual::after{background:linear-gradient(90deg,transparent 32%,#1b0e0860 46%,#1b0e08 55%),linear-gradient(180deg,#10090735,transparent 17%,transparent 87%,#1b0e0840)}
+.ritual .chapter-copy{justify-self:end;width:min(46%,42rem)}
+.ritual h2{font-size:clamp(3.1rem,6.6vw,7.4rem)}
+.closing h2{font-size:clamp(3.2rem,8.6vw,9.8rem)}
+.closing h2 span{transform:translateY(var(--closing-setup,0px))}
+.closing .chapter-copy{max-width:72rem}
+@media(max-width:760px){
+ .hero{background:radial-gradient(ellipse at 67% 58%,#80502c,#321a10 47%,#100907 85%)}
+ .art{height:clamp(18rem,92vw,32rem);margin-top:.35rem}
+ .art .pouch{width:55%;right:4%;top:0}
+ .art .cup{width:45%;left:12%;bottom:4%}
+ .roasts{padding-top:3.5rem}
+ .roast-art{height:clamp(19rem,90vw,32rem)}
+ .roast-word{font-size:clamp(3.3rem,16vw,8rem)}
+ .ritual.photo-chapter{padding:clamp(20rem,100vw,39rem) var(--edge) 4rem;min-height:100svh}
+ .ritual .chapter-photo{inset:0 0 auto;height:clamp(27rem,123vw,44rem)}
+ .ritual .chapter-photo img{object-position:center 52%}
+ .ritual::after{background:linear-gradient(180deg,transparent 0%,transparent 40%,#1b0e0870 54%,#1b0e08 72%)}
+ .ritual .chapter-photo::after{background:linear-gradient(180deg,transparent 77%,#1b0e08)}
+ .ritual .chapter-copy{width:100%;justify-self:start;max-width:33rem}
+ .ritual h2,.closing h2{font-size:clamp(2.85rem,10.8vw,5.9rem)}
+ .closing::after{background:linear-gradient(180deg,transparent 0%,transparent 27%,#10090765 46%,#100907 76%)}
+}
+@media(min-width:761px) and (max-height:600px){.art .pouch{width:min(56%,calc(100svh * .39))}.art .cup{width:min(44%,calc(100svh * .31))}.ritual h2{font-size:clamp(2.5rem,5vw,5rem)}}
+@media(prefers-reduced-motion:reduce){.travel-pouch{display:none!important}.closing h2 span{transform:none!important}body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{visibility:visible}}
