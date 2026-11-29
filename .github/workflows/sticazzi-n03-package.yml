@@ -1,0 +1,39 @@
+name: STICAZZI N03 photo packaging
+on:
+  push:
+    branches: [sticazzi-n03-photo-review]
+    paths: ['.github/workflows/sticazzi-n03-package.yml']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sticazzi-n03-photo-review
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==12.0.0
+      - run: |
+          curl -fLsS --max-time 30 'https://images.pexels.com/photos/8511267/pexels-photo-8511267.jpeg?auto=compress&cs=tinysrgb&w=1800' -o /tmp/ritual.jpg
+          curl -fLsS --max-time 30 'https://images.pexels.com/photos/8619323/pexels-photo-8619323.jpeg?auto=compress&cs=tinysrgb&w=1800' -o /tmp/closing.jpg
+          python - <<'PY'
+          from PIL import Image,ImageOps
+          from pathlib import Path
+          import hashlib
+          root=Path('templates/_drafts/sticazzi-coffee/assets')
+          for name,size in [('ritual',(1600,900)),('closing',(1600,1067))]:
+              im=ImageOps.exif_transpose(Image.open('/tmp/'+name+'.jpg')).convert('RGB')
+              im=ImageOps.fit(im,size,method=Image.Resampling.LANCZOS)
+              path=root/(name+'.webp')
+              im.save(path,'WEBP',quality=84,method=6)
+              print(name,im.size,path.stat().st_size,hashlib.sha256(path.read_bytes()).hexdigest())
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add templates/_drafts/sticazzi-coffee/assets/ritual.webp templates/_drafts/sticazzi-coffee/assets/closing.webp
+          git commit -m 'STICAZZI N03: package authentic Ritual and closing photos'
+          git push origin HEAD:sticazzi-n03-photo-review
