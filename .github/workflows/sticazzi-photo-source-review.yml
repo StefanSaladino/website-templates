@@ -1,0 +1,44 @@
+name: STICAZZI authentic photo acquisition review
+on:
+  push:
+    branches: [sticazzi-photo-review]
+    paths: ['.github/workflows/sticazzi-photo-source-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Retrieve manually selected photographic candidates
+        run: |
+          mkdir -p source-review
+          curl --fail --location --connect-timeout 15 --max-time 40 --user-agent 'BoomerAutomationTemplateReview/1.0 (manual photo source review)' 'https://upload.wikimedia.org/wikipedia/commons/4/4a/Coffeebag%28kraft%29-250g.jpg?utm_campaign=index&utm_content=original&utm_source=commons.wikimedia.org' -o source-review/kraft.jpg || rm -f source-review/kraft.jpg
+          curl --fail --location --connect-timeout 15 --max-time 40 'https://images.unsplash.com/photo-1598908314732-07113901949e?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000' -o source-review/cup.jpg || rm -f source-review/cup.jpg
+          curl --fail --location --connect-timeout 15 --max-time 40 'https://images.pexels.com/photos/8898126/pexels-photo-8898126.jpeg?auto=compress&dpr=1&h=750&w=1260' -o source-review/cup-alternative.jpg || rm -f source-review/cup-alternative.jpg
+          curl --fail --location --connect-timeout 15 --max-time 40 'https://images.unsplash.com/photo-1649397055362-e3b9008f6ad4?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000' -o source-review/pouch-alternative.jpg || rm -f source-review/pouch-alternative.jpg
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import hashlib
+          for path in Path('source-review').glob('*.jpg'):
+              try:
+                  with Image.open(path) as im:
+                      im.verify()
+                  with Image.open(path) as im:
+                      print(path.name, im.size, hashlib.sha256(path.read_bytes()).hexdigest())
+              except Exception:
+                  path.unlink()
+          assert list(Path('source-review').glob('*.jpg')), 'No source photographs acquired'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sticazzi-source-photographs-review-only
+          path: source-review/
+          retention-days: 3
