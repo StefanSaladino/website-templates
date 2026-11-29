@@ -1,0 +1,37 @@
+name: STICAZZI N03 authentic photography review
+on:
+  push:
+    branches: [sticazzi-n03-photo-review]
+    paths: ['.github/workflows/sticazzi-n03-source.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: |
+          mkdir -p review
+          for id in 8511267 28645361 37029476 8619323 12165318 2316554; do
+            curl -fLsS --connect-timeout 12 --max-time 25 "https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=1800" -o "review/$id.jpg" || rm -f "review/$id.jpg"
+          done
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for f in Path('review').glob('*.jpg'):
+              try:
+                  with Image.open(f) as im:
+                      print(f.name, im.size)
+                      im.verify()
+              except Exception: f.unlink()
+          assert list(Path('review').glob('*.jpg'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: n03-photo-candidates
+          path: review/
+          retention-days: 3
