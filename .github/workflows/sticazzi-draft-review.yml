@@ -20,8 +20,9 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: node --check templates/_drafts/sticazzi-coffee/src/hero.js
       - run: python templates/_drafts/sticazzi-coffee/audit/test-n02.py
+      - run: python templates/_drafts/sticazzi-coffee/audit/test-n03.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sticazzi-n02-frames
+          name: sticazzi-n03-frames
           path: templates/_drafts/sticazzi-coffee/audit/captures/

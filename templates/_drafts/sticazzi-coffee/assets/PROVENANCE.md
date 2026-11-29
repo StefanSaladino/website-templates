@@ -10,3 +10,9 @@ Source: https://unsplash.com/photos/white-and-brown-paper-cup-IhxM7w392e0
 Creator: Kelly Sikkema. License: https://unsplash.com/license . Source 3000×2000; conventional hand-traced alpha matte, original photographed lid and kraft sleeve retained; added fictional lettering on blank sleeve, cropped/resized/WebP optimized.
 takeaway.webp — 720×1152, 85088 bytes, SHA-256 8c33bf587667952fba26743703658eac5dc1868e9a4726e178ad5c2a2217bc2d
 All active photographic assets are derivatives of these two source photos. The alternate photos were not used. Previous generated art is not referenced or stored in the active draft. No other artwork created.
+
+## N03 — Ritual and closing
+Source acquisition run 46320320425, packaging run 46320976190. Manually reviewed source photographs and repository WebP renders. Only EXIF orientation, conventional crop to target aspect ratio, resampling and WebP encoding; CSS overlay and responsive framing. No generated imagery or synthetic objects.
+- Ritual: Pranjall Kumar, https://www.pexels.com/photo/a-clear-glass-cup-on-saucer-with-black-coffee-8511267/ ; https://www.pexels.com/license/ . ritual.webp — 1600 × 900, 95694 bytes, SHA-256 c3149fe8abca1ca29e74052056b333cde139d897d274e11834100f45eede1704.
+- Closing: Edo Nanda Tri Putra, https://www.pexels.com/photo/scattered-roasted-coffee-beans-8619323/ ; https://www.pexels.com/license/ . closing.webp — 1600 × 1067, 73386 bytes, SHA-256 b0bd7ac2d70f2bc9bee2a245ec6b779b4943e5b7297855ad7ed348d151f44f21.
+Both credits on credits.html. Pexels License permits commercial use and modification, no standalone resale or implied endorsement. Repository files were independently optimized from the same original source files; encoded bytes differ from local N03 review copies.

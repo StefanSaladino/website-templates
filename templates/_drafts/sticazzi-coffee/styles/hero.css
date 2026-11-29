@@ -4,3 +4,40 @@
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.art{--bx:0px!important;--by:0px!important;--br:0deg!important;--cx:0px!important;--cy:0px!important;--cr:0deg!important}}
 @media(min-width:761px){.art{margin-left:-1.5vw}.hero .copy{max-width:100%}}
 @media(max-width:360px){.hero h1{font-size:10.3vw}.accent{font-size:8.5vw}.hero .lead{margin:.65rem 0 .35rem}.art{margin-top:.4rem}}
+
+/* N03 — distinct intact photographic chapters; fixed proportions, no synthesized objects. */
+.photo-chapter{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;align-items:center;padding:clamp(5rem,10vw,9rem) var(--edge);background:#150c09;color:var(--paper)}
+.chapter-photo{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.chapter-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:52% center;transform:none}
+.photo-chapter::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ritual::after{background:linear-gradient(90deg,#100907f5 0%,#100907d9 24%,#1009078c 43%,#10090710 71%),linear-gradient(180deg,#10090765,transparent 20%,transparent 80%,#100907c0)}
+.chapter-copy{position:relative;max-width:40rem;--entrance:0px;transform:translateY(var(--entrance))}
+.ritual .chapter-copy{width:min(48%,40rem)}
+.ritual h2{font-size:clamp(3.5rem,7.2vw,8rem);line-height:.9;max-width:12ch;text-wrap:balance}
+.ritual h2,.closing h2{margin:0 0 1.5rem;text-transform:uppercase}
+.photo-chapter .eyebrow{color:#f0d3b0}
+.photo-chapter p:not(.eyebrow){color:#f3e7da}
+.chapter-index{position:absolute;bottom:max(1.2rem,env(safe-area-inset-bottom));right:var(--edge);font-size:.65rem;letter-spacing:.15em;color:#f4e6d8}
+.closing{align-items:end;min-height:100svh;padding-bottom:clamp(4rem,9vw,8rem)}
+.closing .chapter-photo img{object-position:58% 43%}
+.closing::after{background:linear-gradient(0deg,#100907fa 0%,#100907dc 25%,#10090766 58%,#10090708 100%),linear-gradient(90deg,#1009077d,transparent 65%)}
+.closing .chapter-copy{max-width:66rem}
+.closing h2{font-size:clamp(3.1rem,8.2vw,9rem);max-width:15ch}
+.closing h2 span{font:italic 400 .52em/1.1 Georgia,serif;letter-spacing:-.045em;text-transform:none;color:#f1d2ac;margin-bottom:.28em}
+@media(max-width:760px){
+ .photo-chapter{display:grid;align-items:end;min-height:100svh;padding:clamp(19rem,86vw,33rem) var(--edge) 4.25rem}
+ .chapter-photo{inset:0 0 auto;height:clamp(25rem,120vw,40rem)}
+ .ritual .chapter-photo img{object-position:37% center}
+ .ritual::after{background:linear-gradient(180deg,#10090720 0%,transparent 23%,#10090718 40%,#100907 65%,#100907 100%)}
+ .ritual .chapter-copy{width:100%;max-width:32rem}
+ .ritual h2,.closing h2{font-size:clamp(2.75rem,10vw,5.8rem);line-height:.94;max-width:13ch}
+ .closing{padding-top:clamp(19rem,90vw,34rem)}
+ .closing .chapter-photo img{object-position:55% top}
+ .closing::after{background:linear-gradient(180deg,#10090700 0%,#10090708 30%,#10090791 44%,#100907 68%)}
+ .chapter-index{bottom:1rem;font-size:.56rem}
+}
+@media(min-width:761px) and (max-height:560px){.photo-chapter{min-height:100svh;padding-block:3rem}.photo-chapter h2{font-size:clamp(2.5rem,5.6vw,5rem)}}
+@media(prefers-reduced-motion:reduce){.chapter-copy{transform:none!important}}
+/* N03 visual review: keep photographed cup clear; fade photo edges only. */
+@media(min-width:761px){.ritual .chapter-copy{justify-self:end;width:min(48%,41rem)}.ritual::after{background:linear-gradient(270deg,#100907f7 0%,#100907e3 22%,#100907a0 43%,#10090708 68%),linear-gradient(180deg,#10090744,transparent 18%,transparent 85%,#10090780)}.ritual h2{font-size:clamp(3rem,6.2vw,7rem)}.closing .chapter-copy{justify-self:start}}
+@media(max-width:760px){.chapter-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,#100907 100%);pointer-events:none}.ritual .chapter-copy,.closing .chapter-copy{justify-self:start}.ritual .chapter-photo img{object-position:31% center}}
