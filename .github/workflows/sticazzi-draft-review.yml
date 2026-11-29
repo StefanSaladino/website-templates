@@ -19,12 +19,9 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: node --check templates/_drafts/sticazzi-coffee/src/hero.js
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-s08b4.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-s08c2.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-s08d3.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-s08d4.py
+      - run: python templates/_drafts/sticazzi-coffee/audit/test-n01.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sticazzi-s08d4-frames
+          name: sticazzi-n01-frames
           path: templates/_drafts/sticazzi-coffee/audit/captures/
