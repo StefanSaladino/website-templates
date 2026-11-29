@@ -15,6 +15,9 @@ with sync_playwright() as p:
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=w<600,is_mobile=w<600)
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(base+name,wait_until='networkidle')
+   assert page.locator('.eyebrow,.chapter-index,.hero-meta > span').count()==0
+   assert page.locator('.roast-options button').all_inner_texts()==(['Espresso','Filter'] if lang=='en' else ['Espresso','Filtro'])
+   assert page.locator('.hero-meta a').count()==1
    page.locator('.roast-art img').evaluate_all('els=>Promise.all(els.map(i=>{i.loading="eager";return i.decode()}))')
    edge=page.locator('.hero').evaluate('e=>e.getBoundingClientRect().bottom+scrollY')
    for i,f in enumerate([.9,.75,.5,.25,.1,.5,.9]):
