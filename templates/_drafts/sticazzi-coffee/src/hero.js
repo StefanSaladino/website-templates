@@ -33,7 +33,7 @@ function paintJourney(){journeyFrame=0;
  if(travel.getAttribute('src')!==source.getAttribute('src'))travel.src=source.getAttribute('src');
  const w=mix(from.w,to.w,t),height=w*source.naturalHeight/source.naturalWidth;
  travel.style.width=w.toFixed(3)+'px';
- travel.style.transform='translate3d('+(mix(from.x,to.x,t)-w/2).toFixed(3)+'px,'+(mix(from.y,to.y,t)-height/2).toFixed(3)+'px,0) rotate('+mix(from.angle,to.angle,t).toFixed(3)+'deg)';
+ travel.style.transform='translate3d('+(mix(from.x,to.x,innerWidth>760?unit(t*1.65):t)-w/2).toFixed(3)+'px,'+(mix(from.y,to.y,t)-height/2).toFixed(3)+'px,0) rotate('+mix(from.angle,to.angle,t).toFixed(3)+'deg)';
  travel.hidden=false;document.body.setAttribute('data-pouch-transit','');
 }
 function queueJourney(){if(!journeyFrame)journeyFrame=requestAnimationFrame(paintJourney)}
