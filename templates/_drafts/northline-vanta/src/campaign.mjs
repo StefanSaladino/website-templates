@@ -6,8 +6,8 @@ export const phases=Object.freeze([
  {id:'shuffle-2',start:.28,end:.38,ms:480,from:.35,to:.65,push:'left'},
  {id:'shuffle-3',start:.38,end:.48,ms:480,from:.65,to:.48,push:'right'},
  {id:'drop',start:.48,end:.58,ms:360,from:.48,to:.48,push:null},
- {id:'slide-left',start:.58,end:.74,ms:760,from:.48,to:.12,push:'right'},
- {id:'slide-right',start:.74,end:.90,ms:850,from:.12,to:.88,push:'left'}
+ {id:'slide-left',start:.58,end:.74,ms:1180,from:.48,to:.12,push:'right'},
+ {id:'slide-right',start:.74,end:.90,ms:1280,from:.12,to:.88,push:'left'}
 ]);
 export const chapters=[['VANTA / GOALTENDING','OWN THE\nCREASE.','Set your edges. Hold your angle.'],['LATERAL CONTROL / SHUFFLES','HOLD THE\nANGLE.','Three quick adjustments. Stay square to the play.'],['SAVE SEQUENCE / BUTTERFLY','DROP.\nDRIVE.','Seal the ice. Drive left, then right.'],['NORTHLINE / VANTA','THE ICE\nIS YOURS.','Stay sealed. Make every save your own.']];
 export function campaignFrame(p,unused,w,h,ratios,geometry=null){
@@ -21,11 +21,13 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const trail=shuffle?ramp(local,phase==='shuffle-1'?.30:.18,.88):0;
  // Power slide: load the opposite knee, plant the inside edge, extend,
  // return to butterfly and coast. Lead pad never leaves the ice.
- const load=slide?ramp(local,0,.18)*(1-ramp(local,.30,.59)):0;
- const drive=slide?ramp(local,.25,.91):shuffle?(lead+trail)/2:ramp(local,0,.86);
+ const load=slide?ramp(local,0,.20)*(1-ramp(local,.44,.69)):0;
+ const u=clamp((local-.40)/.56),peak=.27;
+ const powerTravel=u<peak?u*u/peak:1-(1-u)*(1-u)/(1-peak);
+ const drive=slide?powerTravel:shuffle?(lead+trail)/2:ramp(local,0,.86);
  const pos=beat?mix(beat.from,beat.to,drive):phase==='stance'?.50:.88;
  const drop=phase==='drop'?ramp(local,0,.86):slide||phase==='settle'?1:0;
- const envelope=push?(slide?ramp(local,.25,.36)*(1-ramp(local,.49,.68)):ramp(local,phase==='shuffle-1'?.27:.10,phase==='shuffle-1'?.42:.26)*(1-ramp(local,.54,.77))):0;
+ const envelope=push?(slide?ramp(local,.40,.44)*(1-ramp(local,.55,.68)):ramp(local,phase==='shuffle-1'?.27:.10,phase==='shuffle-1'?.42:.26)*(1-ramp(local,.54,.77))):0;
  const pulse=shuffle?envelope:0;
  const angles=[mix(7+(push==='left'?2:0)*pulse,90,drop),mix(-7-(push==='right'?2:0)*pulse,-90,drop)];
  if(slide)angles[side]=sign<0?90-45*load:-90+45*load;
@@ -38,11 +40,12 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const length=Math.max(.01,Math.min(w*.385,h*.66,(availableW-w*.064)/(worst[0]+worst[1]),availableH*.68/Math.max(...worst)));
  const separation=Math.max(.06*length,(ext[0].hiX-ext[1].loX)*length+gapPx-drop*sealInset(geometry)*length);
  // For the power stroke, base both centres on the sealed pose. Rotate only
- // the push pad around its inferred outer boot, not around the lead pad.
+ // the push pad while drawing its inferred boot inward. Extend independently
+ // during the power stroke, then recover the sealed spacing.
  const flat=[support(geometry?.[0],90,ratios[0]),support(geometry?.[1],-90,ratios[1])];
  const flatSep=(flat[0].hiX-flat[1].loX-sealInset(geometry))*length;
  const relative=[0,slide?flatSep:separation];
- if(slide)relative[side]+=sign*length*.46*(1-Math.sin(Math.abs(angles[side])*Math.PI/180));
+ if(slide){const extension=ramp(local,.40,.55)*(1-ramp(local,.55,.69));relative[side]+=sign*length*(.46*(1-Math.sin(Math.abs(angles[side])*Math.PI/180))-.24*load+.10*extension);}
  const lo=Math.min(...relative.map((x,j)=>x-rect[j].x*length)),hi=Math.max(...relative.map((x,j)=>x+rect[j].x*length));
  const nominalCenter=w*(.5+(pos-.5)*.40),nominalStart=nominalCenter-(slide?flatSep:separation)/2;
  const start=clamp(nominalStart,margin-lo,Math.max(margin-lo,w-margin-hi));
@@ -51,7 +54,7 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const contact=pads.map((pad,j)=>({x:pad.x+ext[j].footX*length,y:pad.y+ext[j].hiY*length}));
  const sealGap=pads[1].x-pads[0].x-(ext[0].hiX-ext[1].loX)*length;
  const anchor=push?{x:clamp(pads[side].x+sign*length*(slide?.46*Math.sin(Math.abs(angles[side])*Math.PI/180):.10),margin,w-margin),y:ground}:null;
- const action=slide?(local<.25?'load':local<.59?'push':'glide'):shuffle?(local<.20?'lead':local<.65?'push':'set'):phase;
+ const action=slide?(local<.40?'load':local<.69?'push':'glide'):shuffle?(local<.20?'lead':local<.65?'push':'set'):phase;
  return {pads,contact,ground,sealGap,detail:0,chapter:phase==='stance'?0:shuffle?1:phase==='settle'?3:2,light:0,ice:phase==='stance'?0:reframe,phase,local,push,load,action,spray:envelope*(shuffle?.78:1),sprayScale:shuffle?.62:1,anchor,sign};
 }
 const timeline=phases.map((v,i)=>({...v,time:phases.slice(0,i).reduce((n,p)=>n+p.ms,0)})),total=timeline.reduce((n,v)=>n+v.ms,0);

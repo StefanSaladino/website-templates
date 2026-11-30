@@ -1,8 +1,8 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06m';
-import {iceState,createIceLayer} from './ice.mjs?v=f06m';
-import {padSilhouette} from './silhouette.mjs?v=f06m';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06n';
+import {iceState,createIceLayer} from './ice.mjs?v=f06n';
+import {padSilhouette} from './silhouette.mjs?v=f06n';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
