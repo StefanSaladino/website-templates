@@ -19,5 +19,13 @@
     "licence or owner permission for derivative public portfolio use"
   ],
   "assets": [],
-  "publish": false
+  "publish": false,
+  "studyIdentity": {
+    "brand": "VALENTE",
+    "model": "AEGIS",
+    "campaign": "OWN THE CREASE",
+    "fictional": true
+  },
+  "sourceSuppliedByUser": true,
+  "derivativeStatus": "pending_local_brand_edit_and_review"
 }
