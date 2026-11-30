@@ -1,8 +1,8 @@
-name: STICAZZI draft interaction review
+name: STICAZZI interaction review
 on:
   push:
     paths:
-      - 'templates/_drafts/sticazzi-coffee/**'
+      - 'templates/sticazzi-coffee/**'
       - '.github/workflows/sticazzi-draft-review.yml'
   workflow_dispatch:
 permissions:
@@ -18,13 +18,13 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - run: node --check templates/_drafts/sticazzi-coffee/src/hero.js
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-n02.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-n03.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-n04.py
-      - run: python templates/_drafts/sticazzi-coffee/audit/test-n05.py
+      - run: node --check templates/sticazzi-coffee/src/hero.js
+      - run: python templates/sticazzi-coffee/audit/test-n02.py
+      - run: python templates/sticazzi-coffee/audit/test-n03.py
+      - run: python templates/sticazzi-coffee/audit/test-n04.py
+      - run: python templates/sticazzi-coffee/audit/test-n05.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sticazzi-n05-frames
-          path: templates/_drafts/sticazzi-coffee/audit/captures/
+          path: templates/sticazzi-coffee/audit/captures/

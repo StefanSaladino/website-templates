@@ -497,5 +497,13 @@
       "test-threshold-registration.mjs"
     ],
     "reason": "Full draft foundation, reversible transition and performance gates plus permanent-route responsive browser checks."
+  },
+  "sticazzi-coffee": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-sticazzi.yml",
+    "scripts": [
+      "test-sticazzi-registration.mjs"
+    ],
+    "reason": "Dedicated bilingual photographic hover, single-pouch scroll handoff, roast selection and static fallback coverage."
   }
 }

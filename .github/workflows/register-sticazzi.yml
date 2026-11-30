@@ -1,0 +1,57 @@
+name: Register STICAZZI approved gallery preview
+on:
+  push:
+    branches: [sticazzi-gallery-registration]
+    paths: ['.github/workflows/register-sticazzi.yml']
+permissions:
+  contents: write
+concurrency:
+  group: register-sticazzi
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --no-audit --no-fund
+        working-directory: components
+      - run: npx playwright install chromium
+        working-directory: components
+      - run: |
+          node --check templates/sticazzi-coffee/src/hero.js
+          for n in 02 03 04 05; do python templates/sticazzi-coffee/audit/test-n$n.py; done
+      - run: node scripts/capture-gallery-openings.mjs --only=sticazzi-coffee --apply
+        working-directory: components
+      - run: node scripts/test-sticazzi-registration.mjs
+        working-directory: components
+      - run: npm run build
+        working-directory: components
+      - name: Verify catalogue
+        working-directory: components
+        run: |
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import {catalogue} from './builder-model.js';const data=JSON.parse(readFileSync('data/builder-templates.json'));assert.equal(data.length,42);assert.equal(data.find(x=>x.slug==='sticazzi-coffee').configuratorStatus,'gallery-only');assert.equal(catalogue([],[],data,[]).templates.size,35)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sticazzi-registration-evidence
+          path: |
+            templates/sticazzi-coffee/audit/captures/
+            components/gallery-opening-evidence/
+      - name: Commit verified gallery thumbnail and evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/sticazzi-coffee/gallery-opening.webp components/data/gallery-opening-captures.json index.html
+          git commit -m "STICAZZI: genuine opening capture and verified registration"
+          git push origin HEAD:refs/heads/sticazzi-registration-verified
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "6cc6c951ea9aee880beca09891f121a296e4d4c1"
+          git push origin HEAD:refs/heads/main

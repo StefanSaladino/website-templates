@@ -39,6 +39,7 @@ with sync_playwright() as p:
    assert page.locator('html').get_attribute('lang')=='it'
    if enabled:
     page.locator('button[data-roast=filter]').click()
+    page.wait_for_function("document.querySelector('.roasts').dataset.active==='filter' && document.querySelector('.roast-word').textContent==='FILTRO'")
     assert page.locator('.roast-word').inner_text()=='FILTRO'
     assert page.locator('[data-panel=filter]').is_visible()
    assert 'it.html' in page.url

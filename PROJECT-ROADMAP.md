@@ -987,3 +987,6 @@ THRESHOLD P09a: exact P08j review run 45739615406 completed with all three jobs 
 
 ## P09 — Approved gallery registration
 Stakeholder authorized gallery-only registration of P08j. Exact draft review run 45739615406 must pass before candidate publication; real-route checks, actual opening capture and complete showroom build required. 41 gallery previews, 35 configurator templates. No runtime design changes; original draft route preserves query/hash. Physical-device FPS and full WCAG conformance not certified.
+
+## STICAZZI COFFEE — N06 approved gallery registration
+Stakeholder approved N05 photographic design on 2026-11-29. Permanent bilingual route, old review links preserved, genuine browser opening thumbnail, dedicated interaction/locale regression, full showroom build and gallery-only registration. 42 registered previews, 35 configurator-selectable. No visual changes, no AI-generated imagery, original photo provenance retained; no commercial rights-clearance or physical-device FPS certification. Guarded promotion only after candidate checks pass.

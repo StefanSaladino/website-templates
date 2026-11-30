@@ -185,6 +185,13 @@
     "route": "../templates/shift-card/"
   },
   {
+    "slug": "sticazzi-coffee",
+    "title": "STICAZZI COFFEE",
+    "route": "../templates/sticazzi-coffee/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Bilingual custom photographic scroll choreography and interactive roast selection require dedicated configurator review"
+  },
+  {
     "slug": "storefront",
     "title": "Storefront",
     "route": "../templates/storefront/"
