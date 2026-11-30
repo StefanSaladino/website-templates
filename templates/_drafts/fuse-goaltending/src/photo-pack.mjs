@@ -23,3 +23,6 @@ export function decodeMask(img,w,h){
  for(let i=0;i<m.length;i++){const j=i*4;if(Math.max(img.data[j],img.data[j+1],img.data[j+2])-Math.min(img.data[j],img.data[j+1],img.data[j+2])>3)throw Error('Mask must be grayscale.');m[i]=Math.round(img.data[j]*img.data[j+3]/255);sum+=m[i]}
  if(!sum)throw Error('Mask is empty.');return m;
 }
+
+// This is a presentation status, never evidence of licence or trademark clearance.
+export function brandingStatus(manifest){const b=manifest?.branding;return b?.brand==='NORTHLINE'&&b?.model==='VANTA'&&Array.isArray(b.report)&&b.report.length===6?'rebrand-candidate':'original-or-unverified'}

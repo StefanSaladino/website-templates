@@ -1,7 +1,7 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
 import {createGlideJourney,glidePose,DESCENT_END} from './glide.mjs';
-import {validatePack,extractPad,decodeMask} from './photo-pack.mjs';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction,chapterAt} from './construction.mjs';
 const $=id=>document.getElementById(id);
 const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -63,7 +63,7 @@ function start(){
  zone.addEventListener('change',refresh);picker.addEventListener('change',()=>change(picker.value));$('apply').addEventListener('click',()=>change(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter')change(hex.value)});
  $('reset-zone').addEventListener('click',()=>change(null));$('reset-all').addEventListener('click',()=>{palette=emptyPalette();render();refresh()});
  async function decode(blob){const b=await createImageBitmap(blob);try{if(b.width*b.height>12000000)throw Error('Image exceeds 12 megapixels. Resize locally first.');const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0);return ctx.getImageData(0,0,c.width,c.height)}finally{b.close()}}
- async function load(blob){const token=++revision;const img=await decode(blob);if(token!==revision)return;original=img;masks={};palette=emptyPalette();pack=null;zoneLabels={};render();refresh();$('setup-status').textContent='Original photo loaded locally. Add source-matched masks.'}
+ async function load(blob){const token=++revision;const img=await decode(blob);if(token!==revision)return;original=img;masks={};palette=emptyPalette();pack=null;zoneLabels={};$('branding-status').textContent='Manually imported photograph; branding not verified. Local study only.';render();refresh();$('setup-status').textContent='Original photo loaded locally. Add source-matched masks.'}
  function error(e){$('setup-status').textContent=e.message||'Unable to load the image.'}
  $('photo-file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{await load(f)}catch(e){error(e)}});
  async function loadPack(){
@@ -74,6 +74,7 @@ function start(){
   validatePack(m,img.width,img.height);
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
   if(token!==revision)return;
+  $('branding-status').textContent=brandingStatus(m)==='rebrand-candidate'?'NORTHLINE / VANTA local rebrand candidate. Small original hardware marks may remain. No publication clearance.':'Original or unverified photo pack. Install the rebrand candidate for updated printed wordmarks.';
   glideJourney=createGlideJourney();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();$('setup-status').textContent='Prepared local photographs and '+Object.keys(masks).length+' provisional masks loaded.';
  }
  $('load-local').addEventListener('click',()=>loadPack().catch(error));
