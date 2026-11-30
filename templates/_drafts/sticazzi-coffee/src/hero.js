@@ -47,6 +47,10 @@ function paintJourney(){journeyFrame=0;
  const w=mix(from.w,to.w,t),height=w*source.naturalHeight/source.naturalWidth;
  travel.style.width=w.toFixed(3)+'px';
  travel.style.transform='translate3d('+(mix(from.x,to.x,innerWidth>760?unit(t*1.65):t)-w/2).toFixed(3)+'px,'+(mix(from.y,to.y,t)-height/2).toFixed(3)+'px,0) rotate('+mix(from.angle,to.angle,t).toFixed(3)+'deg)';
+ // Fade the original hero shadow away before the roast handoff; the roast
+ // endpoint uses a separate soft radial ground shadow, not a filter.
+ const shadow=.60*Math.pow(Math.max(0,1-t/.8),2);
+ travel.style.filter=shadow<.005?'none':'drop-shadow(16px 23px 20px rgba(16,9,7,'+shadow.toFixed(3)+'))';
  owner('transit');
 }
 function queueJourney(){if(!journeyFrame)journeyFrame=requestAnimationFrame(paintJourney)}
