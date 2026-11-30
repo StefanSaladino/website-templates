@@ -1,6 +1,7 @@
 name: AETHER draft interaction review
 on:
   push:
+    branches: [main]
     paths:
       - 'templates/_drafts/aether-audio/**'
       - '.github/workflows/aether-draft-review.yml'
