@@ -1,0 +1,44 @@
+name: AETHER verified photo and opening candidate
+on:
+  push:
+    branches: [aether-opening-review]
+    paths: ['.github/workflows/aether-opening-review.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  opening:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: aether-original-photo-evidence
+          run-id: 46339667787
+          github-token: ${{ github.token }}
+          path: /tmp/aether-originals
+      - run: pip install pillow numpy scipy playwright
+      - run: python templates/_drafts/aether-audio/audit/mask.py /tmp/aether-originals/3394652.jpg
+      - run: python -m playwright install --with-deps chromium
+      - run: node --test templates/_drafts/aether-audio/audit/clock.test.mjs
+      - run: python templates/_drafts/aether-audio/audit/opening.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aether-opening-evidence
+          path: |
+            templates/_drafts/aether-audio/assets/headphones.webp
+            templates/_drafts/aether-audio/audit/captures/
+      - name: Publish verified isolated opening
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/aether-audio/assets/headphones.webp
+          git commit -m "AETHER A03: verified real photographic asset"
+          git push origin HEAD:refs/heads/aether-opening-verified
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "59eb8710e8f437733e11f4df0ec9df1c6eaa0d22"
+          git push origin HEAD:refs/heads/main

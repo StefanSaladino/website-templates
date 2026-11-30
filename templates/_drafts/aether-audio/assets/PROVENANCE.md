@@ -1,0 +1,6 @@
+# Photo provenance — ÆTHER
+- Photographer: Sound On.
+- Pexels original: https://www.pexels.com/photo/white-headphones-3394652/ (verified publisher and free licence on 2026-11-29; published Dec 16, 2019; original 7360×4912).
+- Pexels licence: https://www.pexels.com/license/ (permits modification and website/template use, forbids implied endorsement and standalone stock redistribution).
+- Retrieved original rendition: https://images.pexels.com/photos/3394652/pexels-photo-3394652.jpeg?auto=compress&cs=tinysrgb&w=1600 ; 1600×1068, 31548 bytes, SHA-256 c68d2c247b5b7301cc3e6eb7c705a04acb301a59f7bce4579117fb95a1eb9842; exact acquisition run 46339667787.
+- Derivative: assets/headphones.webp; lossless RGBA 941×673, conventional connected component background separation, edge refinement and crop, unchanged RGB interior. Pixel SHA-256 943b92bc31e7ef4efede5dd71bfca09455f82b5e32e49e22e14442ddad32588d. No AI image generation, illustration or invented product detail. Fictional design study; no manufacturer endorsement. Not a legal certification.
