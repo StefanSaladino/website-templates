@@ -1,5 +1,5 @@
 // Private-study colour state and photo compositing; no invented zone geometry.
-export const ZONES=Object.freeze(['main-face'].concat(Array.from({length:9},(_,i)=>'zone-'+(i+1)).concat(['top-welting','bottom-welting','calf-wrap','back-cover','center-channel','knee-calf-plate','bauer-logo','supreme-logo','fuse-logo','lacing','binding','elastic'])));
+export const ZONES=Object.freeze(['main-face','northline-lettering','vanta-lettering'].concat(Array.from({length:9},(_,i)=>'zone-'+(i+1)).concat(['top-welting','bottom-welting','calf-wrap','back-cover','center-channel','knee-calf-plate','bauer-logo','supreme-logo','fuse-logo','lacing','binding','elastic'])));
 export const SWATCHES=Object.freeze({white:'#ffffff',black:'#171717',red:'#ba1727',royal:'#174ba5',navy:'#152744',green:'#176344',gold:'#c9a24b',orange:'#dc651e',purple:'#67469b',silver:'#a6a9ae'});
 export const emptyPalette=()=>Object.fromEntries(ZONES.map(z=>[z,null]));
 export function setZone(palette,zone,colour){
@@ -21,7 +21,7 @@ export function recolourPhoto(source,masks,palette){
  for(const z of ZONES){
   const c=palette[z];if(c==null||!masks[z])continue;
   if(!/^#[0-9a-f]{6}$/i.test(c)||!(masks[z] instanceof Uint8Array)||masks[z].length!==source.length/4)throw Error('Invalid colour or mask');
-  active.push([masks[z],[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),z==='main-face']);
+  active.push([masks[z],[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),z==='main-face',z.endsWith('-lettering')]);
  }
  if(!active.length)return out;
  for(let i=0;i<source.length;i+=4){
@@ -29,7 +29,7 @@ export function recolourPhoto(source,masks,palette){
   const shade=(.2126*source[i]+.7152*source[i+1]+.0722*source[i+2])/255;
   const hi=Math.pow(Math.max(0,(shade-.78)/.22),3)*.12;
   let coverage=0;const sums=[0,0,0];
-  for(const [mask,rgb,face] of active){const a=mask[i/4]/255;if(!a)continue;coverage+=a;for(let k=0;k<3;k++)sums[k]+=a*(rgb[k]*shade+(255-rgb[k])*hi*(face?.24:1))}
+  for(const [mask,rgb,face,lettering] of active){const a=mask[i/4]/255;if(!a)continue;coverage+=a;for(let k=0;k<3;k++)sums[k]+=a*(lettering?rgb[k]*(.94+.06*shade):rgb[k]*shade+(255-rgb[k])*hi*(face?.24:1))}
   if(coverage)for(let k=0;k<3;k++){const a=Math.min(1,coverage);out[i+k]=source[i+k]*(1-a)+(sums[k]/coverage)*a}
  }
  return out;
@@ -82,4 +82,25 @@ export function deriveMainFace(source,accentMasks,w=source.length/4,h=1){
   mask[i]=Math.round(coverage*(1-union[i]/255));
  }
  return mask;
+}
+
+// The four measured regions correspond to the exact 1250px rebranded source.
+// Only the actual dark glyph pixels inside them are selected; no text redraw.
+export const LETTER_REGIONS=Object.freeze({
+ 'northline-lettering':[[180,228,264,565],[995,239,1077,565]],
+ 'vanta-lettering':[[168,1028,226,1125],[1030,1028,1082,1125]]
+});
+export function deriveLettering(source,w,h){
+ if(!(source instanceof Uint8ClampedArray)||source.length!==w*h*4||w!==1250||h!==1250)throw Error('Letter masks require the calibrated front photo');
+ const masks={};
+ for(const [zone,boxes] of Object.entries(LETTER_REGIONS)){
+  const mask=new Uint8Array(w*h);
+  for(const [x0,y0,x1,y1] of boxes)for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const i=y*w+x,j=i*4;if(source[j+3]<16)continue;
+   const shade=.2126*source[j]+.7152*source[j+1]+.0722*source[j+2],a=Math.max(0,Math.min(1,(158-shade)/105));
+   mask[i]=Math.round(255*a);
+  }
+  masks[zone]=mask;
+ }
+ return masks;
 }

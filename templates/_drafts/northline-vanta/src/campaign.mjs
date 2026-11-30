@@ -10,10 +10,10 @@ export const phases=Object.freeze([
  {id:'slide-right',start:.74,end:.90,ms:1280,from:.12,to:.88,push:'left'}
 ]);
 export const chapters=[['VANTA / GOALTENDING','OWN THE\nCREASE.','Set your edges. Hold your angle.'],['LATERAL CONTROL / SHUFFLES','HOLD THE\nANGLE.','Three quick adjustments. Stay square to the play.'],['SAVE SEQUENCE / BUTTERFLY','DROP.\nDRIVE.','Seal the ice. Drive left, then right.'],['NORTHLINE / VANTA','THE ICE\nIS YOURS.','Stay sealed. Make every save your own.']];
-export function campaignFrame(p,unused,w,h,ratios,geometry=null){
+export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  p=clamp(p);if(!(w>0&&h>0&&ratios.length===2&&ratios.every(x=>Number.isFinite(x)&&x>0)))throw Error('Invalid stage geometry');
- const beat=phases.find(v=>p>=v.start&&p<v.end),phase=beat?.id||(p<.18?'stance':'settle'),local=beat?clamp((p-beat.start)/(beat.end-beat.start)):0;
- const shuffle=phase.startsWith('shuffle'),slide=phase.startsWith('slide-');
+ const beat=custom?custom.beat:phases.find(v=>p>=v.start&&p<v.end),phase=custom?custom.phase:beat?.id||(p<.18?'stance':'settle'),local=custom?clamp(custom.local):beat?clamp((p-beat.start)/(beat.end-beat.start)):0;
+ const tpush=phase.startsWith('tpush-'),shuffle=phase.startsWith('shuffle')||tpush,slide=phase.startsWith('slide-');
  const reframe=phase==='stance'?0:phase==='shuffle-1'?ramp(local,0,.24):1;
  const push=beat?.push||null,side=push==='left'?0:1,sign=push==='left'?-1:1;
  // Shuffle: lead slides first, trailing skate drives then closes. No airborne feet.
@@ -25,12 +25,13 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const u=clamp((local-.40)/.56),peak=.27;
  const powerTravel=u<peak?u*u/peak:1-(1-u)*(1-u)/(1-peak);
  const drive=slide?powerTravel:shuffle?(lead+trail)/2:ramp(local,0,.86);
- const pos=beat?mix(beat.from,beat.to,drive):phase==='stance'?.50:.88;
- const drop=phase==='drop'?ramp(local,0,.86):slide||phase==='settle'?1:0;
+ const pos=beat?mix(beat.from,beat.to,drive):custom?custom.pos:phase==='stance'?.50:.88;
+ const drop=phase==='recovery'?1-ramp(local,0,.86):phase==='drop'?ramp(local,0,.86):slide||phase==='settle'?1:0;
  const envelope=push?(slide?ramp(local,.40,.44)*(1-ramp(local,.55,.68)):ramp(local,phase==='shuffle-1'?.27:.10,phase==='shuffle-1'?.42:.26)*(1-ramp(local,.54,.77))):0;
  const pulse=shuffle?envelope:0;
  const angles=[mix(7+(push==='left'?2:0)*pulse,90,drop),mix(-7-(push==='right'?2:0)*pulse,-90,drop)];
  if(slide)angles[side]=sign<0?90-45*load:-90+45*load;
+ if(tpush)angles[1-side]+=-sign*11*ramp(local,0,.17)*(1-ramp(local,.56,.9));
  const margin=Math.min(9,w*.025,h*.025),availableW=w-2*margin,availableH=h-2*margin;
  const rect=angles.map((deg,j)=>{const rad=deg*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));return {x:(ratios[j]*c+s)/2,y:(c+ratios[j]*s)/2}});
  const ext=angles.map((angle,j)=>support(geometry?.[j],angle,ratios[j]));
@@ -54,14 +55,14 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const butterflyStart=mix(travelMin,travelMax,pos);
  const nominalCenter=w*(.5+(pos-.5)*.46);
  const uprightStart=clamp(nominalCenter-separation/2,margin-actualLo,Math.max(margin-actualLo,w-margin-actualHi));
- const start=slide||phase==='settle'?butterflyStart:phase==='drop'?clamp(mix(uprightStart,butterflyStart,drop),margin-actualLo,Math.max(margin-actualLo,w-margin-actualHi)):uprightStart;
+ const start=slide||phase==='settle'?butterflyStart:(phase==='drop'||phase==='recovery')?clamp(mix(uprightStart,butterflyStart,drop),margin-actualLo,Math.max(margin-actualLo,w-margin-actualHi)):uprightStart;
  const ground=h-margin-h*.18;
  const pads=angles.map((angle,j)=>({x:start+relative[j],y:clamp(ground-ext[j].hiY*length,margin+rect[j].y*length,h-margin-rect[j].y*length),w:ratios[j]*length,h:length,a:angle}));
  const contact=pads.map((pad,j)=>({x:pad.x+ext[j].footX*length,y:pad.y+ext[j].hiY*length}));
  const sealGap=pads[1].x-pads[0].x-(ext[0].hiX-ext[1].loX)*length;
  const anchor=push?{x:clamp(pads[side].x+sign*length*(slide?.46*Math.sin(Math.abs(angles[side])*Math.PI/180):.10),margin,w-margin),y:ground}:null;
  const action=slide?(local<.40?'load':local<.69?'push':'glide'):shuffle?(local<.20?'lead':local<.65?'push':'set'):phase;
- return {pads,contact,ground,sealGap,detail:0,chapter:phase==='stance'?0:shuffle?1:phase==='settle'?3:2,light:0,ice:phase==='stance'?0:reframe,phase,local,push,load,action,spray:envelope*(shuffle?.78:1),sprayScale:shuffle?.62:1,anchor,sign};
+ return {pads,contact,ground,sealGap,detail:0,chapter:phase==='stance'?0:shuffle?1:phase==='settle'?3:2,light:0,ice:custom?1:phase==='stance'?0:reframe,phase,local,push,load,action,spray:envelope*(shuffle?.78:1),sprayScale:shuffle?.62:1,anchor,sign};
 }
 const timeline=phases.map((v,i)=>({...v,time:phases.slice(0,i).reduce((n,p)=>n+p.ms,0)})),total=timeline.reduce((n,v)=>n+v.ms,0);
 function atTime(t){if(t>=total)return .90;const v=timeline.find(v=>t<v.time+v.ms)||timeline[0];return mix(v.start,v.end,clamp((t-v.time)/v.ms));}

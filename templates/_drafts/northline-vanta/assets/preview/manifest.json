@@ -81,7 +81,9 @@
     "zone-4": "Outer shoulder graphic",
     "zone-5": "Long diagonal accent",
     "zone-6": "Boot-rise accent",
-    "main-face": "Main face / base colour"
+    "main-face": "Main face / base colour",
+    "northline-lettering": "NORTHLINE lettering",
+    "vanta-lettering": "VANTA lettering"
   },
   "sources": [
     {
@@ -212,5 +214,9 @@
   "faceMask": {
     "method": "spatially supported neutral material coverage; cleaned accent coverage; continuous fractional protection and restrained highlight lift",
     "review": "solid colour pinhole regression and physical-device visual review required"
+  },
+  "lettering": {
+    "method": "source-calibrated four glyph regions; dark antialias coverage; independent pigment transfer",
+    "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de"
   }
 }
