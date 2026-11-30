@@ -44,14 +44,57 @@ export function sidePose(front,profile,contact,ground,width,height){
  return {x,y,w:ratio*L,h:L,a:angle,contactY:y+ext.hiY*L,contactX:x+ext.footX*L,bounds:[x-halfW,y-halfH,x+halfW,y+halfH]};
 }
 
-// A single premultiplied photographic composite, not two transparent DOM
-// layers. The additive weighted draw keeps overlap opaque at every blend.
-export function rotationComposite(canvas,frontImage,front,sideImage,side,mix,dpr=1){
- const bounds=p=>{const a=p.a*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),x=(p.w*c+p.h*s)/2,y=(p.h*c+p.w*s)/2;return [p.x-x,p.y-y,p.x+x,p.y+y]};
- const a=bounds(front),b=bounds(side),x=Math.floor(Math.min(a[0],b[0]))-1,y=Math.floor(Math.min(a[1],b[1]))-1,w=Math.ceil(Math.max(a[2],b[2]))-x+1,h=Math.ceil(Math.max(a[3],b[3]))-y+1;
- const ratio=Math.min(3,Math.max(1,dpr),Math.sqrt(500000/(w*h))),pw=Math.ceil(w*ratio),ph=Math.ceil(h*ratio);
- if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
- const ctx=canvas.getContext('2d');ctx.setTransform(pw/w,0,0,ph/h,0,0);ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.globalCompositeOperation='lighter';
- for(const [img,p,weight] of [[frontImage,front,1-mix],[sideImage,side,mix]]){if(weight<=0)continue;ctx.save();ctx.globalAlpha=weight;ctx.translate(p.x-x,p.y-y);ctx.rotate(p.a*Math.PI/180);ctx.drawImage(img,-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}
- ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return {x:x+w/2,y:y+h/2,w,h,a:0};
+// A registered single silhouette. Interpolate measured horizontal contours;
+// sample each original photograph into that contour, and reveal material
+// along a narrow seam rather than globally dissolving the two images.
+// Cache frames per palette; no per-animation-frame pixel processing.
+const HEIGHT=512,STEPS=18;
+function raster(image){
+ const w=Math.max(1,Math.round(image.width/image.height*HEIGHT)),c=document.createElement('canvas');c.width=w;c.height=HEIGHT;
+ const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,HEIGHT);
+ const data=ctx.getImageData(0,0,w,HEIGHT).data,lo=new Int32Array(HEIGHT).fill(-1),hi=new Int32Array(HEIGHT).fill(-1);
+ for(let y=0;y<HEIGHT;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=20){if(lo[y]<0)lo[y]=x;hi[y]=x;}
+ return {w,h:HEIGHT,data,lo,hi};
 }
+const lerp=(a,b,t)=>a+(b-a)*t;
+function sample(src,y,u,out){
+ const lo=src.lo[y],hi=src.hi[y];if(lo<0){out.fill(0);return;}
+ const x=lo+clamp(u)*(hi-lo),i=Math.floor(x),j=Math.min(hi,i+1),f=x-i,a=(y*src.w+i)*4,b=(y*src.w+j)*4;
+ for(let k=0;k<4;k++)out[k]=lerp(src.data[a+k],src.data[b+k],f);
+}
+// Pure raster function for exact synthetic regression and browser use.
+export function registeredFrame(front,side,mix,direction){
+ const h=front.h,w=Math.max(1,Math.round(lerp(front.w,side.w,mix))),data=new Uint8ClampedArray(w*h*4),a=[0,0,0,0],b=[0,0,0,0];
+ for(let y=0;y<h;y++){
+  const f=front.lo[y]>=0,s=side.lo[y]>=0;if(!f&&!s)continue;
+  const fl=f?front.lo[y]-front.w/2:side.lo[y]-side.w/2,fr=f?front.hi[y]-front.w/2:side.hi[y]-side.w/2;
+  const sl=s?side.lo[y]-side.w/2:fl,sr=s?side.hi[y]-side.w/2:fr;
+  const left=lerp(fl,sl,mix)+w/2,right=lerp(fr,sr,mix)+w/2,span=Math.max(1,right-left);
+  for(let x=Math.max(0,Math.floor(left-.5));x<=Math.min(w-1,Math.ceil(right+.5));x++){
+   const u=clamp((x-left)/span);sample(front,y,u,a);sample(side,y,u,b);
+   // On a rightward turn, the medial material emerges on the left
+   // of the front face; reverse the reveal for the opposite direction.
+   const along=direction==='right'?u:1-u;
+   let t=smooth((mix-along+.035)/.07);
+   if(!f)t=1;if(!s)t=0;
+   const aa=a[3],ba=b[3],alpha=lerp(aa,ba,t);
+   const coverage=clamp(Math.min(x-left+1,right-x+1));
+   const p=(y*w+x)*4;if(alpha<=0||coverage<=0)continue;
+   // Blend premultiplied pigment only at the narrow texture seam.
+   // Source holes are retained; a silhouette never fades wholesale.
+   for(let k=0;k<3;k++)data[p+k]=(a[k]*aa*(1-t)+b[k]*ba*t)/alpha;
+   data[p+3]=alpha*coverage;
+  }
+ }
+ return {data,w,h};
+}
+export function buildRotationFrames(frontImage,sideImage,direction){
+ const front=raster(frontImage),side=raster(sideImage),frames=[];
+ for(let i=1;i<STEPS;i++){
+  const m=i/STEPS,p=registeredFrame(front,side,m,direction),image=document.createElement('canvas');image.width=p.w;image.height=p.h;
+  image.getContext('2d').putImageData(new ImageData(p.data,p.w,p.h),0,0);
+  frames.push({image,w:p.w,h:p.h,geometry:padSilhouette(p.data,p.w,p.h),mix:m});
+ }
+ return frames;
+}
+export function rotationFrame(frames,mix){return frames[Math.max(0,Math.min(frames.length-1,Math.round(mix*STEPS)-1))];}

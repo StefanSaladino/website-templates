@@ -171,3 +171,6 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 
 /* F07e: one opaque photographic composite during the lead-leg handoff. */
 .rotation-blend{pointer-events:none;image-rendering:auto}.rotation-blend[hidden]{display:none!important}
+
+/* F07f: registered single silhouette; cached photographic intermediates. */
+.rotation-blend{image-rendering:auto}
