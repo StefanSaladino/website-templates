@@ -1,17 +1,19 @@
+import {speedPosition} from './road-runway.mjs?v=C06c';
+import {MAX_ZOOM} from './road-lens.mjs?v=C06b';
 import {createSpeedClock} from './motion.mjs?v=C04';
-import {createSpeedRenderer} from './speed-renderer.mjs?v=C06a';
+import {createSpeedRenderer} from './speed-renderer.mjs?v=C06b';
 // Thresholds are deliberately separate from wheel geometry. Scroll supplies events only.
 export function installSpeed({stage,track,roadImage,reduced}){
  const body=document.body,canvas=document.createElement('canvas');canvas.className='speed-field';canvas.setAttribute('aria-hidden','true');roadImage.after(canvas);
  let renderer=null,clock=createSpeedClock(),ready=false,frame=0,generation=0,initializing=false,dirty=false,position=0;
  const write=(k,v)=>{if(body.dataset[k]!==v)body.dataset[k]=v};
  const active=v=>{canvas.toggleAttribute('data-active',v)};
- function stop(){generation++;ready=false;cancelAnimationFrame(frame);frame=0;active(false);renderer?.dispose();renderer=null;clock=createSpeedClock();delete body.dataset.speedReady;delete body.dataset.speedWarm;delete body.dataset.speedProgress;delete body.dataset.speedPhase;delete body.dataset.speedAllocations;write('speedRenderer','static')}
- function threshold(){const h=stage.clientHeight||1;return (-track.getBoundingClientRect().top/h-1.02)/.24}
+ function stop(){generation++;ready=false;cancelAnimationFrame(frame);frame=0;active(false);renderer?.dispose();renderer=null;clock=createSpeedClock();delete body.dataset.speedReady;delete body.dataset.speedWarm;delete body.dataset.speedProgress;delete body.dataset.speedPhase;delete body.dataset.speedAllocations;roadImage.style.removeProperty('--road-zoom');roadImage.style.removeProperty('transform-origin');write('speedRenderer','static')}
+ function threshold(){const h=stage.clientHeight||1;return speedPosition(-track.getBoundingClientRect().top/h)}
  function update(s){
   write('speedProgress',s.p.toFixed(5));write('speedPhase',s.phase);
-  // The undistorted DOM image owns both endpoints. No texture mismatch on settling.
-  if(s.p>0&&s.p<1){if(!renderer.draw(s.p)){stop();return}active(true)}else active(false);
+  // The DOM photograph takes ownership at both endpoints with the same lens framing.
+  if(s.p>0&&s.p<1){if(!renderer.draw(s.p)){stop();return}active(true)}else{roadImage.style.setProperty('--road-zoom',s.p===1?String(MAX_ZOOM):'1');active(false)}
  }
  function queue(){if(ready&&!frame&&!document.hidden)frame=requestAnimationFrame(tick)}
  function tick(){frame=0;if(!ready||document.hidden)return;if(dirty){dirty=false;renderer.prepare();write('speedAllocations',String(renderer.stats().allocations))}
