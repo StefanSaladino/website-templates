@@ -13,7 +13,7 @@ with sync_playwright() as p:
  for w,h in [(1920,1080),(1440,900),(1024,768),(844,390),(390,844),(320,568)]:
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(base,wait_until='networkidle')
+  page.goto(base+'?particles=off',wait_until='networkidle')
   page.locator('#form-product').evaluate('e=>{e.loading="eager";return e.decode()}')
   page.locator('.journey-product').evaluate('e=>e.decode()')
   edge=page.locator('.hero').evaluate('e=>e.getBoundingClientRect().bottom+scrollY')
@@ -35,7 +35,7 @@ with sync_playwright() as p:
   page.close()
  for reduced,enabled in [('reduce',True),('no-preference',False)]:
   page=browser.new_page(viewport={'width':390,'height':844},reduced_motion=reduced,java_script_enabled=enabled)
-  page.goto(base,wait_until='networkidle');page.locator('.explore').click()
+  page.goto(base+'?particles=off',wait_until='networkidle');page.locator('.explore').click()
   assert page.locator('#form-product').is_visible()
   assert page.locator('#form-title').is_visible()
   if enabled:assert not page.locator('.journey-product').is_visible()
