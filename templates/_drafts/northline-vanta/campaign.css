@@ -144,3 +144,19 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 @media(max-width:760px){.custom-layout{grid-template-columns:1fr;gap:12px}.custom-heading h2{font-size:clamp(46px,12vw,72px)}.custom .photo-panel canvas{max-height:38svh}.custom .photo-panel{padding:8px}.custom .photo-panel #photo-status{margin:3px 0}.zone-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.zone-tiles button{font-size:11px;overflow-wrap:anywhere}.swatches{grid-template-columns:repeat(5,minmax(44px,1fr))}.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-columns:1fr;grid-template-rows:auto minmax(185px,35svh) auto;padding:12px;gap:6px}.simulator .hero-text{grid-column:1;grid-row:1}.simulator .hero-text h2{font-size:clamp(36px,10vw,62px)}.simulator.campaign .hero-product,.simulator.campaign.is-motion .hero-product{grid-column:1;grid-row:2;height:100%}.simulator .campaign-cue{grid-row:3}.movement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-construction .construction-scene{display:flex!important;flex-direction:column;align-items:stretch;gap:12px}.editorial-construction .construction-scene[hidden]{display:none!important}.editorial-construction figure{order:-1}.editorial-construction figure img,.editorial-construction .detail-scene figure img,#explore-photo{max-height:52svh}.view-selector{padding-inline:16px}.view-selector button{flex:1 1 28%}}
 @media(max-width:360px){header{padding-inline:10px}header nav{gap:7px;font-size:12px}.custom{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* F07b — give the ice test a full-width playing surface. Copy and controls
+   sit outside the movement lane, rather than consuming its horizontal space. */
+.simulator.campaign .hero,.simulator.campaign.is-motion .hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(240px,47svh) auto;padding:clamp(12px,2vw,28px) 0 8px;gap:8px;overflow:hidden}
+.simulator .hero-text{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 20px;padding:0 clamp(12px,4vw,64px)}
+.simulator .hero-text .eyebrow{grid-column:1;margin:0}
+.simulator .hero-text h2{grid-column:1;font-size:clamp(36px,4.5vw,70px);margin:0;line-height:.92}
+.simulator #hero-chapter{grid-column:1;margin:0;font-size:13px;max-width:none}
+.simulator #campaign-action{grid-column:2;grid-row:1/3;justify-self:end;white-space:nowrap}
+.simulator #ice-status{grid-column:2;grid-row:3;text-align:right;margin:0}
+.simulator.campaign .hero-product,.simulator.campaign.is-motion .hero-product{grid-column:1;grid-row:2;inset:auto;width:100%;height:100%;margin:0;align-self:stretch;min-width:0}
+.simulator .campaign-cue{grid-column:1;grid-row:3;padding:0 clamp(12px,4vw,64px)}
+.simulator .campaign-floor{inset:0}
+.ice-controls{padding-top:4px}.movement-grid button{min-height:44px}
+@media(max-width:760px){.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-rows:auto minmax(210px,36svh) auto;gap:4px;padding-top:12px}.simulator .hero-text{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding-inline:12px}.simulator .hero-text h2{font-size:clamp(30px,8vw,48px)}.simulator #hero-chapter{display:none}.simulator #campaign-action{font-size:11px;padding:9px;max-width:125px;white-space:normal;text-align:center;grid-row:1/3}.simulator #ice-status{grid-row:3;grid-column:1/-1;text-align:left;font-size:12px}.simulator .campaign-cue{padding-inline:12px}}
+@media(max-height:480px) and (orientation:landscape){.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-rows:auto minmax(185px,52svh) auto}.simulator .hero-text h2{font-size:34px}}

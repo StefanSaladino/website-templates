@@ -1,6 +1,6 @@
 import {clamp} from './motion.mjs';
 export const COMMANDS=['full','shuffle-left','shuffle-right','tpush-left','tpush-right','drop','slide-left','slide-right','recovery','reset'];
-const DURATIONS={drop:360,recovery:480,'shuffle-left':480,'shuffle-right':480,'tpush-left':720,'tpush-right':720,'slide-left':1180,'slide-right':1280};
+const DURATIONS={drop:360,recovery:480,'shuffle-left':480,'shuffle-right':480,'tpush-left':1100,'tpush-right':1100,'slide-left':1180,'slide-right':1280};
 export function createSimulator(){
  let stance='standing',pos=.50,active=null,queue=[],last=null,elapsed=0,visible=true;
  const move=(id,to=pos)=>({id,from:pos,to,ms:DURATIONS[id]||500,push:id.endsWith('left')?'right':id.endsWith('right')?'left':null});
@@ -14,7 +14,7 @@ export function createSimulator(){
    const slide=id.startsWith('slide-');
    if(slide&&stance==='standing'){queue.unshift('drop',id);continue;}
    if(!slide&&stance==='butterfly'){queue.unshift('recovery',id);continue;}
-   const step=slide?.57:id.startsWith('tpush')?.44:.23,to=clamp(pos+(id.endsWith('left')?-step:step),.06,.94);
+   const step=slide?.74:id.startsWith('tpush')?.82:.25,to=clamp(pos+(id.endsWith('left')?-step:step),.06,.94);
    if(Math.abs(to-pos)>.012)active=move(id,to);
   }
   elapsed=0;

@@ -1,10 +1,10 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07a';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07b';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07a';
-import {iceState,createIceLayer} from './ice.mjs?v=f07a';
-import {padSilhouette} from './silhouette.mjs?v=f07a';
+import {campaignFrame} from './campaign.mjs?v=f07b';
+import {iceState,createIceLayer} from './ice.mjs?v=f07b';
+import {padSilhouette} from './silhouette.mjs?v=f07b';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
-import {createSimulator} from './simulator.mjs?v=f07a';
+import {createSimulator} from './simulator.mjs?v=f07b';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -41,7 +41,7 @@ function start(){
   if(r.width<=0||r.height<=0)return;
   const state=simulator.tick(now),a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
   const q=campaignFrame(0,0,r.width,r.height,a,geometry,state.frame);
-  track.dataset.movement=q.phase;track.dataset.action=q.action;track.dataset.pushLoad=String(q.load);track.dataset.pushSide=q.push||'none';track.dataset.sprayStrength=String(state.active?q.spray:0);track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');track.dataset.padLength=String(q.pads[0].h);track.dataset.stance=state.stance;track.dataset.busy=String(state.active);track.dataset.position=String(state.pos);
+  track.dataset.movement=q.phase;track.dataset.action=q.action;track.dataset.phaseProgress=String(q.local);track.dataset.pushLoad=String(q.load);track.dataset.pushSide=q.push||'none';track.dataset.sprayStrength=String(state.active?q.spray:0);track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');track.dataset.padLength=String(q.pads[0].h);track.dataset.stance=state.stance;track.dataset.busy=String(state.active);track.dataset.position=String(state.pos);
   const status=state.active?state.command.replaceAll('-',' ')+' · '+q.action+(state.queued?' · '+state.queued+' queued':''):(state.stance==='butterfly'?'Butterfly':'Standing')+' · ready';
   if(status!==lastStatus){lastStatus=status;$('ice-status').textContent=status;}
   $('campaign-floor').style.opacity='1';hero.style.setProperty('--ice-line',(r.top-hero.getBoundingClientRect().top+q.ground)+'px');
