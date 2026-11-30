@@ -5,6 +5,13 @@
     "route": "../templates/abyss-ocean/"
   },
   {
+    "slug": "aether-audio",
+    "title": "ÆTHER",
+    "route": "../templates/aether-audio/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Photographic shared-element transitions, autonomous reversible GPU particles and custom editorial choreography require dedicated configurator review"
+  },
+  {
     "slug": "apex-automotive",
     "title": "Apex Automotive",
     "route": "../templates/apex-automotive/"

@@ -993,3 +993,6 @@ Stakeholder approved N05 photographic design on 2026-11-29. Permanent bilingual 
 
 ## ÆTHER — A01 photographic particle experience
 Stakeholder approved new immersive headphone concept. Isolated foundation at templates/_drafts/aether-audio; true photograph only, no synthetic product model. Scroll-linked shared element descent separated from reversible time-driven dissolution, suspended particles, evacuation and reconstruction. Pure deterministic state tests and authentic photo source acquisition gate. No gallery changes. See draft README for A01–A07.
+
+## ÆTHER — A07 approved gallery registration
+A06d approved. Exact Pages 46344319731 and interaction 46344320138 passed. Permanent photographic GPU experience, legacy draft redirect, genuine opening capture, dedicated registration test and full showroom build. 43 previews, 35 configurator-selectable; no visual changes or new imagery. Guarded publication after candidate validation.

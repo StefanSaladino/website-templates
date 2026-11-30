@@ -505,5 +505,13 @@
       "test-sticazzi-registration.mjs"
     ],
     "reason": "Dedicated bilingual photographic hover, single-pouch scroll handoff, roast selection and static fallback coverage."
+  },
+  "aether-audio": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-aether.yml",
+    "scripts": [
+      "test-aether-registration.mjs"
+    ],
+    "reason": "Approved six-viewport photographic journey and editorial suite, autonomous reversible GPU particle tests, warm-up and fallback coverage, plus permanent-route registration."
   }
 }
