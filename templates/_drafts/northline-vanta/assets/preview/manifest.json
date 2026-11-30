@@ -220,9 +220,9 @@
     "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de"
   },
   "edgeQuality": {
-    "method": "native-resolution binomial 5x5 alpha transition; preserve fully opaque RGB; extrapolate only nearby current palette pigment into newly covered edge; presentation only",
+    "method": "Native 9-tap separable boundary-only coverage for full pair and separately split front pads, cleaned side endpoint; 5-tap on intermediate cached rotation frames; opaque interior untouched",
     "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de",
-    "review": "source comparison visually inspected; exact browser and physical-device checks pending"
+    "review": "DPR1 1440 and 1920 desktop added; visual device acceptance pending."
   },
   "sideMotion": {
     "left": {

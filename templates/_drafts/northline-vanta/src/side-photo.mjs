@@ -64,7 +64,7 @@ export function prepareSidePhoto(img,side){
  for(let i=0;i<face.length;i++){face[i]=Math.round(face[i]*region[i]/255);if(face[i]>128)facePixels++;}
  masks['main-face']=face;
  if(opaque<50000||facePixels<25000)throw Error('Side profile calibration failed '+side+' '+JSON.stringify({opaque,facePixels,letterPixels}));
- return {data,w,h,masks,plan:prepareEdges(data,w,h),geometry:padSilhouette(data,w,h),metrics:{opaque,facePixels,letterPixels,surface:SIDE_SURFACE,reflected:side==='left',removedAlpha:cleaned.removed,originalAlpha:cleaned.area,removedFraction:cleaned.removed/cleaned.area}};
+ return {data,w,h,masks,plan:prepareEdges(data,w,h,true),geometry:padSilhouette(data,w,h),metrics:{opaque,facePixels,letterPixels,surface:SIDE_SURFACE,reflected:side==='left',removedAlpha:cleaned.removed,originalAlpha:cleaned.area,removedFraction:cleaned.removed/cleaned.area}};
 }
 export function paintSidePhoto(source,palette){return finishEdges(recolourPhoto(source.data,source.masks,palette),source.plan);}
 export function sidePose(front,profile,contact,ground,width,height){
@@ -123,7 +123,7 @@ export function registeredFrame(front,side,mix,direction){
 export function buildRotationFrames(frontImage,sideImage,direction){
  const front=raster(frontImage),side=raster(sideImage),frames=[];
  for(let i=1;i<STEPS;i++){
-  const m=i/STEPS,p=registeredFrame(front,side,m,direction);p.data=cleanRotationAlpha(p.data,p.w,p.h,3).data;const image=document.createElement('canvas');image.width=p.w;image.height=p.h;
+  const m=i/STEPS,p=registeredFrame(front,side,m,direction);p.data=cleanRotationAlpha(p.data,p.w,p.h,3).data;p.data=finishEdges(p.data,prepareEdges(p.data,p.w,p.h));const image=document.createElement('canvas');image.width=p.w;image.height=p.h;
   image.getContext('2d').putImageData(new ImageData(p.data,p.w,p.h),0,0);
   frames.push({image,w:p.w,h:p.h,geometry:padSilhouette(p.data,p.w,p.h),mix:m});
  }

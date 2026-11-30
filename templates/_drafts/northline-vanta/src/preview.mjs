@@ -1,19 +1,19 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07g';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07h';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07g';
-import {iceState,createIceLayer} from './ice.mjs?v=f07g';
-import {padSilhouette} from './silhouette.mjs?v=f07g';
+import {campaignFrame} from './campaign.mjs?v=f07h';
+import {iceState,createIceLayer} from './ice.mjs?v=f07h';
+import {padSilhouette} from './silhouette.mjs?v=f07h';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
-import {createSimulator} from './simulator.mjs?v=f07g';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07g';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07g';
+import {createSimulator} from './simulator.mjs?v=f07h';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07h';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07h';
 const $=id=>document.getElementById(id);
 start();
 function start(){
  $('app').hidden=false;
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  const simulator=createSimulator();let panel='customize',lastStatus='',viewToken=0;
- let geometry=null,edgePlan=null,sidePhotos=null,rotationFrames=null,rotationGeneration=0;
+ let geometry=null,edgePlan=null,splitEdgePlans={},sidePhotos=null,rotationFrames=null,rotationGeneration=0;
  function prepareRotation(){if(!sidePhotos||rotationFrames)return;rotationFrames=Object.fromEntries(['left','right'].map(side=>[side,buildRotationFrames($('pad-'+side),$('side-'+side),side)]));rotationGeneration++;}
  const iceLayer=createIceLayer($('ice-contact'),$('ice-spray'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
@@ -110,7 +110,7 @@ function start(){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(display,original.width,original.height),0,0);canvas.hidden=false;
   }
-  if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
+  if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;const plan=splitEdgePlans[side]||(splitEdgePlans[side]=prepareEdges(p.data,p.width,p.height,true));const smoothPhoto=finishEdges(p.data,plan);c.getContext('2d').putImageData(new ImageData(smoothPhoto,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
   if(sidePhotos)for(const side of ['left','right']){const p=sidePhotos[side],c=$('side-'+side);c.width=p.w;c.height=p.h;c.getContext('2d').putImageData(new ImageData(paintSidePhoto(p,palette),p.w,p.h),0,0);}
   rotationFrames=null;if(panel==='ride-track')prepareRotation();
   syncMotion();
@@ -137,7 +137,7 @@ function start(){
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
-  original=img;edgePlan=prepareEdges(img.data,img.width,img.height);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
+  original=img;edgePlan=prepareEdges(img.data,img.width,img.height,true);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
  }
  refresh();showPanel(location.hash.slice(1),false);
  

@@ -1,8 +1,7 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import {mkdirSync,writeFileSync} from 'node:fs';
 const evidence='templates/_drafts/northline-vanta/audit/captures';mkdirSync(evidence,{recursive:true});
 const browser=await chromium.launch({headless:true});
-try{for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
- const dpr=viewport.width<=844?3:2;const page=await browser.newPage({viewport,deviceScaleFactor:dpr});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{for(const [viewport,dpr] of [[{width:1440,height:900},1],[{width:1920,height:1080},1],[{width:1440,height:900},2],[{width:390,height:844},3],[{width:320,height:568},3],[{width:844,height:390},3]]){const page=await browser.newPage({viewport,deviceScaleFactor:dpr});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8080/templates/_drafts/northline-vanta/',{waitUntil:'networkidle'});
  await page.waitForFunction(()=>!document.querySelector('#take-ice').disabled);assert.equal(await page.locator('#customize').isVisible(),true);assert.equal(await page.locator('#ride-track').isVisible(),false);assert.equal(await page.locator('#zone-tiles button').count(),9);
  assert.equal(await page.locator('#ride-track').getAttribute('data-side-views'),'ready');const size=viewport.width+'x'+viewport.height+'-dpr'+dpr;
@@ -15,9 +14,16 @@ try{for(const viewport of [{width:1440,height:900},{width:390,height:844},{width
   for(let i=0;i<a.length;i+=4){const x=a[i+3],y=b[i+3];before+=x;after+=y;if(x>0&&x<255)partialBefore++;if(y>0&&y<255)partialAfter++;if(x!==y)changed++;if(x===255&&y===255){interior++;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])interiorChanged++;}}
   const bounds=c.getBoundingClientRect();return {before,after,partialBefore,partialAfter,changed,interior,interiorChanged,areaDrift:Math.abs(after-before)/before,ratio:bounds.width/bounds.height,width:bounds.width,height:bounds.height,native:[c.width,c.height]};
  });
- assert.deepEqual(quality.native,[1250,1250]);assert.ok(quality.partialAfter>quality.partialBefore*3,JSON.stringify(quality));assert.ok(quality.areaDrift<.001,JSON.stringify(quality));assert.equal(quality.interiorChanged,0);assert.ok(quality.interior>500000);assert.ok(Math.abs(quality.ratio-1)<.005);
+ assert.deepEqual(quality.native,[1250,1250]);assert.ok(quality.partialAfter>quality.partialBefore*4,JSON.stringify(quality));assert.ok(quality.areaDrift<.001,JSON.stringify(quality));assert.equal(quality.interiorChanged,0);assert.ok(quality.interior>500000);assert.ok(Math.abs(quality.ratio-1)<.005);
+ // Verify the actual split sprite path, not only the full-photo studio canvas.
+ const splitQuality=await page.evaluate(async()=>{
+  const {extractPad}=await import(new URL('src/photo-pack.mjs',location.href)),manifest=await fetch('assets/preview/manifest.json').then(r=>r.json()),src=new Image();src.src='assets/preview/front-pair.png';await src.decode();const ref=document.createElement('canvas');ref.width=src.naturalWidth;ref.height=src.naturalHeight;const ctx=ref.getContext('2d');ctx.drawImage(src,0,0);const source=ctx.getImageData(0,0,ref.width,ref.height);
+  return ['left','right'].map(side=>{const c=document.querySelector('#pad-'+side),p=extractPad(source.data,source.width,source.height,manifest,side),b=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let raw=0,corrected=0,area=0,delta=0,interior=0,changed=0;for(let i=0;i<b.length;i+=4){const a=p.data[i+3],z=b[i+3];if(a>0&&a<255)raw++;if(z>0&&z<255)corrected++;area+=a;delta+=z-a;if(a===255&&z===255){interior++;if(p.data[i]!==b[i]||p.data[i+1]!==b[i+1]||p.data[i+2]!==b[i+2])changed++;}}return {side,raw,corrected,areaDrift:Math.abs(delta)/area,interior,changed};});
+ });
+ assert.ok(splitQuality.every(p=>p.corrected>p.raw*3&&p.areaDrift<.002&&p.changed===0&&p.interior>300000),JSON.stringify(splitQuality));console.log('SPLIT EDGE QA',size,JSON.stringify(splitQuality));
  writeFileSync(evidence+'/edge-'+size+'.json',JSON.stringify(quality,null,2));await page.locator('.photo-panel').screenshot({path:evidence+'/original-'+size+'.png'});console.log('EDGE QA',size,JSON.stringify(quality));
 
+ if(dpr===1){await page.locator('#take-ice').click();await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.stanceMetrics&&document.querySelector('#ride-track').dataset.busy==='false');await page.locator('#hero-stage').screenshot({path:evidence+'/white-rink-'+size+'.png',scale:'device'});await page.locator('header [data-panel="customize"]').click();}
  const paint=async(zone,hex)=>{await page.locator('#zone').selectOption(zone,{force:true});await page.locator('#hex').fill(hex);await page.locator('#apply').click()};
  // Use the visible zone buttons, not hidden select controls.
  const pick=async(name,hex)=>{await page.locator('#zone-tiles button').getByText(name,{exact:true}).click();await page.locator('#hex').fill(hex);await page.locator('#apply').click()};

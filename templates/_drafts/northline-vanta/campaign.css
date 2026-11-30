@@ -177,3 +177,6 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 
 /* F07g: movement controls are buttons, not selectable text. */
 .movement-grid button,.ice-controls [data-command],#campaign-action{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* F07h: never request nearest-neighbour filtering for photographic pads. */
+#custom-photo,#explore-photo,#hero-photo,.campaign .hero-product .rigid-pad{image-rendering:auto}
