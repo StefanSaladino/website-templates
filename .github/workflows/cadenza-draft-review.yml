@@ -1,4 +1,4 @@
-name: CADENZA C01 photographic foundation
+name: CADENZA C02 photographic opening candidate
 on:
   push:
     branches: [cadenza-draft]
@@ -6,11 +6,11 @@ on:
       - 'templates/_drafts/cadenza-cycling/**'
       - '.github/workflows/cadenza-draft-review.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
-  foundation:
+  opening:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,10 +20,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow
-      - run: python templates/_drafts/cadenza-cycling/audit/acquire.py
+      - run: pip install pillow playwright
+      - run: python templates/_drafts/cadenza-cycling/audit/prepare.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/cadenza-cycling/audit/opening.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cadenza-original-photo-evidence
-          path: templates/_drafts/cadenza-cycling/audit/photo-evidence/
+          name: cadenza-c02-evidence
+          path: |
+            templates/_drafts/cadenza-cycling/assets/*.webp
+            templates/_drafts/cadenza-cycling/assets/provenance.json
+            templates/_drafts/cadenza-cycling/audit/captures/
+      - name: Preserve exact tested photographic opening
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/cadenza-cycling/assets/*.webp templates/_drafts/cadenza-cycling/assets/provenance.json
+          git commit -m "CADENZA C02: verified original photographic assets"
+          git push origin HEAD:refs/heads/cadenza-opening-verified
