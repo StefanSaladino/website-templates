@@ -14,7 +14,8 @@ with sync_playwright() as p:
   page.goto(url+'?particles=off',wait_until='networkidle')
   page.locator('.explore').click();page.locator('#form-product').wait_for(state='visible')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-  page.screenshot(path=str(out/f'a06-form-{w}x{h}.png'))
+  assert page.locator('.form').evaluate('e=>Number(getComputedStyle(e).getPropertyValue("--entry-bridge"))<.02')
+  page.screenshot(path=str(out/f'a06b-form-{w}x{h}.png'))
   page.locator('.silence').evaluate('e=>e.scrollIntoView({block:"start"})')
   page.locator('.listening-photo img').evaluate('e=>e.decode()')
   page.wait_for_timeout(100)
@@ -23,7 +24,7 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   assert page.locator('#silence-title').evaluate("""e=>{const br=e.querySelectorAll('br')[1],em=e.querySelector('em');const range=document.createRange();range.selectNodeContents(e.childNodes[2]);const a=range.getBoundingClientRect();return getComputedStyle(br).display!=='none'&&em.getBoundingClientRect().top>=a.top+a.height*.65}""")
   assert page.locator('.return-form').evaluate('e=>{const r=e.getBoundingClientRect(),s=e.closest(".silence").getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=s.bottom+1&&r.height>=44}')
-  page.screenshot(path=str(out/f'a06a-closing-{w}x{h}.png'))
+  page.screenshot(path=str(out/f'a06b-closing-{w}x{h}.png'))
   page.locator('.return-form').click();page.locator('#product').wait_for(state='visible')
   assert not errors,errors
   page.close()
