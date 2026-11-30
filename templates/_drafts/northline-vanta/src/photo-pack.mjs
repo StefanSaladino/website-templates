@@ -1,6 +1,6 @@
 // Local manifest only. No remote photos or inferred manufacturer zones.
 export function validatePack(p,w,h){
- if(!p||p.publish!==false||p.sourceImage!=='front-pair.png'||p.size?.[0]!==w||p.size?.[1]!==h)throw Error('Local manifest does not match source photo');
+ if(!p||p.publish!==true||p.previewOnly!==true||p.sourceImage!=='front-pair.png'||p.size?.[0]!==w||p.size?.[1]!==h)throw Error('Local manifest does not match source photo');
  const boxes=p.splitBoxes,pts=p.splitSeam;
  if(!Array.isArray(pts)||pts.length<2||pts[0][0]!==0||pts.at(-1)[0]!==h||pts.some((v,i)=>!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||v[1]<=0||v[1]>=w||(i&&v[0]<=pts[i-1][0])))throw Error('Invalid centre seam');
  for(const name of ['left','right']){
