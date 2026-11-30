@@ -1,4 +1,4 @@
-name: CADENZA C04 wheel portal review
+name: CADENZA C05 velocity review
 on:
   push:
     branches: [cadenza-draft]
@@ -24,10 +24,11 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python templates/_drafts/cadenza-cycling/audit/opening.py
       - run: python templates/_drafts/cadenza-cycling/audit/portal.py
+      - run: python templates/_drafts/cadenza-cycling/audit/speed.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cadenza-c04-evidence
+          name: cadenza-c05-evidence
           path: |
             templates/_drafts/cadenza-cycling/assets/*.webp
             templates/_drafts/cadenza-cycling/assets/provenance.json

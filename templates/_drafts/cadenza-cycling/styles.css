@@ -20,3 +20,13 @@ body[data-portal-ready][data-portal-state="road"] .hero{pointer-events:none}
 @media(max-width:760px){body[data-portal-ready] .hero{padding-top:clamp(1.4rem,4svh,2.8rem);gap:clamp(.8rem,2.4svh,1.6rem)}body[data-portal-ready] .road-photo::after{background:linear-gradient(0deg,#111c 0%,#1114 55%,transparent 85%)}body[data-portal-ready] .road-copy h2{font-size:clamp(3.6rem,14vw,7rem)}body[data-portal-ready] .road-copy p{margin:1rem 0 1.4rem}}
 @media(max-height:650px){body[data-portal-ready] .hero{padding-top:1rem;padding-bottom:.3rem}body[data-portal-ready] .road-copy h2{font-size:clamp(2.65rem,9vw,6rem)}body[data-portal-ready] .road-copy{bottom:1.4rem}body[data-portal-ready] .road-copy p{margin:.7rem 0 .6rem}}
 @media(max-width:760px) and (max-height:650px){body[data-portal-ready] .headline h1{font-size:clamp(2.65rem,12vw,4.6rem)}body[data-portal-ready] .headline p{margin:.6rem 0 0}}
+
+/* C05 — one preallocated photographic surface beneath the existing editorial copy. */
+body[data-portal-ready][data-speed-ready] .ride-track{height:242svh}
+.speed-field{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;contain:strict;transform:translateZ(0)}
+.speed-field[data-active]{opacity:1}
+.road-photo::after{z-index:1}
+.speed-note{display:none}
+body[data-speed-ready] .speed-note{display:block;font-size:.85rem;color:#f5f2ec;margin:-1rem 0 1rem}
+@media(max-height:650px){body[data-speed-ready] .speed-note{display:none}}
+@media(prefers-reduced-motion:reduce){.speed-field{display:none!important}.speed-note{display:none!important}}
