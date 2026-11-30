@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "541a8cc4cb04320c02c72349e7753550bd69662d",
+  "sourceCommit": "6ec8eb541b5a52c63a7a374101c732215483a875",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -284,6 +284,21 @@
       },
       "bytes": 27082,
       "sha256": "f7ab42f9e6786404047e2a75f9955eb3b8323bcc879136b328406debfb594ee6",
+      "sourceAssetIds": [],
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "sticazzi-coffee",
+      "sourceCommit": "6ec8eb541b5a52c63a7a374101c732215483a875",
+      "opening": {
+        "title": "Life’scomplicated.Coffee isn’t.",
+        "scrollY": 0,
+        "overflow": false,
+        "headingVisible": true,
+        "canvases": 0
+      },
+      "bytes": 32964,
+      "sha256": "33c1d96502f2e876bbc67e3b844f06bac2911174642db4251827a663a9bc3f66",
       "sourceAssetIds": [],
       "reviewStatus": "needs-review"
     }
