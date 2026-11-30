@@ -8,7 +8,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const allIds=["apex-automotive","resonance-sound","event-horizon","essence-fragrance","calibre-watch","shift-card","prism-optics","orbit-cinema","abyss-ocean","strata-architecture","fulcrum-light","fold-paper-studio","index-designer","matter-exhibition","atlas-terrain","relay-automation","threshold-studio","sticazzi-coffee","cadenza-cycling"];
+const allIds=["apex-automotive","resonance-sound","event-horizon","essence-fragrance","calibre-watch","shift-card","prism-optics","orbit-cinema","abyss-ocean","strata-architecture","fulcrum-light","fold-paper-studio","index-designer","matter-exhibition","atlas-terrain","relay-automation","threshold-studio","sticazzi-coffee","cadenza-cycling","aether-audio"];
 const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7);
 if(only&&!allIds.includes(only))throw Error('Unknown capture id '+only);
 const ids=only?[only]:allIds;

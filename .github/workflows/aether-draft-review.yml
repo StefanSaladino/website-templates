@@ -1,9 +1,9 @@
-name: AETHER draft interaction review
+name: AETHER gallery interaction review
 on:
   push:
     branches: [main]
     paths:
-      - 'templates/_drafts/aether-audio/**'
+      - 'templates/aether-audio/**'
       - '.github/workflows/aether-draft-review.yml'
   workflow_dispatch:
 permissions:
@@ -17,18 +17,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test templates/_drafts/aether-audio/audit/*.test.mjs
+      - run: node --test templates/aether-audio/audit/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - run: python templates/_drafts/aether-audio/audit/opening.py
-      - run: python templates/_drafts/aether-audio/audit/descent.py
-      - run: python templates/_drafts/aether-audio/audit/particles.py
-      - run: python templates/_drafts/aether-audio/audit/editorial.py
+      - run: python templates/aether-audio/audit/opening.py
+      - run: python templates/aether-audio/audit/descent.py
+      - run: python templates/aether-audio/audit/particles.py
+      - run: python templates/aether-audio/audit/editorial.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: aether-a06-render-evidence
-          path: templates/_drafts/aether-audio/audit/captures/
+          path: templates/aether-audio/audit/captures/

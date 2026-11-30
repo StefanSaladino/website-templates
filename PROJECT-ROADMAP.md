@@ -996,3 +996,6 @@ Stakeholder approved new immersive headphone concept. Isolated foundation at tem
 
 ## CADENZA — C07 approved gallery registration
 C06c accepted 2026-11-30, exact Pages and all interaction checks passed. Gallery-only promotion with original photo provenance, verified native runway, permanent route, legacy redirect and genuine opening capture. Candidate requires full showroom build; AETHER registration separate. Next concept FUSE goalie-pad full-page descent (isolated fuse-draft; photo permission pending).
+
+## ÆTHER — A07 approved gallery registration
+Rebased previously cancelled registration against current main on 2026-11-30. Permanent route, genuine opening screenshot, legacy redirect and gallery-only catalogue membership; no runtime, photography or unrelated draft changes. Full registration checks pending.

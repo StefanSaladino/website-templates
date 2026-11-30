@@ -513,5 +513,13 @@
       "test-cadenza-registration.mjs"
     ],
     "reason": "Six-viewport wheel geometry, independent warmed road lens, native runway, editorial and static fallback suites plus permanent-route and gallery checks."
+  },
+  "aether-audio": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-aether.yml",
+    "scripts": [
+      "test-aether-registration.mjs"
+    ],
+    "reason": "Approved six-viewport photographic journey and editorial suite, autonomous reversible GPU particle tests, warm-up and fallback coverage, plus permanent-route registration."
   }
 }
