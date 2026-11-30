@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check templates/_drafts/fuse-goaltending/src/preview.mjs
       - run: node --test templates/_drafts/fuse-goaltending/audit/*.test.mjs
       - run: node -e "const a=require('./templates/_drafts/fuse-goaltending/assets/rights.json');if(a.publish||a.assets.length)process.exit(1)"
       - run: test -z "$(git ls-files templates/_drafts/fuse-goaltending/assets/local/)"
