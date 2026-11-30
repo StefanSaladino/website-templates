@@ -45,7 +45,9 @@ try{
   await page.waitForFunction(()=>['side-profile','rear-pair','knee-block'].includes(document.querySelector('#construction-journey').dataset.activeView));
   assert.equal(await page.locator('.continuity-stage figure').count(),5);
   assert(await page.evaluate(()=>[...document.querySelectorAll('.continuity-stage figure')].filter(f=>Number(f.style.opacity)>0).length<=2));
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!document.querySelector('#construction-journey').classList.contains('is-continuous'));assert.equal(await page.locator('.construction-scene figure').count(),5);await page.locator('#hero-photo').waitFor({state:'visible'});assert(await page.locator('#pad-left').isHidden());assert(!await page.locator('#ride-track').evaluate(e=>e.classList.contains('is-motion')));assert.deepEqual(errors,[]);await page.close();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForFunction(()=>!document.querySelector('#construction-journey').classList.contains('is-continuous'));assert.equal(await page.locator('.construction-scene figure').count(),5);await page.locator('#hero-photo').waitFor({state:'visible'});assert(await page.locator('#pad-left').isHidden());assert(!await page.locator('#ride-track').evaluate(e=>e.classList.contains('is-motion')));assert.deepEqual(errors,[]);await page.close();
  }
  console.log('3 viewport autonomous glide checks passed');
 
