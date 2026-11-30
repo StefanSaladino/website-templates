@@ -206,3 +206,12 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 .studio-guide .studio-instruction{font-size:clamp(14px,1.05vw,16px);line-height:1.65;color:#d6e1e8}
 .studio-guide strong{color:var(--ice);font-weight:800;margin-right:4px}
 @media(max-width:760px){.custom .photo-panel .ice-entry{width:100%;margin-top:10px}.custom #take-ice{min-height:54px;padding:12px 16px}.studio-guide{padding:8px 0 12px}}
+
+/* F07l — one primary ice-test action directly above individual movements. */
+.simulator .hero-text{grid-template-columns:minmax(0,1fr) auto}.simulator #ice-status{grid-column:2;grid-row:2/4;align-self:end}
+.simulator .sequence-entry{margin:8px 0 22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.simulator .sequence-entry #campaign-action{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:none;min-height:58px;padding:15px 20px;background:#e7f0f4;color:#10202b;border:1px solid #e7f0f4;font-size:clamp(16px,1.5vw,20px);font-weight:800;text-align:left;white-space:normal;letter-spacing:-.025em;transition:background .15s,color .15s}
+.simulator .sequence-entry #campaign-action:hover:not(:disabled){background:#a3cde4;border-color:#a3cde4}
+.simulator .sequence-entry #campaign-action span{font-size:1.3em;line-height:1}
+.simulator .sequence-entry p{font-size:14px;color:#c4d3dd;margin:9px 0 0;line-height:1.5}
+@media(max-width:760px){.simulator #ice-status{grid-column:1/-1;grid-row:3;text-align:left}.simulator .sequence-entry #campaign-action{min-height:54px;padding:12px 16px}.simulator .sequence-entry{margin-bottom:16px;padding-bottom:14px}}
