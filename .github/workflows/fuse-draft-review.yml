@@ -1,0 +1,19 @@
+name: FUSE F01 motion foundation
+on:
+  push:
+    branches: [fuse-draft]
+    paths:
+      - 'templates/_drafts/fuse-goaltending/**'
+      - '.github/workflows/fuse-draft-review.yml'
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test templates/_drafts/fuse-goaltending/audit/motion.test.mjs
+      - run: node -e "const a=require('./templates/_drafts/fuse-goaltending/assets/rights.json');if(a.publish||a.assets.length)process.exit(1)"

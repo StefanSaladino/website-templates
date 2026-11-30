@@ -1,0 +1,23 @@
+{
+  "status": "blocked_pending_permission",
+  "model": "BAUER SUPREME FUSE GOAL PAD SR",
+  "verified": "2026-11-30",
+  "references": [
+    {
+      "url": "https://ca.bauer.com/products/s26-supreme-fuse-goal-pad-sr",
+      "purpose": "model and manufacturer feature research only"
+    },
+    {
+      "url": "https://ca.bauer.com/pages/terms-conditions",
+      "purpose": "copyright and reuse restrictions"
+    }
+  ],
+  "required": [
+    "front pair photograph with separable pads",
+    "individual front and rear/side angles",
+    "optional actual butterfly stance",
+    "licence or owner permission for derivative public portfolio use"
+  ],
+  "assets": [],
+  "publish": false
+}
