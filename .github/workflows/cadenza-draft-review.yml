@@ -1,4 +1,4 @@
-name: CADENZA C06a wheel journey review
+name: CADENZA C06b road approach review
 on:
   push:
     branches: [main, cadenza-draft]
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cadenza-c06a-evidence
+          name: cadenza-c06b-evidence
           path: |
             templates/_drafts/cadenza-cycling/assets/*.webp
             templates/_drafts/cadenza-cycling/assets/provenance.json

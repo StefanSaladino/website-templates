@@ -1,4 +1,4 @@
-import {installSpeed} from './speed.mjs?v=C06a';
+import {installSpeed} from './speed.mjs?v=C06b';
 import {clamp,ease,wheelJourney} from './motion.mjs?v=C06a';
 const body=document.body,track=document.querySelector('.ride-track'),stage=document.querySelector('.ride-stage'),hero=document.querySelector('.hero'),img=document.querySelector('#bike'),road=document.querySelector('.road'),roadImage=road.querySelector('img'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let frame=0,ready=false,initializing=false,anchor=null,lastState='';

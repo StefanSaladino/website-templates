@@ -25,7 +25,9 @@ with sync_playwright() as p:
   assert len(r)>=2 and r[-1]['p']>r[0]['p'],forward
   assert max(x['y'] for x in r)-min(x['y'] for x in r)<=1
   assert not page.locator('.speed-field').evaluate("e=>e.hasAttribute('data-active')")
+  assert page.locator('.road-photo img').evaluate('e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).a-1.32)<.001')
   page.evaluate('window.__trace=[]');scroll(1.05);phase('ready')
+  assert page.locator('.road-photo img').evaluate('e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).a-1)<.001')
   reverse=page.evaluate('window.__trace');r=[x for x in reverse if x['s']=='returning' and 0<x['p']<1]
   assert len(r)>=2 and r[-1]['p']<r[0]['p'],reverse
   assert max(x['y'] for x in r)-min(x['y'] for x in r)<=1
@@ -35,16 +37,16 @@ with sync_playwright() as p:
   phase('ready')
   assert not errors,errors
   gaps=[round(b['t']-a['t'],2) for a,b in zip(forward,forward[1:])]
-  (out/f'c06a-{w}x{h}-trace.json').write_text(json.dumps({'forward':forward,'reverse':reverse,'frameGapsMs':gaps,'allocations':allocations},indent=2))
+  (out/f'c06b-{w}x{h}-trace.json').write_text(json.dumps({'forward':forward,'reverse':reverse,'frameGapsMs':gaps,'allocations':allocations},indent=2))
   page.close()
   # Exact shader still frames, not a claim about live FPS.
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
   page.goto(url+'?speed=off',wait_until='networkidle');page.wait_for_function("document.body.hasAttribute('data-portal-ready')")
   page.locator('.hero-foot a').click();page.wait_for_function("document.body.dataset.portalState==='road'")
-  page.evaluate("""async()=>{const {createSpeedRenderer}=await import('/src/speed-renderer.mjs?v=C06a');const c=document.querySelector('.speed-field'),i=document.querySelector('.road-photo img');await i.decode();const r=createSpeedRenderer(c,i,document.querySelector('.ride-stage'));r.prepare();c.dataset.active='';window.__render=p=>r.draw(p)}""")
+  page.evaluate("""async()=>{const {createSpeedRenderer}=await import('/src/speed-renderer.mjs?v=C06b');const c=document.querySelector('.speed-field'),i=document.querySelector('.road-photo img');await i.decode();const r=createSpeedRenderer(c,i,document.querySelector('.ride-stage'));r.prepare();c.dataset.active='';window.__render=p=>r.draw(p)}""")
   for f in [0,.25,.5,.75,1]:
    assert page.evaluate('p=>window.__render(p)',f)
-   page.screenshot(path=str(out/f'c06a-{w}x{h}-{f:.2f}.png'))
+   page.screenshot(path=str(out/f'c06b-{w}x{h}-{f:.2f}.png'))
   page.close()
  for mode,args in [('reduce',[]),('no-preference',['--disable-webgl'])]:
   b=browser if not args else p.chromium.launch(args=args)
