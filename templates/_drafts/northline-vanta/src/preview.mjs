@@ -1,7 +1,7 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06g02';
-import {iceState,createIceLayer} from './ice.mjs?v=f06g02';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06g03';
+import {iceState,createIceLayer} from './ice.mjs?v=f06g03';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction} from './construction.mjs';
 const $=id=>document.getElementById(id);
@@ -78,7 +78,7 @@ function start(){
   validatePack(m,img.width,img.height);
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
   if(token!==revision)return;
-  glideJourney=campaignClock();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
+  glideJourney=campaignClock();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
  }
  refresh();
  const detail=$('campaign-detail');detail.src='assets/preview/side-profile.png';detail.onload=()=>{detail.hidden=false};detail.onerror=()=>{detail.hidden=true};if(detail.complete&&detail.naturalWidth)detail.hidden=false;

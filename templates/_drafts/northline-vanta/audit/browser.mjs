@@ -6,7 +6,7 @@ try{
   const page=await browser.newPage({viewport,deviceScaleFactor:1});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8080/templates/_drafts/northline-vanta/',{waitUntil:'networkidle'});
-  await page.waitForSelector('#ride-track.is-motion');
+  await page.waitForSelector('#ride-track.is-motion');await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.iceTexture==='ready');
   const scroll=async p=>{await page.evaluate(p=>{const t=document.querySelector('#ride-track'),hero=t.firstElementChild;window.scrollTo({top:Math.round((t.offsetHeight-hero.offsetHeight)*p),behavior:'instant'})},p);await page.waitForTimeout(150)};
   await scroll(.15);
   const opening=await page.locator('#pad-left').evaluate(e=>e.style.transform);

@@ -196,5 +196,16 @@
     ]
   },
   "previewOnly": true,
-  "rightsClearance": false
+  "rightsClearance": false,
+  "iceSpray": {
+    "approved": true,
+    "source": "https://www.pexels.com/photo/a-person-ice-skating-on-ice-rink-6468935/",
+    "author": "Tony Schnagl",
+    "license": "https://www.pexels.com/license/",
+    "path": "assets/preview/ice-spray.png",
+    "sourceMatch": "User-provided crop matches independently acquired Pexels source (64x42 grayscale correlation 0.9999728, MAE 0.333/255).",
+    "sha256": "433c9447c4dbf17b2c0aa0d94be662a732249bb323160836e236e9c53011b01b",
+    "width": 176,
+    "height": 77
+  }
 }
