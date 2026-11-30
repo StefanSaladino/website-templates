@@ -1,13 +1,14 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07j';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07k';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07j';
-import {iceState,createIceLayer} from './ice.mjs?v=f07j';
-import {padSilhouette} from './silhouette.mjs?v=f07j';
-import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07j';
-import {createSimulator} from './simulator.mjs?v=f07j';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07j';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07j';
-import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07j';
+import {campaignFrame} from './campaign.mjs?v=f07k';
+import {iceState,createIceLayer} from './ice.mjs?v=f07k';
+import {padSilhouette} from './silhouette.mjs?v=f07k';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07k';
+import {createSimulator} from './simulator.mjs?v=f07k';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07k';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07k';
+import {contourPlan,paintContour} from './contour.mjs?v=f07k';
+import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07k';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -110,15 +111,15 @@ function start(){
  $('custom-photo').addEventListener('click',e=>{if(!original)return;const canvas=e.currentTarget,r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height),x=Math.floor((e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale),y=Math.floor((e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale);if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;const i=y*canvas.width+x;const ids=Object.keys(masks).filter(z=>masks[z][i]>100).sort((a,b)=>masks[b][i]-masks[a][i]);if(ids.length)chooseZone(ids[0]);});
  function render(){
   if(!original)return;
-  const data=recolourPhoto(original.data,masks,palette),display=finishEdges(data,edgePlan);
+  const data=recolourPhoto(original.data,masks,palette),display=paintContour(data,edgePlan);
   for(const id of ['hero-photo','custom-photo','explore-photo']){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(display,original.width,original.height),0,0);canvas.hidden=false;
   }
   for(const presenter of presenters)presenter.invalidate();
-  if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;const plan=splitEdgePlans[side]||(splitEdgePlans[side]=prepareEdges(p.data,p.width,p.height,true));const smoothPhoto=finishEdges(p.data,plan);c.getContext('2d').putImageData(new ImageData(smoothPhoto,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
+  if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;const plan=splitEdgePlans[side]||(splitEdgePlans[side]=contourPlan(p.data,p.width,p.height,side));const smoothPhoto=paintContour(p.data,plan);c.getContext('2d').putImageData(new ImageData(smoothPhoto,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(smoothPhoto,p.width,p.height))}if(!geometry)geometry=shapes;}
   if(sidePhotos)for(const side of ['left','right']){const p=sidePhotos[side],c=$('side-'+side);c.width=p.w;c.height=p.h;c.getContext('2d').putImageData(new ImageData(paintSidePhoto(p,palette),p.w,p.h),0,0);}
-  rotationFrames=null;if(panel==='ride-track')prepareRotation();
+  $('customize').dataset.contourMetrics=JSON.stringify([edgePlan.metrics,...Object.values(splitEdgePlans).map(p=>p.metrics)]);rotationFrames=null;if(panel==='ride-track')prepareRotation();
   syncMotion();
   $('hero-fallback').hidden=true;$('custom-fallback').hidden=true;$('hero-empty').hidden=true;$('custom-empty').hidden=true;
   $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' available areas';
@@ -143,7 +144,7 @@ function start(){
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
-  original=img;edgePlan=prepareEdges(img.data,img.width,img.height,true);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
+  original=img;edgePlan=contourPlan(img.data,img.width,img.height,'pair');pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
  }
  refresh();showPanel(location.hash.slice(1),false);
  
