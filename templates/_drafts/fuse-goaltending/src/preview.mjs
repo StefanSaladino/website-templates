@@ -1,11 +1,14 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
+import {pairPose,clamp} from './motion.mjs';
+import {validatePack,extractPad,decodeMask} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 if(isLocal)start();
 function start(){
  $('gate').hidden=true;$('app').hidden=false;
- let original=null,masks={},palette=emptyPalette(),revision=0;
- const labels=z=>z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
+ let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const labels=z=>zoneLabels[z]||z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
  const zone=$('zone'),picker=$('picker'),hex=$('hex');
  for(const z of ZONES){const o=new Option(labels(z),z);zone.add(o)}
  for(const [name,c] of Object.entries(SWATCHES)){
@@ -21,6 +24,19 @@ function start(){
   const c=palette[zone.value]||'#ba1727';picker.value=c;hex.value=c;
   for(const o of zone.options)o.textContent=labels(o.value)+(masks[o.value]?' — ready':' — mask needed');
  }
+ function pose(){
+  frame=0;if(!pack||reduce.matches)return;
+  const stage=$('hero-stage'),track=$('ride-track'),r=stage.getBoundingClientRect(),t=track.getBoundingClientRect(),hero=track.firstElementChild;
+  const p=clamp((Math.max(0,headerHeight()-t.top))/Math.max(1,track.offsetHeight-hero.offsetHeight));
+  if(r.width<=0||r.height<=0)return;
+  const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
+  const q=pairPose(p,{w:r.width,h:r.height},a);
+  for(const side of ['left','right']){const c=$('pad-'+side),v=q[side];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px) rotate('+v.angle+'deg)'}
+ }
+ function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}
+ function schedule(){if(!frame)frame=requestAnimationFrame(pose)}
+ function syncMotion(){const on=!!pack&&!reduce.matches;$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule()}
+ addEventListener('scroll',()=>{if(pack&&!reduce.matches)schedule()},{passive:true});addEventListener('resize',()=>{if(pack&&!reduce.matches)schedule()});reduce.addEventListener('change',syncMotion);
  function render(){
   if(!original)return;
   const data=recolourPhoto(original.data,masks,palette);
@@ -28,6 +44,8 @@ function start(){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(data,original.width,original.height),0,0);canvas.hidden=false;
   }
+  if(pack){for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0)}}
+  syncMotion();
   $('hero-empty').hidden=true;$('custom-empty').hidden=true;
   $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' calibrated masks';
  }
@@ -35,10 +53,22 @@ function start(){
  zone.addEventListener('change',refresh);picker.addEventListener('change',()=>change(picker.value));$('apply').addEventListener('click',()=>change(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter')change(hex.value)});
  $('reset-zone').addEventListener('click',()=>change(null));$('reset-all').addEventListener('click',()=>{palette=emptyPalette();render();refresh()});
  async function decode(blob){const b=await createImageBitmap(blob);try{if(b.width*b.height>12000000)throw Error('Image exceeds 12 megapixels. Resize locally first.');const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0);return ctx.getImageData(0,0,c.width,c.height)}finally{b.close()}}
- async function load(blob){const token=++revision;const img=await decode(blob);if(token!==revision)return;original=img;masks={};palette=emptyPalette();render();refresh();$('setup-status').textContent='Original photo loaded locally. Add source-matched masks.'}
+ async function load(blob){const token=++revision;const img=await decode(blob);if(token!==revision)return;original=img;masks={};palette=emptyPalette();pack=null;zoneLabels={};render();refresh();$('setup-status').textContent='Original photo loaded locally. Add source-matched masks.'}
  function error(e){$('setup-status').textContent=e.message||'Unable to load the image.'}
  $('photo-file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)try{await load(f)}catch(e){error(e)}});
- $('load-local').addEventListener('click',async()=>{try{const r=await fetch('assets/local/front-pair.png');if(!r.ok)throw Error('Local front photo missing. Run acquisition utility or choose a file.');await load(await r.blob())}catch(e){error(e)}});
- $('mask-file').addEventListener('change',async e=>{const f=e.target.files[0],z=zone.value,token=revision;if(!f||!original)return;try{const img=await decode(f);if(token!==revision)return;if(img.width!==original.width||img.height!==original.height)throw Error('Mask dimensions must match the original photograph.');const m=new Uint8Array(img.width*img.height);let sum=0;for(let i=0;i<m.length;i++){const j=i*4;if(Math.max(img.data[j],img.data[j+1],img.data[j+2])-Math.min(img.data[j],img.data[j+1],img.data[j+2])>3)throw Error('Mask must be grayscale.');m[i]=Math.round(img.data[j]*img.data[j+3]/255);sum+=m[i]}if(!sum)throw Error('Mask is empty.');masks[z]=m;render();refresh();$('setup-status').textContent='Mask loaded for '+labels(z)+'.'}catch(e){error(e)}finally{e.target.value=''}});
+ async function loadPack(){
+  const token=++revision,root='assets/local/';
+  const [mr,pr]=await Promise.all([fetch(root+'manifest.json'),fetch(root+'front-pair.png')]);
+  if(!mr.ok||!pr.ok)throw Error('Prepared local asset pack missing. Extract the ZIP into this draft directory.');
+  const [m,img]=await Promise.all([mr.json(),pr.blob().then(decode)]);
+  validatePack(m,img.width,img.height);
+  const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
+  if(token!==revision)return;
+  original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();$('setup-status').textContent='Prepared local photographs and '+Object.keys(masks).length+' provisional masks loaded.';
+ }
+ $('load-local').addEventListener('click',()=>loadPack().catch(error));
+ $('mask-file').addEventListener('change',async e=>{const f=e.target.files[0],z=zone.value,token=revision;if(!f||!original)return;try{const img=await decode(f);if(token!==revision)return;masks[z]=decodeMask(img,original.width,original.height);render();refresh();$('setup-status').textContent='Mask loaded for '+labels(z)+'.'}catch(e){error(e)}finally{e.target.value=''}});
  refresh();
+ // Missing pack is normal in a clean checkout or public CI; manual import remains available.
+ loadPack().catch(()=>{});
 }
