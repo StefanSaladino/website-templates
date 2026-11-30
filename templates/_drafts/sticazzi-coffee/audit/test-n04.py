@@ -20,20 +20,23 @@ with sync_playwright() as p:
    assert page.locator('.hero-meta a').count()==1
    page.locator('.roast-art img').evaluate_all('els=>Promise.all(els.map(i=>{i.loading="eager";return i.decode()}))')
    edge=page.locator('.hero').evaluate('e=>e.getBoundingClientRect().bottom+scrollY')
-   for i,f in enumerate([.9,.75,.5,.25,.1,.5,.9]):
+   # Cover the shoulders of the handoff as well as the original midpoint.
+   for i,f in enumerate([1.15,1.0,.95,.9,.87,.86,.85,.75,.5,.25,.15,.14,.13,.1,0,-.15,.1,.5,.9,1.05]):
     page.evaluate('(y)=>scrollTo(0,y)',edge-h*f)
     page.wait_for_timeout(90)
     transit=page.locator('.travel-pouch')
-    if .14<f<.86:
+    count=page.evaluate("""()=>[...document.querySelectorAll('.art .pouch,.roast-art img,.travel-pouch')].filter(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility==='visible'&&+s.opacity>.01&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}).length""")
+    assert count<=1,(w,h,f,count)
+    if .15<=f<=.85:
      assert transit.is_visible(),(w,f)
      assert page.locator('.art .pouch').evaluate('e=>getComputedStyle(e).visibility==="hidden"')
      assert transit.evaluate('e=>{const m=new DOMMatrixReadOnly(getComputedStyle(e).transform);return Math.abs(m.a*m.a+m.b*m.b-1)<.001&&Math.abs(m.c*m.c+m.d*m.d-1)<.001}')
-     page.screenshot(path=str(out/f'n04-{lang}-{w}-{i}.png'))
-    else:assert not transit.is_visible()
+     if f in [.85,.5,.15]:page.screenshot(path=str(out/f'n04b-{lang}-{w}-{i}.png'))
+    elif f<.13 or f>.87:assert not transit.is_visible()
    page.locator('button[data-roast=filter]').click()
    page.wait_for_timeout(400)
    assert page.locator('.roasts').get_attribute('data-active')=='filter'
-   assert page.locator('.art .pouch').get_attribute('src').endswith('pouch-filter.webp')
+   assert page.locator('.art .pouch').get_attribute('src').endswith('pouch-filter.webp?v=N04b')
    assert page.locator('.roast-word').inner_text()=='FILTER'
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    page.locator('#about').scroll_into_view_if_needed()
@@ -45,6 +48,7 @@ with sync_playwright() as p:
   page.evaluate('scrollTo(0,document.querySelector(".hero").offsetHeight-innerHeight*.5)')
   page.wait_for_timeout(80)
   assert not page.locator('.travel-pouch').is_visible()
+  assert page.evaluate("document.body.dataset.pouchOwner==='hero'||document.body.dataset.pouchOwner==='roast'")
   page.close()
  browser.close()
 server.shutdown()

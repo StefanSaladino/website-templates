@@ -68,7 +68,7 @@
 .roasts::before{content:"";position:absolute;inset:0 0 auto;height:clamp(2.5rem,13vh,8rem);background:linear-gradient(180deg,#100907,transparent);z-index:-1;pointer-events:none}
 /* Only the traveling image is visible during the handoff. Endpoint layers
    retain their natural layout boxes, allowing reversible geometry sampling. */
-body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{visibility:hidden}
+body[data-pouch-owner="hero"] .roast-art img,body[data-pouch-owner="transit"] .roast-art img,body[data-pouch-owner="transit"] .art .pouch,body[data-pouch-owner="roast"] .art .pouch{visibility:hidden}
 .travel-pouch{position:fixed;z-index:2;left:0;top:0;pointer-events:none;width:1px;height:auto;transform-origin:center;filter:drop-shadow(12px 18px 16px #10090770);will-change:transform}
 .ritual.photo-chapter{background:#1b0e08}
 .ritual .chapter-photo{inset:0 46% 0 0}
@@ -97,7 +97,7 @@ body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{vis
  .closing::after{background:linear-gradient(180deg,transparent 0%,transparent 27%,#10090765 46%,#100907 76%)}
 }
 @media(min-width:761px) and (max-height:600px){.art .pouch{width:min(56%,calc(100svh * .39))}.art .cup{width:min(44%,calc(100svh * .31))}.ritual h2{font-size:clamp(2.5rem,5vw,5rem)}}
-@media(prefers-reduced-motion:reduce){.travel-pouch{display:none!important}.closing h2 span{transform:none!important}body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.travel-pouch{display:none!important}.closing h2 span{transform:none!important}}
 
 /* N04a — remove ornamental editorial metadata; retain useful product details and controls. */
 .hero-meta{justify-content:center;text-transform:none;letter-spacing:0;font-size:.85rem}
@@ -106,3 +106,6 @@ body[data-pouch-transit] .art .pouch,body[data-pouch-transit] .roast-art img{vis
 .roast-options{gap:clamp(1.5rem,3vw,3rem)}
 .format{font-size:.95rem;letter-spacing:0;text-transform:none;line-height:1.6}
 @media(max-width:760px){.hero-meta{font-size:.78rem}.hero{padding-bottom:4.25rem}}
+
+/* N04b: inactive roast plates must never contribute a second visible contour. */
+.roasts[data-enhanced][data-active="espresso"] .roast-art img[data-photo="filter"],.roasts[data-enhanced][data-active="filter"] .roast-art img[data-photo="espresso"]{visibility:hidden}

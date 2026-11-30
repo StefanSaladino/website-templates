@@ -19,3 +19,6 @@ Both credits on credits.html. Pexels License permits commercial use and modifica
 
 ## N04 Ritual replacement
 Firas Chougari, https://www.pexels.com/photo/elegant-espresso-cup-with-coffee-on-saucer-37029476/ ; https://www.pexels.com/license/ . Original photographer page documents Pixel 7, Italy, captured July 23 2023. Original acquired in N03 review run 46320320425. EXIF orientation and proportional resampling only; WebP 900 × 1600, 38,788 bytes, SHA-256 8904b61605db661a238a1219486dc10edde4007fc0fba634857537baa50700b1. CSS framing, no synthetic image or added elements. Replaces old glass-cup ritual.webp; closing and product assets unchanged.
+
+## N04b — conventional mask refinement
+Both original 412×678 pouch derivatives retain the photographed RGB pixels and canonical lettering; alpha eroded with a 7×7 minimum filter (3 px inset), followed by 0.35 px Gaussian edge feather. Lossless WebP re-encoding. Espresso 144752 bytes SHA-256 d881b384c9254040dbc42613f4e915fd05a7b2c110bc3dadac4b5d7edf57f71a; Filter 142104 bytes SHA-256 542ad77caff8d096ba8bd769c8f33fb98aedd7d0539b4d2a364c90eb3db792d7. CC BY-SA 4.0 unchanged. No generated imagery or modified product geometry.
