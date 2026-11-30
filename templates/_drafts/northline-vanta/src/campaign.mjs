@@ -1,6 +1,6 @@
 import {clamp,smooth} from './motion.mjs';
-import {support,sealInset} from './silhouette.mjs';
-import {tpushViewMix} from './side-photo.mjs?v=f07f';
+import {support,sealInset,groundedSection} from './silhouette.mjs';
+import {tpushViewMix} from './side-photo.mjs?v=f07g';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(p,a,b)=>smooth((p-a)/(b-a));
 export const phases=Object.freeze([
  {id:'shuffle-1',start:.18,end:.28,ms:680,from:.50,to:.30,push:'right'},
@@ -27,16 +27,17 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const powerTravel=u<peak?u*u/peak:1-(1-u)*(1-u)/(1-peak);
  // T-push: open, transfer weight, accelerate, pull trailing leg in,
  // glide, brake on the lead side, then square up. No image stretching.
- const tLead=.85*ramp(local,.18,.64)+.15*ramp(local,.64,.83);
- const tTrail=.12*ramp(local,.19,.36)+.88*ramp(local,.36,.94);
+ const tLead=.85*ramp(local,.20,.64)+.15*ramp(local,.64,.83);
+ const tTrail=.12*ramp(local,.21,.36)+.88*ramp(local,.36,.94);
  const drive=slide?powerTravel:tpush?(tLead+tTrail)/2:shuffle?(lead+trail)/2:ramp(local,0,.86);
  const pos=beat?mix(beat.from,beat.to,drive):custom?custom.pos:phase==='stance'?.50:.88;
  const drop=phase==='recovery'?1-ramp(local,0,.86):phase==='drop'?ramp(local,0,.86):slide||phase==='settle'?1:0;
- const tDrive=tpush?ramp(local,.17,.25)*(1-ramp(local,.37,.48)):0;
+ const tDrive=tpush?ramp(local,.19,.27)*(1-ramp(local,.37,.48)):0;
  const tBrake=tpush?ramp(local,.69,.76)*(1-ramp(local,.83,.91)):0;
  const envelope=push?(tpush?Math.max(tDrive,.72*tBrake):slide?ramp(local,.40,.44)*(1-ramp(local,.55,.68)):ramp(local,phase==='shuffle-1'?.27:.10,phase==='shuffle-1'?.42:.26)*(1-ramp(local,.54,.77))):0;
  const pulse=shuffle?envelope:0;
- const angles=[mix(7+(push==='left'?2:0)*pulse,90,drop),mix(-7-(push==='right'?2:0)*pulse,-90,drop)];
+ const readyAngle=custom?20:7;
+ const angles=[mix(readyAngle+(push==='left'?2:0)*pulse,90,drop),mix(-readyAngle-(push==='right'?2:0)*pulse,-90,drop)];
  if(slide)angles[side]=sign<0?90-45*load:-90+45*load;
  if(tpush){
   // Leading hip opens in yaw using a separate actual side photograph.
@@ -51,7 +52,14 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  // Fixed lens for the entire sequence. Reserve lateral clearance at the largest possible rotated width.
  const worst=ratios.map(v=>Math.hypot(1,v));
  const length=Math.max(.01,Math.min(w*(custom?.30:.385),h*.66,(availableW-w*.064)/(worst[0]+worst[1]),availableH*.68/Math.max(...worst)));
- const separation=Math.max(.06*length,(ext[0].hiX-ext[1].loX)*length+gapPx-drop*sealInset(geometry)*length);
+ // In the interactive ready stance, converge at the upper knee section,
+ // not the outermost corners. The outward bottom flare creates the wider base.
+ const kneeHeight=.72,readySections=[0,1].map(j=>groundedSection(geometry?.[j],j===0?readyAngle:-readyAngle,ratios[j],kneeHeight));
+ const readySeparation=readySections.every(Boolean)?readySections[0].hi-readySections[1].lo-.025:ratios[0]/2+ratios[1]/2;
+ const movementGap=Math.max(0,gapPx-w*.035*(1-drop));
+ const ordinary=(ext[0].hiX-ext[1].loX)*length+gapPx-drop*sealInset(geometry)*length;
+ const upright=readySeparation*length+movementGap;
+ const separation=Math.max(.06*length,custom?mix(upright,ordinary,drop):ordinary);
  // For the power stroke, base both centres on the sealed pose. Rotate only
  // the push pad while drawing its inferred boot inward. Extend independently
  // during the power stroke, then recover the sealed spacing.
@@ -74,8 +82,11 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const sealGap=pads[1].x-pads[0].x-(ext[0].hiX-ext[1].loX)*length;
  const brakeSpray=tpush&&tBrake>tDrive,emitter=brakeSpray?1-side:side,spraySign=brakeSpray?-sign:sign;
  const anchor=push?{x:clamp(tpush?contact[emitter].x:pads[side].x+sign*length*(slide?.46*Math.sin(Math.abs(angles[side])*Math.PI/180):.10),margin,w-margin),y:ground}:null;
- const action=tpush?(local<.18?'open':local<.40?'drive':local<.66?'pull / glide':local<.87?'brake':'set'):slide?(local<.40?'load':local<.69?'push':'glide'):shuffle?(local<.20?'lead':local<.65?'push':'set'):phase;
- return {pads,contact,ground,sealGap,detail:0,chapter:phase==='stance'?0:shuffle?1:phase==='settle'?3:2,light:0,ice:custom?1:phase==='stance'?0:reframe,phase,local,push:brakeSpray?(push==='left'?'right':'left'):push,load,action,spray:envelope*(shuffle?.78:1),sprayScale:tpush?(brakeSpray?.60:.85):shuffle?.62:1,anchor,sign:spraySign};
+ const action=tpush?(local<.20?'open':local<.40?'drive':local<.66?'pull / glide':local<.87?'brake':'set'):slide?(local<.40?'load':local<.69?'push':'glide'):shuffle?(local<.20?'lead':local<.65?'push':'set'):phase;
+ const knee=angles.map((angle,j)=>groundedSection(geometry?.[j],angle,ratios[j],kneeHeight));
+ const foot=angles.map((angle,j)=>groundedSection(geometry?.[j],angle,ratios[j],.14));
+ const stanceMetrics=knee.every(Boolean)&&foot.every(Boolean)?{kneeGap:(pads[1].x-pads[0].x)/length+knee[1].lo-knee[0].hi,baseWidth:(pads[1].x-pads[0].x)/length+foot[1].hi-foot[0].lo,angle:readyAngle}:null;
+ return {pads,contact,ground,sealGap,stanceMetrics,detail:0,chapter:phase==='stance'?0:shuffle?1:phase==='settle'?3:2,light:0,ice:custom?1:phase==='stance'?0:reframe,phase,local,push:brakeSpray?(push==='left'?'right':'left'):push,load,action,spray:envelope*(shuffle?.78:1),sprayScale:tpush?(brakeSpray?.60:.85):shuffle?.62:1,anchor,sign:spraySign};
 }
 const timeline=phases.map((v,i)=>({...v,time:phases.slice(0,i).reduce((n,p)=>n+p.ms,0)})),total=timeline.reduce((n,v)=>n+v.ms,0);
 function atTime(t){if(t>=total)return .90;const v=timeline.find(v=>t<v.time+v.ms)||timeline[0];return mix(v.start,v.end,clamp((t-v.time)/v.ms));}

@@ -29,3 +29,12 @@ export function sealInset(pair){
  gaps.sort((a,b)=>a-b);
  return Math.min(.035,Math.max(.003,(gaps[Math.floor(gaps.length*.7)]||0)+.003));
 }
+
+// Cross-section of the photographed hull at a given height above its planted
+// contact, in pad-length units. Used for knee overlap and lower stance width.
+export function groundedSection(s,deg,ratio,heightAboveIce){
+ const rad=deg*Math.PI/180,c=Math.cos(rad),sn=Math.sin(rad),points=(s?.hull||[[-ratio/2,-.5],[ratio/2,-.5],[ratio/2,.5],[-ratio/2,.5]]).map(([x,y])=>[x*c-y*sn,x*sn+y*c]);
+ const ground=Math.max(...points.map(p=>p[1])),y=ground-heightAboveIce,xs=[];
+ for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));}
+ return xs.length?{lo:Math.min(...xs),hi:Math.max(...xs)}:null;
+}

@@ -174,3 +174,6 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 
 /* F07f: registered single silhouette; cached photographic intermediates. */
 .rotation-blend{image-rendering:auto}
+
+/* F07g: movement controls are buttons, not selectable text. */
+.movement-grid button,.ice-controls [data-command],#campaign-action{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

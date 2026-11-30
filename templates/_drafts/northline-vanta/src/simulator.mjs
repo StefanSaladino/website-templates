@@ -1,6 +1,6 @@
 import {clamp} from './motion.mjs';
 export const COMMANDS=['full','shuffle-left','shuffle-right','tpush-left','tpush-right','drop','slide-left','slide-right','recovery','reset'];
-const DURATIONS={drop:360,recovery:480,'shuffle-left':480,'shuffle-right':480,'tpush-left':1100,'tpush-right':1100,'slide-left':1180,'slide-right':1280};
+const DURATIONS={drop:360,recovery:480,'shuffle-left':480,'shuffle-right':480,'tpush-left':1250,'tpush-right':1250,'slide-left':1180,'slide-right':1280};
 export function createSimulator(){
  let stance='standing',pos=.50,active=null,queue=[],last=null,elapsed=0,visible=true;
  const move=(id,to=pos)=>({id,from:pos,to,ms:DURATIONS[id]||500,push:id.endsWith('left')?'right':id.endsWith('right')?'left':null});

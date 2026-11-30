@@ -238,6 +238,7 @@
       "reflected": false
     },
     "method": "Same medial landing photo and reflected counterpart; single silhouette row-contour correspondence and narrow directional texture reveal, cached intermediate frames; original native aspect ratios at endpoints; silhouette-based planted contact.",
-    "review": "F07e intermediate global transparency identified; F07f native-photo browser verification pending."
+    "review": "User reported trailing line in held glide; F07g exact-photo and stance QA pending.",
+    "cleanup": "Native medial crop thick-core radius 6; intermediate frames radius 3; largest connected core with original alpha restored only in local support. Source photographs unchanged."
   }
 }
