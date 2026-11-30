@@ -1,0 +1,28 @@
+name: VANTA motion review
+on:
+  push:
+    branches: [vanta-f06f-goalie-motion]
+    paths:
+      - 'templates/_drafts/northline-vanta/**'
+      - '.github/workflows/vanta-motion-review.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check templates/_drafts/northline-vanta/src/preview.mjs
+      - run: node --test templates/_drafts/northline-vanta/audit/*.test.mjs
+      - run: npm install --no-save --no-package-lock playwright
+        working-directory: templates/_drafts/northline-vanta
+      - run: npx playwright install chromium --with-deps
+        working-directory: templates/_drafts/northline-vanta
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/vanta-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/northline-vanta/audit/browser.mjs

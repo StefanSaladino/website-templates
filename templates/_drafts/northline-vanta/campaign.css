@@ -21,3 +21,6 @@
 @media(max-width:760px) and (orientation:portrait){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(35px,10vw,64px)}.campaign .hero-text{align-self:start}.campaign .primary{min-height:44px}}
 @media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}
 @media(prefers-reduced-motion:reduce){.campaign.is-motion{height:700svh}}
+
+/* F06g: the contact plane is local to the product stage; the copy lane stays clear. */
+.campaign .hero-product>#ice-contact{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;z-index:1;filter:none}.campaign .hero-product>.rigid-pad{z-index:2}.campaign.is-motion .hero-text{z-index:3}.campaign .hero-product>#ice-contact[hidden]{display:none!important}

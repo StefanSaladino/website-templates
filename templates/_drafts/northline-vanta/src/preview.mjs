@@ -1,6 +1,7 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06f';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06g';
+import {iceState,createIceLayer} from './ice.mjs?v=f06g';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction} from './construction.mjs';
 const $=id=>document.getElementById(id);
@@ -9,6 +10,7 @@ function start(){
  $('app').hidden=false;
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  let glideJourney=campaignClock();
+ const iceLayer=createIceLayer($('ice-contact'));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');let motionOverride=false;const motionDisabled=()=>reduce.matches&&!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=!motionOverride;syncMotion()});
  const labels=z=>zoneLabels[z]||z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
@@ -35,17 +37,18 @@ function start(){
   track.dataset.glidePhase=motion.phase;track.dataset.glideProgress=String(motion.progress);track.dataset.glideTarget=String(motion.target);
   if(r.width<=0||r.height<=0)return;
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
-  const q=campaignFrame(p,motion.progress,r.width,r.height,a),current=q.chapter;
-  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current)}
+  let q=campaignFrame(p,motion.progress,r.width,r.height,a);const current=q.chapter;
+  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current);const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)q=campaignFrame(p,motion.progress,bounds.width,bounds.height,a)}
   track.dataset.movement=q.phase;
   $('campaign-wash').style.opacity=String(q.light);$('campaign-floor').style.opacity=String(q.ice);track.classList.toggle('is-light',q.light>.5);
   $('campaign-detail').style.opacity=String(q.detail);
   for(const [i,side] of ['left','right'].entries()){const c=$('pad-'+side),v=q.pads[i];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}
+  const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)iceLayer.draw(q,iceState(p,motion.progress,motion.target?1:-1,bounds.width,bounds.height,q),[$('pad-left'),$('pad-right')]);
   if(motion.active)schedule();
  }
  function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}
  function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(pose)}
- function syncMotion(){$('motion-toggle').hidden=!reduce.matches;$('motion-toggle').textContent=motionOverride?'Disable motion':'Enable motion';document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!motionDisabled();$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule();else{glideJourney=campaignClock();$('ride-track').dataset.glidePhase='ready';$('ride-track').dataset.glideProgress='0';$('ride-track').dataset.glideTarget='0';$('ride-track').dataset.chapter='0';chapter=-1;$('hero-chapter').textContent=chapters[0][2];$('campaign-kicker').textContent=chapters[0][0];$('headline').textContent=chapters[0][1];$('campaign-wash').style.opacity='0';$('campaign-floor').style.opacity='0';$('campaign-detail').style.opacity='0';$('ride-track').classList.remove('is-light');if(frame){cancelAnimationFrame(frame);frame=0}}}
+ function syncMotion(){$('motion-toggle').hidden=!reduce.matches;$('motion-toggle').textContent=motionOverride?'Disable motion':'Enable motion';document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!motionDisabled();$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule();else{iceLayer.clear();glideJourney=campaignClock();$('ride-track').dataset.glidePhase='ready';$('ride-track').dataset.glideProgress='0';$('ride-track').dataset.glideTarget='0';$('ride-track').dataset.chapter='0';chapter=-1;$('hero-chapter').textContent=chapters[0][2];$('campaign-kicker').textContent=chapters[0][0];$('headline').textContent=chapters[0][1];$('campaign-wash').style.opacity='0';$('campaign-floor').style.opacity='0';$('campaign-detail').style.opacity='0';$('ride-track').classList.remove('is-light');if(frame){cancelAnimationFrame(frame);frame=0}}}
  addEventListener('scroll',()=>{if(pack&&!motionDisabled())schedule()},{passive:true});addEventListener('resize',()=>{document.documentElement.style.setProperty('--header-height',headerHeight()+'px');if(pack&&!motionDisabled())schedule()});if(reduce.addEventListener)reduce.addEventListener('change',syncMotion);else if(reduce.addListener)reduce.addListener(syncMotion);
  document.addEventListener('visibilitychange',()=>{glideJourney.visibility(!document.hidden,performance.now());if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else if(!document.hidden&&pack&&!motionDisabled())schedule()});
  function render(){
@@ -72,7 +75,7 @@ function start(){
   validatePack(m,img.width,img.height);
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
   if(token!==revision)return;
-  glideJourney=campaignClock();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
+  glideJourney=campaignClock();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
  }
  refresh();
  const detail=$('campaign-detail');detail.src='assets/preview/side-profile.png';detail.onload=()=>{detail.hidden=false};detail.onerror=()=>{detail.hidden=true};if(detail.complete&&detail.naturalWidth)detail.hidden=false;

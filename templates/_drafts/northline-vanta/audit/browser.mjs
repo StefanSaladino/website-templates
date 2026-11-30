@@ -1,0 +1,28 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+try{
+ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
+  const page=await browser.newPage({viewport,deviceScaleFactor:1});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8080/templates/_drafts/northline-vanta/',{waitUntil:'networkidle'});
+  await page.waitForSelector('#ride-track.is-motion');
+  const scroll=async p=>{await page.evaluate(p=>{const t=document.querySelector('#ride-track'),hero=t.firstElementChild;window.scrollTo({top:Math.round((t.offsetHeight-hero.offsetHeight)*p),behavior:'instant'})},p);await page.waitForTimeout(150)};
+  await scroll(.15);
+  const opening=await page.locator('#pad-left').evaluate(e=>e.style.transform);
+  await scroll(.42);
+  assert.notEqual(await page.locator('#pad-left').evaluate(e=>e.style.transform),opening);
+  await scroll(.66);
+  await page.waitForFunction(()=>Number(document.querySelector('#ride-track').dataset.glideProgress)>.95,{},{timeout:6000});
+  const bounds=await page.evaluate(()=>{const s=document.querySelector('#hero-stage').getBoundingClientRect(),t=document.querySelector('#hero-text').getBoundingClientRect();return {s:{l:s.left,r:s.right,t:s.top,b:s.bottom},t:{l:t.left,r:t.right,t:t.top,b:t.bottom},pads:[...document.querySelectorAll('.rigid-pad')].map(e=>{const q=e.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom}}),movement:document.querySelector('#ride-track').dataset.movement,overflow:document.documentElement.scrollWidth>innerWidth}});
+  assert.equal(bounds.movement,'seal');assert.equal(bounds.overflow,false);assert.ok(bounds.s.l>=bounds.t.r-2||bounds.s.t>=bounds.t.b-2);
+  for(const p of bounds.pads)assert.ok(p.l>=bounds.s.l-2&&p.r<=bounds.s.r+2&&p.t>=bounds.s.t-2&&p.b<=bounds.s.b+2,JSON.stringify(bounds));
+  assert.equal(await page.locator('#ice-contact').isVisible(),true);
+  await scroll(.40);await page.waitForFunction(()=>Number(document.querySelector('#ride-track').dataset.glideProgress)===0,{},{timeout:6000});
+  await page.locator('#zone').selectOption('zone-1');await page.locator('#swatches button').first().click();assert.match(await page.locator('#photo-status').innerText(),/1 coloured areas/);
+  await page.locator('#reset-all').click();assert.match(await page.locator('#photo-status').innerText(),/0 coloured areas/);
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!document.querySelector('#ride-track').classList.contains('is-motion'));
+  assert.equal(await page.locator('#ice-contact').isVisible(),false);assert.equal(await page.locator('#hero-photo').isVisible(),true);
+  assert.deepEqual(errors,[]);console.log('PASS actual-photo interaction '+viewport.width+'x'+viewport.height);await page.close();
+ }
+}finally{await browser.close()}
