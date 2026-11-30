@@ -1,8 +1,8 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06j';
-import {iceState,createIceLayer} from './ice.mjs?v=f06j';
-import {padSilhouette} from './silhouette.mjs?v=f06j';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06k';
+import {iceState,createIceLayer} from './ice.mjs?v=f06k';
+import {padSilhouette} from './silhouette.mjs?v=f06k';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
@@ -41,13 +41,13 @@ function start(){
   track.dataset.glidePhase=motion.phase;track.dataset.glideProgress=String(motion.progress);track.dataset.glideTarget=String(motion.target);
   if(r.width<=0||r.height<=0)return;
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
-  let q=campaignFrame(p,motion.progress,r.width,r.height,a,geometry);const current=q.chapter;
-  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current);$('campaign-action').textContent=current===4?'Explore the construction':'Explore the pads';const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)q=campaignFrame(p,motion.progress,bounds.width,bounds.height,a,geometry)}
-  track.dataset.movement=q.phase;track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');
+  let q=campaignFrame(motion.progress,0,r.width,r.height,a,geometry);const current=q.chapter;
+  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current);$('campaign-action').textContent=current===3?'Explore the construction':'Explore the pads';const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)q=campaignFrame(motion.progress,0,bounds.width,bounds.height,a,geometry)}
+  track.dataset.movement=q.phase;track.dataset.phaseProgress=String(q.local);track.dataset.pushSide=q.push||'none';track.dataset.sprayStrength=String(motion.direction>0?q.spray:0);track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');
   $('campaign-wash').style.opacity=String(q.light);$('campaign-floor').style.opacity=String(q.ice);track.classList.toggle('is-light',q.light>.5);
   
   for(const [i,side] of ['left','right'].entries()){const c=$('pad-'+side),v=q.pads[i];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}
-  const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)iceLayer.draw(q,iceState(p,motion.progress,motion.target?1:-1,bounds.width,bounds.height,q),[$('pad-left'),$('pad-right')]);
+  const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)iceLayer.draw(q,iceState(p,motion.progress,motion.direction,bounds.width,bounds.height,q),[$('pad-left'),$('pad-right')]);
   if(motion.active)schedule();
  }
  function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}

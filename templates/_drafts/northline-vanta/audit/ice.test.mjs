@@ -1,3 +1,3 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {iceState} from '../src/ice.mjs';import {campaignFrame} from '../src/campaign.mjs';
-const f=(p,t,d)=>iceState(p,t,d,680,620,campaignFrame(p,t,680,620,[.406,.4]));
-test('spray is gated to drive and vanishes at settlement and recovery',()=>{assert.equal(f(.66,0,1).strength,0);assert.equal(f(.66,1,1).strength,0);assert.equal(f(.95,.55,1).strength,0);assert.ok(f(.66,.55,1).strength>.5);assert.equal(f(.66,.55,1).sign,-1);assert.equal(f(.66,.55,-1).sign,1);assert.ok(f(.66,.55,1).anchor.x<f(.66,.55,-1).anchor.x)});
+const f=(p,d=1)=>iceState(p,0,d,680,620,campaignFrame(p,0,680,620,[.406,.4]));
+test('only five push phases emit, directed away from push side',()=>{for(const p of [0,.1,.48,.53,.579,.90,.95,1])assert.equal(f(p).strength,0);for(const [p,sign] of [[.235,1],[.33,-1],[.43,1],[.65,1],[.81,-1]]){const q=f(p);assert.ok(q.strength>.3);assert.equal(q.sign,sign);assert.equal(f(p,-1).strength,0);assert.equal(f(p,0).strength,0);}assert.ok(f(.235).scale<f(.65).scale);});

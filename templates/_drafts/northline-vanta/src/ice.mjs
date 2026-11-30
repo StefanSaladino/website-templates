@@ -2,10 +2,8 @@
 import {clamp,smooth} from './motion.mjs';
 const ramp=(x,a,b)=>smooth((x-a)/(b-a));
 export function iceState(p,t,direction,w,h,q){
- const opacity=clamp(q.ice);
- const strength=opacity*ramp(t,.18,.32)*(1-ramp(t,.70,.99))*(1-ramp(p,.80,.88));
- const side=direction<0?1:0, v=q.pads[side], anchor={x:v.x,y:q.ground};
- return {opacity,strength,anchor,sign:direction<0?1:-1,travel:clamp((t-.33)/.58),w,h};
+ const opacity=clamp(q.ice),strength=direction>0&&q.push?clamp(q.spray):0;
+ return {opacity,strength,anchor:q.anchor||{x:0,y:q.ground},sign:q.sign,travel:q.local,scale:q.sprayScale,w,h};
 }
 export function createIceLayer(canvas,sprayCanvas){
  const ctx=canvas.getContext('2d'),spray=sprayCanvas.getContext('2d');let texture=null,cw=0,ch=0;
@@ -31,8 +29,8 @@ export function createIceLayer(canvas,sprayCanvas){
    // The original extracted sprite has a sparse alpha channel. Three
    // offset copies of the same photograph add density, not synthetic flakes.
    // Composite in front of the pads, within their stage (never over copy).
-   const width=Math.min(s.w*.64,300)*(0.78+s.travel*.35),height=width*texture.height/texture.width;
-   const x=clamp(s.anchor.x+s.sign*width*.12,width*.28,s.w-width*.28);
+   const width=Math.min(s.w*.64,300)*s.scale*(0.78+s.travel*.35),height=width*texture.height/texture.width;
+   const x=clamp(s.anchor.x+s.sign*width*.12,width*.20,s.w-width*.20);
    for(const [offset,raise,scale,alpha] of [[0,.42,1,1],[-.12,.62,.82,.80],[.10,.23,.72,.90]]){
     spray.save();spray.translate(x+s.sign*width*offset,s.anchor.y-height*raise);spray.scale(-s.sign,1);
     spray.globalAlpha=Math.min(1,s.strength*alpha*1.35);spray.drawImage(texture,-width*scale/2,-height*scale/2,width*scale,height*scale);spray.restore();

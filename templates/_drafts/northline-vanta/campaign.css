@@ -92,3 +92,6 @@
 
 /* F06j: visible spray in front of the product, clipped to product stage only. */
 .campaign .hero-product>#ice-spray{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;z-index:3;filter:none}.campaign .hero-product>#ice-spray[hidden]{display:none!important}
+
+/* F06k: opening stays still; ice effects begin with the first shuffle. */
+.campaign .campaign-wash{display:none}
