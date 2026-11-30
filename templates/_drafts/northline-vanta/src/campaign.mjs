@@ -1,5 +1,6 @@
 import {clamp,smooth} from './motion.mjs';
 import {support,sealInset} from './silhouette.mjs';
+import {tpushViewMix} from './side-photo.mjs?v=f07d';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(p,a,b)=>smooth((p-a)/(b-a));
 export const phases=Object.freeze([
  {id:'shuffle-1',start:.18,end:.28,ms:680,from:.50,to:.30,push:'right'},
@@ -26,7 +27,7 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const powerTravel=u<peak?u*u/peak:1-(1-u)*(1-u)/(1-peak);
  // T-push: open, transfer weight, accelerate, pull trailing leg in,
  // glide, brake on the lead side, then square up. No image stretching.
- const tLead=.09*ramp(local,0,.18)+.76*ramp(local,.18,.64)+.15*ramp(local,.64,.83);
+ const tLead=.85*ramp(local,.18,.64)+.15*ramp(local,.64,.83);
  const tTrail=.12*ramp(local,.19,.36)+.88*ramp(local,.36,.94);
  const drive=slide?powerTravel:tpush?(tLead+tTrail)/2:shuffle?(lead+trail)/2:ramp(local,0,.86);
  const pos=beat?mix(beat.from,beat.to,drive):custom?custom.pos:phase==='stance'?.50:.88;
@@ -38,12 +39,9 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const angles=[mix(7+(push==='left'?2:0)*pulse,90,drop),mix(-7-(push==='right'?2:0)*pulse,-90,drop)];
  if(slide)angles[side]=sign<0?90-45*load:-90+45*load;
  if(tpush){
-  // In-plane silhouette cue for a lead skate opening in yaw. The original
-  // front photograph cannot show a true skate pivot; never warp the artwork.
-  const open=ramp(local,0,.16)*(1-ramp(local,.67,.94));
+  // Leading hip opens in yaw using a separate actual side photograph.
+  // The trailing leg still extends in the front plane to drive the stroke.
   const extend=ramp(local,.13,.34)*(1-ramp(local,.43,.75));
-  const brake=ramp(local,.67,.77)*(1-ramp(local,.83,.97));
-  angles[1-side]+=sign*(12*open-7*brake);
   angles[side]-=sign*27*extend;
  }
  const margin=Math.min(9,w*.025,h*.025),availableW=w-2*margin,availableH=h-2*margin;
@@ -71,7 +69,7 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const uprightStart=clamp(nominalCenter-separation/2,margin-actualLo,Math.max(margin-actualLo,w-margin-actualHi));
  const start=slide||phase==='settle'?butterflyStart:(phase==='drop'||phase==='recovery')?clamp(mix(uprightStart,butterflyStart,drop),margin-actualLo,Math.max(margin-actualLo,w-margin-actualHi)):uprightStart;
  const ground=h-margin-h*.18;
- const pads=angles.map((angle,j)=>({x:start+relative[j],y:clamp(ground-ext[j].hiY*length,margin+rect[j].y*length,h-margin-rect[j].y*length),w:ratios[j]*length,h:length,a:angle}));
+ const pads=angles.map((angle,j)=>({x:start+relative[j],y:clamp(ground-ext[j].hiY*length,margin+rect[j].y*length,h-margin-rect[j].y*length),w:ratios[j]*length,h:length,a:angle,viewMix:tpush&&j===1-side?tpushViewMix(phase,local):0}));
  const contact=pads.map((pad,j)=>({x:pad.x+ext[j].footX*length,y:pad.y+ext[j].hiY*length}));
  const sealGap=pads[1].x-pads[0].x-(ext[0].hiX-ext[1].loX)*length;
  const brakeSpray=tpush&&tBrake>tDrive,emitter=brakeSpray?1-side:side,spraySign=brakeSpray?-sign:sign;

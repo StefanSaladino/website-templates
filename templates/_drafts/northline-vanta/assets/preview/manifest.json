@@ -223,5 +223,17 @@
     "method": "native-resolution binomial 5x5 alpha transition; preserve fully opaque RGB; extrapolate only nearby current palette pigment into newly covered edge; presentation only",
     "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de",
     "review": "source comparison visually inspected; exact browser and physical-device checks pending"
+  },
+  "sideMotion": {
+    "left": {
+      "source": "side-profile.png",
+      "fileSha256": "a299c11c8960bbc9727ba809cc24d35be279f005e1644443ecbe73a33ddfe4c5"
+    },
+    "right": {
+      "source": "front-and-side.png",
+      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a"
+    },
+    "method": "Two independently photographed directions, measured crop and centre seam, material region mask and visible left VANTA lettering; no mirrored text or front-image distortion.",
+    "review": "Calibration based on actual resized embedded previews; exact native source browser QA and physical-device visual review pending. No graphic zone mapping where the graphic is not visible."
   }
 }

@@ -9,7 +9,7 @@ export function createIceLayer(canvas,sprayCanvas){
  const ctx=canvas.getContext('2d'),spray=sprayCanvas.getContext('2d');let texture=null,cw=0,ch=0;
  function resize(w,h){const d=Math.min(1.5,window.devicePixelRatio||1,Math.sqrt(900000/(w*h)));const a=Math.max(1,Math.round(w*d)),b=Math.max(1,Math.round(h*d));if(a!==cw||b!==ch){canvas.width=cw=a;canvas.height=ch=b;sprayCanvas.width=a;sprayCanvas.height=b}ctx.setTransform(cw/w,0,0,ch/h,0,0);spray.setTransform(cw/w,0,0,ch/h,0,0)}
  function clear(){sprayCanvas.hidden=true;spray.setTransform(1,0,0,1,0,0);spray.clearRect(0,0,cw,ch);canvas.hidden=true;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch)}
- function draw(q,s,photos){
+ function draw(q,s,photos,views=null){
   if(!s.opacity){clear();return}
   canvas.hidden=false;resize(s.w,s.h);ctx.clearRect(0,0,s.w,s.h);spray.clearRect(0,0,s.w,s.h);sprayCanvas.hidden=true;
   // The continuous rink backdrop is painted across the entire hero, not inside this canvas.
@@ -19,7 +19,7 @@ export function createIceLayer(canvas,sprayCanvas){
    ctx.save();ctx.translate(v.x,c.y+.8);ctx.scale(Math.max(1,span*.52),Math.max(1,Math.min(4,s.h*.012)));
    const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(5,15,23,'+(.42*s.opacity)+')');g.addColorStop(1,'rgba(5,15,23,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
    // Narrow reflection clipped to floor. Same recoloured source, not a duplicate product pose.
-   const depth=Math.min(24,s.h*.08,s.h-c.y);if(depth>1){ctx.save();ctx.beginPath();ctx.rect(0,c.y,s.w,depth);ctx.clip();ctx.globalAlpha=.065*s.opacity;ctx.translate(v.x,c.y*2-v.y);ctx.scale(1,-1);ctx.rotate(rad);ctx.drawImage(photos[i],-v.w/2,-v.h/2,v.w,v.h);ctx.restore()}
+   const depth=Math.min(24,s.h*.08,s.h-c.y);if(depth>1){ctx.save();ctx.beginPath();ctx.rect(0,c.y,s.w,depth);ctx.clip();for(const item of views?.[i]||[{image:photos[i],pose:v,opacity:1}]){if(item.opacity<=0)continue;const p=item.pose;ctx.save();ctx.globalAlpha=.065*s.opacity*item.opacity;ctx.translate(p.x,c.y*2-p.y);ctx.scale(1,-1);ctx.rotate(p.a*Math.PI/180);ctx.drawImage(item.image,-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}ctx.restore()}
   }
   // A photo sprite is optional and must be explicitly supplied from the same origin.
   // Never replace it with procedural snow or load an external image at runtime.
