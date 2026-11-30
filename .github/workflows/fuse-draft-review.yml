@@ -19,3 +19,11 @@ jobs:
       - run: node --test templates/_drafts/fuse-goaltending/audit/*.test.mjs
       - run: node -e "const a=require('./templates/_drafts/fuse-goaltending/assets/rights.json');if(a.publish||a.assets.length)process.exit(1)"
       - run: test -z "$(git ls-files templates/_drafts/fuse-goaltending/assets/local/)"
+      - run: npm install --no-save --no-package-lock playwright
+        working-directory: templates/_drafts/fuse-goaltending
+      - run: npx playwright install chromium --with-deps
+        working-directory: templates/_drafts/fuse-goaltending
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/fuse-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/fuse-goaltending/audit/browser.mjs
