@@ -33,3 +33,5 @@ F06l browser run 46430010819 passed; promoted to main. Reviewed Hockey Canada's 
 
 ## F06n — readable independent power-slide load
 F06m exact motion review 46431501018 passed and was promoted to main after user reported absent load. Previous live F06l had no load. F06m's full 45-degree pose was held only 91–102 ms. New slide duration 1180/1280 ms, 20% raise, full 45-degree hold 20–44%, drive begins at 40%, pad reseals by 69%, decelerating glide through 96%. Inferred pushing boot draws inward by .24 pad lengths during the load, independent extension during drive; lead remains flat and stationary before push. Spray only during .40–.68, no drop spray. Added exact load/plant/drive tests plus 100ms sustained actual-photo browser check and local runner screenshots. No actual skate/torso; physical-device review pending. Existing shuffle sequence and six photographs unchanged. Gallery not registered.
+
+F06n follow-up: first new test caught the stage boundary clamp moving the leading pad during load. Reserve fixed butterfly travel bounds during both slides and interpolate these through drop; retain the test without relaxing it. No deployment of failed revision.

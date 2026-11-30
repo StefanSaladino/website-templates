@@ -46,7 +46,13 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null){
  const flatSep=(flat[0].hiX-flat[1].loX-sealInset(geometry))*length;
  const relative=[0,slide?flatSep:separation];
  if(slide){const extension=ramp(local,.40,.55)*(1-ramp(local,.55,.69));relative[side]+=sign*length*(.46*(1-Math.sin(Math.abs(angles[side])*Math.PI/180))-.24*load+.10*extension);}
- const lo=Math.min(...relative.map((x,j)=>x-rect[j].x*length)),hi=Math.max(...relative.map((x,j)=>x+rect[j].x*length));
+ const actualLo=Math.min(...relative.map((x,j)=>x-rect[j].x*length)),actualHi=Math.max(...relative.map((x,j)=>x+rect[j].x*length));
+ // Reserve the same outer travel limits throughout the entire butterfly,
+ // including its transitions, so edge clamping cannot drag the lead pad
+ // sideways while the other pad loads.
+ const reserve=.58*length;
+ const lo=slide||phase==='settle'?Math.min(actualLo,-reserve):phase==='drop'?Math.min(actualLo,mix(actualLo,-reserve,drop)):actualLo;
+ const hi=slide||phase==='settle'?Math.max(actualHi,flatSep+reserve):phase==='drop'?Math.max(actualHi,mix(actualHi,flatSep+reserve,drop)):actualHi;
  const nominalCenter=w*(.5+(pos-.5)*.40),nominalStart=nominalCenter-(slide?flatSep:separation)/2;
  const start=clamp(nominalStart,margin-lo,Math.max(margin-lo,w-margin-hi));
  const ground=h-margin-h*.18;
