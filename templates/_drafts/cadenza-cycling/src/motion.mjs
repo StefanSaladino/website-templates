@@ -35,3 +35,17 @@ export function wheelFromRect(rect,natural,calibration=FRONT_WHEEL){
  const scale=Math.min(rect.width/natural.width,rect.height/natural.height),w=natural.width*scale,h=natural.height*scale;
  return {x:rect.left+(rect.width-w)/2+calibration.x*w,y:rect.top+(rect.height-h)/2+calibration.y*h,r:calibration.r*w};
 }
+
+// C06a: the real photographed tire and the iris share one uniform camera transform.
+export function wheelJourney(rect,natural,viewport,p){
+ const t=clamp(p),w=viewport.w,h=viewport.h;
+ const fit=Math.min(rect.width/natural.width,rect.height/natural.height);
+ const bw=natural.width*fit,bh=natural.height*fit;
+ const left=rect.left+(rect.width-bw)/2,top=rect.top+(rect.height-bh)/2;
+ const original=wheelFromRect(rect,natural);
+ const x=lerp(original.x,w*.5,ease(t/.44)),y=lerp(original.y,h*.5,ease(t/.44));
+ const approach=Math.max(1,Math.min(w,h)*.34/original.r);
+ const finish=Math.max(approach,(coverRadius(w*.5,h*.5,w,h)+4)/original.r);
+ const scale=t<=.44?lerp(1,approach,ease(t/.44)):lerp(approach,finish,ease((t-.44)/.56));
+ return {x,y,r:original.r*scale,scale,width:bw,height:bh,left:x-(original.x-left)*scale,top:y-(original.y-top)*scale,opacity:ease((t-.37)/.19),copy:1-ease(t/.24)};
+}

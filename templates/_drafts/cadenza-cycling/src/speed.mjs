@@ -1,5 +1,5 @@
 import {createSpeedClock} from './motion.mjs?v=C04';
-import {createSpeedRenderer} from './speed-renderer.mjs?v=C05';
+import {createSpeedRenderer} from './speed-renderer.mjs?v=C06a';
 // Thresholds are deliberately separate from wheel geometry. Scroll supplies events only.
 export function installSpeed({stage,track,roadImage,reduced}){
  const body=document.body,canvas=document.createElement('canvas');canvas.className='speed-field';canvas.setAttribute('aria-hidden','true');roadImage.after(canvas);

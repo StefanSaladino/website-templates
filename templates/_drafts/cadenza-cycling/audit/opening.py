@@ -21,7 +21,7 @@ with sync_playwright() as p:
   assert page.locator('.road-photo img').evaluate('e=>e.naturalWidth===1200')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   page.screenshot(path=str(out/f'c02-road-{w}x{h}.png'))
-  page.locator('.road-copy a').click();page.wait_for_function("document.body.dataset.portalState==='bicycle'");assert page.evaluate('scrollY<100')
+  page.locator('.road-copy a[href="#main"]').click();page.wait_for_function("document.body.dataset.portalState==='bicycle'");assert page.evaluate('scrollY<100')
   assert not errors,errors
   page.close()
  for enabled,reduced in [(False,'no-preference'),(True,'reduce')]:

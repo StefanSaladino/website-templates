@@ -17,17 +17,20 @@ with sync_playwright() as p:
   for f in [0,.13,.25,.5,.75,1.01,.75,.5,.25,.13,0]:
    page.evaluate('y=>scrollTo(0,y)',top+stage_h*f)
    page.wait_for_timeout(100)
-   data=page.evaluate("""()=>{const s=document.querySelector('.ride-stage'),b=document.querySelector('#bike'),r=document.querySelector('.road'),c=getComputedStyle(r);return {p:+document.body.dataset.portalProgress,state:document.body.dataset.portalState,x:parseFloat(r.style.getPropertyValue('--iris-x')),y:parseFloat(r.style.getPropertyValue('--iris-y')),radius:parseFloat(r.style.getPropertyValue('--iris-r')),opacity:+c.opacity,clip:c.clipPath,roadInert:r.inert,heroInert:document.querySelector('.hero').inert,width:s.clientWidth,height:s.clientHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,transform:new DOMMatrixReadOnly(getComputedStyle(b).transform).a}}""")
+   data=page.evaluate("""()=>{const s=document.querySelector('.ride-stage'),b=document.querySelector('#bike'),r=document.querySelector('.road'),c=getComputedStyle(r);return {p:+document.body.dataset.portalProgress,state:document.body.dataset.portalState,x:parseFloat(r.style.getPropertyValue('--iris-x')),y:parseFloat(r.style.getPropertyValue('--iris-y')),radius:parseFloat(r.style.getPropertyValue('--iris-r')),opacity:+c.opacity,clip:c.clipPath,roadInert:r.inert,heroInert:document.querySelector('.hero').inert,width:s.clientWidth,height:s.clientHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,transform:+document.body.dataset.cameraScale,camera:document.body.hasAttribute('data-wheel-camera')}}""")
    assert not data['overflow'] and data['radius']>0,(w,h,f,data)
    assert data['roadInert']!=(data['state']=='road') and data['heroInert']==(data['state']=='road')
-   if f==0:assert data['state']=='bicycle' and data['opacity']==0
-   if f==1.01:assert data['state']=='road' and data['clip']=='none' and data['opacity']==1
-   if 0<f<1:assert data['state']=='iris'
+   if f==0:assert data['state']=='bicycle' and data['opacity']==0 and not data['camera']
+   if f==1.01:assert data['state']=='road' and data['clip']=='none' and data['opacity']==1 and not data['camera']
+   if 0<f<1:
+    assert data['state']=='iris' and data['camera']
+    error=page.evaluate("""()=>{const p=document.querySelector('.wheel-camera img').getBoundingClientRect(),s=document.querySelector('.ride-stage').getBoundingClientRect(),r=document.querySelector('.road');return Math.max(Math.abs(p.left-s.left+p.width*1260/1600-parseFloat(r.style.getPropertyValue('--iris-x'))),Math.abs(p.top-s.top+p.height*738/1067-parseFloat(r.style.getPropertyValue('--iris-y'))),Math.abs(p.width*268/1600-parseFloat(r.style.getPropertyValue('--iris-r'))))}""")
+    assert error<1.2,(w,h,f,error)
    if f in samples:
     for k in ['p','x','y','radius','transform']:assert abs(samples[f][k]-data[k])<1.1,(w,h,f,k,samples[f],data)
    else:
     samples[f]=data
-    page.screenshot(path=str(out/f'c04-{w}x{h}-{f:.2f}.png'))
+    page.screenshot(path=str(out/f'c06a-{w}x{h}-{f:.2f}.png'))
   assert not errors,errors
   page.close()
  browser.close()

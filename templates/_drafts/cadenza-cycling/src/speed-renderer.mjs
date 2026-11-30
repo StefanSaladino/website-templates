@@ -6,22 +6,20 @@ void main(){vec2 q=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Posit
 const FRAG=`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 color;
-uniform sampler2D photo;uniform vec2 crop,origin;uniform float progress;
+uniform sampler2D photo;uniform vec2 crop,origin,focus;uniform float progress;
 void main(){
- float e=sin(3.14159265*progress);e*=e;
- float y=clamp(uv.y,0.,1.);
- // Correlated horizontal strips, gently feathered at their boundaries.
- float row=y*52.;float a=floor(row)/52.;float b=(floor(row)+1.)/52.;
- float f=smoothstep(.72,1.,fract(row));
- float wave=mix(.62+.38*sin(a*12.-progress*7.),.62+.38*sin(b*12.-progress*7.),f);
- float shift=e*(.08+.24*y)*wave;
- float blur=e*.012*(.2+.8*y);
- // Overscan keeps every sample inside the exact visible photo crop, even at peak speed.
- float z=1.+2.*(abs(shift)+blur);
- float x=.5+(clamp(uv.x,0.,1.)-.5+shift)/z;
- vec2 q=origin+vec2(x,y)*crop;
- vec2 d=vec2(blur/z*crop.x,0.);
- color=texture(photo,q)*.60+texture(photo,q-d)*.20+texture(photo,q+d)*.20;
+ // Smooth acceleration/deceleration pulse; all samples are convex combinations
+ // of the original visible crop and the focal point, so no invented pixels or seams.
+ float t=clamp(progress,0.,1.);
+ float e=sin(3.14159265*t);e*=e;
+ vec2 pos=clamp(uv,vec2(0.),vec2(1.));
+ vec2 ray=pos-focus;
+ float push=.20*e;
+ float smear=.11*e*e;
+ vec2 q=focus+ray*(1.-push);
+ vec2 delta=ray*smear;
+ vec2 p0=origin+(q-delta)*crop,p1=origin+q*crop,p2=origin+(q+delta)*crop;
+ color=texture(photo,p0)*.22+texture(photo,p1)*.56+texture(photo,p2)*.22;
 }
 `;
 function compile(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
@@ -33,7 +31,7 @@ export function createSpeedRenderer(canvas,img,stage){
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
- const u=Object.fromEntries(['photo','crop','origin','progress'].map(k=>[k,gl.getUniformLocation(program,k)]));gl.uniform1i(u.photo,0);
+ const u=Object.fromEntries(['photo','crop','origin','focus','progress'].map(k=>[k,gl.getUniformLocation(program,k)]));gl.uniform1i(u.photo,0);
  let allocations=0,draws=0;const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=760;
  function prepare(){
   const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight),limit=touch?600000:1000000;
@@ -43,7 +41,10 @@ export function createSpeedRenderer(canvas,img,stage){
   gl.viewport(0,0,cw,ch);gl.useProgram(program);
   const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),cx=w/(img.naturalWidth*scale),cy=h/(img.naturalHeight*scale);
   // Match the DOM photograph's object-fit:cover and object-position:50% 65%.
-  gl.uniform2f(u.crop,cx,cy);gl.uniform2f(u.origin,(1-cx)*.5,(1-cy)*.65);
+  const ox=(1-cx)*.5,oy=(1-cy)*.65;
+  gl.uniform2f(u.crop,cx,cy);gl.uniform2f(u.origin,ox,oy);
+  // Source-photo road/rider focal point, mapped to the cover crop.
+  gl.uniform2f(u.focus,Math.max(.12,Math.min(.88,(.42-ox)/cx)),Math.max(.18,Math.min(.82,(.61-oy)/cy)));
  }
  function draw(p){if(gl.isContextLost())return false;gl.uniform1f(u.progress,p);gl.drawArrays(gl.TRIANGLES,0,3);draws++;return true}
  async function warm(){

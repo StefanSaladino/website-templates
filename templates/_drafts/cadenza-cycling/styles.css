@@ -108,3 +108,18 @@ body[data-speed-ready] .speed-note{display:block;font-size:.85rem;color:#f5f2ec;
  .cadence[data-entered] .cadence-line>span,.cadence[data-entered] .cadence-line>em,.craft-figure[data-entered] .craft-window,.finish[data-entered] h2 span{animation:none!important}
  .craft-window img,.finish-image img{transform:none!important}
 }
+
+/* C06a: a camera move through the photographed wheel, rather than a floating circle. */
+.wheel-camera{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;visibility:hidden}
+.wheel-camera img{position:absolute;left:0;top:0;max-width:none;height:auto;display:block;transform-origin:0 0}
+body[data-wheel-camera] .wheel-camera{visibility:visible}
+body[data-wheel-camera] #bike{visibility:hidden}
+body[data-portal-ready] .bike-frame{background:transparent}
+body[data-portal-ready] .headline,body[data-portal-ready] .hero-foot{opacity:var(--hero-copy,1)}
+body[data-portal-ready] .road-photo::after{background:linear-gradient(0deg,#101211e8 0%,#101211a6 25%,#10121135 58%,transparent 88%),linear-gradient(90deg,#10121165,transparent 80%)}
+body[data-portal-ready] .road-copy{z-index:2;text-shadow:0 2px 16px #0007}
+body[data-portal-ready] .road-links a:first-child{text-shadow:none}
+body[data-portal-ready] .road-copy h2{font-size:clamp(3.6rem,8.7vw,9.5rem)}
+@media(max-width:760px){body[data-portal-ready] .road-copy h2{font-size:clamp(3.25rem,13vw,6rem)}}
+@media(max-height:650px){body[data-portal-ready] .road-copy h2{font-size:clamp(2.5rem,7.3vw,5.5rem)}}
+@media(prefers-reduced-motion:reduce){.wheel-camera{display:none!important}}
