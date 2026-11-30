@@ -32,6 +32,22 @@ try{
  log('editorial navigation passed',width,height);await page.goto(origin+'/templates/_drafts/aether-audio/?v=A06d#main',{waitUntil:'domcontentloaded'});await page.waitForURL(url+'?v=A06d#main');
  assert.deepEqual(errors,[]);await page.close();log('viewport passed',width,height);
  }
- log('root gallery checks');const page=await browser.newPage();page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(15000);await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||u.protocol==='data:'?route.continue():route.abort()});await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});const card=page.locator('[data-template=aether-audio]');assert.equal(await card.count(),1);await card.locator('img').evaluate(i=>i.decode());await card.locator('.card-live-link').click();await page.waitForURL(url);await page.close();
+ log('root gallery checks');
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(15000);
+ await page.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===origin||u.protocol==='data:'?route.continue():route.abort()});
+ const response=await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+ assert.equal(response.status(),200);log('gallery DOM loaded');
+ const card=page.locator('[data-template=aether-audio]');assert.equal(await card.count(),1);log('unique Aether card found');
+ // Native lazy loading requires the card to enter the viewport before decode.
+ // Do not change loading attributes or replace the image in the gallery.
+ await card.scrollIntoViewIfNeeded();await card.waitFor({state:'visible'});log('card in viewport');
+ const img=card.locator('img');
+ await page.waitForFunction(()=>{const i=document.querySelector('[data-template=aether-audio] img');return i?.complete&&i.naturalWidth===960&&i.naturalHeight===600},{},{timeout:15000});
+ await img.evaluate(i=>Promise.race([i.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Gallery thumbnail decode timed out')),10000))]));
+ log('genuine gallery thumbnail decoded');
+ assert.equal(await card.locator('.card-live-link').getAttribute('href'),'templates/aether-audio/');
+ await card.locator('.card-live-link').click({noWaitAfter:true});await page.waitForURL(url,{waitUntil:'domcontentloaded',timeout:15000});
+ log('gallery navigation passed');await page.close();
  console.log('PASS permanent route, warmed autonomous particle roundtrip, editorial links and legacy redirect, gallery navigation.');
 }catch(e){console.error('Registration check failed:',e);for(const page of browser?.contexts().flatMap(c=>c.pages())||[]){try{console.error('page',page.url(),await page.evaluate(()=>({scrollY,body:{...document.body.dataset},title:document.title})));}catch{}}throw e;}finally{server.kill();await browser?.close();clearTimeout(watchdog)}

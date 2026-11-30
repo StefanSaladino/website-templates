@@ -32,16 +32,16 @@ jobs:
         working-directory: components
       - run: node scripts/capture-gallery-openings.mjs --only=aether-audio --apply
         working-directory: components
-      - name: Bounded registration browser verification
-        timeout-minutes: 4
-        run: timeout --kill-after=10s 200s node scripts/test-aether-registration.mjs
-        working-directory: components
       - run: npm run build
         working-directory: components
       - name: Verify catalogue
         working-directory: components
         run: |
           node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import {catalogue} from './builder-model.js';const data=JSON.parse(readFileSync('data/builder-templates.json'));assert.equal(data.length,44);assert.equal(data.find(x=>x.slug==='aether-audio').configuratorStatus,'gallery-only');assert.equal(catalogue([],[],data,[]).templates.size,35)"
+      - name: Bounded registration browser verification
+        timeout-minutes: 4
+        run: timeout --kill-after=10s 200s node scripts/test-aether-registration.mjs
+        working-directory: components
       - uses: actions/upload-artifact@v4
         if: always()
         with:
