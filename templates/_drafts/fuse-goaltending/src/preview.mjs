@@ -1,12 +1,13 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {pairPose,clamp} from './motion.mjs';
 import {validatePack,extractPad,decodeMask} from './photo-pack.mjs';
+import {prepareConstruction,chapterAt} from './construction.mjs';
 const $=id=>document.getElementById(id);
 const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 if(isLocal)start();
 function start(){
  $('gate').hidden=true;$('app').hidden=false;
- let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0;
+ let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const labels=z=>zoneLabels[z]||z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
  const zone=$('zone'),picker=$('picker'),hex=$('hex');
@@ -28,6 +29,8 @@ function start(){
   frame=0;if(!pack||reduce.matches)return;
   const stage=$('hero-stage'),track=$('ride-track'),r=stage.getBoundingClientRect(),t=track.getBoundingClientRect(),hero=track.firstElementChild;
   const p=clamp((Math.max(0,headerHeight()-t.top))/Math.max(1,track.offsetHeight-hero.offsetHeight));
+  const current=chapterAt(p);
+  if(current!==chapter){chapter=current;$('hero-chapter').textContent=['Control the ice. Make every movement count.','A rigid shape. A deliberate movement.','Built around the crease.'][current];$('ride-track').dataset.chapter=String(current)}
   if(r.width<=0||r.height<=0)return;
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
   const q=pairPose(p,{w:r.width,h:r.height},a);
@@ -35,8 +38,8 @@ function start(){
  }
  function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}
  function schedule(){if(!frame)frame=requestAnimationFrame(pose)}
- function syncMotion(){const on=!!pack&&!reduce.matches;$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule()}
- addEventListener('scroll',()=>{if(pack&&!reduce.matches)schedule()},{passive:true});addEventListener('resize',()=>{if(pack&&!reduce.matches)schedule()});reduce.addEventListener('change',syncMotion);
+ function syncMotion(){document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!reduce.matches;$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule()}
+ addEventListener('scroll',()=>{if(pack&&!reduce.matches)schedule()},{passive:true});addEventListener('resize',()=>{document.documentElement.style.setProperty('--header-height',headerHeight()+'px');if(pack&&!reduce.matches)schedule()});reduce.addEventListener('change',syncMotion);
  function render(){
   if(!original)return;
   const data=recolourPhoto(original.data,masks,palette);
@@ -71,4 +74,5 @@ function start(){
  refresh();
  // Missing pack is normal in a clean checkout or public CI; manual import remains available.
  loadPack().catch(()=>{});
+ prepareConstruction($('construction-journey')).then(views=>{if(views.length!==5)$('construction-note').textContent=views.length+' of 5 local construction views available. Extract the prepared asset pack to see all photographs. Original colours are retained until masks are prepared.'});
 }

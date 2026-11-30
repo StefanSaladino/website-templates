@@ -7,6 +7,7 @@ try{
   await page.goto('http://127.0.0.1:8080/templates/_drafts/fuse-goaltending/');
   await page.locator('#app').waitFor({state:'visible'});
   assert(await page.locator('#zone').isDisabled());
+  assert.equal(await page.locator('.construction-scene').count(),5);
   // Synthetic 2x2 pixel fixtures are tests only; never served as product photographs.
   const png=async(mask=false)=>Buffer.from(await page.evaluate(mask=>{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle=mask?'#000':'#ddd';x.fillRect(0,0,2,2);if(mask){x.fillStyle='#fff';x.fillRect(0,0,1,2)}return c.toDataURL('image/png').split(',')[1]},mask),'base64');
   await page.locator('#setup summary').click();
