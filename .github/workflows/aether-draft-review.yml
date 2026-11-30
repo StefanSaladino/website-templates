@@ -1,4 +1,4 @@
-name: AETHER draft foundation and photo review
+name: AETHER draft interaction review
 on:
   push:
     paths:
@@ -8,22 +8,24 @@ on:
 permissions:
   contents: read
 jobs:
-  foundation:
+  interaction:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test templates/_drafts/aether-audio/audit/clock.test.mjs
+      - run: node --test templates/_drafts/aether-audio/audit/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow
-      - run: python templates/_drafts/aether-audio/audit/acquire.py
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/aether-audio/audit/opening.py
+      - run: python templates/_drafts/aether-audio/audit/descent.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: aether-original-photo-evidence
-          path: templates/_drafts/aether-audio/audit/photo-evidence/
+          name: aether-a04-render-evidence
+          path: templates/_drafts/aether-audio/audit/captures/
