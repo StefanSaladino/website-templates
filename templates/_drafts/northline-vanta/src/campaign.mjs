@@ -1,6 +1,6 @@
 import {clamp,smooth} from './motion.mjs';
 import {support,sealInset,groundedSection} from './silhouette.mjs';
-import {tpushViewMix} from './side-photo.mjs?v=f07h';
+import {tpushViewMix} from './side-photo.mjs?v=f07i';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(p,a,b)=>smooth((p-a)/(b-a));
 export const phases=Object.freeze([
  {id:'shuffle-1',start:.18,end:.28,ms:680,from:.50,to:.30,push:'right'},

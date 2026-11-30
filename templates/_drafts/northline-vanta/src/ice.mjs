@@ -19,7 +19,7 @@ export function createIceLayer(canvas,sprayCanvas){
    ctx.save();ctx.translate(v.x,c.y+.8);ctx.scale(Math.max(1,span*.52),Math.max(1,Math.min(4,s.h*.012)));
    const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(5,15,23,'+(.42*s.opacity)+')');g.addColorStop(1,'rgba(5,15,23,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
    // Narrow reflection clipped to floor. Same recoloured source, not a duplicate product pose.
-   const depth=Math.min(24,s.h*.08,s.h-c.y);if(depth>1){ctx.save();ctx.beginPath();ctx.rect(0,c.y,s.w,depth);ctx.clip();for(const item of views?.[i]||[{image:photos[i],pose:v,opacity:1}]){if(item.opacity<=0)continue;const p=item.pose;ctx.save();ctx.globalAlpha=.065*s.opacity*item.opacity;ctx.translate(p.x,c.y*2-p.y);ctx.scale(1,-1);ctx.rotate(p.a*Math.PI/180);ctx.drawImage(item.image,-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}ctx.restore()}
+   const depth=Math.min(12,s.h*.04,s.h-c.y);if(depth>1&&Math.abs(v.a)<42&&q.phase!=='drop'&&q.phase!=='recovery'&&q.phase!=='settle'&&!q.phase.startsWith('slide-')){ctx.save();ctx.beginPath();ctx.rect(0,c.y,s.w,depth);ctx.clip();for(const item of views?.[i]||[{image:photos[i],pose:v,opacity:1}]){if(item.opacity<=0)continue;const p=item.pose;ctx.save();ctx.globalAlpha=.035*s.opacity*item.opacity;ctx.translate(p.x,c.y*2-p.y);ctx.scale(1,-1);ctx.rotate(p.a*Math.PI/180);ctx.drawImage(item.image,-p.w/2,-p.h/2,p.w,p.h);ctx.restore()}ctx.restore()}
   }
   // A photo sprite is optional and must be explicitly supplied from the same origin.
   // Never replace it with procedural snow or load an external image at runtime.

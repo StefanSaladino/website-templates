@@ -1,12 +1,12 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07h';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07i';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07h';
-import {iceState,createIceLayer} from './ice.mjs?v=f07h';
-import {padSilhouette} from './silhouette.mjs?v=f07h';
-import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
-import {createSimulator} from './simulator.mjs?v=f07h';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07h';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07h';
+import {campaignFrame} from './campaign.mjs?v=f07i';
+import {iceState,createIceLayer} from './ice.mjs?v=f07i';
+import {padSilhouette} from './silhouette.mjs?v=f07i';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07i';
+import {createSimulator} from './simulator.mjs?v=f07i';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07i';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07i';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -49,7 +49,7 @@ function start(){
   if(status!==lastStatus){lastStatus=status;$('ice-status').textContent=status;}
   $('campaign-floor').style.opacity='1';hero.style.setProperty('--ice-line',(r.top-hero.getBoundingClientRect().top+q.ground)+'px');
   const reflections=[];
-  function place(c,v){c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+(v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}
+  function place(c,v){c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+(v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)';c.dataset.pose=JSON.stringify({x:v.x,y:v.y,w:v.w,h:v.h,a:v.a});}
   for(const [i,side] of ['left','right'].entries()){
    const c=$('pad-'+side),s=$('side-'+side),blend=$('blend-'+side),v=q.pads[i],mix=sidePhotos?v.viewMix:0;
    place(c,v);c.dataset.viewMix=String(mix);c.style.opacity=mix>0?'0':'1';s.hidden=true;s.style.opacity='0';blend.hidden=true;
