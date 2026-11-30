@@ -1,7 +1,7 @@
 // A04: geometric shared element handoff. The particle clock remains separate.
 export const START=.88, END=.03;
 export const clamp=(v)=>Math.max(0,Math.min(1,v));
-export function journeyProgress(edge,height){return clamp((height*START-edge)/(height*(START-END)))}
+export function journeyProgress(edge,height){if(edge>=height*START)return 0;if(edge<=height*END)return 1;return clamp((height*START-edge)/(height*(START-END)))}
 export function pose(a,b,p){
  const t=p*p*(3-2*p),mix=(x,y)=>x+(y-x)*t;
  return {x:mix(a.x,b.x),y:mix(a.y,b.y),w:mix(a.w,b.w),angle:mix(a.angle,b.angle),shadow:1-t};
