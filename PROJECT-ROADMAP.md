@@ -990,3 +990,6 @@ Stakeholder authorized gallery-only registration of P08j. Exact draft review run
 
 ## STICAZZI COFFEE — N06 approved gallery registration
 Stakeholder approved N05 photographic design on 2026-11-29. Permanent bilingual route, old review links preserved, genuine browser opening thumbnail, dedicated interaction/locale regression, full showroom build and gallery-only registration. 42 registered previews, 35 configurator-selectable. No visual changes, no AI-generated imagery, original photo provenance retained; no commercial rights-clearance or physical-device FPS certification. Guarded promotion only after candidate checks pass.
+
+## ÆTHER — A01 photographic particle experience
+Stakeholder approved new immersive headphone concept. Isolated foundation at templates/_drafts/aether-audio; true photograph only, no synthetic product model. Scroll-linked shared element descent separated from reversible time-driven dissolution, suspended particles, evacuation and reconstruction. Pure deterministic state tests and authentic photo source acquisition gate. No gallery changes. See draft README for A01–A07.
