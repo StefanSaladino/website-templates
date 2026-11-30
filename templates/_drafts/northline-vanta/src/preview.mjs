@@ -1,17 +1,18 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07b';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07c';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07b';
-import {iceState,createIceLayer} from './ice.mjs?v=f07b';
-import {padSilhouette} from './silhouette.mjs?v=f07b';
+import {campaignFrame} from './campaign.mjs?v=f07c';
+import {iceState,createIceLayer} from './ice.mjs?v=f07c';
+import {padSilhouette} from './silhouette.mjs?v=f07c';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
-import {createSimulator} from './simulator.mjs?v=f07b';
+import {createSimulator} from './simulator.mjs?v=f07c';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07c';
 const $=id=>document.getElementById(id);
 start();
 function start(){
  $('app').hidden=false;
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  const simulator=createSimulator();let panel='customize',lastStatus='',viewToken=0;
- let geometry=null;
+ let geometry=null,edgePlan=null;
  const iceLayer=createIceLayer($('ice-contact'),$('ice-spray'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
@@ -69,7 +70,7 @@ function start(){
  $('take-ice').addEventListener('click',()=>navigate('ride-track'));
  addEventListener('popstate',()=>showPanel(location.hash.slice(1),false));
  addEventListener('hashchange',()=>showPanel(location.hash.slice(1),false));
- for(const el of document.querySelectorAll('[data-command]'))el.addEventListener('click',()=>{if(!pack||motionDisabled())return;if(!simulator.enqueue(el.dataset.command)){$('ice-status').textContent='Movement queue full';return;}schedule()});
+ for(const el of document.querySelectorAll('[data-command]'))el.addEventListener('click',()=>{if(!pack||motionDisabled())return;if(!simulator.enqueue(el.dataset.command)){$('ice-status').textContent='Movement queue full';return;}const state=simulator.state();$('ride-track').dataset.busy=String(state.active);schedule()});
  addEventListener('resize',schedule);if(reduce.addEventListener)reduce.addEventListener('change',reconcilePreference);else if(reduce.addListener)reduce.addListener(reconcilePreference);
  document.addEventListener('visibilitychange',()=>{simulator.visibility(!document.hidden&&panel==='ride-track'&&!motionDisabled());if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else schedule()});
  for(const button of document.querySelectorAll('[data-view-select]'))button.addEventListener('click',async()=>{
@@ -85,10 +86,10 @@ function start(){
  $('custom-photo').addEventListener('click',e=>{if(!original)return;const canvas=e.currentTarget,r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height),x=Math.floor((e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale),y=Math.floor((e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale);if(x<0||y<0||x>=canvas.width||y>=canvas.height)return;const i=y*canvas.width+x;const ids=Object.keys(masks).filter(z=>masks[z][i]>100).sort((a,b)=>masks[b][i]-masks[a][i]);if(ids.length)chooseZone(ids[0]);});
  function render(){
   if(!original)return;
-  const data=recolourPhoto(original.data,masks,palette);
+  const data=recolourPhoto(original.data,masks,palette),display=finishEdges(data,edgePlan);
   for(const id of ['hero-photo','custom-photo','explore-photo']){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
-   canvas.getContext('2d').putImageData(new ImageData(data,original.width,original.height),0,0);canvas.hidden=false;
+   canvas.getContext('2d').putImageData(new ImageData(display,original.width,original.height),0,0);canvas.hidden=false;
   }
   if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
   syncMotion();
@@ -112,7 +113,7 @@ function start(){
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
-  original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
+  original=img;edgePlan=prepareEdges(img.data,img.width,img.height);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
  }
  refresh();showPanel(location.hash.slice(1),false);
  

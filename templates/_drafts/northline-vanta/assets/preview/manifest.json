@@ -218,5 +218,10 @@
   "lettering": {
     "method": "source-calibrated four glyph regions; dark antialias coverage; independent pigment transfer",
     "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de"
+  },
+  "edgeQuality": {
+    "method": "native-resolution binomial 5x5 alpha transition; preserve fully opaque RGB; extrapolate only nearby current palette pigment into newly covered edge; presentation only",
+    "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de",
+    "review": "source comparison visually inspected; exact browser and physical-device checks pending"
   }
 }
