@@ -116,3 +116,10 @@ body[data-pouch-owner="hero"] .roast-art img,body[data-pouch-owner="transit"] .r
 .roast-art img{z-index:1}
 .roasts[data-active=filter] .roast-art::before{background:radial-gradient(ellipse at center,rgba(52,59,38,.19) 0%,rgba(52,59,38,.10) 35%,rgba(52,59,38,0) 72%)}
 body[data-pouch-owner="hero"] .roast-art::before,body[data-pouch-owner="transit"] .roast-art::before{opacity:0}
+
+/* N05: anchor both photographic products to a common desktop centerline.
+   Their original size, rotation, independent hover and mobile layout are retained. */
+@media(min-width:761px){
+ .art .pouch{left:calc(50% - min(6%,4svh));right:auto}
+ .art .cup{left:auto;right:calc(50% - min(9%,6svh))}
+}

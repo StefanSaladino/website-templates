@@ -39,7 +39,7 @@ with sync_playwright() as p:
    page.wait_for_timeout(400)
    assert page.locator('.roasts').get_attribute('data-active')=='filter'
    assert page.locator('.art .pouch').get_attribute('src').endswith('pouch-filter.webp?v=N04d')
-   assert page.locator('.roast-word').inner_text()=='FILTER'
+   assert page.locator('.roast-word').inner_text()==('FILTRO' if lang=='it' else 'FILTER')
    page.locator('#espresso').scroll_into_view_if_needed()
    page.wait_for_timeout(700)
    assert page.locator('.roast-art img[data-photo=filter]').evaluate('e=>getComputedStyle(e).filter==="none"')
