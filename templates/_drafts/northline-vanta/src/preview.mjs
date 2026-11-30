@@ -1,6 +1,6 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06f';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction} from './construction.mjs';
 const $=id=>document.getElementById(id);
@@ -37,6 +37,7 @@ function start(){
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
   const q=campaignFrame(p,motion.progress,r.width,r.height,a),current=q.chapter;
   if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current)}
+  track.dataset.movement=q.phase;
   $('campaign-wash').style.opacity=String(q.light);$('campaign-floor').style.opacity=String(q.ice);track.classList.toggle('is-light',q.light>.5);
   $('campaign-detail').style.opacity=String(q.detail);
   for(const [i,side] of ['left','right'].entries()){const c=$('pad-'+side),v=q.pads[i];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}

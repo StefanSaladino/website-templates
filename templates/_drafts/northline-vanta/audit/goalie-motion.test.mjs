@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {campaignFrame,campaignClock} from '../src/campaign.mjs';
+const ratios=[488/1202,478/1195];
+test('dense motion is rigid and bounded',()=>{for(const [w,h] of [[680,620],[350,400],[260,190],[540,240],[180,120]])for(let a=0;a<=100;a++)for(let b=0;b<=50;b++){const z=campaignFrame(a/100,b/50,w,h,ratios);for(let j=0;j<2;j++){const v=z.pads[j],rad=v.a*Math.PI/180,ex=(v.w*Math.abs(Math.cos(rad))+v.h*Math.abs(Math.sin(rad)))/2,ey=(v.h*Math.abs(Math.cos(rad))+v.w*Math.abs(Math.sin(rad)))/2;assert.ok(v.x-ex>=-1e-3&&v.x+ex<=w+1e-3&&v.y-ey>=-1e-3&&v.y+ey<=h+1e-3);assert.ok(Math.abs(v.w/v.h-ratios[j])<1e-9)}}});
+test('drop rotates out, lowers, slides, and recovers asymmetrically',()=>{const f=(p,t)=>campaignFrame(p,t,680,620,ratios);const a=f(.66,0),b=f(.66,.22),c=f(.66,1),d=f(.90,1),e=f(1,1);assert.ok(b.pads[0].a>60&&b.pads[1].a< -60&&b.pads[0].y>a.pads[0].y);assert.ok(c.pads[0].x>b.pads[0].x&&c.pads[1].x>b.pads[1].x);assert.ok(Math.abs(d.pads[0].a)<Math.abs(d.pads[1].a));assert.equal(e.pads[0].a,7);assert.equal(e.pads[1].a,-7);assert.deepEqual(f(.66,.5),f(.66,.5))});
+test('save clock reverses from current progress and pauses while hidden',()=>{const c=campaignClock();c.observe(.53,0);assert.equal(c.observe(.55,500).progress,.25);c.visibility(false,500);assert.equal(c.observe(.55,1000).progress,.25);c.visibility(true,1000);c.observe(.48,1000);assert.equal(c.observe(.47,1250).progress,.125);assert.equal(c.observe(.47,1500).progress,0)});

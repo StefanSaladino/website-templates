@@ -15,3 +15,9 @@
 @media(prefers-reduced-motion:reduce){.campaign.is-motion{height:auto}.campaign .hero{position:relative;top:0}.campaign #campaign-detail{display:none}}
 
 #hero-fallback{width:100%;height:100%;min-height:0;object-fit:contain}#custom-fallback{width:100%;height:auto;max-height:75svh;object-fit:contain}#motion-toggle{margin:6px 0 0 6px;font-size:12px}#hero-empty{position:absolute;bottom:0;z-index:4}#setup-status:empty{display:none}.campaign .hero-product>#hero-fallback{position:absolute;inset:0}@media(prefers-reduced-motion:reduce){.campaign.is-motion{height:530svh}.campaign.is-motion .hero{position:sticky;top:var(--header-height,73px)}.campaign.is-motion #campaign-detail{display:block}}
+
+/* F06f: extended native runway, independent rigid pads and a fixed ice contact plane. */
+.campaign.is-motion{height:700svh}.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{color:inherit;font-size:clamp(40px,6.5vw,108px)}.campaign .campaign-floor{left:0;right:0;bottom:-20%;height:44%;background:#9fb9c7;transform:perspective(650px) rotateX(55deg);opacity:0}.campaign .hero-product .rigid-pad{position:absolute;left:0;top:0;inset:auto;left:0;top:0;transform-origin:center;filter:drop-shadow(0 7px 8px #0005)}.campaign .hero-text{min-width:0}.campaign .hero-text h1{overflow-wrap:normal}.campaign .primary{min-height:44px}
+@media(max-width:760px) and (orientation:portrait){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(35px,10vw,64px)}.campaign .hero-text{align-self:start}.campaign .primary{min-height:44px}}
+@media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}
+@media(prefers-reduced-motion:reduce){.campaign.is-motion{height:700svh}}
