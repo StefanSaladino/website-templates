@@ -44,7 +44,7 @@ with sync_playwright() as p:
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
   page.goto(url+'?particles=off',wait_until='networkidle')
   page.locator('.explore').click();page.locator('#form-product').wait_for(state='visible')
-  page.evaluate("""async()=>{const img=document.querySelector('#form-product');await img.decode();const {createRenderer}=await import('/src/photo-fragments.mjs?v=A05b');const canvas=document.createElement('canvas');canvas.className='particle-field';document.body.append(canvas);const renderer=createRenderer(canvas,img);const r=img.getBoundingClientRect(),s=getComputedStyle(img),m=new DOMMatrixReadOnly(s.transform);const pose={x:r.left+r.width/2,y:r.top+r.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};document.body.dataset.particleRepresentation='particles';window.__renderFrame=p=>renderer.draw(pose,p)}""")
+  page.evaluate("""async()=>{const img=document.querySelector('#form-product');await img.decode();const {createRenderer}=await import('/src/photo-fragments.mjs?v=A06');const canvas=document.createElement('canvas');canvas.className='particle-field';document.body.append(canvas);const renderer=createRenderer(canvas,img);const r=img.getBoundingClientRect(),s=getComputedStyle(img),m=new DOMMatrixReadOnly(s.transform);const pose={x:r.left+r.width/2,y:r.top+r.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};document.body.dataset.particleRepresentation='particles';window.__renderFrame=p=>renderer.draw(pose,p)}""")
   for f in [0,.25,.48,.60,.68,.80,.95,1]:
    assert page.evaluate('p=>window.__renderFrame(p)',f)
    page.screenshot(path=str(out/f'a05b-{w}x{h}-frame-{f:.2f}.png'))

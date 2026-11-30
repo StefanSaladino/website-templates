@@ -1,4 +1,4 @@
-import {installDissolution} from './dissolution.mjs?v=A05b';
+import {installDissolution} from './dissolution.mjs?v=A06';
 import {installJourney} from './journey.mjs?v=A05a';
 let queueJourney=()=>{};
 const art=document.querySelector('.art'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');let x=0,y=0,tx=0,ty=0,frame=0;
@@ -10,3 +10,9 @@ art.addEventListener('pointermove',e=>{if(!fine.matches||reduced.matches||e.poin
 queueJourney=installJourney();
 
 installDissolution();
+
+// A06 portrait parallax: only the closing image, no effect on particle time.
+const portrait=document.querySelector('.listening-photo');let portraitFrame=0;
+function paintPortrait(){portraitFrame=0;if(reduced.matches){portrait.style.removeProperty('--portrait-shift');return}const r=portrait.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const t=Math.max(-1,Math.min(1,(r.top+r.height/2-innerHeight/2)/(innerHeight+r.height)*2));portrait.style.setProperty('--portrait-shift',(t*3.5).toFixed(2)+'%')}
+function queuePortrait(){if(!portraitFrame)portraitFrame=requestAnimationFrame(paintPortrait)}
+addEventListener('scroll',queuePortrait,{passive:true});addEventListener('resize',queuePortrait,{passive:true});reduced.addEventListener('change',queuePortrait);queuePortrait();

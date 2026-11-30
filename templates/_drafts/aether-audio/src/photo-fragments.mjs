@@ -9,6 +9,7 @@ uniform vec2 uViewport,uCenter,uSize;
 uniform float uAngle,uProgress;
 out vec2 vUV;
 out float vAlpha;
+out float vRelease;
 void main(){
  vec2 c=(aTile.xy+aTile.zw)*.5;
  vec2 span=aTile.zw-aTile.xy;
@@ -19,7 +20,7 @@ void main(){
  float driftX=(aSeed.x-.35)*(.22*release+.13*drift);
  float driftY=(aSeed.y-.5)*(.33*release+.12*drift);
  float curl=sin(release*3.14159265)*(.04+.055*aSeed.z);
- float shrink=1.-.48*release;
+ float shrink=1.-.18*release;
  vec2 local=(c-.5)*uSize+aCorner*span*uSize*shrink;
  float cs=cos(uAngle),sn=sin(uAngle);
  vec2 rotated=vec2(cs*local.x-sn*local.y,sn*local.x+cs*local.y);
@@ -28,15 +29,16 @@ void main(){
  pos.y+=wind*(aSeed.y-.5)*uSize.y*.55;
  gl_Position=vec4(pos.x/uViewport.x*2.-1.,1.-pos.y/uViewport.y*2.,0.,1.);
  vUV=mix(aTile.xy,aTile.zw,aCorner+.5);
- vAlpha=1.-smoothstep(.88,.99,uProgress);
+ vAlpha=1.-smoothstep(.88,.99,uProgress);vRelease=release;
 }`;
 const FRAG=`#version 300 es
 precision highp float;
 in vec2 vUV;
 in float vAlpha;
+in float vRelease;
 uniform sampler2D uPhoto;
 out vec4 color;
-void main(){vec4 tex=texture(uPhoto,vUV);float a=tex.a*vAlpha;color=vec4(tex.rgb*a,a);}`;
+void main(){vec4 tex=texture(uPhoto,vUV);float a=tex.a*vAlpha;color=vec4(tex.rgb*mix(1.,.71,vRelease)*a,a);}`;
 function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 export function createRenderer(canvas,img){
  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});

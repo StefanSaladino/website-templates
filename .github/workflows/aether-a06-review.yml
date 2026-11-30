@@ -1,0 +1,42 @@
+name: AETHER A06 editorial candidate
+on:
+  push:
+    branches: [aether-a06-review]
+    paths: ['.github/workflows/aether-a06-review.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test templates/_drafts/aether-audio/audit/*.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow playwright
+      - run: python templates/_drafts/aether-audio/audit/listening.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/aether-audio/audit/opening.py
+      - run: python templates/_drafts/aether-audio/audit/descent.py
+      - run: python templates/_drafts/aether-audio/audit/particles.py
+      - run: python templates/_drafts/aether-audio/audit/editorial.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aether-a06-editorial-evidence
+          path: |
+            templates/_drafts/aether-audio/assets/listening.webp
+            templates/_drafts/aether-audio/assets/listening-provenance.json
+            templates/_drafts/aether-audio/audit/captures/
+      - name: Preserve verified editorial candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/aether-audio/assets/listening.webp templates/_drafts/aether-audio/assets/listening-provenance.json
+          git commit -m "AETHER A06: actual licensed editorial photograph"
+          git push origin HEAD:refs/heads/aether-a06-verified

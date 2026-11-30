@@ -25,8 +25,9 @@ jobs:
       - run: python templates/_drafts/aether-audio/audit/opening.py
       - run: python templates/_drafts/aether-audio/audit/descent.py
       - run: python templates/_drafts/aether-audio/audit/particles.py
+      - run: python templates/_drafts/aether-audio/audit/editorial.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: aether-a05-render-evidence
+          name: aether-a06-render-evidence
           path: templates/_drafts/aether-audio/audit/captures/

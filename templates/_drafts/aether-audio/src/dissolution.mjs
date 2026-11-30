@@ -1,5 +1,5 @@
 import {createClock,smooth,representation} from './clock.mjs?v=A05b';
-import {createRenderer} from './photo-fragments.mjs?v=A05b';
+import {createRenderer} from './photo-fragments.mjs?v=A06';
 function geometry(el){
  const b=el.getBoundingClientRect(),s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform);
  return {x:b.left+b.width/2,y:b.top+b.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};

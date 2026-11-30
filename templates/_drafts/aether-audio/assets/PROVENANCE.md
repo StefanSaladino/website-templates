@@ -4,3 +4,6 @@
 - Pexels licence: https://www.pexels.com/license/ (permits modification and website/template use, forbids implied endorsement and standalone stock redistribution).
 - Retrieved original rendition: https://images.pexels.com/photos/3394652/pexels-photo-3394652.jpeg?auto=compress&cs=tinysrgb&w=1600 ; 1600×1068, 31548 bytes, SHA-256 c68d2c247b5b7301cc3e6eb7c705a04acb301a59f7bce4579117fb95a1eb9842; exact acquisition run 46339667787.
 - Derivative: assets/headphones.webp; lossless RGBA 941×673, conventional connected component background separation, edge refinement and crop, unchanged RGB interior. Pixel SHA-256 943b92bc31e7ef4efede5dd71bfca09455f82b5e32e49e22e14442ddad32588d. No AI image generation, illustration or invented product detail. Fictional design study; no manufacturer endorsement. Not a legal certification.
+
+## A06 editorial candidate
+Darina Belonogova, Pexels photo 7193474, original page https://www.pexels.com/photo/a-woman-with-eyes-closed-listening-to-music-on-a-headphone-7193474/ (publisher record checked 2026-11-29, free license, 4480×6720). Pexels licence https://www.pexels.com/license/. Editorial mood image, not the advertised product or endorsement. Conventional grayscale and proportional WebP resize; exact source/derivative hashes and dimensions generated in listening-provenance.json when downloaded. Final crop/visual acceptance pending.
