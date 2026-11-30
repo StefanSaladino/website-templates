@@ -1,8 +1,8 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
+import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto,deriveMainFace} from './colour.mjs?v=f06o';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06n';
-import {iceState,createIceLayer} from './ice.mjs?v=f06n';
-import {padSilhouette} from './silhouette.mjs?v=f06n';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06o';
+import {iceState,createIceLayer} from './ice.mjs?v=f06o';
+import {padSilhouette} from './silhouette.mjs?v=f06o';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
@@ -29,7 +29,7 @@ function start(){
   for(const el of [picker,hex,$('apply'),$('reset-zone')])el.disabled=!valid;
   $('reset-all').disabled=!original;
   for(const b of $('swatches').children){b.disabled=!valid;b.setAttribute('aria-pressed',String(palette[zone.value]===b.dataset.colour))}
-  $('zone-status').textContent=valid?'Colour is applied to the calibrated area on both pads.':'No calibrated mask for this area yet.';
+  $('zone-status').textContent=valid?'Colour applies to the selected area on both pads.':'No calibrated mask for this area yet.';
   const c=palette[zone.value]||'#ba1727';picker.value=c;hex.value=c;
   for(const o of zone.options)o.textContent=labels(o.value)+(masks[o.value]?' — ready':' — mask needed');
  }
@@ -65,7 +65,7 @@ function start(){
   if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
   syncMotion();
   $('hero-fallback').hidden=true;$('custom-fallback').hidden=true;$('hero-empty').hidden=true;$('custom-empty').hidden=true;
-  $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' calibrated masks';
+  $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' available areas';
  }
  function change(c){if(!original||!masks[zone.value])return;try{palette=setZone(palette,zone.value,c);render();refresh();$('setup-status').textContent='Colour updated.'}catch(e){$('setup-status').textContent=e.message;hex.focus()}}
  zone.addEventListener('change',refresh);picker.addEventListener('change',()=>change(picker.value));$('apply').addEventListener('click',()=>change(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter')change(hex.value)});
@@ -79,6 +79,10 @@ function start(){
   validatePack(m,img.width,img.height);
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
   if(token!==revision)return;
+  loaded['main-face']=deriveMainFace(img.data,loaded);
+  if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
+  for(const option of [...zone.options])if(!loaded[option.value])option.remove();
+  zone.value='main-face';
   glideJourney=campaignClock();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.';
  }
  refresh();

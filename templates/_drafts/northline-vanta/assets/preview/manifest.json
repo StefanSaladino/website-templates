@@ -80,7 +80,8 @@
     "zone-3": "Lower chevron",
     "zone-4": "Outer shoulder graphic",
     "zone-5": "Long diagonal accent",
-    "zone-6": "Boot-rise accent"
+    "zone-6": "Boot-rise accent",
+    "main-face": "Main face / base colour"
   },
   "sources": [
     {
@@ -207,5 +208,9 @@
     "sha256": "433c9447c4dbf17b2c0aa0d94be662a732249bb323160836e236e9c53011b01b",
     "width": 176,
     "height": 77
+  },
+  "faceMask": {
+    "method": "neutral material mask, excludes all six original graphic masks and dark/strongly coloured marks",
+    "review": "candidate; actual-photo browser and visual review required"
   }
 }

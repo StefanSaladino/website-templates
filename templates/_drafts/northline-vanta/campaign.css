@@ -120,3 +120,7 @@
  .campaign .campaign-cue{padding-inline:4px}
 }
 @media(max-height:480px) and (orientation:landscape){.campaign .campaign-cue{min-height:44px}.campaign .hero,.campaign.is-motion .hero{gap:4px}}
+
+/* F06o: reduce dead space while retaining fixed photographic scale and text lane. */
+.campaign.is-motion{height:610svh}
+@media(max-width:760px) and (orientation:portrait){.campaign .hero,.campaign.is-motion .hero{padding-inline:8px}.campaign .hero-text{padding-inline:8px}.campaign .hero-product,.campaign.is-motion .hero-product{align-self:start;margin-top:clamp(10px,3svh,24px);height:min(calc(100% - 24px),max(210px,78vw))}.campaign .campaign-cue{padding-inline:8px}}
