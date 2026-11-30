@@ -12,8 +12,7 @@ export function createIceLayer(canvas,sprayCanvas){
  function draw(q,s,photos){
   if(!s.opacity){clear();return}
   canvas.hidden=false;resize(s.w,s.h);ctx.clearRect(0,0,s.w,s.h);spray.clearRect(0,0,s.w,s.h);sprayCanvas.hidden=true;
-  // The projected rink plane follows the same ground coordinate as pad contact.
-  const plane=ctx.createLinearGradient(0,q.ground-12,0,s.h);plane.addColorStop(0,'rgba(161,197,215,0)');plane.addColorStop(.34,'rgba(161,197,215,'+(.20*s.opacity)+')');plane.addColorStop(1,'rgba(118,154,176,'+(.32*s.opacity)+')');ctx.fillStyle=plane;ctx.fillRect(0,q.ground-12,s.w,s.h-q.ground+12);
+  // The continuous rink backdrop is painted across the entire hero, not inside this canvas.
   for(let i=0;i<2;i++){
    const v=q.pads[i], c=q.contact[i],rad=v.a*Math.PI/180,span=Math.abs(Math.cos(rad))*v.w+Math.abs(Math.sin(rad))*v.h;
    // Contact shadow: bounded, soft, low contrast, under original image.
@@ -29,11 +28,11 @@ export function createIceLayer(canvas,sprayCanvas){
    // The original extracted sprite has a sparse alpha channel. Three
    // offset copies of the same photograph add density, not synthetic flakes.
    // Composite in front of the pads, within their stage (never over copy).
-   const width=Math.min(s.w*.64,300)*s.scale*(0.78+s.travel*.35),height=width*texture.height/texture.width;
-   const x=clamp(s.anchor.x+s.sign*width*.12,width*.20,s.w-width*.20);
-   for(const [offset,raise,scale,alpha] of [[0,.42,1,1],[-.12,.62,.82,.80],[.10,.23,.72,.90]]){
-    spray.save();spray.translate(x+s.sign*width*offset,s.anchor.y-height*raise);spray.scale(-s.sign,1);
-    spray.globalAlpha=Math.min(1,s.strength*alpha*1.35);spray.drawImage(texture,-width*scale/2,-height*scale/2,width*scale,height*scale);spray.restore();
+   const width=Math.min(s.w*.48,260)*s.scale*(0.76+s.travel*.40),height=width*.23;
+   const x=s.anchor.x+s.sign*width*.29;
+   for(const [offset,raise,scale,alpha] of [[0,.26,1,1],[-.13,.16,.82,.92],[.10,.35,.72,.80]]){
+    spray.save();spray.beginPath();spray.rect(0,Math.max(0,s.anchor.y-height*.90),s.w,height*1.13);spray.clip();spray.translate(x+s.sign*width*offset,s.anchor.y-height*raise);spray.scale(-s.sign,1);
+    spray.globalAlpha=Math.min(1,s.strength*alpha*1.65);spray.drawImage(texture,-width*scale/2,-height*scale/2,width*scale,height*scale);spray.restore();
    }
   }
  }

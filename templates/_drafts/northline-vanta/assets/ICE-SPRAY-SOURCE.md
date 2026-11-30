@@ -4,3 +4,5 @@ Isolate actual spray pixels only, no player/skate/branding; retain fine crystall
 F06g-02: Pexels source page and licence verified; direct image retrieval failed DNS in the local execution environment. Runner acquisition workflow creates a reduced-resolution source-review image and provenance report for manual inspection; no full source or extracted texture is committed. Do not approve manifest automatically.
 
 F06g-03: supplied photo matched independently fetched Pexels image; source author and license confirmed. Sprite is a modified website asset (not redistributed as stock). Local extraction via grayscale high-frequency contrast, feathering and mirrored crop, 176x77 4-bit alpha palette. SHA256 433c9447c4dbf17b2c0aa0d94be662a732249bb323160836e236e9c53011b01b. No raw source committed. Pad rights remain separately unresolved.
+
+F06l: rink-surface.jpg is a 160x64 grayscale low-resolution crop of the verified Tony Schnagl Pexels source supplied as IMG_4373.jpeg, crop (1110,520)-(1536,690), resized, autocontrast and JPEG quality 35. Used at low opacity with a feathered full-hero lighting layer; not distributed as standalone stock. Source and licence as above.

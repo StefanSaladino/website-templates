@@ -95,3 +95,28 @@
 
 /* F06k: opening stays still; ice effects begin with the first shuffle. */
 .campaign .campaign-wash{display:none}
+
+/* F06l — fixed camera, continuous photographic rink, quieter controls. */
+.campaign .hero,.campaign[data-chapter] .hero{background:#101820;color:#f1f5f7;transition:none}
+.campaign .campaign-floor{display:block;position:absolute;inset:0;transform:none;height:auto;width:auto;opacity:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 65% 55%,#48657722,transparent 65%),linear-gradient(180deg,transparent 0%,transparent max(0px,calc(var(--ice-line,75%) - 115px)),#273e4c44 var(--ice-line,75%),#65849455 100%);overflow:hidden}
+.campaign .campaign-floor:after{display:none}
+.campaign .campaign-floor:before{content:'';position:absolute;inset:max(0px,calc(var(--ice-line,75%) - 100px)) 0 0;background:url('assets/preview/rink-surface.jpg') center 50%/cover no-repeat;opacity:.10;mix-blend-mode:screen;mask-image:linear-gradient(transparent,#000 48%,#000);-webkit-mask-image:linear-gradient(transparent,#000 48%,#000)}
+.campaign .campaign-cue{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:44px;opacity:1}
+.campaign:not(.is-motion) .campaign-cue{visibility:visible}
+.campaign:not(.is-motion) .campaign-cue>span{visibility:hidden}
+.campaign #motion-toggle{margin:0;padding:0 8px;min-height:44px;font-size:11px;letter-spacing:.04em;text-transform:none;background:transparent;border:1px solid transparent;color:#bbc9d3}
+.campaign #motion-toggle:hover{color:#fff}
+.campaign #motion-toggle:focus-visible{outline:2px solid #a3cde4;outline-offset:2px}
+.campaign .hero-text .primary{min-height:44px;padding:10px 16px}
+.editorial-construction{background:#101820}
+.editorial-construction .construction-intro{border-top:0;padding-top:clamp(48px,7vw,110px);background:linear-gradient(180deg,#172832 0%,#101820 100%)}
+.editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){border-top:1px solid #34465280}
+@media(max-width:760px) and (orientation:portrait){
+ .campaign .hero,.campaign.is-motion .hero{padding:12px 12px 6px;gap:4px;grid-template-rows:clamp(176px,23svh,205px) minmax(0,1fr) 44px}
+ .campaign .hero-text{padding-inline:4px;align-self:start}
+ .campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(34px,10.8vw,58px)}
+ .campaign .hero #hero-chapter{line-height:1.35;font-size:13px;margin:4px 0 6px}
+ .campaign .hero-product,.campaign.is-motion .hero-product{align-self:center;height:min(100%,max(210px,78vw));width:100%}
+ .campaign .campaign-cue{padding-inline:4px}
+}
+@media(max-height:480px) and (orientation:landscape){.campaign .campaign-cue{min-height:44px}.campaign .hero,.campaign.is-motion .hero{gap:4px}}
