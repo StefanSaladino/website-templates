@@ -20,24 +20,39 @@ with sync_playwright() as p:
   def phase(s):page.wait_for_function('s=>document.body.dataset.speedPhase===s',arg=s,timeout=20000)
   def trace():
    return page.evaluate("""()=>{window.__trace=[];const b=document.body;let last='';new MutationObserver(()=>{const p=+b.dataset.speedProgress,s=b.dataset.speedPhase,k=p+':'+s;if(k===last)return;last=k;window.__trace.push({p,s,y:scrollY,t:performance.now()})}).observe(b,{attributes:true,attributeFilter:['data-speed-progress','data-speed-phase']})}""")
-  trace();scroll(1.24);phase('settled')
+  trace();scroll(1.10);phase('settled')
+  assert abs(page.locator('.ride-stage').bounding_box()['y'])<=1
   forward=page.evaluate('window.__trace');r=[x for x in forward if x['s']=='accelerating' and 0<x['p']<1]
   assert len(r)>=2 and r[-1]['p']>r[0]['p'],forward
   assert max(x['y'] for x in r)-min(x['y'] for x in r)<=1
   assert not page.locator('.speed-field').evaluate("e=>e.hasAttribute('data-active')")
   assert page.locator('.road-photo img').evaluate('e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).a-1.32)<.001')
-  page.evaluate('window.__trace=[]');scroll(1.05);phase('ready')
+  page.evaluate('window.__trace=[]');scroll(1.01);phase('ready')
   assert page.locator('.road-photo img').evaluate('e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).a-1)<.001')
   reverse=page.evaluate('window.__trace');r=[x for x in reverse if x['s']=='returning' and 0<x['p']<1]
   assert len(r)>=2 and r[-1]['p']<r[0]['p'],reverse
   assert max(x['y'] for x in r)-min(x['y'] for x in r)<=1
   assert page.locator('body').get_attribute('data-speed-allocations')==allocations
-  scroll(1.24)
-  page.evaluate("""y=>new Promise(resolve=>{function watch(){if(+document.body.dataset.speedProgress>.25){scrollTo(0,y);resolve()}else requestAnimationFrame(watch)}watch()})""",top+sh*1.05)
+  scroll(1.10)
+  page.evaluate("""y=>new Promise(resolve=>{function watch(){if(+document.body.dataset.speedProgress>.25){scrollTo(0,y);resolve()}else requestAnimationFrame(watch)}watch()})""",top+sh*1.01)
   phase('ready')
+  # A continuous native scroll through the new runway must not pull the road offscreen.
+  scroll(1.10);phase('accelerating')
+  for f in [1.4,1.9,2.4,2.85]:
+   scroll(f)
+   page.wait_for_timeout(100)
+   bounds=page.locator('.ride-stage').bounding_box()
+   assert abs(bounds['y'])<=1 and bounds['height']>=sh-1,(w,h,f,bounds)
+   assert page.locator('body').get_attribute('data-portal-state')=='road'
+  phase('settled')
+  scroll(3.35);page.wait_for_timeout(100)
+  bounds=page.locator('.ride-stage').bounding_box()
+  assert bounds['y']<-sh*.25,(w,h,bounds)
+  assert page.locator('.cadence').bounding_box()['y']<sh
+  assert page.locator('body').get_attribute('data-speed-allocations')==allocations
   assert not errors,errors
   gaps=[round(b['t']-a['t'],2) for a,b in zip(forward,forward[1:])]
-  (out/f'c06b-{w}x{h}-trace.json').write_text(json.dumps({'forward':forward,'reverse':reverse,'frameGapsMs':gaps,'allocations':allocations},indent=2))
+  (out/f'c06c-{w}x{h}-trace.json').write_text(json.dumps({'forward':forward,'reverse':reverse,'frameGapsMs':gaps,'allocations':allocations},indent=2))
   page.close()
   # Exact shader still frames, not a claim about live FPS.
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
@@ -46,7 +61,7 @@ with sync_playwright() as p:
   page.evaluate("""async()=>{const {createSpeedRenderer}=await import('/src/speed-renderer.mjs?v=C06b');const c=document.querySelector('.speed-field'),i=document.querySelector('.road-photo img');await i.decode();const r=createSpeedRenderer(c,i,document.querySelector('.ride-stage'));r.prepare();c.dataset.active='';window.__render=p=>r.draw(p)}""")
   for f in [0,.25,.5,.75,1]:
    assert page.evaluate('p=>window.__render(p)',f)
-   page.screenshot(path=str(out/f'c06b-{w}x{h}-{f:.2f}.png'))
+   page.screenshot(path=str(out/f'c06c-{w}x{h}-{f:.2f}.png'))
   page.close()
  for mode,args in [('reduce',[]),('no-preference',['--disable-webgl'])]:
   b=browser if not args else p.chromium.launch(args=args)

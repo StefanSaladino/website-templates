@@ -136,3 +136,11 @@ body[data-portal-ready] .road-photo::after{background:linear-gradient(0deg,#1012
  body[data-portal-ready] .road-photo::after{background:linear-gradient(180deg,#101211d9 0%,#101211a6 24%,#10121125 48%,transparent 63%)}
 }
 @media(min-width:761px) and (max-height:650px){body[data-portal-ready] .road-copy h2{font-size:clamp(2.35rem,6vw,5rem)}body[data-portal-ready] .road-copy{bottom:1.25rem}}
+
+/* C06c — a native sticky road runway, not a wheel/touch scroll lock.
+   The entire road composition stays pinned for ~two viewport lengths after the trigger.
+   Keep the small-viewport height stable as mobile browser chrome moves. */
+body[data-portal-ready][data-speed-ready] .ride-track{height:400svh}
+body[data-portal-ready] .road-copy{transform:translate3d(0,calc(var(--road-offset,0px) + var(--road-parallax,0px)),0)}
+@media(max-height:650px){body[data-portal-ready] .road-copy{transform:translate3d(0,calc(var(--road-offset,0px) + var(--road-parallax,0px)*.5),0)}}
+@media(prefers-reduced-motion:reduce){body[data-portal-ready] .road-copy{transform:none}}

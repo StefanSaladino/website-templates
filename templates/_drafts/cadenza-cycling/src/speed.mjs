@@ -1,3 +1,4 @@
+import {speedPosition} from './road-runway.mjs?v=C06c';
 import {MAX_ZOOM} from './road-lens.mjs?v=C06b';
 import {createSpeedClock} from './motion.mjs?v=C04';
 import {createSpeedRenderer} from './speed-renderer.mjs?v=C06b';
@@ -8,7 +9,7 @@ export function installSpeed({stage,track,roadImage,reduced}){
  const write=(k,v)=>{if(body.dataset[k]!==v)body.dataset[k]=v};
  const active=v=>{canvas.toggleAttribute('data-active',v)};
  function stop(){generation++;ready=false;cancelAnimationFrame(frame);frame=0;active(false);renderer?.dispose();renderer=null;clock=createSpeedClock();delete body.dataset.speedReady;delete body.dataset.speedWarm;delete body.dataset.speedProgress;delete body.dataset.speedPhase;delete body.dataset.speedAllocations;roadImage.style.removeProperty('--road-zoom');roadImage.style.removeProperty('transform-origin');write('speedRenderer','static')}
- function threshold(){const h=stage.clientHeight||1;return (-track.getBoundingClientRect().top/h-1.02)/.24}
+ function threshold(){const h=stage.clientHeight||1;return speedPosition(-track.getBoundingClientRect().top/h)}
  function update(s){
   write('speedProgress',s.p.toFixed(5));write('speedPhase',s.phase);
   // The DOM photograph takes ownership at both endpoints with the same lens framing.
