@@ -28,3 +28,10 @@ export function strip(y,p){
  return {offset,zoom,weight:envelope};
 }
 export function sampleX(x,y,p){const {offset,zoom}=strip(y,p);return .5+(clamp(x)-.5)/zoom+offset/zoom}
+
+// Map measured source pixels through object-fit:contain and the current uniform image transform.
+export const FRONT_WHEEL={x:1260/1600,y:738/1067,r:268/1600};
+export function wheelFromRect(rect,natural,calibration=FRONT_WHEEL){
+ const scale=Math.min(rect.width/natural.width,rect.height/natural.height),w=natural.width*scale,h=natural.height*scale;
+ return {x:rect.left+(rect.width-w)/2+calibration.x*w,y:rect.top+(rect.height-h)/2+calibration.y*h,r:calibration.r*w};
+}

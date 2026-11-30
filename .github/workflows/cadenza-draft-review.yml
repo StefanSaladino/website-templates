@@ -1,4 +1,4 @@
-name: CADENZA C02 photographic opening candidate
+name: CADENZA C04 wheel portal review
 on:
   push:
     branches: [cadenza-draft]
@@ -6,7 +6,7 @@ on:
       - 'templates/_drafts/cadenza-cycling/**'
       - '.github/workflows/cadenza-draft-review.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   opening:
     runs-on: ubuntu-24.04
@@ -16,26 +16,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test templates/_drafts/cadenza-cycling/audit/motion.test.mjs
+      - run: node --test templates/_drafts/cadenza-cycling/audit/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install pillow playwright
-      - run: python templates/_drafts/cadenza-cycling/audit/prepare.py
       - run: python -m playwright install --with-deps chromium
       - run: python templates/_drafts/cadenza-cycling/audit/opening.py
+      - run: python templates/_drafts/cadenza-cycling/audit/portal.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cadenza-c02-evidence
+          name: cadenza-c04-evidence
           path: |
             templates/_drafts/cadenza-cycling/assets/*.webp
             templates/_drafts/cadenza-cycling/assets/provenance.json
             templates/_drafts/cadenza-cycling/audit/captures/
-      - name: Preserve exact tested photographic opening
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add templates/_drafts/cadenza-cycling/assets/*.webp templates/_drafts/cadenza-cycling/assets/provenance.json
-          git commit -m "CADENZA C02: verified original photographic assets"
-          git push origin HEAD:refs/heads/cadenza-opening-verified
