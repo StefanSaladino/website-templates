@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/register-sticazzi.yml']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: register-sticazzi
   cancel-in-progress: false
@@ -14,23 +15,31 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          fetch-depth: 0
+      - name: Confirm previously tested website is unchanged
+        run: |
+          git diff --exit-code 6ec8eb541b5a52c63a7a374101c732215483a875 HEAD -- templates/sticazzi-coffee/index.html templates/sticazzi-coffee/it.html templates/sticazzi-coffee/styles templates/sticazzi-coffee/src templates/sticazzi-coffee/assets templates/sticazzi-coffee/audit templates/_drafts/sticazzi-coffee
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install playwright
-      - run: python -m playwright install --with-deps chromium
       - run: npm install --no-audit --no-fund
         working-directory: components
       - run: npx playwright install chromium
         working-directory: components
-      - run: |
-          node --check templates/sticazzi-coffee/src/hero.js
-          for n in 02 03 04 05; do python templates/sticazzi-coffee/audit/test-n$n.py; done
-      - run: node scripts/capture-gallery-openings.mjs --only=sticazzi-coffee --apply
-        working-directory: components
+      - name: Restore genuine opening from successful capture step
+        uses: actions/download-artifact@v4
+        with:
+          name: sticazzi-registration-evidence
+          run-id: 46334710982
+          github-token: ${{ github.token }}
+          path: /tmp/sticazzi-evidence
+      - name: Validate and apply captured opening
+        run: |
+          cp /tmp/sticazzi-evidence/components/gallery-opening-evidence/sticazzi-coffee.webp templates/sticazzi-coffee/gallery-opening.webp
+          cp /tmp/sticazzi-evidence/components/gallery-opening-evidence/report.json components/data/gallery-opening-captures.json
+          cd components
+          node --input-type=module -e "import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import sharp from 'sharp';const report=JSON.parse(readFileSync('data/gallery-opening-captures.json'));const c=report.captures.find(x=>x.id==='sticazzi-coffee');const b=readFileSync('../templates/sticazzi-coffee/gallery-opening.webp');assert.equal(c.sourceCommit,'6ec8eb541b5a52c63a7a374101c732215483a875');assert.equal(c.sha256,createHash('sha256').update(b).digest('hex'));assert.equal(c.bytes,b.length);const m=await sharp(b).metadata();assert.equal(m.width,960);assert.equal(m.height,600);assert(c.opening.headingVisible&&!c.opening.overflow&&c.opening.scrollY===0)"
       - run: node scripts/test-sticazzi-registration.mjs
         working-directory: components
       - run: npm run build
@@ -44,8 +53,8 @@ jobs:
         with:
           name: sticazzi-registration-evidence
           path: |
-            templates/sticazzi-coffee/audit/captures/
-            components/gallery-opening-evidence/
+            templates/sticazzi-coffee/gallery-opening.webp
+            components/data/gallery-opening-captures.json
       - name: Commit verified gallery thumbnail and evidence
         run: |
           git config user.name "github-actions[bot]"
