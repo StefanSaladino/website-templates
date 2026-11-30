@@ -1,8 +1,8 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06i';
-import {iceState,createIceLayer} from './ice.mjs?v=f06i';
-import {padSilhouette} from './silhouette.mjs?v=f06i';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06j';
+import {iceState,createIceLayer} from './ice.mjs?v=f06j';
+import {padSilhouette} from './silhouette.mjs?v=f06j';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
@@ -11,7 +11,7 @@ function start(){
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  let glideJourney=campaignClock();
  let geometry=null;
- const iceLayer=createIceLayer($('ice-contact'));
+ const iceLayer=createIceLayer($('ice-contact'),$('ice-spray'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
  function reconcilePreference(){const next=preference();if(next!==lastPreference){lastPreference=next;motionOverride=null;syncMotion()}}
