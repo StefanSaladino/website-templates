@@ -86,3 +86,6 @@
  .editorial-construction .detail-scene figure img{max-height:60svh}
 }
 @media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}
+
+/* F06i: the old decorative rink plane and detached shadows are superseded by the stage-local contact plane. */
+.campaign .campaign-floor{display:none}.campaign .hero-product .rigid-pad{filter:none}

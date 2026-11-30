@@ -1,7 +1,8 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06h';
-import {iceState,createIceLayer} from './ice.mjs?v=f06h';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06i';
+import {iceState,createIceLayer} from './ice.mjs?v=f06i';
+import {padSilhouette} from './silhouette.mjs?v=f06i';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
@@ -9,6 +10,7 @@ function start(){
  $('app').hidden=false;
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  let glideJourney=campaignClock();
+ let geometry=null;
  const iceLayer=createIceLayer($('ice-contact'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
@@ -39,9 +41,9 @@ function start(){
   track.dataset.glidePhase=motion.phase;track.dataset.glideProgress=String(motion.progress);track.dataset.glideTarget=String(motion.target);
   if(r.width<=0||r.height<=0)return;
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
-  let q=campaignFrame(p,motion.progress,r.width,r.height,a);const current=q.chapter;
-  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current);$('campaign-action').textContent=current===4?'Explore the construction':'Explore the pads';const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)q=campaignFrame(p,motion.progress,bounds.width,bounds.height,a)}
-  track.dataset.movement=q.phase;
+  let q=campaignFrame(p,motion.progress,r.width,r.height,a,geometry);const current=q.chapter;
+  if(current!==chapter){chapter=current;const [k,title,copy]=chapters[current];$('campaign-kicker').textContent=k;$('headline').textContent=title;$('hero-chapter').textContent=copy;track.dataset.chapter=String(current);$('campaign-action').textContent=current===4?'Explore the construction':'Explore the pads';const bounds=stage.getBoundingClientRect();if(bounds.width>0&&bounds.height>0)q=campaignFrame(p,motion.progress,bounds.width,bounds.height,a,geometry)}
+  track.dataset.movement=q.phase;track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');
   $('campaign-wash').style.opacity=String(q.light);$('campaign-floor').style.opacity=String(q.ice);track.classList.toggle('is-light',q.light>.5);
   
   for(const [i,side] of ['left','right'].entries()){const c=$('pad-'+side),v=q.pads[i];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}
@@ -60,7 +62,7 @@ function start(){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(data,original.width,original.height),0,0);canvas.hidden=false;
   }
-  if(pack){for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0)}}
+  if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
   syncMotion();
   $('hero-fallback').hidden=true;$('custom-fallback').hidden=true;$('hero-empty').hidden=true;$('custom-empty').hidden=true;
   $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' calibrated masks';
