@@ -1,0 +1,34 @@
+{
+  "model": "BAUER SUPREME FUSE GOAL PAD SR",
+  "purpose": "Local-only non-reproduction design study",
+  "source": "https://ca.bauer.com/products/s26-supreme-fuse-goal-pad-sr",
+  "inspected": "2026-11-30",
+  "photos": [
+    {
+      "name": "front-pair",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_1_1445x.png?v=1776717620"
+    },
+    {
+      "name": "front-and-side",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_2_1445x.png?v=1776717620"
+    },
+    {
+      "name": "rear-pair",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_3_1445x.png?v=1776717620"
+    },
+    {
+      "name": "knee-block",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_7_1445x.png?v=1776717620"
+    },
+    {
+      "name": "side-profile",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_8_1445x.png?v=1776717620"
+    },
+    {
+      "name": "strap-detail",
+      "url": "https://ca.bauer.com/cdn/shop/files/1067003__white_9_1445x.png?v=1776717620"
+    }
+  ],
+  "redistribution": false,
+  "publicPreview": false
+}
