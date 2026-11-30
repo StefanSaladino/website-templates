@@ -210,7 +210,7 @@
     "height": 77
   },
   "faceMask": {
-    "method": "neutral material mask, excludes all six original graphic masks and dark/strongly coloured marks",
-    "review": "candidate; actual-photo browser and visual review required"
+    "method": "spatially supported neutral material coverage; cleaned accent coverage; continuous fractional protection and restrained highlight lift",
+    "review": "solid colour pinhole regression and physical-device visual review required"
   }
 }

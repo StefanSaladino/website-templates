@@ -1,8 +1,8 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto,deriveMainFace} from './colour.mjs?v=f06o';
+import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto,deriveMainFace,cleanAccentMask} from './colour.mjs?v=f06p';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06o';
-import {iceState,createIceLayer} from './ice.mjs?v=f06o';
-import {padSilhouette} from './silhouette.mjs?v=f06o';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06p';
+import {iceState,createIceLayer} from './ice.mjs?v=f06p';
+import {padSilhouette} from './silhouette.mjs?v=f06p';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 const $=id=>document.getElementById(id);
 start();
@@ -77,9 +77,9 @@ function start(){
   if(!mr.ok||!pr.ok)throw Error('Prepared local asset pack missing. Extract the ZIP into this draft directory.');
   const [m,img]=await Promise.all([mr.json(),pr.blob().then(decode)]);
   validatePack(m,img.width,img.height);
-  const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
+  const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=cleanAccentMask(decodeMask(await decode(await r.blob()),img.width,img.height),img.width,img.height)}
   if(token!==revision)return;
-  loaded['main-face']=deriveMainFace(img.data,loaded);
+  loaded['main-face']=deriveMainFace(img.data,loaded,img.width,img.height);
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
