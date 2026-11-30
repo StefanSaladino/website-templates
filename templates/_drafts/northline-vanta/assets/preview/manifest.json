@@ -226,14 +226,18 @@
   },
   "sideMotion": {
     "left": {
-      "source": "side-profile.png",
-      "fileSha256": "a299c11c8960bbc9727ba809cc24d35be279f005e1644443ecbe73a33ddfe4c5"
+      "source": "front-and-side.png",
+      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a",
+      "surface": "medial",
+      "reflected": true
     },
     "right": {
       "source": "front-and-side.png",
-      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a"
+      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a",
+      "surface": "medial",
+      "reflected": false
     },
-    "method": "Two independently photographed directions, measured crop and centre seam, material region mask and visible left VANTA lettering; no mirrored text or front-image distortion.",
-    "review": "Calibration based on actual resized embedded previews; exact native source browser QA and physical-device visual review pending. No graphic zone mapping where the graphic is not visible."
+    "method": "Same inner knee/calf landing surface for both directions; opposite orientation is a reflected crop, not an independently photographed opposite leg. No prominent printed text on crop; tiny hardware details may be mirrored. Native aspect ratios, planted contact, one premultiplied weighted canvas for intermediate rotation; original outer strapping photo remains in Explore.",
+    "review": "Coaching references reviewed; exact rendered rotation visual review pending."
   }
 }

@@ -1,12 +1,12 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07d';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07e';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07d';
-import {iceState,createIceLayer} from './ice.mjs?v=f07d';
-import {padSilhouette} from './silhouette.mjs?v=f07d';
+import {campaignFrame} from './campaign.mjs?v=f07e';
+import {iceState,createIceLayer} from './ice.mjs?v=f07e';
+import {padSilhouette} from './silhouette.mjs?v=f07e';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
-import {createSimulator} from './simulator.mjs?v=f07d';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07d';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose} from './side-photo.mjs?v=f07d';
+import {createSimulator} from './simulator.mjs?v=f07e';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07e';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,rotationComposite} from './side-photo.mjs?v=f07e';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -50,15 +50,20 @@ function start(){
   const reflections=[];
   function place(c,v){c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate3d('+(v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px,0) rotate('+v.a+'deg)'}
   for(const [i,side] of ['left','right'].entries()){
-   const c=$('pad-'+side),s=$('side-'+side),v=q.pads[i],mix=sidePhotos?v.viewMix:0;place(c,v);c.style.opacity=String(1-mix);s.hidden=mix<=0;s.style.opacity=String(mix);c.dataset.viewMix=String(mix);
-   reflections[i]=[{image:c,pose:v,opacity:1-mix}];
-   if(mix>0){const p=sidePose(v,sidePhotos[side],q.contact[i],q.ground,r.width,r.height);place(s,p);s.dataset.contactY=String(p.contactY);s.dataset.bounds=p.bounds.join(',');reflections[i].push({image:s,pose:p,opacity:mix});}
+   const c=$('pad-'+side),s=$('side-'+side),blend=$('blend-'+side),v=q.pads[i],mix=sidePhotos?v.viewMix:0;
+   place(c,v);c.dataset.viewMix=String(mix);c.style.opacity=mix>0?'0':'1';s.hidden=true;s.style.opacity='0';blend.hidden=true;
+   reflections[i]=[{image:c,pose:v,opacity:1}];
+   if(mix>0){
+    const p=sidePose(v,sidePhotos[side],q.contact[i],q.ground,r.width,r.height);place(s,p);s.dataset.contactY=String(p.contactY);s.dataset.contactX=String(p.contactX);s.dataset.bounds=p.bounds.join(',');
+    if(mix>=.999){s.hidden=false;s.style.opacity='1';reflections[i]=[{image:s,pose:p,opacity:1}];}
+    else{const combined=rotationComposite(blend,c,v,s,p,mix,devicePixelRatio);place(blend,combined);blend.hidden=false;reflections[i]=[{image:blend,pose:combined,opacity:1}];}
+   }
   }
   iceLayer.draw(q,iceState(0,0,state.active?1:0,r.width,r.height,q),[$('pad-left'),$('pad-right')],reflections);
   if(state.active)schedule();
  }
  function schedule(){if(!frame&&!document.hidden&&panel==='ride-track'&&!motionDisabled())frame=requestAnimationFrame(pose)}
- function syncMotion(){const on=!!pack&&!motionDisabled();$('motion-toggle').hidden=!pack;$('motion-toggle').textContent=on?'Pause motion':'Enable motion';$('motion-toggle').setAttribute('aria-pressed',String(on));$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right']){$('pad-'+side).hidden=!on;if(!on)$('side-'+side).hidden=true;}
+ function syncMotion(){const on=!!pack&&!motionDisabled();$('motion-toggle').hidden=!pack;$('motion-toggle').textContent=on?'Pause motion':'Enable motion';$('motion-toggle').setAttribute('aria-pressed',String(on));$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right']){$('pad-'+side).hidden=!on;if(!on){$('side-'+side).hidden=true;$('blend-'+side).hidden=true;}}
   for(const el of document.querySelectorAll('[data-command]'))el.disabled=!on;
   simulator.visibility(on&&panel==='ride-track'&&!document.hidden);
   if(on)schedule();else{iceLayer.clear();if(frame){cancelAnimationFrame(frame);frame=0}$('ice-status').textContent='Motion paused · enable to continue';}
@@ -117,14 +122,14 @@ function start(){
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=cleanAccentMask(decodeMask(await decode(await r.blob()),img.width,img.height),img.width,img.height)}
   // Side views are optional on load failure: keep the front-only simulator
   // functional, surface the fallback, and never substitute mirrored artwork.
-  try{const views=await Promise.all(Object.entries(SIDE_FILES).map(async ([side,file])=>{const res=await fetch(root+file);if(!res.ok)throw Error('Missing '+file);return [side,prepareSidePhoto(await decode(await res.blob()),side)]}));sidePhotos=Object.fromEntries(views);$('ride-track').dataset.sideViews='ready';$('ride-track').dataset.sideMetrics=JSON.stringify(Object.fromEntries(views.map(([side,p])=>[side,p.metrics])));}catch(e){$('ride-track').dataset.sideViews='unavailable';console.warn('Side photo fallback',e);}
+  try{const res=await fetch(root+SIDE_FILES.right);if(!res.ok)throw Error('Missing medial photograph');const img=await decode(await res.blob());const views=['left','right'].map(side=>[side,prepareSidePhoto(img,side)]);sidePhotos=Object.fromEntries(views);$('ride-track').dataset.sideViews='ready';$('ride-track').dataset.sideMetrics=JSON.stringify(Object.fromEntries(views.map(([side,p])=>[side,p.metrics])));}catch(e){$('ride-track').dataset.sideViews='unavailable';console.warn('Side photo fallback',e);}
   if(token!==revision)return;
   Object.assign(loaded,deriveLettering(img.data,img.width,img.height));
   loaded['main-face']=deriveMainFace(img.data,loaded,img.width,img.height);
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
-  original=img;edgePlan=prepareEdges(img.data,img.width,img.height);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Two photographic T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
+  original=img;edgePlan=prepareEdges(img.data,img.width,img.height);pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
  }
  refresh();showPanel(location.hash.slice(1),false);
  

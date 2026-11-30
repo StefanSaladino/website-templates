@@ -168,3 +168,6 @@ header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentC
 
 /* F07d: native aspect ratio side photographs, mounted only for lead yaw. */
 .side-pad{pointer-events:none;image-rendering:auto}.side-pad[hidden]{display:none!important}
+
+/* F07e: one opaque photographic composite during the lead-leg handoff. */
+.rotation-blend{pointer-events:none;image-rendering:auto}.rotation-blend[hidden]{display:none!important}
