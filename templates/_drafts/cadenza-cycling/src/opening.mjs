@@ -31,3 +31,6 @@ async function init(){
 }
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('resize',queue,{passive:true});document.addEventListener('visibilitychange',queue);reduced.addEventListener('change',()=>{if(reduced.matches)reset();else init()});
 init();
+
+import {installEditorial} from './editorial.mjs?v=C06';
+installEditorial();

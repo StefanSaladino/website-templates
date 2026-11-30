@@ -30,3 +30,81 @@ body[data-portal-ready][data-speed-ready] .ride-track{height:242svh}
 body[data-speed-ready] .speed-note{display:block;font-size:.85rem;color:#f5f2ec;margin:-1rem 0 1rem}
 @media(max-height:650px){body[data-speed-ready] .speed-note{display:none}}
 @media(prefers-reduced-motion:reduce){.speed-field{display:none!important}.speed-note{display:none!important}}
+
+/* C06 — cycling editorial campaign, continuing beyond the original ride stage. */
+.mast nav{display:flex;align-items:center;gap:clamp(1.3rem,3vw,3rem)}
+.road-links{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1.5rem}
+.road-links a:first-child{background:#f5f2ec;color:#191917;border:0;padding:.65rem 1.15rem;font-weight:700}
+.road-links a:first-child:hover{background:#e8e1d8}
+.cadence{background:var(--red);color:#fff8ef;min-height:72svh;display:grid;align-items:center;padding:clamp(3.75rem,8svh,7.5rem) var(--edge);overflow:hidden}
+.cadence-inner{width:100%;max-width:100rem;margin:auto}
+.cadence-inner>p{margin:0 0 clamp(1.3rem,3vh,2.5rem);font-size:clamp(1rem,1.5vw,1.4rem);font-weight:600}
+.cadence h2{font-size:clamp(4rem,10.2vw,12rem);line-height:.84;letter-spacing:-.085em;font-weight:900;margin:0}
+.cadence-line{display:block;overflow:hidden;padding-bottom:.105em}
+.cadence-line>span,.cadence-line>em{display:block;transform:translate3d(var(--cadence-shift,0px),0,0)}
+.cadence-line>em{font-family:Georgia,serif;font-weight:400;font-size:.88em;letter-spacing:-.07em;margin-left:clamp(0rem,8vw,9rem)}
+.cadence-end{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid #fff8ef70;padding-top:1.1rem;margin-top:clamp(1.5rem,5vh,3rem);font-size:clamp(.9rem,1.2vw,1.1rem)}
+.craft{background:var(--paper);padding:clamp(4rem,9svh,8rem) var(--edge) clamp(4rem,10svh,9rem)}
+.craft-head{display:grid;grid-template-columns:minmax(0,70fr) minmax(0,30fr);align-items:end;gap:2rem;padding-bottom:clamp(2rem,5vh,4rem)}
+.craft-head h2{font-size:clamp(3.6rem,8vw,9rem);font-weight:900;line-height:.88;letter-spacing:-.08em;margin:0}
+.craft-head h2 em{font-family:Georgia,serif;font-weight:400;font-size:.85em;color:var(--red)}
+.craft-head p{max-width:30ch;font-size:clamp(1rem,1.35vw,1.25rem);line-height:1.55;margin:0}
+.craft-spread{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:clamp(1rem,4vw,5rem);align-items:start}
+.craft-figure{margin:0;min-width:0}
+.craft-drive{margin-top:clamp(2rem,15vh,10rem)}
+.craft-window{position:relative;aspect-ratio:4/3;overflow:hidden;background:#dacabd;isolation:isolate}
+.craft-window img{position:absolute;display:block;max-width:none;height:auto;width:205%;transform:translate3d(0,var(--crop-y,0px),0) scale(var(--crop-scale,1));transform-origin:50% 50%}
+.craft-bars img{left:-102%;top:-2%}
+.craft-drive img{left:-48%;bottom:-4%}
+.craft-figure figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem 1rem;flex-wrap:wrap;border-bottom:1px solid #19191755;padding:.85rem 0}
+.craft-figure figcaption strong{font-size:clamp(1.25rem,2.6vw,2.6rem);letter-spacing:-.06em}
+.craft-figure figcaption span{font-size:.85rem;color:#49443f}
+.finish{position:relative;isolation:isolate;min-height:88svh;display:grid;align-items:end;background:#191917;color:#fff8ef;padding:clamp(4rem,10vh,8rem) var(--edge);overflow:hidden}
+.finish-image{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.finish-image img{width:100%;height:110%;position:absolute;top:-5%;object-fit:cover;object-position:50% 70%;transform:translate3d(0,var(--finish-y,0px),0)}
+.finish-image::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#191917f5 0%,#191917c4 40%,#19191722 95%);pointer-events:none}
+.finish-content{width:100%;max-width:100rem;margin-inline:auto}
+.finish-content>p{font-size:clamp(1rem,1.5vw,1.4rem);margin:0 0 1.5rem;color:#fff8ef}
+.finish h2{font-size:clamp(3.5rem,17.2vw,19rem);font-weight:900;font-style:italic;line-height:.9;letter-spacing:-.08em;margin:0;padding:0 .1em .08em 0;overflow:hidden;white-space:nowrap}
+.finish h2 span{display:block}
+.finish .finish-tag{font-family:Georgia,serif;font-style:italic;font-size:clamp(1.5rem,4vw,4rem);letter-spacing:-.045em;margin:.8rem 0 clamp(2rem,6vh,4rem)}
+.finish-links{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid #fff8ef80;padding-top:1.2rem}
+.finish-links a{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;text-decoration:underline;text-underline-offset:.3em}
+.finish-links .ride-again{background:#fff8ef;color:#191917;padding:.8rem 1.4rem;font-weight:700;text-decoration:none}
+.finish-links .ride-again:hover{background:#e8e1d8}
+@keyframes c06-rise{from{transform:translateY(90%);opacity:.55}to{transform:translateY(0);opacity:1}}
+@keyframes c06-mask{from{clip-path:inset(0 12% 0 0)}to{clip-path:inset(0)}}
+@keyframes c06-brand{from{clip-path:inset(0 100% 0 0);transform:translateX(-1.5%)}to{clip-path:inset(0);transform:translateX(0)}}
+.cadence[data-entered] .cadence-line>span,.cadence[data-entered] .cadence-line>em{animation:c06-rise .95s cubic-bezier(.22,.75,.24,1) both}
+.cadence[data-entered] .cadence-line:nth-child(2)>em{animation-delay:.08s}
+.cadence[data-entered] .cadence-line:nth-child(3)>span{animation-delay:.16s}
+.craft-figure[data-entered] .craft-window{animation:c06-mask 1.05s cubic-bezier(.22,.75,.24,1) both}
+.finish[data-entered] h2 span{animation:c06-brand 1.15s cubic-bezier(.22,.75,.24,1) both}
+@media(max-width:760px){
+ .mast nav{display:none}
+ .cadence{min-height:65svh;padding:3.5rem var(--edge)}
+ .cadence h2{font-size:clamp(2.65rem,12.9vw,6.2rem)}
+ .cadence-line>em{margin-left:3vw}
+ .cadence-end{margin-top:1.5rem}
+ .craft{padding:3.5rem var(--edge)}
+ .craft-head{grid-template-columns:1fr;gap:1.1rem;padding-bottom:2rem}
+ .craft-head h2{font-size:clamp(3rem,12.4vw,6rem)}
+ .craft-spread{grid-template-columns:1fr;gap:2rem}
+ .craft-drive{margin-top:0;margin-left:8%}
+ .craft-bars{margin-right:5%}
+ .finish{min-height:78svh;padding:3rem var(--edge)}
+ .finish h2{font-size:clamp(3rem,17.2vw,8rem)}
+ .finish-links{gap:.75rem}
+}
+@media(max-height:650px) and (min-width:761px){
+ .cadence{min-height:auto;padding:3rem var(--edge)}
+ .cadence h2{font-size:clamp(3.1rem,8vw,7rem)}
+ .craft{padding:3rem var(--edge)}.craft-drive{margin-top:2rem}
+ .finish{min-height:100svh;padding:2rem var(--edge)}
+ .finish h2{font-size:min(17.2vw,29svh)}
+ .finish .finish-tag{margin:.7rem 0 1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .cadence[data-entered] .cadence-line>span,.cadence[data-entered] .cadence-line>em,.craft-figure[data-entered] .craft-window,.finish[data-entered] h2 span{animation:none!important}
+ .craft-window img,.finish-image img{transform:none!important}
+}
