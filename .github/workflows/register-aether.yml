@@ -7,11 +7,11 @@ permissions:
   contents: write
 concurrency:
   group: register-aether
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   candidate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +32,9 @@ jobs:
         working-directory: components
       - run: node scripts/capture-gallery-openings.mjs --only=aether-audio --apply
         working-directory: components
-      - run: node scripts/test-aether-registration.mjs
+      - name: Bounded registration browser verification
+        timeout-minutes: 4
+        run: timeout --kill-after=10s 200s node scripts/test-aether-registration.mjs
         working-directory: components
       - run: npm run build
         working-directory: components
