@@ -26,7 +26,7 @@ with sync_playwright() as p:
  for enabled,reduced in [(False,'no-preference'),(True,'reduce')]:
   page=browser.new_page(viewport={'width':390,'height':844},java_script_enabled=enabled,reduced_motion=reduced)
   page.goto(url);page.locator('.hero-foot a').click();assert page.locator('#road-title').is_visible()
-  assert page.locator('#bike').evaluate('e=>getComputedStyle(e).transform==="none"')
+  assert page.locator('#bike').evaluate('e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).isIdentity')
   page.close()
  browser.close()
 server.shutdown()
