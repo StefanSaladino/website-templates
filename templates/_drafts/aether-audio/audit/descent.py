@@ -36,7 +36,7 @@ with sync_playwright() as p:
  for reduced,enabled in [('reduce',True),('no-preference',False)]:
   page=browser.new_page(viewport={'width':390,'height':844},reduced_motion=reduced,java_script_enabled=enabled)
   page.goto(base+'?particles=off',wait_until='networkidle');page.locator('.explore').click()
-  assert page.locator('#form-product').is_visible()
+  page.locator('#form-product').wait_for(state='visible')
   assert page.locator('#form-title').is_visible()
   if enabled:assert not page.locator('.journey-product').is_visible()
   page.close()

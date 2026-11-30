@@ -37,7 +37,7 @@ with sync_playwright() as p:
   page=fallback.new_page(viewport={'width':390,'height':844},reduced_motion=reduced)
   page.goto(url,wait_until='networkidle');page.wait_for_function("document.body.dataset.particleRenderer==='static'")
   assert page.locator('#product').is_visible() and not page.locator('.particle-field').is_visible()
-  page.locator('.explore').click();assert page.locator('#form-product').is_visible()
+  page.locator('.explore').click();page.locator('#form-product').wait_for(state='visible')
   page.close()
   if args:fallback.close()
  browser.close()

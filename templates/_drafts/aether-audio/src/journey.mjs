@@ -22,8 +22,8 @@ export function installJourney(){
  function paint(){
   frame=0;const h=innerHeight,p=journeyProgress(hero.getBoundingClientRect().bottom,h);
   document.body.dataset.journeyProgress=p.toFixed(6);
-  if(reduced.matches||document.hidden){owner(fallback(p,h));return}
   if(p<=0){owner('hero');return}if(p>=1){owner('form');return}
+  if(reduced.matches||document.hidden){owner(fallback(p,h));return}
   if(!ready(source)||!ready(target)||!ready(traveling)){owner(fallback(p,h));return}
   const a=geometry(source),b=geometry(target);if(!(a.w>0&&b.w>0)){owner(fallback(p,h));return}
   const q=pose(a,b,p),height=q.w*source.naturalHeight/source.naturalWidth;
