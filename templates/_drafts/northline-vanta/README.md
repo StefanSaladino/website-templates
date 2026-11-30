@@ -1,0 +1,2 @@
+# Unlinked NORTHLINE / VANTA review route
+Snapshot of motion-recovery commit 5677f7e. Separate directory only, not a gallery entry. Public HTML/JS, browser-only user-supplied image pack. No photos, derivatives, masks or archives committed. No indexing requested via meta robots (not an access control). Choose the uncompressed VANTA browser asset ZIP once; browser IndexedDB may remember it. No upload endpoint. Static assets remain private to that browser. This route is an independent design study, not a trademark or photo licence.
