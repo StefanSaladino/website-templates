@@ -9,3 +9,5 @@
 Darina Belonogova, Pexels photo 7193474, original page https://www.pexels.com/photo/a-woman-with-eyes-closed-listening-to-music-on-a-headphone-7193474/ (publisher record checked 2026-11-29, free license, 4480×6720). Pexels licence https://www.pexels.com/license/. Editorial mood image, not the advertised product or endorsement. Conventional grayscale and proportional WebP resize; exact source/derivative hashes and dimensions generated in listening-provenance.json when downloaded. Final crop/visual acceptance pending.
 
 Verified A06 editorial derivative 1067×1600, 46932 bytes, SHA-256 a5408f7a597fbed060f665688df042dcf569a753aafa4724ff5f99278c9c2d17, source SHA-256 5e4bb327157814d62ef22f81f26d695c23a70640d3c4878a3b4d07031312ad86. Verified candidate run 46342405489; actual rendered portrait inspected at desktop, portrait mobile and landscape. No generated imagery.
+
+A06c detail chapter reuses the existing 941×673 lossless product photograph through conventional CSS cropping of the earcup and headband. No new product asset, generative processing, or claim of different product specifications.

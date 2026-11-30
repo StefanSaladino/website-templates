@@ -19,3 +19,6 @@ addEventListener('scroll',queuePortrait,{passive:true});addEventListener('resize
 
 // Entry light bridge follows geometry only; the autonomous particle timeline is untouched.
 const formScene=document.querySelector('.form');const bridge=new MutationObserver(()=>{const p=Number(document.body.dataset.journeyProgress||0);formScene.style.setProperty('--entry-bridge',String(Math.max(0,1-p)))});bridge.observe(document.body,{attributes:true,attributeFilter:['data-journey-progress']});formScene.style.setProperty('--entry-bridge',String(Math.max(0,1-Number(document.body.dataset.journeyProgress||0))));
+
+import {installCampaign} from './campaign.mjs?v=A06c';
+installCampaign();
