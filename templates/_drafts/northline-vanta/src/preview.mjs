@@ -1,12 +1,13 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07i';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07j';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07i';
-import {iceState,createIceLayer} from './ice.mjs?v=f07i';
-import {padSilhouette} from './silhouette.mjs?v=f07i';
-import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07i';
-import {createSimulator} from './simulator.mjs?v=f07i';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07i';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07i';
+import {campaignFrame} from './campaign.mjs?v=f07j';
+import {iceState,createIceLayer} from './ice.mjs?v=f07j';
+import {padSilhouette} from './silhouette.mjs?v=f07j';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07j';
+import {createSimulator} from './simulator.mjs?v=f07j';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07j';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07j';
+import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07j';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -15,6 +16,8 @@ function start(){
  const simulator=createSimulator();let panel='customize',lastStatus='',viewToken=0;
  let geometry=null,edgePlan=null,splitEdgePlans={},sidePhotos=null,rotationFrames=null,rotationGeneration=0;
  function prepareRotation(){if(!sidePhotos||rotationFrames)return;rotationFrames=Object.fromEntries(['left','right'].map(side=>[side,buildRotationFrames($('pad-'+side),$('side-'+side),side)]));rotationGeneration++;}
+ const padRenderer=createPadRenderer($('pad-display'));
+ const presenters=['custom-photo','explore-photo'].map(id=>createPhotoPresenter($(id),$(id+'-display')));
  const iceLayer=createIceLayer($('ice-contact'),$('ice-spray'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
@@ -66,6 +69,7 @@ function start(){
     }
    }
   }
+  padRenderer.draw(reflections,r.width,r.height);
   iceLayer.draw(q,iceState(0,0,state.active?1:0,r.width,r.height,q),[$('pad-left'),$('pad-right')],reflections);
   if(state.active)schedule();
  }
@@ -73,7 +77,7 @@ function start(){
  function syncMotion(){const on=!!pack&&!motionDisabled();$('motion-toggle').hidden=!pack;$('motion-toggle').textContent=on?'Pause motion':'Enable motion';$('motion-toggle').setAttribute('aria-pressed',String(on));$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right']){$('pad-'+side).hidden=!on;if(!on){$('side-'+side).hidden=true;$('blend-'+side).hidden=true;}}
   for(const el of document.querySelectorAll('[data-command]'))el.disabled=!on;
   simulator.visibility(on&&panel==='ride-track'&&!document.hidden);
-  if(on)schedule();else{iceLayer.clear();if(frame){cancelAnimationFrame(frame);frame=0}$('ice-status').textContent='Motion paused · enable to continue';}
+  if(on)schedule();else{padRenderer.clear();iceLayer.clear();if(frame){cancelAnimationFrame(frame);frame=0}$('ice-status').textContent='Motion paused · enable to continue';}
  }
  function showPanel(id,focus=true){
   if(!['customize','ride-track','construction'].includes(id))id='customize';
@@ -81,6 +85,7 @@ function start(){
   for(const a of document.querySelectorAll('header [data-panel]')){if(a.dataset.panel===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(id==='ride-track'){prepareRotation();if(!pack){$('ice-status').textContent='Preparing your pads…';}syncMotion();}
   else{simulator.visibility(false);if(frame){cancelAnimationFrame(frame);frame=0}}
+  for(const presenter of presenters)presenter.draw();
   window.scrollTo({top:0,behavior:'instant'});
   if(focus){const heading=$(id).querySelector('h1,h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});}
  }
@@ -110,6 +115,7 @@ function start(){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(display,original.width,original.height),0,0);canvas.hidden=false;
   }
+  for(const presenter of presenters)presenter.invalidate();
   if(pack){const shapes=[];for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;const plan=splitEdgePlans[side]||(splitEdgePlans[side]=prepareEdges(p.data,p.width,p.height,true));const smoothPhoto=finishEdges(p.data,plan);c.getContext('2d').putImageData(new ImageData(smoothPhoto,p.width,p.height),0,0);if(!geometry)shapes.push(padSilhouette(p.data,p.width,p.height))}if(!geometry)geometry=shapes;}
   if(sidePhotos)for(const side of ['left','right']){const p=sidePhotos[side],c=$('side-'+side);c.width=p.w;c.height=p.h;c.getContext('2d').putImageData(new ImageData(paintSidePhoto(p,palette),p.w,p.h),0,0);}
   rotationFrames=null;if(panel==='ride-track')prepareRotation();
