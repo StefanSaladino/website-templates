@@ -38,7 +38,7 @@ with sync_playwright() as p:
    page.locator('button[data-roast=filter]').click()
    page.wait_for_timeout(400)
    assert page.locator('.roasts').get_attribute('data-active')=='filter'
-   assert page.locator('.art .pouch').get_attribute('src').endswith('pouch-filter.webp?v=N04b')
+   assert page.locator('.art .pouch').get_attribute('src').endswith('pouch-filter.webp?v=N04d')
    assert page.locator('.roast-word').inner_text()=='FILTER'
    page.locator('#espresso').scroll_into_view_if_needed()
    page.wait_for_timeout(700)

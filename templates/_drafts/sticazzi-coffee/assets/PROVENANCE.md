@@ -22,3 +22,6 @@ Firas Chougari, https://www.pexels.com/photo/elegant-espresso-cup-with-coffee-on
 
 ## N04b — conventional mask refinement
 Both original 412×678 pouch derivatives retain the photographed RGB pixels and canonical lettering; alpha eroded with a 7×7 minimum filter (3 px inset), followed by 0.35 px Gaussian edge feather. Lossless WebP re-encoding. Espresso 144752 bytes SHA-256 d881b384c9254040dbc42613f4e915fd05a7b2c110bc3dadac4b5d7edf57f71a; Filter 142104 bytes SHA-256 542ad77caff8d096ba8bd769c8f33fb98aedd7d0539b4d2a364c90eb3db792d7. CC BY-SA 4.0 unchanged. No generated imagery or modified product geometry.
+
+## N04d — conventional edge decontamination
+N04b photographic derivatives used as the source; 5×5 minimum filter on alpha (2px inset), alpha values below 4 cleared, and nearest clean interior RGB blended only on surviving perimeter pixels less than 6px from the previous 128-alpha contour. All interior RGBA pixels at least 6px inside the contour are unchanged. Lossless WebP, original dimensions 412×678, CC BY-SA 4.0 unchanged. Espresso: 145618 bytes, SHA-256 027835a2a2ff7a3b0bc5a078b31d818bd54296ed0001c760fa0b11d465c99d35. Filter: 143108 bytes, SHA-256 4ee4ae58dcb37e3c5d36890723dc34d5bed5ae244fffabd4692013664047959e. No generative editing.
