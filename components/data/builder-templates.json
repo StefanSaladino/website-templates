@@ -27,6 +27,13 @@
     "configuratorBlocker": "Custom continuous WebGL terrain, palette adaptation and expanded iframe compatibility require a dedicated configurator review"
   },
   {
+    "slug": "cadenza-cycling",
+    "title": "CADENZA",
+    "route": "../templates/cadenza-cycling/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Photographic wheel iris, native pinned runway and independent GPU lens choreography require dedicated configurator review"
+  },
+  {
     "slug": "calibre-watch",
     "title": "Calibre Watch",
     "route": "../templates/calibre-watch/"

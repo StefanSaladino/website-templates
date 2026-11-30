@@ -993,3 +993,6 @@ Stakeholder approved N05 photographic design on 2026-11-29. Permanent bilingual 
 
 ## ÆTHER — A01 photographic particle experience
 Stakeholder approved new immersive headphone concept. Isolated foundation at templates/_drafts/aether-audio; true photograph only, no synthetic product model. Scroll-linked shared element descent separated from reversible time-driven dissolution, suspended particles, evacuation and reconstruction. Pure deterministic state tests and authentic photo source acquisition gate. No gallery changes. See draft README for A01–A07.
+
+## CADENZA — C07 approved gallery registration
+C06c accepted 2026-11-30, exact Pages and all interaction checks passed. Gallery-only promotion with original photo provenance, verified native runway, permanent route, legacy redirect and genuine opening capture. Candidate requires full showroom build; AETHER registration separate. Next concept FUSE goalie-pad full-page descent (isolated fuse-draft; photo permission pending).

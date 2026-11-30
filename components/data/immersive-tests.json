@@ -505,5 +505,13 @@
       "test-sticazzi-registration.mjs"
     ],
     "reason": "Dedicated bilingual photographic hover, single-pouch scroll handoff, roast selection and static fallback coverage."
+  },
+  "cadenza-cycling": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-cadenza.yml",
+    "scripts": [
+      "test-cadenza-registration.mjs"
+    ],
+    "reason": "Six-viewport wheel geometry, independent warmed road lens, native runway, editorial and static fallback suites plus permanent-route and gallery checks."
   }
 }

@@ -1,9 +1,9 @@
 name: CADENZA C06c road runway review
 on:
   push:
-    branches: [main, cadenza-draft]
+    branches: [main]
     paths:
-      - 'templates/_drafts/cadenza-cycling/**'
+      - 'templates/cadenza-cycling/**'
       - '.github/workflows/cadenza-draft-review.yml'
 permissions:
   contents: read
@@ -16,21 +16,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test templates/_drafts/cadenza-cycling/audit/*.test.mjs
+      - run: node --test templates/cadenza-cycling/audit/*.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install pillow playwright
       - run: python -m playwright install --with-deps chromium
-      - run: python templates/_drafts/cadenza-cycling/audit/opening.py
-      - run: python templates/_drafts/cadenza-cycling/audit/portal.py
-      - run: python templates/_drafts/cadenza-cycling/audit/speed.py
-      - run: python templates/_drafts/cadenza-cycling/audit/editorial.py
+      - run: python templates/cadenza-cycling/audit/opening.py
+      - run: python templates/cadenza-cycling/audit/portal.py
+      - run: python templates/cadenza-cycling/audit/speed.py
+      - run: python templates/cadenza-cycling/audit/editorial.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cadenza-c06c-evidence
           path: |
-            templates/_drafts/cadenza-cycling/assets/*.webp
-            templates/_drafts/cadenza-cycling/assets/provenance.json
-            templates/_drafts/cadenza-cycling/audit/captures/
+            templates/cadenza-cycling/assets/*.webp
+            templates/cadenza-cycling/assets/provenance.json
+            templates/cadenza-cycling/audit/captures/
