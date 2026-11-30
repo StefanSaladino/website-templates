@@ -1,5 +1,6 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
-import {pairPose,clamp} from './motion.mjs';
+import {clamp} from './motion.mjs';
+import {createGlideJourney,glidePose,DESCENT_END} from './glide.mjs';
 import {validatePack,extractPad,decodeMask} from './photo-pack.mjs';
 import {prepareConstruction,chapterAt} from './construction.mjs';
 const $=id=>document.getElementById(id);
@@ -8,6 +9,7 @@ if(isLocal)start();
 function start(){
  $('gate').hidden=true;$('app').hidden=false;
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
+ let glideJourney=createGlideJourney();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const labels=z=>zoneLabels[z]||z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
  const zone=$('zone'),picker=$('picker'),hex=$('hex');
@@ -25,21 +27,25 @@ function start(){
   const c=palette[zone.value]||'#ba1727';picker.value=c;hex.value=c;
   for(const o of zone.options)o.textContent=labels(o.value)+(masks[o.value]?' — ready':' — mask needed');
  }
- function pose(){
+ function pose(now){
   frame=0;if(!pack||reduce.matches)return;
   const stage=$('hero-stage'),track=$('ride-track'),r=stage.getBoundingClientRect(),t=track.getBoundingClientRect(),hero=track.firstElementChild;
   const p=clamp((Math.max(0,headerHeight()-t.top))/Math.max(1,track.offsetHeight-hero.offsetHeight));
-  const current=chapterAt(p);
-  if(current!==chapter){chapter=current;$('hero-chapter').textContent=['Control the ice. Make every movement count.','A rigid shape. A deliberate movement.','Built around the crease.'][current];$('ride-track').dataset.chapter=String(current)}
+  const motion=glideJourney.observe(p,now);
+  track.dataset.glidePhase=motion.phase;track.dataset.glideProgress=String(motion.progress);track.dataset.glideTarget=String(motion.target);
+  const current=p>=DESCENT_END?3:chapterAt(p/DESCENT_END);
+  if(current!==chapter){chapter=current;$('hero-chapter').textContent=['Control the ice. Make every movement count.','A rigid shape. A deliberate movement.','Built around the crease.','Own your movement. Across the crease.'][current];$('ride-track').dataset.chapter=String(current)}
   if(r.width<=0||r.height<=0)return;
   const a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
-  const q=pairPose(p,{w:r.width,h:r.height},a);
+  const q=glidePose(p,motion.progress,{w:r.width,h:r.height},a);
   for(const side of ['left','right']){const c=$('pad-'+side),v=q[side];c.style.width=v.w+'px';c.style.height=v.h+'px';c.style.transform='translate('+ (v.x-v.w/2)+'px,'+(v.y-v.h/2)+'px) rotate('+v.angle+'deg)'}
+  if(motion.active)schedule();
  }
  function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}
- function schedule(){if(!frame)frame=requestAnimationFrame(pose)}
- function syncMotion(){document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!reduce.matches;$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule()}
+ function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(pose)}
+ function syncMotion(){document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!reduce.matches;$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule();else{glideJourney=createGlideJourney();$('ride-track').dataset.glidePhase='ready';$('ride-track').dataset.glideProgress='0';$('ride-track').dataset.glideTarget='0';$('ride-track').dataset.chapter='0';chapter=-1;$('hero-chapter').textContent='Control the ice. Make every movement count.';if(frame){cancelAnimationFrame(frame);frame=0}}}
  addEventListener('scroll',()=>{if(pack&&!reduce.matches)schedule()},{passive:true});addEventListener('resize',()=>{document.documentElement.style.setProperty('--header-height',headerHeight()+'px');if(pack&&!reduce.matches)schedule()});reduce.addEventListener('change',syncMotion);
+ document.addEventListener('visibilitychange',()=>{glideJourney.visibility(!document.hidden,performance.now());if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else if(!document.hidden&&pack&&!reduce.matches)schedule()});
  function render(){
   if(!original)return;
   const data=recolourPhoto(original.data,masks,palette);
@@ -67,7 +73,7 @@ function start(){
   validatePack(m,img.width,img.height);
   const loaded={};for(const z of ZONES){const path=m.masks?.[z];if(path!=='masks/'+z+'.png')continue;const r=await fetch(root+path);if(!r.ok)throw Error('Missing local mask: '+z);loaded[z]=decodeMask(await decode(await r.blob()),img.width,img.height)}
   if(token!==revision)return;
-  original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();$('setup-status').textContent='Prepared local photographs and '+Object.keys(masks).length+' provisional masks loaded.';
+  glideJourney=createGlideJourney();original=img;pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=emptyPalette();render();refresh();$('setup-status').textContent='Prepared local photographs and '+Object.keys(masks).length+' provisional masks loaded.';
  }
  $('load-local').addEventListener('click',()=>loadPack().catch(error));
  $('mask-file').addEventListener('change',async e=>{const f=e.target.files[0],z=zone.value,token=revision;if(!f||!original)return;try{const img=await decode(f);if(token!==revision)return;masks[z]=decodeMask(img,original.width,original.height);render();refresh();$('setup-status').textContent='Mask loaded for '+labels(z)+'.'}catch(e){error(e)}finally{e.target.value=''}});
