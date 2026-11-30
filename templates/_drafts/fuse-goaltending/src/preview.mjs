@@ -49,11 +49,12 @@ function start(){
  function render(){
   if(!original)return;
   const data=recolourPhoto(original.data,masks,palette);
-  for(const id of ['hero-photo','custom-photo']){
+  for(const id of ['hero-photo','custom-photo','finale-photo']){
    const canvas=$(id);if(canvas.width!==original.width||canvas.height!==original.height){canvas.width=original.width;canvas.height=original.height}
    canvas.getContext('2d').putImageData(new ImageData(data,original.width,original.height),0,0);canvas.hidden=false;
   }
   if(pack){for(const side of ['left','right']){const c=$('pad-'+side),p=extractPad(data,original.width,original.height,pack,side);c.width=p.width;c.height=p.height;c.getContext('2d').putImageData(new ImageData(p.data,p.width,p.height),0,0)}}
+  $('finale').classList.add('has-photo');
   syncMotion();
   $('hero-empty').hidden=true;$('custom-empty').hidden=true;
   $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' calibrated masks';
