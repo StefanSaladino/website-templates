@@ -175,3 +175,6 @@ footer p{color:#c3c5c0}
 @media(max-width:760px){.detail{min-height:auto;padding:4rem var(--edge)}.detail-inner{display:flex;flex-direction:column;align-items:stretch;gap:2.4rem}.detail-copy h2{font-size:clamp(3.4rem,14vw,6.8rem)}.detail-copy p{margin:1.15rem 0}.detail-window{aspect-ratio:5/4}.detail-window img{top:-49%}.finale{min-height:65svh;padding:3.5rem var(--edge)}.finale-word{font-size:clamp(3.5rem,22vw,10rem)}.finale-lead{margin-bottom:1.3rem}.finale-line{margin:1rem 0 2rem}.finale-bottom{gap:.7rem}}
 @media(min-width:761px) and (max-height:650px){.detail{min-height:auto;padding:3rem var(--edge)}.detail-copy h2{font-size:clamp(2.6rem,6vw,5.5rem)}.detail-copy p{margin:1rem 0}.finale{min-height:90svh;padding-block:2.5rem}.finale-word{font-size:min(21vw,33svh)}}
 @media(prefers-reduced-motion:reduce){.detail[data-entered] .detail-window,.detail[data-entered] .detail-copy h2,.detail[data-entered] .detail-copy p,.finale[data-entered] .finale-word,.finale[data-entered] .finale-line{animation:none!important}.detail-window img,.finale-word span{transform:none!important}.silence .detail-link,.finale .return-form{transition:none}}
+
+/* A06d: permanent transparent GPU surface; no display toggle on animation trigger. */
+.particle-field{contain:strict;transform:translateZ(0);will-change:transform}

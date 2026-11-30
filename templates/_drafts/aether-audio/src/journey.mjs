@@ -16,12 +16,12 @@ export function installJourney(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const traveling=new Image();traveling.className='journey-product';traveling.alt='';traveling.setAttribute('aria-hidden','true');traveling.hidden=true;document.body.append(traveling);
  let frame=0;
- function owner(value){document.body.dataset.journeyOwner=value;traveling.hidden=value!=='transit'}
+ function owner(value){if(document.body.dataset.journeyOwner!==value){document.body.dataset.journeyOwner=value;traveling.hidden=value!=='transit'}}
  function ready(img){return img.complete&&img.naturalWidth>0}
  function fallback(p,h){const a=visibleHeight(source,h),b=visibleHeight(target,h);return a===0&&b>0?'form':b===0&&a>0?'hero':p<.5?'hero':'form'}
  function paint(){
   frame=0;const h=innerHeight,p=journeyProgress(hero.getBoundingClientRect().bottom,h);
-  document.body.dataset.journeyProgress=p.toFixed(6);
+  const progress=p.toFixed(6);if(document.body.dataset.journeyProgress!==progress)document.body.dataset.journeyProgress=progress;
   if(p<=0){owner('hero');return}if(p>=1){owner('form');return}
   if(reduced.matches||document.hidden){owner(fallback(p,h));return}
   if(!ready(source)||!ready(target)||!ready(traveling)){owner(fallback(p,h));return}

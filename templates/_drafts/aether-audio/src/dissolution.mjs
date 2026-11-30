@@ -1,5 +1,5 @@
 import {createClock,smooth,representation} from './clock.mjs?v=A05b';
-import {createRenderer} from './photo-fragments.mjs?v=A06';
+import {createRenderer} from './photo-fragments.mjs?v=A06d';
 function geometry(el){
  const b=el.getBoundingClientRect(),s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform);
  return {x:b.left+b.width/2,y:b.top+b.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};
@@ -9,8 +9,10 @@ export function installDissolution(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if(new URLSearchParams(location.search).get('particles')==='off')return;
  const canvas=document.createElement('canvas');canvas.className='particle-field';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');body.append(canvas);
- let renderer=null,clock=createClock(),frame=0,ready=false,initializing=false,generation=0,anchor=null;
- const clear=()=>{canvas.hidden=true;delete body.dataset.particlesReady;delete body.dataset.particleRepresentation;delete body.dataset.particleCount;delete body.dataset.particleProgress;delete body.dataset.particlePhase};
+ let renderer=null,clock=createClock(),frame=0,ready=false,initializing=false,generation=0,anchor=null,lastRep='',thresholdDirty=true,resizeDirty=false,lastProgress='',lastPhase='';
+ const set=(name,value)=>{if(body.dataset[name]!==value)body.dataset[name]=value};
+ function stats(){const s=renderer.stats();set('particleAllocations',String(s.allocations));set('particleDraws',String(s.draws))}
+ const clear=()=>{canvas.hidden=true;lastRep='';lastProgress='';lastPhase='';delete body.dataset.particleWarm;delete body.dataset.particleAllocations;delete body.dataset.particleDraws;delete body.dataset.particlesReady;delete body.dataset.particleRepresentation;delete body.dataset.particleCount;delete body.dataset.particleProgress;delete body.dataset.particlePhase};
  function fallback(){generation++;ready=false;cancelAnimationFrame(frame);frame=0;renderer?.dispose();renderer=null;anchor=null;clock=createClock();clear();body.dataset.particleRenderer='static'}
  function stationary(){
   const q=geometry(target),r=form.getBoundingClientRect();
@@ -24,7 +26,7 @@ export function installDissolution(){
  function position(){return .45-track.getBoundingClientRect().top/innerHeight}
  function mix(a,b,t){return Object.fromEntries(['x','y','w','angle'].map(k=>[k,a[k]+(b[k]-a[k])*t]))}
  function draw(state){
-  body.dataset.particleProgress=state.progress.toFixed(5);body.dataset.particlePhase=state.phase;
+  const progress=state.progress.toFixed(5);if(progress!==lastProgress){lastProgress=progress;set('particleProgress',progress)}if(state.phase!==lastPhase){lastPhase=state.phase;set('particlePhase',state.phase)}
   const rep=representation(state.progress);
   if(rep==='particles'){
    if(!anchor)anchor=stationary();
@@ -32,26 +34,38 @@ export function installDissolution(){
    const blend=state.progress>=.18?0:1-smooth(0,.18,state.progress);
    const q=blend===0?anchor:mix(anchor,current(),blend);
    if(!renderer.draw(q,state.progress)){fallback();return}
-   canvas.hidden=false;body.dataset.particleRepresentation='particles';
+   if(lastRep!=='particles'){set('particleRepresentation','particles');lastRep='particles';stats()}
   }else{
-   canvas.hidden=true;body.dataset.particleRepresentation=rep;
+   if(lastRep!==rep){renderer.clear();set('particleRepresentation',rep);lastRep=rep;stats()}
    if(rep==='photo')anchor=null;
   }
  }
- function tick(){frame=0;if(!ready||document.hidden)return;const state=clock.tick(performance.now());draw(state);if(ready&&state.active)queue()}
- function queue(){if(!frame&&ready&&!document.hidden)frame=requestAnimationFrame(tick)}
- function observe(){
-  if(!ready)return;const prev=clock.state(),state=clock.observe(position(),performance.now());
-  if(prev.target===0&&state.target===1&&!anchor)anchor=stationary();
-  if(!document.hidden)queue()
+ function tick(){
+  frame=0;if(!ready||document.hidden)return;
+  if(resizeDirty){resizeDirty=false;renderer.prepare();stats();if(anchor)anchor=stationary();thresholdDirty=true}
+  const now=performance.now();let state;
+  if(thresholdDirty){thresholdDirty=false;const prev=clock.state();state=clock.observe(position(),now);if(prev.target===0&&state.target===1&&!anchor)anchor=stationary()}
+  else state=clock.tick(now);
+  draw(state);if(ready&&state.active)queue();
  }
- function resize(){if(!ready)return;if(anchor)anchor=stationary();observe()}
+ function queue(){if(!frame&&ready&&!document.hidden)frame=requestAnimationFrame(tick)}
+ function observe(){thresholdDirty=true;queue()}
+ function resize(){resizeDirty=true;observe()}
  async function init(){
   if(initializing||ready||reduced.matches)return;
   initializing=true;const g=++generation;
   try{
    await source.decode();if(g!==generation||reduced.matches)return;
-   renderer=createRenderer(canvas,source);ready=true;body.dataset.particleRenderer='webgl2';body.dataset.particlesReady='';body.dataset.particleCount=String(renderer.count);
+   renderer=createRenderer(canvas,source);
+   // Keep a transparent, already-allocated compositing surface mounted throughout.
+   canvas.hidden=false;
+   const warmStart=performance.now(),q=geometry(source);
+   const warmed=await renderer.warm({x:innerWidth*.5,y:innerHeight*.5,w:q.w,angle:q.angle});
+   if(g!==generation||reduced.matches)return;
+   if(!warmed){fallback();return}
+   renderer.prepare();renderer.clear();
+   set('particleWarm',String(Math.round(performance.now()-warmStart)));
+   stats();ready=true;set('particleRenderer','webgl2');set('particlesReady','');set('particleCount',String(renderer.count));
    clock=createClock();clock.visibility(!document.hidden,performance.now());observe();
   }catch{fallback()}finally{initializing=false;if(g!==generation&&!ready&&!reduced.matches&&body.dataset.particleRenderer!=='static')init()}
  }
