@@ -1,7 +1,7 @@
 import {ZONES,SWATCHES,emptyPalette,setZone,recolourPhoto} from './colour.mjs';
 import {clamp} from './motion.mjs';
-import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06g';
-import {iceState,createIceLayer} from './ice.mjs?v=f06g';
+import {campaignFrame,campaignClock,chapters} from './campaign.mjs?v=f06g02';
+import {iceState,createIceLayer} from './ice.mjs?v=f06g02';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction} from './construction.mjs';
 const $=id=>document.getElementById(id);
@@ -11,8 +11,11 @@ function start(){
  let original=null,masks={},palette=emptyPalette(),revision=0,pack=null,zoneLabels={},frame=0,chapter=-1;
  let glideJourney=campaignClock();
  const iceLayer=createIceLayer($('ice-contact'));
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');let motionOverride=false;const motionDisabled=()=>reduce.matches&&!motionOverride;
- $('motion-toggle').addEventListener('click',()=>{motionOverride=!motionOverride;syncMotion()});
+ const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
+ $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
+ function reconcilePreference(){const next=preference();if(next!==lastPreference){lastPreference=next;motionOverride=null;syncMotion()}}
+ $('motion-preference-sentinel').addEventListener('animationstart',reconcilePreference);
+ addEventListener('pageshow',reconcilePreference);
  const labels=z=>zoneLabels[z]||z.replace(/^zone-/,'Graphic zone ').replaceAll('-',' ');
  const zone=$('zone'),picker=$('picker'),hex=$('hex');
  for(const z of ZONES){const o=new Option(labels(z),z);zone.add(o)}
@@ -30,7 +33,7 @@ function start(){
   for(const o of zone.options)o.textContent=labels(o.value)+(masks[o.value]?' — ready':' — mask needed');
  }
  function pose(now){
-  frame=0;if(!pack||motionDisabled())return;
+  frame=0;reconcilePreference();if(!pack||motionDisabled())return;
   const stage=$('hero-stage'),track=$('ride-track'),r=stage.getBoundingClientRect(),t=track.getBoundingClientRect(),hero=track.firstElementChild;
   const p=clamp((Math.max(0,headerHeight()-t.top))/Math.max(1,track.offsetHeight-hero.offsetHeight));
   const motion=glideJourney.observe(p,now);
@@ -48,9 +51,9 @@ function start(){
  }
  function headerHeight(){return document.querySelector('header').getBoundingClientRect().height}
  function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(pose)}
- function syncMotion(){$('motion-toggle').hidden=!reduce.matches;$('motion-toggle').textContent=motionOverride?'Disable motion':'Enable motion';document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!motionDisabled();$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule();else{iceLayer.clear();glideJourney=campaignClock();$('ride-track').dataset.glidePhase='ready';$('ride-track').dataset.glideProgress='0';$('ride-track').dataset.glideTarget='0';$('ride-track').dataset.chapter='0';chapter=-1;$('hero-chapter').textContent=chapters[0][2];$('campaign-kicker').textContent=chapters[0][0];$('headline').textContent=chapters[0][1];$('campaign-wash').style.opacity='0';$('campaign-floor').style.opacity='0';$('campaign-detail').style.opacity='0';$('ride-track').classList.remove('is-light');if(frame){cancelAnimationFrame(frame);frame=0}}}
- addEventListener('scroll',()=>{if(pack&&!motionDisabled())schedule()},{passive:true});addEventListener('resize',()=>{document.documentElement.style.setProperty('--header-height',headerHeight()+'px');if(pack&&!motionDisabled())schedule()});if(reduce.addEventListener)reduce.addEventListener('change',syncMotion);else if(reduce.addListener)reduce.addListener(syncMotion);
- document.addEventListener('visibilitychange',()=>{glideJourney.visibility(!document.hidden,performance.now());if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else if(!document.hidden&&pack&&!motionDisabled())schedule()});
+ function syncMotion(){$('motion-toggle').hidden=!pack;$('motion-toggle').textContent=motionDisabled()?'Enable motion':'Pause motion';$('motion-toggle').setAttribute('aria-pressed',String(!motionDisabled()));document.documentElement.style.setProperty('--header-height',headerHeight()+'px');const on=!!pack&&!motionDisabled();$('ride-track').classList.toggle('is-motion',on);$('hero-photo').hidden=on||!original;for(const side of ['left','right'])$('pad-'+side).hidden=!on;if(on)schedule();else{iceLayer.clear();glideJourney=campaignClock();$('ride-track').dataset.glidePhase='ready';$('ride-track').dataset.glideProgress='0';$('ride-track').dataset.glideTarget='0';$('ride-track').dataset.chapter='0';chapter=-1;$('hero-chapter').textContent=chapters[0][2];$('campaign-kicker').textContent=chapters[0][0];$('headline').textContent=chapters[0][1];$('campaign-wash').style.opacity='0';$('campaign-floor').style.opacity='0';$('campaign-detail').style.opacity='0';$('ride-track').classList.remove('is-light');if(frame){cancelAnimationFrame(frame);frame=0}}}
+ addEventListener('scroll',()=>{reconcilePreference();if(pack&&!motionDisabled())schedule()},{passive:true});addEventListener('resize',()=>{reconcilePreference();document.documentElement.style.setProperty('--header-height',headerHeight()+'px');if(pack&&!motionDisabled())schedule()});if(reduce.addEventListener)reduce.addEventListener('change',reconcilePreference);else if(reduce.addListener)reduce.addListener(reconcilePreference);
+ document.addEventListener('visibilitychange',()=>{reconcilePreference();glideJourney.visibility(!document.hidden,performance.now());if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else if(!document.hidden&&pack&&!motionDisabled())schedule()});
  function render(){
   if(!original)return;
   const data=recolourPhoto(original.data,masks,palette);

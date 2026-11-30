@@ -1,0 +1,28 @@
+name: VANTA ice source review
+on:
+  push:
+    branches: [vanta-f06f-goalie-motion]
+    paths:
+      - 'templates/_drafts/northline-vanta/audit/ice-source.py'
+      - '.github/workflows/vanta-ice-source-review.yml'
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --user pillow
+      - run: |
+          mkdir -p /tmp/vanta-ice
+          curl --fail --location --retry 2 --max-time 45 'https://images.pexels.com/photos/6468935/pexels-photo-6468935.jpeg?w=1600' -o /tmp/vanta-ice/source.jpg
+          python3 templates/_drafts/northline-vanta/audit/ice-source.py /tmp/vanta-ice
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanta-ice-source-review
+          path: |
+            /tmp/vanta-ice/source-review.jpg
+            /tmp/vanta-ice/source-review.json
+          retention-days: 1
+          if-no-files-found: error

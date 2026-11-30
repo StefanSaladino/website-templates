@@ -21,8 +21,10 @@ try{
   await scroll(.40);await page.waitForFunction(()=>Number(document.querySelector('#ride-track').dataset.glideProgress)===0,{},{timeout:6000});
   await page.locator('#zone').selectOption('zone-1');await page.locator('#swatches button').first().click();assert.match(await page.locator('#photo-status').innerText(),/1 coloured areas/);
   await page.locator('#reset-all').click();assert.match(await page.locator('#photo-status').innerText(),/0 coloured areas/);
-  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!document.querySelector('#ride-track').classList.contains('is-motion'));
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForFunction(()=>!document.querySelector('#ride-track').classList.contains('is-motion'),{}, {timeout:6000}).catch(async e=>{console.error('preference state',await page.evaluate(()=>({media:matchMedia('(prefers-reduced-motion: reduce)').matches,motion:document.querySelector('#ride-track').className,button:document.querySelector('#motion-toggle').textContent,sentinel:getComputedStyle(document.querySelector('#motion-preference-sentinel')).animationName})));throw e});
   assert.equal(await page.locator('#ice-contact').isVisible(),false);assert.equal(await page.locator('#hero-photo').isVisible(),true);
+  await page.locator('#motion-toggle').click();await page.waitForSelector('#ride-track.is-motion');await page.locator('#motion-toggle').click();await page.waitForFunction(()=>!document.querySelector('#ride-track').classList.contains('is-motion'));
   assert.deepEqual(errors,[]);console.log('PASS actual-photo interaction '+viewport.width+'x'+viewport.height);await page.close();
  }
 }finally{await browser.close()}
