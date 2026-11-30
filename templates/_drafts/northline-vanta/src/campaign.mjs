@@ -52,7 +52,7 @@ export function campaignFrame(p,unused,w,h,ratios,geometry=null,custom=null){
  const gapPx=Math.min(w*(.035+(tpush?.22*Math.abs(beat.to-beat.from)*Math.max(0,tLead-tTrail):shuffle?Math.abs(beat.to-beat.from)*.40*Math.max(0,lead-trail):0))*(1-drop),availableW*.13);
  // Fixed lens for the entire sequence. Reserve lateral clearance at the largest possible rotated width.
  const worst=ratios.map(v=>Math.hypot(1,v));
- const length=Math.max(.01,Math.min(w*(custom?.315:.385),h*.66,(availableW-w*.064)/(worst[0]+worst[1]),availableH*.68/Math.max(...worst)));
+ const length=Math.max(.01,Math.min(w*(custom?.30:.385),h*.66,(availableW-w*.064)/(worst[0]+worst[1]),availableH*.68/Math.max(...worst)));
  const separation=Math.max(.06*length,(ext[0].hiX-ext[1].loX)*length+gapPx-drop*sealInset(geometry)*length);
  // For the power stroke, base both centres on the sealed pose. Rotate only
  // the push pad while drawing its inferred boot inward. Extend independently
