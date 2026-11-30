@@ -40,7 +40,12 @@ try{
   const a=await get();await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.glidePhase==='settled');const b=await get();assert.equal(a.scroll,b.scroll);assert(b.left>a.left+2);
   await go(.3);await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.glidePhase==='ready');assert.equal((await get()).p,0);
   await go(.7);await page.waitForFunction(()=>Number(document.querySelector('#ride-track').dataset.glideProgress)>.2);await go(.3);await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.glidePhase==='returning');await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.glidePhase==='ready');
-  await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#hero-photo').waitFor({state:'visible'});assert(await page.locator('#pad-left').isHidden());assert(!await page.locator('#ride-track').evaluate(e=>e.classList.contains('is-motion')));assert.deepEqual(errors,[]);await page.close();
+  await page.waitForFunction(()=>document.querySelector('#construction-journey').classList.contains('is-continuous'));
+  await page.locator('.continuity-copy [data-view="rear-pair"]').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>['side-profile','rear-pair','knee-block'].includes(document.querySelector('#construction-journey').dataset.activeView));
+  assert.equal(await page.locator('.continuity-stage figure').count(),5);
+  assert(await page.evaluate(()=>[...document.querySelectorAll('.continuity-stage figure')].filter(f=>Number(f.style.opacity)>0).length<=2));
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>!document.querySelector('#construction-journey').classList.contains('is-continuous'));assert.equal(await page.locator('.construction-scene figure').count(),5);await page.locator('#hero-photo').waitFor({state:'visible'});assert(await page.locator('#pad-left').isHidden());assert(!await page.locator('#ride-track').evaluate(e=>e.classList.contains('is-motion')));assert.deepEqual(errors,[]);await page.close();
  }
  console.log('3 viewport autonomous glide checks passed');
 

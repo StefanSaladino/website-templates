@@ -3,6 +3,7 @@ import {clamp} from './motion.mjs';
 import {createGlideJourney,glidePose,DESCENT_END} from './glide.mjs';
 import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs';
 import {prepareConstruction,chapterAt} from './construction.mjs';
+import {enhanceConstruction} from './continuity.mjs';
 const $=id=>document.getElementById(id);
 const isLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 if(isLocal)start();
@@ -82,5 +83,5 @@ function start(){
  refresh();
  // Missing pack is normal in a clean checkout or public CI; manual import remains available.
  loadPack().catch(()=>{});
- prepareConstruction($('construction-journey')).then(views=>{if(views.length!==5)$('construction-note').textContent=views.length+' of 5 local construction views available. Extract the prepared asset pack to see all photographs. Original colours are retained until masks are prepared.'});
+ prepareConstruction($('construction-journey')).then(views=>{if(views.length===5)enhanceConstruction($('construction-journey'),reduce);else $('construction-note').textContent=views.length+' of 5 local construction views available. Extract the prepared asset pack to see all photographs. Original colours are retained until masks are prepared.'});
 }

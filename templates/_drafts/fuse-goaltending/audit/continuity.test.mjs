@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {chapterBlend} from '../src/continuity.mjs';
+test('native rail selects adjacent plates and interpolates reversibly',()=>{const c=[100,300,500,700,900];assert.deepEqual(chapterBlend(c,100),{from:0,to:1,mix:0});assert.equal(chapterBlend(c,200).mix,.5);assert.equal(chapterBlend(c,300).from,1);assert.equal(chapterBlend(c,950).from,4);for(let p=0;p<1000;p++){const x=chapterBlend(c,p);assert(x.mix>=0&&x.mix<=1);assert(x.to-x.from<=1);assert.deepEqual(x,chapterBlend(c,p))}});
