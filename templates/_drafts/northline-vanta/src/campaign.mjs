@@ -10,10 +10,10 @@ export function campaignFrame(p,elapsed,w,h,ratios){
  let [x,l,r,ll,rl,gap]=v;
  const save=range(p,.46,.53),recoverL=range(p,.82,.92),recoverR=range(p,.88,.98);
  // One elapsed clock: 0–22% drop, 22–36% load, 36–86% drive, 86–100% settle.
- const drop=range(elapsed,0,.22)*save,load=range(elapsed,.22,.36)*(1-range(elapsed,.36,.50))*save,drive=range(elapsed,.36,.86)*save;
+ const drop=range(elapsed,0,.18)*save,load=range(elapsed,.22,.36)*(1-range(elapsed,.36,.50))*save,drive=range(elapsed,.36,.86)*save;
  if(p>=.46){
-   x=mix(x,.24,save);
-   x=mix(x,.80,drive);
+   x=mix(x,.08,save);
+   x=mix(x,.94,drive);
    x=mix(x,.50,range(p,.83,.99));
    l=mix(l,mix(66,56,load),drop*(1-recoverL));
    r=mix(r,mix(-66,-72,load),drop*(1-recoverR));
@@ -27,11 +27,11 @@ export function campaignFrame(p,elapsed,w,h,ratios){
  const angles=[l,r], lifts=[ll,rl];
  const ext=angles.map((deg,j)=>{const rad=deg*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));return {x:(ratios[j]*c+s)/2,y:(c+ratios[j]*s)/2}});
  const gapPx=Math.min(w*gap,availableW*.10);
- const length=Math.max(.01,Math.min(h*mix(.84,.76,framing),w*mix(.64,.37,framing),(availableW-gapPx)/(2*(ext[0].x+ext[1].x)),availableH*.86/(2*Math.max(ext[0].y,ext[1].y))));
+ const length=Math.max(.01,Math.min(h*mix(.94,.83,framing),w*mix(.80,.39,framing),(availableW-gapPx)/(2*(ext[0].x+ext[1].x)),availableH*.86/(2*Math.max(ext[0].y,ext[1].y))));
  const half=[ext[0].x*length,ext[1].x*length],halfY=ext.map(e=>e.y*length);
  const span=2*(half[0]+half[1])+gapPx, free=Math.max(0,availableW-span);
  const start=margin+free*clamp(x);
- const ground=h-margin-h*.045;
+ const ground=h-margin-h*.12;
  const centers=[start+half[0],start+2*half[0]+gapPx+half[1]];
  const pads=angles.map((angle,j)=>({x:centers[j],y:clamp(ground-halfY[j]-lifts[j]*h,margin+halfY[j],h-margin-halfY[j]),w:ratios[j]*length,h:length,a:angle}));
  const contact=pads.map((pad,j)=>({x:pad.x,y:pad.y+halfY[j]}));

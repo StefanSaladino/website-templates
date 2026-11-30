@@ -29,3 +29,60 @@
 #motion-preference-sentinel{position:fixed;width:1px;height:1px;overflow:hidden;pointer-events:none;opacity:0;animation:vanta-pref-full .001s both}@keyframes vanta-pref-full{from{opacity:0}to{opacity:0}}@keyframes vanta-pref-reduced{from{opacity:0}to{opacity:0}}@media(prefers-reduced-motion:reduce){#motion-preference-sentinel{animation-name:vanta-pref-reduced}}
 #motion-toggle{min-height:44px;vertical-align:middle;background:transparent;color:inherit;border-color:currentColor}.campaign:not(.is-motion) .campaign-cue{visibility:hidden}
 @media(max-width:760px) and (orientation:portrait){#motion-toggle{min-height:44px;margin:0 0 0 4px;padding:6px 9px}}
+
+/* F06h — campaign to product proof to customisation. The five source views are
+   real static photographs, never simulated rotation or recoloured without masks. */
+.campaign .hero{background:#101820}
+.campaign .campaign-wash{background:#354d5d}
+.campaign.is-light .hero{color:#f1f5f7}
+.campaign .campaign-floor{background:#627c8b;bottom:-8%;height:32%;transform:perspective(800px) rotateX(58deg)}
+.campaign .campaign-floor:after{border-color:#425968;opacity:.6}
+.campaign .hero-product .rigid-pad{filter:drop-shadow(0 4px 4px #0003)}
+.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(42px,7vw,110px)}
+.campaign .primary{background:#e7f0f4;color:#10202b}
+.campaign .hero-text{align-self:center}
+.campaign .hero .eyebrow{letter-spacing:.16em}
+.campaign .hero #hero-chapter{max-width:34ch}
+.campaign .campaign-cue{opacity:.8}
+.editorial-construction{margin:0;padding:0;background:#101820;color:#edf2f5;scroll-margin-top:var(--header-height,73px)}
+.editorial-construction .construction-intro{padding:clamp(64px,9vw,136px) clamp(20px,7vw,110px) clamp(32px,5vw,72px);max-width:none;border-top:1px solid #344652}
+.editorial-construction .construction-intro h2{font-size:clamp(58px,10vw,148px);max-width:11ch;margin:.15em 0}
+.editorial-construction .construction-intro>p:last-child{max-width:42ch}
+.editorial-construction .construction-journey{display:block;max-width:1800px;margin:auto;padding:0 clamp(20px,7vw,110px)}
+.editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){min-height:0;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(24px,6vw,100px);align-items:center;background:transparent;color:inherit;padding:clamp(40px,7vw,105px) 0;border-top:1px solid #344652}
+.editorial-construction .scene-copy h3{font-size:clamp(48px,6vw,96px);max-width:12ch}
+.editorial-construction .scene-copy .eyebrow{color:#a3cde4}
+.editorial-construction .scene-copy>p:last-child{max-width:38ch;opacity:1;color:#c3cdd4}
+.editorial-construction figure{margin:0;min-width:0}
+.editorial-construction figure img{width:100%;height:auto;max-height:clamp(330px,66vh,720px);object-fit:contain;display:block}
+.editorial-construction figure figcaption{color:#b9c7d0;opacity:1}
+.editorial-construction [data-view="side-profile"] figure{grid-column:1;grid-row:1}
+.editorial-construction [data-view="side-profile"] .scene-copy{grid-column:2;grid-row:1}
+.editorial-construction [data-view="rear-pair"] figure img,.editorial-construction .detail-scene figure img{background:#e9edf0}
+.editorial-construction .detail-scene figure img{max-height:620px}
+.editorial-construction [data-view="strap-detail"] figure{grid-column:1;grid-row:1}
+.editorial-construction [data-view="strap-detail"] .scene-copy{grid-column:2;grid-row:1}
+.editorial-construction .construction-note{margin:0;padding-top:18px;border-top:1px solid #344652}
+.editorial-construction .construction-link{margin-bottom:clamp(48px,7vw,100px)}
+.custom{border-top:1px solid #344652;background:#17232d}
+@media(max-width:760px) and (orientation:portrait){
+ .campaign .hero,.campaign.is-motion .hero{padding:12px 16px 10px;gap:4px;grid-template-rows:auto minmax(0,1fr) auto}
+ .campaign .hero-text{align-self:start}
+ .campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(36px,11.6vw,68px)}
+ .campaign .hero #hero-chapter{margin:5px 0 8px;max-width:none}
+ .campaign .hero-product,.campaign.is-motion .hero-product{width:100%;height:100%;min-height:0}
+ .campaign .campaign-floor{bottom:0;height:32%}
+ .campaign .campaign-cue{font-size:9px}
+}
+@media(max-width:760px){
+ .editorial-construction .construction-intro{padding:48px 20px 26px}
+ .editorial-construction .construction-intro h2{font-size:clamp(48px,12vw,80px)}
+ .editorial-construction .construction-journey{padding:0 20px}
+ .editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){grid-template-columns:minmax(0,1fr);gap:22px;padding:34px 0}
+ .editorial-construction .construction-scene .scene-copy{grid-column:1;grid-row:1}
+ .editorial-construction .construction-scene figure{grid-column:1;grid-row:2}
+ .editorial-construction .scene-copy h3{font-size:clamp(42px,11vw,70px)}
+ .editorial-construction figure img{max-height:62svh}
+ .editorial-construction .detail-scene figure img{max-height:60svh}
+}
+@media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}

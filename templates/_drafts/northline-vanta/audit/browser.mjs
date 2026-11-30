@@ -1,5 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('/tmp/vanta-review',{recursive:true});
 const browser=await chromium.launch({headless:true});
 try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}]){
@@ -8,6 +10,7 @@ try{
   await page.goto('http://127.0.0.1:8080/templates/_drafts/northline-vanta/',{waitUntil:'networkidle'});
   await page.waitForSelector('#ride-track.is-motion');await page.waitForFunction(()=>document.querySelector('#ride-track').dataset.iceTexture==='ready');
   const scroll=async p=>{await page.evaluate(p=>{const t=document.querySelector('#ride-track'),hero=t.firstElementChild;window.scrollTo({top:Math.round((t.offsetHeight-hero.offsetHeight)*p),behavior:'instant'})},p);await page.waitForTimeout(150)};
+  await scroll(0);await page.screenshot({path:'/tmp/vanta-review/'+viewport.width+'-opening.png'});
   await scroll(.15);
   const opening=await page.locator('#pad-left').evaluate(e=>e.style.transform);
   await scroll(.42);
@@ -17,8 +20,15 @@ try{
   const bounds=await page.evaluate(()=>{const s=document.querySelector('#hero-stage').getBoundingClientRect(),t=document.querySelector('#hero-text').getBoundingClientRect();return {s:{l:s.left,r:s.right,t:s.top,b:s.bottom},t:{l:t.left,r:t.right,t:t.top,b:t.bottom},pads:[...document.querySelectorAll('.rigid-pad')].map(e=>{const q=e.getBoundingClientRect();return {l:q.left,r:q.right,t:q.top,b:q.bottom}}),movement:document.querySelector('#ride-track').dataset.movement,overflow:document.documentElement.scrollWidth>innerWidth}});
   assert.equal(bounds.movement,'seal');assert.equal(bounds.overflow,false);assert.ok(bounds.s.l>=bounds.t.r-2||bounds.s.t>=bounds.t.b-2);
   for(const p of bounds.pads)assert.ok(p.l>=bounds.s.l-2&&p.r<=bounds.s.r+2&&p.t>=bounds.s.t-2&&p.b<=bounds.s.b+2,JSON.stringify(bounds));
-  assert.equal(await page.locator('#ice-contact').isVisible(),true);
+  assert.equal(await page.locator('#ice-contact').isVisible(),true);await page.screenshot({path:'/tmp/vanta-review/'+viewport.width+'-seal.png'});
   await scroll(.40);await page.waitForFunction(()=>Number(document.querySelector('#ride-track').dataset.glideProgress)===0,{},{timeout:6000});
+  const construction=page.locator('#construction');
+  assert.equal(await construction.evaluate(e=>e.tagName),'SECTION');
+  assert.ok(await construction.evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('#customize'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+  const views=construction.locator('article figure img');
+  assert.equal(await views.count(),5);
+  for(let i=0;i<5;i++){const img=views.nth(i);await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());assert.equal(await img.isVisible(),true);assert.ok(await img.evaluate(e=>e.naturalWidth>0));if(viewport.width===390||viewport.width===1440)await page.screenshot({path:'/tmp/vanta-review/'+viewport.width+'-photo-'+i+'.png'});}
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#zone').selectOption('zone-1');await page.locator('#swatches button').first().click();assert.match(await page.locator('#photo-status').innerText(),/1 coloured areas/);
   await page.locator('#reset-all').click();assert.match(await page.locator('#photo-status').innerText(),/0 coloured areas/);
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
