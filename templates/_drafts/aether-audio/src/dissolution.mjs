@@ -1,6 +1,5 @@
-import {createClock,smooth,representation,DOWN,UP} from './clock.mjs?v=A05';
-import {createRenderer} from './photo-fragments.mjs?v=A05';
-const clamp=(v)=>Math.max(0,Math.min(1,v));
+import {createClock,smooth,representation} from './clock.mjs?v=A05b';
+import {createRenderer} from './photo-fragments.mjs?v=A05b';
 function geometry(el){
  const b=el.getBoundingClientRect(),s=getComputedStyle(el),m=new DOMMatrixReadOnly(s.transform);
  return {x:b.left+b.width/2,y:b.top+b.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};
@@ -30,8 +29,8 @@ export function installDissolution(){
   if(rep==='particles'){
    if(!anchor)anchor=stationary();
    // Close the final gap to the live shared-element pose after a fast reverse scroll.
-   const blend=1-smooth(0,.18,state.progress);
-   const q=mix(anchor,current(),blend);
+   const blend=state.progress>=.18?0:1-smooth(0,.18,state.progress);
+   const q=blend===0?anchor:mix(anchor,current(),blend);
    if(!renderer.draw(q,state.progress)){fallback();return}
    canvas.hidden=false;body.dataset.particleRepresentation='particles';
   }else{
@@ -39,12 +38,12 @@ export function installDissolution(){
    if(rep==='photo')anchor=null;
   }
  }
- function tick(now){frame=0;if(!ready||document.hidden)return;const state=clock.tick(now);draw(state);if(ready&&state.active)queue()}
+ function tick(){frame=0;if(!ready||document.hidden)return;const state=clock.tick(performance.now());draw(state);if(ready&&state.active)queue()}
  function queue(){if(!frame&&ready&&!document.hidden)frame=requestAnimationFrame(tick)}
  function observe(){
   if(!ready)return;const prev=clock.state(),state=clock.observe(position(),performance.now());
   if(prev.target===0&&state.target===1&&!anchor)anchor=stationary();
-  if(!document.hidden){draw(state);if(state.active)queue()}
+  if(!document.hidden)queue()
  }
  function resize(){if(!ready)return;if(anchor)anchor=stationary();observe()}
  async function init(){
@@ -58,7 +57,7 @@ export function installDissolution(){
  }
  addEventListener('scroll',observe,{passive:true});addEventListener('resize',resize,{passive:true});
  if(window.visualViewport)visualViewport.addEventListener('resize',resize,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(!ready)return;const state=clock.visibility(!document.hidden,performance.now());if(document.hidden){cancelAnimationFrame(frame);frame=0}else{draw(state);observe()}});
+ document.addEventListener('visibilitychange',()=>{if(!ready)return;const state=clock.visibility(!document.hidden,performance.now());if(document.hidden){cancelAnimationFrame(frame);frame=0}else{observe()}});
  reduced.addEventListener('change',()=>{if(reduced.matches)fallback();else init()});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()});canvas.addEventListener('webglcontextrestored',init);
  if(reduced.matches)body.dataset.particleRenderer='static';else init();

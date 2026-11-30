@@ -1,5 +1,5 @@
 // Textured fragments of the real photograph. No generated product geometry.
-import {seed} from './clock.mjs?v=A05';
+import {seed} from './clock.mjs?v=A05b';
 const VERT=`#version 300 es
 precision highp float;
 layout(location=0) in vec2 aCorner;
@@ -12,11 +12,12 @@ out float vAlpha;
 void main(){
  vec2 c=(aTile.xy+aTile.zw)*.5;
  vec2 span=aTile.zw-aTile.xy;
- float rank=.08+.25*c.x+.13*aSeed.x;
- float release=smoothstep(rank,rank+.24,uProgress);
- float wind=smoothstep(.52+.12*aSeed.y,.95,uProgress);
- float driftX=(aSeed.x-.35)*.22*release;
- float driftY=(aSeed.y-.5)*.33*release;
+ float rank=.06+.20*c.x+.10*aSeed.x;
+ float release=smoothstep(rank,rank+.20,uProgress);
+ float wind=smoothstep(.63+.07*aSeed.y,.96,uProgress);
+ float drift=smoothstep(.24,.68,uProgress);
+ float driftX=(aSeed.x-.35)*(.22*release+.13*drift);
+ float driftY=(aSeed.y-.5)*(.33*release+.12*drift);
  float curl=sin(release*3.14159265)*(.04+.055*aSeed.z);
  float shrink=1.-.48*release;
  vec2 local=(c-.5)*uSize+aCorner*span*uSize*shrink;
@@ -43,8 +44,8 @@ export function createRenderer(canvas,img){
  const vs=shader(gl,gl.VERTEX_SHADER,VERT),fs=shader(gl,gl.FRAGMENT_SHADER,FRAG),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.deleteShader(vs);gl.deleteShader(fs);gl.useProgram(program);
  const w=img.naturalWidth,h=img.naturalHeight;
  // Fixed source grid across resize/orientation: never reseed during animation.
- // A 4px desktop / 5px mobile tile preserves real image texture within each fragment.
- const step=innerWidth<=760?5:4,cols=Math.ceil(w/step),rows=Math.ceil(h/step);
+ // A 5px desktop / 6px mobile tile preserves real image texture within each fragment.
+ const step=innerWidth<=760?6:5,cols=Math.ceil(w/step),rows=Math.ceil(h/step);
  const sample=document.createElement('canvas');sample.width=cols;sample.height=rows;
  const ctx=sample.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,cols,rows);const pixels=ctx.getImageData(0,0,cols,rows).data;
  const data=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=y*cols+x;if(pixels[i*4+3]===0)continue;data.push(x/cols,y/rows,(x+1)/cols,(y+1)/rows,seed(i),seed(i+9271),seed(i+3821))}
@@ -60,7 +61,7 @@ export function createRenderer(canvas,img){
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);
  function draw(pose,progress){
   if(gl.isContextLost())return false;
-  const vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2200000/(vw*vh)));
+  const vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,1.25,Math.sqrt(1400000/(vw*vh)));
   const cw=Math.max(1,Math.round(vw*dpr)),ch=Math.max(1,Math.round(vh*dpr));
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
   gl.viewport(0,0,cw,ch);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);

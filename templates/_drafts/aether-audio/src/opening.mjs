@@ -1,4 +1,4 @@
-import {installDissolution} from './dissolution.mjs?v=A05';
+import {installDissolution} from './dissolution.mjs?v=A05b';
 import {installJourney} from './journey.mjs?v=A05a';
 let queueJourney=()=>{};
 const art=document.querySelector('.art'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');let x=0,y=0,tx=0,ty=0,frame=0;

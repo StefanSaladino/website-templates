@@ -3,34 +3,51 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright
+import json
 root=Path(__file__).resolve().parents[1];out=root/'audit'/'captures';out.mkdir(parents=True,exist_ok=True)
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
+TRACE="""()=>{const b=document.body;window.__aetherTrace=[];let last='';new MutationObserver(()=>{const r=b.dataset.particleRepresentation,p=Number(b.dataset.particleProgress),phase=b.dataset.particlePhase;const k=[p,phase,r].join(':');if(k===last)return;last=k;const visible=[...document.querySelectorAll('#product,#form-product,.journey-product,.particle-field')].filter(e=>{const s=getComputedStyle(e);return s.visibility==='visible'&&s.display!=='none'}).length;window.__aetherTrace.push({p,phase,r,y:scrollY,t:performance.now(),visible})}).observe(b,{attributes:true,attributeFilter:['data-particle-progress','data-particle-phase','data-particle-representation']})}"""
+def segment(page,phase,start,end):
+ trace=page.evaluate('window.__aetherTrace');records=[x for x in trace if x['phase']==phase and 0<x['p']<1]
+ assert len(records)>=2,(phase,trace)
+ assert all(x['visible']==(0 if x['r']=='none' else 1) for x in records),(phase,records)
+ assert all(abs(x['y']-start)<=1 for x in records),(phase,start,records)
+ assert (records[-1]['p']>records[0]['p'] if end==1 else records[-1]['p']<records[0]['p']),(phase,records)
+ return trace
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  for w,h in [(1440,900),(390,844),(844,390)]:
   page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(url,wait_until='networkidle')
-  page.wait_for_function("document.body.dataset.particleRenderer==='webgl2'")
+  page.goto(url,wait_until='networkidle');page.wait_for_function("document.body.dataset.particleRenderer==='webgl2'")
   assert int(page.locator('body').get_attribute('data-particle-count'))>1000
   top=page.locator('.form-track').evaluate('e=>e.getBoundingClientRect().top+scrollY')
-  def scroll(f):page.evaluate('(y)=>scrollTo(0,y)',top+h*f)
-  def wait_phase(phase):page.wait_for_function("(s)=>document.body.dataset.particlePhase===s",arg=phase)
-  def progress():return float(page.locator('body').get_attribute('data-particle-progress'))
-  def exclusive():
-   return page.evaluate("""()=>{const b=document.body,r=b.dataset.particleRepresentation;const visible=[...document.querySelectorAll('#product,#form-product,.journey-product,.particle-field')].filter(e=>{const s=getComputedStyle(e);return s.visibility==='visible'&&s.display!=='none'});return visible.length===(r==='none'?0:1)}""")
-  scroll(.17);wait_phase('dissolving');page.wait_for_function("Number(document.body.dataset.particleProgress)>.3")
-  assert exclusive();y=page.evaluate('scrollY');p1=progress();page.wait_for_timeout(250);assert page.evaluate('scrollY')==y and progress()>p1
-  page.screenshot(path=str(out/f'a05-{w}-dissolve.png'))
-  wait_phase('absent');assert exclusive() and not page.locator('.particle-field').is_visible()
-  scroll(.8);page.wait_for_timeout(200);assert progress()==1 and exclusive()
-  scroll(0);wait_phase('reconstructing');page.wait_for_function("Number(document.body.dataset.particleProgress)<.7")
-  assert exclusive();page.screenshot(path=str(out/f'a05-{w}-return.png'))
-  scroll(.2);wait_phase('dissolving');wait_phase('absent')
-  scroll(0);wait_phase('reconstructing');scroll(-1);wait_phase('assembled')
-  assert progress()==0 and exclusive() and page.locator('#product').is_visible()
+  def scroll(f):return page.evaluate('(y)=>{scrollTo(0,y);return scrollY}',top+h*f)
+  def phase(s):page.wait_for_function("(s)=>document.body.dataset.particlePhase===s",arg=s,timeout=20000)
+  page.evaluate(TRACE);y=scroll(.17);phase('absent')
+  forward=segment(page,'dissolving',y,1)
+  assert not page.locator('.particle-field').is_visible()
+  scroll(.8);page.wait_for_timeout(150);assert page.locator('body').get_attribute('data-particle-phase')=='absent'
+  page.evaluate('window.__aetherTrace=[]');y=scroll(0);phase('assembled')
+  reverse=segment(page,'reconstructing',y,0)
+  assert page.locator('#form-product').is_visible()
+  # Reversal using a page-side condition avoids roundtrip latency during a live run.
+  page.evaluate('window.__aetherTrace=[]');scroll(.2)
+  page.evaluate("""top=>new Promise(resolve=>{const watch=()=>{const b=document.body;if(b.dataset.particlePhase==='absent'||+b.dataset.particleProgress>.2){scrollTo(0,top);resolve()}else requestAnimationFrame(watch)};watch()})""",top)
+  phase('assembled');scroll(-1);page.locator('#product').wait_for(state='visible')
+  (out/f'a05b-{w}x{h}-trace.json').write_text(json.dumps({'forward':forward,'reverse':reverse,'reversal':page.evaluate('window.__aetherTrace')},indent=2))
   assert not errors,errors
+  page.close()
+  # Deterministic still-frame evidence from the exact shader and photograph.
+  # This is a render-only harness, not a claim about live cadence.
+  page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=1)
+  page.goto(url+'?particles=off',wait_until='networkidle')
+  page.locator('.explore').click();page.locator('#form-product').wait_for(state='visible')
+  page.evaluate("""async()=>{const img=document.querySelector('#form-product');await img.decode();const {createRenderer}=await import('/src/photo-fragments.mjs?v=A05b');const canvas=document.createElement('canvas');canvas.className='particle-field';document.body.append(canvas);const renderer=createRenderer(canvas,img);const r=img.getBoundingClientRect(),s=getComputedStyle(img),m=new DOMMatrixReadOnly(s.transform);const pose={x:r.left+r.width/2,y:r.top+r.height/2,w:parseFloat(s.width),angle:Math.atan2(m.b,m.a)*180/Math.PI};document.body.dataset.particleRepresentation='particles';window.__renderFrame=p=>renderer.draw(pose,p)}""")
+  for f in [0,.25,.48,.60,.68,.80,.95,1]:
+   assert page.evaluate('p=>window.__renderFrame(p)',f)
+   page.screenshot(path=str(out/f'a05b-{w}x{h}-frame-{f:.2f}.png'))
   page.close()
  for reduced,args in [('reduce',[]),('no-preference',['--disable-webgl'])]:
   fallback=browser if not args else p.chromium.launch(args=args)
@@ -42,4 +59,4 @@ with sync_playwright() as p:
   if args:fallback.close()
  browser.close()
 server.shutdown()
-print('A05: autonomous dissolve, absence persistence, reverse reconstruction, exclusive ownership and GPU/reduced-motion fallback passed.')
+print('A05b: live autonomous progress traces and exact shader still-frame captures; reverse, repeated crossing, fallback and exclusive ownership.')
