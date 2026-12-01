@@ -63,7 +63,7 @@ async function perform(req){
  const outgoing=frames[slot],incoming=frames[1-slot];
  // Decode the actual incoming image while the committed image remains visible.
  // A failed image never removes or obscures the committed photograph.
- incoming.hidden=true;incoming.className='frame'+(next.portrait?' is-portrait':'');incoming.alt='';incoming.src=next.src;
+ incoming.hidden=true;incoming.className='frame'+(next.portrait?' is-portrait':'');incoming.alt='';incoming.dataset.view=next.id;incoming.src=next.src;
  try{await incoming.decode();}catch{failure(req);return;}
  incoming.hidden=false;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -72,7 +72,7 @@ async function perform(req){
  outgoing.hidden=true;outgoing.className='frame';outgoing.alt='';
  incoming.className='frame is-current'+(next.portrait?' is-portrait':'');slot=1-slot;
  updateHistory(req,from,next);
- current=next;render();$('status').textContent=next[lang];
+ current=next;render();visual.dataset.ready='true';$('status').textContent=next[lang];
  if(req.focus&&!queued)focusTitle();
 }
 function request(id,opts={}){
@@ -106,4 +106,14 @@ for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('clic
 addEventListener('popstate',followRoute);addEventListener('hashchange',followRoute);
 setBusy(false);setLanguage('it');
 const initial=viewHash();
-if(initial&&initial!=='approach')request(initial,{replace:true,route:true});else history.replaceState({view:'approach'},'','#approach');
+async function opening(){
+ visual.dataset.ready='loading';
+ try{
+  await frames[0].decode();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  visual.dataset.ready='true';
+ }catch{visual.dataset.ready='error';$('error').hidden=false;}
+ if(initial&&initial!=='approach'&&!activeRequest&&current.id==='approach')request(initial,{replace:true,route:true});
+ else if(!initial)history.replaceState({view:current.id},'','#'+current.id);
+}
+opening();
