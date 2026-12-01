@@ -1,0 +1,55 @@
+name: OLTRE O15 mobile recovery and closing screen
+on:
+  push:
+    branches: [oltre-o15-mobile-replay-footer]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify edited media integrity and syntax
+        run: |
+          node --check templates/_drafts/oltre-dolomiti/src/film.mjs
+          python3 - <<'PY'
+          import pathlib, hashlib, json
+          p=pathlib.Path('templates/_drafts/oltre-dolomiti/assets/edit')
+          for s in json.loads((p/'continuity-provenance.json').read_text())['shots']:
+              for f in s['derivatives']:
+                  assert hashlib.sha256((p/f['file']).read_bytes()).hexdigest()==f['sha256'],f['file']
+          PY
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: |
+          python3 templates/_drafts/oltre-dolomiti/audit/range-server.py >/tmp/oltre-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/oltre-dolomiti/audit/o15-mobile-footer.mjs
+          node templates/_drafts/oltre-dolomiti/audit/o14-startup.mjs
+          node templates/_drafts/oltre-dolomiti/audit/autoplay-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/all-chapters-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/score-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/o13-accessibility.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oltre-o15-evidence
+          path: |
+            templates/_drafts/oltre-dolomiti/audit/*.png
+            templates/_drafts/oltre-dolomiti/audit/o13-evidence/
+      - name: Publish verified unlisted draft
+        run: |
+          if test "$(git ls-remote origin refs/heads/main | cut -f1)" = "bff828bb6b1804b783b877459890d29f5997f669"; then
+            git push origin HEAD:refs/heads/main
+          else
+            echo "Main changed; keep verified candidate for review."
+          fi

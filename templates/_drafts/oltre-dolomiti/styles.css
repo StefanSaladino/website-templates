@@ -86,3 +86,21 @@ main{display:block;position:relative;overflow:visible}
 .site-header nav[hidden]{display:none}.site-header nav button{min-width:24px}.site-header .wordmark{min-height:44px;display:inline-flex;align-items:center}.site-header a:focus-visible,.site-header button:focus-visible{outline-offset:2px}
 /* O14: a hollow audio indicator means browser activation is still required. */
 #sound[data-pending=true] .sound-indicator{background:transparent;border-color:currentColor;opacity:1}#sound[data-pending=true]{color:var(--paper)}
+
+/* O15: compact end title and a single disclosure; keep all licence links reachable. */
+#credits{display:grid;align-content:center;padding-block:clamp(86px,12svh,128px) calc(clamp(34px,7svh,72px) + env(safe-area-inset-bottom))}
+#credits .credits-inner{width:min(100%,660px);gap:12px}
+#credits h2{font-size:clamp(56px,11vw,104px);margin:0 0 10px}
+#credits .credits-replay{margin:0;min-height:48px;display:inline-flex;align-items:center;padding:0 22px;border:1px solid #e2e7df75;text-decoration:none;font-size:15px;letter-spacing:.015em}
+#credits .credits-inner>p{font-size:13px;max-width:46ch;margin:6px 0 12px}
+#credits details{border-block:1px solid #ffffff25;padding-block:0}
+#credits summary{justify-content:space-between;min-height:48px;font-size:14px;list-style:none}
+#credits summary::-webkit-details-marker{display:none}
+#credits summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
+#credits details[open] summary::after{content:"−"}
+#credits .credits-content{display:grid;gap:10px;padding:6px 0 18px}
+#credits .credit-heading{color:var(--paper);font-weight:700}
+#credits details ul{margin:0;padding-bottom:8px}
+#credits .credits-gallery{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:var(--muted);text-underline-offset:4px}
+@media(max-width:600px){#credits h2{font-size:clamp(56px,15vw,88px)}#credits .credits-inner{gap:10px}}
+@media(max-height:480px) and (orientation:landscape){#credits{padding-top:76px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}}
