@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "90248476ba96d6ac23be72e2f624508e94d6cead",
+  "sourceCommit": "c3ff0f8139f8864760867b4a1d40de8d91f3641a",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -329,6 +329,21 @@
       },
       "bytes": 25246,
       "sha256": "d3c23afbf8448612a38fa255f31b7d58ecd522fca7ab8c122bd378891c384f81",
+      "sourceAssetIds": [],
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "northline-vanta",
+      "sourceCommit": "c3ff0f8139f8864760867b4a1d40de8d91f3641a",
+      "opening": {
+        "title": "BUILTBY YOU.",
+        "scrollY": 0,
+        "overflow": false,
+        "headingVisible": true,
+        "canvases": 2
+      },
+      "bytes": 29510,
+      "sha256": "0ec3242aa59b913c1b13b1d6e2b51ec51351022432a50e09e86eaf61302c6ba2",
       "sourceAssetIds": [],
       "reviewStatus": "needs-review"
     }
