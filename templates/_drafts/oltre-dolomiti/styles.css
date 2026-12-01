@@ -64,3 +64,20 @@ main{display:block;position:relative;overflow:visible}
 .film-layer video::-webkit-media-controls-play-button{display:none!important;-webkit-appearance:none!important}
 .film-layer video::-webkit-media-controls-timeline{display:none!important}
 @media(prefers-reduced-motion:reduce){.film-layer img{transition:none}}
+
+/* O10: shared presentation policy for every scene. The native video remains
+   inline and non-interactive. A real decoded frame masks native controls
+   whenever playback is stalled or paused; no invented scene or frozen UI. */
+.film-layer.is-priming{visibility:visible;opacity:1;z-index:0}
+.film-layer .film-hold{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2;display:none}
+.film-layer.is-held .film-hold{display:block}
+.film-layer.is-held img{opacity:1;transition:none}
+.film-layer:not(.is-presenting) img{opacity:1;transition:none}
+.film-layer video::-webkit-media-controls-overlay-enclosure{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-current-time-display{display:none!important}
+.film-layer video::-webkit-media-controls-time-remaining-display{display:none!important}
+.film-layer video::-webkit-media-controls-fullscreen-button{display:none!important}
+.film-layer video::-webkit-media-controls-seek-back-button{display:none!important}
+.film-layer video::-webkit-media-controls-seek-forward-button{display:none!important}
+.film-layer video::-webkit-media-controls-rewind-button{display:none!important}
+.film-layer video::-webkit-media-controls-return-to-realtime-button{display:none!important}

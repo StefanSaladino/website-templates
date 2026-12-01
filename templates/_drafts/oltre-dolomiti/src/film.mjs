@@ -1,7 +1,7 @@
 // Two physical layers: one committed shot, one adjacent/prepared or incoming shot.
 // The committed image is never cleared until the incoming shot has become opaque.
 const scenes=[...document.querySelectorAll('.scene')],journey=document.querySelector('#journey'),motion=document.querySelector('#motion'),layers=[...document.querySelectorAll('.film-layer')],mq=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width:760px)');
-const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false,blocked:false,playPending:false,advanceStarted:false}));
+const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),hold:layer.querySelector('.film-hold'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false,blocked:false,playPending:false,advanceStarted:false}));
 let lang='it',paused=false,enabled=false,active=-1,committed=null,pending=null,raf=0,fade=0,deadline=0,direction=1,lastY=0;
 const credits=document.querySelector('#credits');
 const sound=document.querySelector('#sound'),score=document.querySelector('#score');
@@ -72,13 +72,25 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,summary'))user
 addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&!e.target.closest('button,a,input,summary'))userNavigation();});
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))userNavigation();});
 const mode=()=>small.matches?'720':'1080';
-const visible=()=>!document.hidden&&journey.getBoundingClientRect().bottom>0&&journey.getBoundingClientRect().top<innerHeight;
+const visible=()=>!document.hidden&&!creditsInView()&&journey.getBoundingClientRect().bottom>0&&journey.getBoundingClientRect().top<innerHeight;
 const canPlay=()=>enabled&&!paused&&!mq.matches&&visible();
 const spare=()=>records.find(r=>r!==committed);
 function language(next){lang=next;document.documentElement.lang=next;for(const el of document.querySelectorAll('[data-it][data-en]'))el.textContent=el.dataset[next];for(const id of ['it','en'])document.querySelector('#lang-'+id).setAttribute('aria-pressed',String(next===id));motionLabel();soundLabel();try{localStorage.setItem('oltre-language',next)}catch{}}
 function motionLabel(){const blocked=!!((pending||committed)?.blocked);motion.dataset.blocked=String(blocked);motion.textContent=blocked&&!paused?(lang==='it'?'Avvia film':'Play film'):paused?(lang==='it'?'Riprendi film':'Resume film'):(lang==='it'?'Pausa film':'Pause film');motion.setAttribute('aria-pressed',String(paused));}
+function holdRealFrame(r){
+ if(!r||r.index<0||(!r.layer.classList.contains('is-active')&&!r.layer.classList.contains('is-incoming')&&r!==pending))return;
+ const v=r.v,c=r.hold;
+ // A single authentic frame, captured only when playback stops or stalls.
+ // On platforms that cannot draw it, use the actual source poster instead.
+ if(v.readyState>=2&&v.videoWidth&&v.videoHeight){
+  try{const w=Math.min(v.videoWidth,1280);c.width=w;c.height=Math.round(v.videoHeight*w/v.videoWidth);const ctx=c.getContext('2d');if(!ctx)throw Error('No canvas context');ctx.drawImage(v,0,0,c.width,c.height);r.layer.classList.add('is-held');}
+  catch{r.layer.classList.remove('is-held');}
+ }
+ r.layer.classList.remove('is-presenting');
+}
+function showMotion(r){r.layer.classList.remove('is-held');r.layer.classList.add('is-presenting');}
 function stopAll(){for(const r of records){r.v.autoplay=false;r.v.pause();}}
-function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting');}
+function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=r.v.onpause=r.v.onwaiting=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting','is-held');r.hold.width=1;r.hold.height=1;}
 function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
  const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');r.layer.classList.remove('is-starting');if(r===pending)reveal(r);if(r===committed)state(r);};
@@ -88,12 +100,14 @@ function firstFrame(r,epoch){
 }
 function loadVideo(r,epoch,autoPlay){
  const v=r.v,slug=scenes[r.index].id;let fallback=!v.canPlayType('video/mp4; codecs="avc1.640028"');
- const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing','is-presenting');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
+ const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing','is-presenting','is-held');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
  const fail=()=>{if(epoch!==r.epoch)return;if(!fallback){fallback=true;source();if(r===pending||r===committed)start(r);return;}r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);};
  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;v.removeAttribute('controls');v.removeAttribute('poster');v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=autoPlay&&canPlay();
  v.onloadeddata=()=>firstFrame(r,epoch);
- v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;r.layer.classList.add('is-presenting');motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
- v.onended=()=>{if(epoch!==r.epoch||r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
+ v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;showMotion(r);motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
+ v.onpause=()=>{if(epoch===r.epoch)holdRealFrame(r);};
+ v.onwaiting=()=>{if(epoch===r.epoch&&r.playing)holdRealFrame(r);};
+ v.onended=()=>{if(epoch!==r.epoch)return;holdRealFrame(r);if(r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
  // Only overlap authentic final frames when the adjacent shot is decoded.
  // The final chapter still runs to EOF, and a slow connection uses normal EOF.
  v.ontimeupdate=()=>{if(epoch!==r.epoch||r!==committed||r.index===scenes.length-1||!Number.isFinite(v.duration)||v.duration-v.currentTime>.85||v.duration-v.currentTime<=0)return;const next=spare();if(next?.index===r.index+1&&next.frameReady&&!next.failed)advance(r,true);};
@@ -159,7 +173,7 @@ function choose(i){
 function update(){
  raf=0;syncScore();if(!enabled)return;const y=innerHeight*.56;let i=0;const pos=scrollY;if(Math.abs(pos-lastY)>2)direction=pos>lastY?1:-1;lastY=pos;
  if(autoTarget&&(Math.abs(autoTarget.getBoundingClientRect().top)<5||(autoTarget===credits&&scrollY+innerHeight>=document.documentElement.scrollHeight-5)))stopAuto();
- if(!visible()){stopAll();if(credits.getBoundingClientRect().top<=innerHeight*.56){journey.dataset.playback='credits';}return;}
+ if(!visible()||creditsInView()){stopAll();if(creditsInView()){journey.dataset.playback='credits';}return;}
  i=chapterAtViewport();
  choose(i);const r=pending||committed;if(canPlay()&&r&&r.v.paused&&!r.v.ended)start(r);prepareAdjacent();
 }

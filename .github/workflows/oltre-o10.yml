@@ -1,0 +1,52 @@
+name: OLTRE O10 clean autoplay in every chapter
+on:
+  push:
+    branches: [oltre-dolomiti-o10]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing film and soundtrack integrity
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('templates/_drafts/oltre-dolomiti/assets')
+          for s in json.loads((p/'provenance.json').read_text()):
+              for f in s['derivatives']:
+                  assert hashlib.sha256((p/f['file']).read_bytes()).hexdigest()==f['sha256'],f['file']
+          s=json.loads((p/'score-provenance.json').read_text())
+          assert hashlib.sha256((p/s['file']).read_bytes()).hexdigest()==s['sha256']
+          PY
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/oltre-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/oltre-dolomiti/audit/autoplay-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/all-chapters-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/score-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oltre-o10-all-chapters
+          path: templates/_drafts/oltre-dolomiti/audit/*.png
+      - name: Publish verified unlisted draft
+        run: |
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if test "$current" = "3d18165e22320fa996c34f4866049c5a66edb6ee" || test "$current" = "1bb31270a55058194e8f5af9e5dd37a510e38189"; then
+            git push origin HEAD:refs/heads/main
+          else
+            echo "Main changed independently; verified candidate retained."
+          fi
