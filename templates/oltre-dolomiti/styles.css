@@ -1,0 +1,106 @@
+:root{color-scheme:dark;--paper:#f5f1e8;--ink:#101715;--muted:#bfc8c2;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--paper);-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}button[hidden]{display:none}.skip{position:fixed;top:-100px;left:12px;z-index:20;background:var(--paper);color:var(--ink);padding:12px}.skip:focus{top:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:5px}main:focus{outline:0}.site-header{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:16px;padding:24px clamp(20px,5vw,80px);background:linear-gradient(#07100d80,transparent)}.wordmark{font-weight:900;letter-spacing:-.09em;font-size:27px;margin-right:auto}.wordmark span,.opening h1 span{color:#d9e3c7}.site-header nav{display:flex;gap:4px}.site-header button{background:transparent;border:0;min-height:44px;padding:8px 12px;font-size:12px;letter-spacing:.09em}.site-header button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}.film-stage{display:none}.film-layer,.film-layer img,.film-layer video,.still,.scene-shade,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.journey{position:relative}.scene{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:clamp(30px,6vw,100px);padding-bottom:clamp(70px,12vh,150px);overflow:hidden}.still{z-index:-2}.scene-shade{z-index:-1;background:linear-gradient(0deg,#07100de0 0%,#07100d55 45%,transparent 75%)}.copy{width:min(740px,100%);position:relative}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.24em;margin:0 0 20px}.opening h1{font-size:clamp(100px,23vw,350px);letter-spacing:-.105em;line-height:.75;margin:0 0 32px;font-weight:900}.tagline{font-size:clamp(20px,3vw,40px);letter-spacing:-.04em;margin:0 0 10px;font-weight:600}.scene h2{font-size:clamp(52px,9vw,136px);letter-spacing:-.065em;line-height:.88;margin:0 0 20px;max-width:10ch}.description{font-size:clamp(15px,1.4vw,20px);line-height:1.6;max-width:42ch;margin:0;color:#e2e7df}.journey-link{display:inline-flex;align-items:center;gap:30px;padding:14px 0;border-bottom:1px solid #f5f1e8a0;margin-top:22px;font-weight:700;min-height:44px}.frame-note{position:absolute;bottom:18px;left:clamp(20px,6vw,100px);right:clamp(20px,6vw,100px);display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:#e2e7df}.closing{align-items:center}.closing .copy{margin:auto;text-align:center}.closing h2,.closing .description{margin-inline:auto}.closing .description{margin-top:20px}.closing .scene-shade{background:#07100d66}footer{padding:50px clamp(20px,6vw,100px);background:#101715;display:grid;gap:14px;line-height:1.6}footer strong{font-size:36px;letter-spacing:-.08em}footer p,footer ul{margin:0;font-size:14px;color:var(--muted)}footer a{text-decoration:underline;text-underline-offset:4px}footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center}footer details ul{padding:0 0 0 20px}
+.motion-enabled .film-stage{display:block;position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;overflow:hidden;pointer-events:none}.motion-enabled .scene{isolation:auto;background:transparent}.motion-enabled .still,.motion-enabled .scene-shade{display:none}.motion-enabled .copy,.motion-enabled .frame-note{z-index:2}.film-layer{opacity:0;transition:opacity .85s ease;overflow:hidden}.film-layer.is-active{opacity:1}.film-layer video{opacity:0;transition:opacity .35s ease}.film-layer.is-playing video{opacity:1}.shade{background:linear-gradient(0deg,#07100dd9 0%,#07100d4d 50%,#07100d16 82%);pointer-events:none}.motion-enabled .scene:not(.opening){min-height:125svh}.motion-enabled .closing{min-height:100svh}
+@media(max-width:600px){.site-header{padding:12px 16px;gap:4px}.site-header button{padding:8px}.wordmark{font-size:24px}.scene{padding:24px 20px 76px}.opening h1{font-size:clamp(92px,24vw,150px);margin-bottom:22px}.scene h2{font-size:clamp(48px,13vw,74px)}.eyebrow{margin-bottom:16px}.frame-note{font-size:9px;left:20px;right:20px}.motion-enabled .scene:not(.opening){min-height:110svh}}@media(max-height:480px) and (orientation:landscape){.scene{padding-top:78px;padding-bottom:48px}.opening h1{font-size:clamp(70px,14vw,150px);margin-bottom:12px}.scene h2{font-size:clamp(44px,8vw,84px)}.eyebrow{margin-bottom:8px}.journey-link{margin-top:8px;padding:8px 0}.tagline{font-size:22px}.frame-note{bottom:8px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.film-layer,.film-layer video{transition:none}}
+/* O02: permanent transport controls and true layered dissolve (no double fade to black). */
+.site-header{position:fixed;z-index:6;pointer-events:none}.site-header a,.site-header nav,.site-header button{pointer-events:auto}.site-header{background:linear-gradient(#07100dbb,transparent)}
+.film-stage{isolation:isolate;background:#101715}.film-layer{z-index:0;transition:none}.film-layer.is-active{z-index:1;opacity:1}.film-layer.is-incoming{z-index:2;opacity:0;transition:opacity .72s ease}.film-layer.is-incoming.is-revealed{opacity:1}.shade{z-index:3}.film-layer video{transition:opacity .26s linear}.motion-enabled .film-stage{z-index:0}.motion-enabled .scene{z-index:1}.motion-enabled .scene .copy{z-index:2}
+@media(prefers-reduced-motion:reduce){.film-layer.is-incoming,.film-layer video{transition:none}}
+
+/* O03 — let each shot breathe; the video is the page, not decoration. */
+.motion-enabled .film-stage{background:#101715 url("assets/edit/apertura.jpg") center/cover no-repeat}
+.motion-enabled .scene{min-height:112svh}
+.motion-enabled .scene.opening,.motion-enabled .scene.closing{min-height:100svh}
+.motion-enabled .scene .copy{max-width:680px}
+.motion-enabled #ascesa .copy{margin-left:auto}
+.motion-enabled #silenzio .copy{margin-left:auto}
+.motion-enabled #vetta .copy{max-width:760px}
+.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:clamp(100px,18svh,190px)}
+.film-layer.is-active{opacity:1;z-index:1}
+.film-layer.is-incoming{z-index:2;opacity:0;transition:opacity .72s cubic-bezier(.25,.46,.45,.94)}
+.film-layer.is-incoming.is-revealed{opacity:1}
+.film-layer.is-prepared{visibility:hidden}
+@media(max-width:760px){.motion-enabled .scene{min-height:108svh}.motion-enabled #ascesa .copy,.motion-enabled #silenzio .copy{margin-left:0}.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:90px}}
+@media(max-height:480px) and (orientation:landscape){.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:48px}.motion-enabled .scene{min-height:116svh}}
+@media(prefers-reduced-motion:reduce){.film-layer.is-incoming{transition:none}}
+
+/* O04 — the final frame leads into a quiet end-credit screen. */
+#credits{min-height:100svh;align-content:center;gap:18px;padding-top:100px;padding-bottom:60px}#credits .credits-replay{width:fit-content;font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center}#credits strong{font-size:clamp(48px,9vw,120px);line-height:1;letter-spacing:-.09em}@media(max-height:480px){#credits{min-height:100svh;gap:10px;padding-top:72px;padding-bottom:32px}}
+
+/* O05: credits are normal document flow, with no fixed height or clipping.
+   Keep the entire footer accessible below the sticky movie, including safe areas. */
+html,body,main{height:auto;min-height:100%;max-height:none;overflow-y:visible}
+main{display:block;position:relative;overflow:visible}
+.journey{isolation:isolate}
+#credits{position:relative;z-index:2;display:block;min-height:100vh;min-height:100svh;height:auto;max-height:none;overflow:visible;box-sizing:border-box;align-content:normal;background:#101715;padding:clamp(84px,12vh,144px) max(clamp(20px,6vw,100px),env(safe-area-inset-right)) calc(clamp(36px,8vh,90px) + env(safe-area-inset-bottom)) max(clamp(20px,6vw,100px),env(safe-area-inset-left));scroll-margin-top:0}
+.credits-inner{display:grid;gap:18px;max-width:760px;min-width:0;margin:0 auto;overflow-wrap:anywhere}
+#credits h2{font-size:clamp(56px,12vw,144px);letter-spacing:-.09em;line-height:.9;margin:0 0 12px}
+#credits .credits-replay{margin-bottom:10px}
+#credits details{border-block:1px solid #ffffff25;padding-block:6px;max-width:100%}
+#credits details ul{padding-bottom:12px}
+#credits details li{margin:6px 0}
+#credits a{width:fit-content;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){#credits{padding-top:94px}.credits-inner{gap:14px}#credits h2{font-size:clamp(54px,18vw,96px)}}
+@media(max-height:480px) and (orientation:landscape){#credits{padding-top:80px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}.credits-inner{gap:12px}#credits h2{font-size:56px}}
+
+/* O07: the opening is a visible, inline native video before playback.
+   Priming keeps the incoming surface eligible for inline playback on WebKit. */
+.film-layer.is-starting video{opacity:1;transition:none}
+.film-layer.is-active.is-starting{visibility:visible;opacity:1}
+.film-layer.is-priming{visibility:visible;opacity:.001;z-index:2}
+.film-layer.is-incoming.is-revealed{opacity:1}
+#motion[data-blocked=true]{border:1px solid #f5f1e8a0;border-radius:4px}
+/* O06: optional soundtrack, one restrained transport control. */
+#sound{display:flex;align-items:center;gap:6px;white-space:nowrap}#sound[hidden]{display:none}.sound-indicator{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;opacity:.65}#sound[aria-pressed=true] .sound-indicator{background:#d9e3c7;border-color:#d9e3c7;opacity:1}#sound[aria-pressed=true]{color:#d9e3c7}.music-credit{display:grid;gap:5px;min-width:0}.music-credit p:first-child{font-weight:700;color:var(--paper)}.music-credit p{font-size:13px;overflow-wrap:anywhere}@media(max-width:390px){.site-header{gap:2px;padding-inline:10px}.site-header button{padding-inline:5px;font-size:11px}.wordmark{font-size:21px}.sound-indicator{width:6px;height:6px}}
+/* O09: film surfaces are decorative, not native video players. Keep the real
+   still over the video until it is moving, shielding platform startup chrome. */
+.film-layer video{pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:0;opacity:1}
+.film-layer img{pointer-events:none;z-index:1;opacity:1;transition:opacity .18s linear}
+.film-layer.is-presenting img{opacity:0}
+.film-layer video::-webkit-media-controls{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-enclosure{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-play-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-timeline{display:none!important}
+@media(prefers-reduced-motion:reduce){.film-layer img{transition:none}}
+
+/* O10: shared presentation policy for every scene. The native video remains
+   inline and non-interactive. A real decoded frame masks native controls
+   whenever playback is stalled or paused; no invented scene or frozen UI. */
+.film-layer.is-priming{visibility:visible;opacity:1;z-index:0}
+.film-layer .film-hold{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2;display:none}
+.film-layer.is-held .film-hold{display:block}
+.film-layer.is-held img{opacity:1;transition:none}
+.film-layer:not(.is-presenting) img{opacity:1;transition:none}
+.film-layer video::-webkit-media-controls-overlay-enclosure{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-current-time-display{display:none!important}
+.film-layer video::-webkit-media-controls-time-remaining-display{display:none!important}
+.film-layer video::-webkit-media-controls-fullscreen-button{display:none!important}
+.film-layer video::-webkit-media-controls-seek-back-button{display:none!important}
+.film-layer video::-webkit-media-controls-seek-forward-button{display:none!important}
+.film-layer video::-webkit-media-controls-rewind-button{display:none!important}
+.film-layer video::-webkit-media-controls-return-to-realtime-button{display:none!important}
+
+/* O13a: progressive enhancement and visible, compact keyboard focus. */
+.site-header nav[hidden]{display:none}.site-header nav button{min-width:24px}.site-header .wordmark{min-height:44px;display:inline-flex;align-items:center}.site-header a:focus-visible,.site-header button:focus-visible{outline-offset:2px}
+/* O14: a hollow audio indicator means browser activation is still required. */
+#sound[data-pending=true] .sound-indicator{background:transparent;border-color:currentColor;opacity:1}#sound[data-pending=true]{color:var(--paper)}
+
+/* O15: compact end title and a single disclosure; keep all licence links reachable. */
+#credits{display:grid;align-content:center;padding-block:clamp(86px,12svh,128px) calc(clamp(34px,7svh,72px) + env(safe-area-inset-bottom))}
+#credits .credits-inner{width:min(100%,660px);gap:12px}
+#credits h2{font-size:clamp(56px,11vw,104px);margin:0 0 10px}
+#credits .credits-replay{margin:0;min-height:48px;display:inline-flex;align-items:center;padding:0 22px;border:1px solid #e2e7df75;text-decoration:none;font-size:15px;letter-spacing:.015em}
+#credits .credits-inner>p{font-size:13px;max-width:46ch;margin:6px 0 12px}
+#credits details{border-block:1px solid #ffffff25;padding-block:0}
+#credits summary{justify-content:space-between;min-height:48px;font-size:14px;list-style:none}
+#credits summary::-webkit-details-marker{display:none}
+#credits summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
+#credits details[open] summary::after{content:"−"}
+#credits .credits-content{display:grid;gap:10px;padding:6px 0 18px}
+#credits .credit-heading{color:var(--paper);font-weight:700}
+#credits details ul{margin:0;padding-bottom:8px}
+#credits .credits-gallery{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:var(--muted);text-underline-offset:4px}
+@media(max-width:600px){#credits h2{font-size:clamp(56px,15vw,88px)}#credits .credits-inner{gap:10px}}
+@media(max-height:480px) and (orientation:landscape){#credits{padding-top:76px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}}

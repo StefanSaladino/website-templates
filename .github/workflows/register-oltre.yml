@@ -1,0 +1,63 @@
+name: Register approved OLTRE gallery preview
+on:
+  push:
+    branches: [oltre-gallery-registration]
+permissions:
+  contents: write
+concurrency:
+  group: register-oltre
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify approved film and media bytes
+        run: |
+          for dir in src assets; do
+            diff -u <(git ls-tree -r 3a8877240fe79178e25d8a5607d140a0b0a184e1 -- templates/_drafts/oltre-dolomiti/$dir | sed 's@templates/_drafts/oltre-dolomiti/@templates/oltre-dolomiti/@') <(git ls-tree -r HEAD -- templates/oltre-dolomiti/$dir)
+          done
+          git show 3a8877240fe79178e25d8a5607d140a0b0a184e1:templates/_drafts/oltre-dolomiti/styles.css | cmp - templates/oltre-dolomiti/styles.css
+          node --check templates/oltre-dolomiti/src/film.mjs
+      - run: npm install --no-audit --no-fund
+        working-directory: components
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/oltre-dolomiti
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: components
+      - run: node scripts/capture-gallery-openings.mjs --only=oltre-dolomiti --apply
+        working-directory: components
+      - run: npm run build
+        working-directory: components
+      - name: Verify catalogue and preserved licence links
+        working-directory: components
+        run: |
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';const d=JSON.parse(readFileSync('data/builder-templates.json'));assert.equal(d.length,46);assert.equal(d.filter(x=>x.configuratorStatus!=='gallery-only').length,35);assert.equal(d.find(x=>x.slug==='oltre-dolomiti').configuratorStatus,'gallery-only');const h=readFileSync('../templates/oltre-dolomiti/index.html','utf8');assert(h.includes('https://creativecommons.org/licenses/by/4.0/')&&h.includes('https://www.pexels.com/legal-pages/license/'))"
+      - name: Canonical route and full browser verification
+        working-directory: components
+        run: node scripts/test-oltre-registration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oltre-gallery-evidence
+          path: |
+            templates/oltre-dolomiti/gallery-opening.webp
+            templates/oltre-dolomiti/audit/*.png
+            templates/oltre-dolomiti/audit/o13-evidence/
+            components/data/gallery-opening-captures.json
+            components/gallery-opening-evidence/
+      - name: Preserve and promote verified gallery registration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/oltre-dolomiti/gallery-opening.webp components/data/gallery-opening-captures.json index.html
+          git commit -m "OLTRE: genuine opening capture and verified gallery registration"
+          git push origin HEAD:refs/heads/oltre-registration-verified
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "3a8877240fe79178e25d8a5607d140a0b0a184e1"
+          git push origin HEAD:refs/heads/main

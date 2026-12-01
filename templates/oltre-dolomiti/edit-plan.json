@@ -1,0 +1,39 @@
+{
+  "version": "O12",
+  "purpose": "Continuity only; no landscape alteration or synthetic frames",
+  "edgeSeconds": 1.2,
+  "maxBrightnessDelta": 0.022,
+  "maxSaturationDelta": 0.06,
+  "shots": [
+    {
+      "slug": "apertura",
+      "head": 0,
+      "tail": 0.16,
+      "reason": "Retain the opening reveal and remove only four final frames."
+    },
+    {
+      "slug": "ascesa",
+      "head": 0.24,
+      "tail": 0.24,
+      "reason": "Enter the existing meadow motion and leave before its final few frames."
+    },
+    {
+      "slug": "vetta",
+      "head": 0.12,
+      "tail": 0.12,
+      "reason": "Retain the ridge-to-rock tilt; preserve the downward movement into the hikers' shot."
+    },
+    {
+      "slug": "silenzio",
+      "head": 0.2,
+      "tail": 0.16,
+      "reason": "Begin just inside the existing moving shot; temper the bright rock and sky at the incoming edge."
+    },
+    {
+      "slug": "oltre",
+      "head": 0.12,
+      "tail": 0,
+      "reason": "Enter the closing aerial in motion and preserve its complete ending."
+    }
+  ]
+}

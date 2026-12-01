@@ -1,0 +1,337 @@
+{
+  "plan": {
+    "version": "O12",
+    "purpose": "Continuity only; no landscape alteration or synthetic frames",
+    "edgeSeconds": 1.2,
+    "maxBrightnessDelta": 0.022,
+    "maxSaturationDelta": 0.06,
+    "shots": [
+      {
+        "slug": "apertura",
+        "head": 0,
+        "tail": 0.16,
+        "reason": "Retain the opening reveal and remove only four final frames."
+      },
+      {
+        "slug": "ascesa",
+        "head": 0.24,
+        "tail": 0.24,
+        "reason": "Enter the existing meadow motion and leave before its final few frames."
+      },
+      {
+        "slug": "vetta",
+        "head": 0.12,
+        "tail": 0.12,
+        "reason": "Retain the ridge-to-rock tilt; preserve the downward movement into the hikers' shot."
+      },
+      {
+        "slug": "silenzio",
+        "head": 0.2,
+        "tail": 0.16,
+        "reason": "Begin just inside the existing moving shot; temper the bright rock and sky at the incoming edge."
+      },
+      {
+        "slug": "oltre",
+        "head": 0.12,
+        "tail": 0,
+        "reason": "Enter the closing aerial in motion and preserve its complete ending."
+      }
+    ]
+  },
+  "shots": [
+    {
+      "slug": "apertura",
+      "head": 0,
+      "tail": 0.16,
+      "reason": "Retain the opening reveal and remove only four final frames.",
+      "sourceHash": "95927b4fe3ea8684cce3918bf3383879b6287b9856b99065c955716b033c8093",
+      "duration": 11.84,
+      "sourceDuration": 12.0,
+      "first": [
+        0.4296009938816267,
+        0.07640740740740741
+      ],
+      "last": [
+        0.4298229818082789,
+        0.07471441539578795
+      ],
+      "inBrightness": 0.0,
+      "outBrightness": 0.006126290976761067,
+      "inSaturation": 0.0,
+      "outSaturation": 0.06,
+      "editedFirst": [
+        0.4296959662309368,
+        0.07618690994916485
+      ],
+      "editedLast": [
+        0.42706620433914305,
+        0.08555392156862744
+      ],
+      "source": "apertura-1080.mp4",
+      "derivatives": [
+        {
+          "file": "apertura-1080.mp4",
+          "sha256": "4e9b510a8bb4adcf3bfd05c9e515be09c62530ab40816ba627b6df23a9228a7f",
+          "bytes": 5497665
+        },
+        {
+          "file": "apertura-720.mp4",
+          "sha256": "16cbcfdfd2784eabef992f6d5b549ff15333dbab813b01590ff1dbbf3610b5c0",
+          "bytes": 2166399
+        },
+        {
+          "file": "apertura-720.webm",
+          "sha256": "051285478063e41d29b84005e11105c90bb4e07b41e7fac83e52a47bd85310b0",
+          "bytes": 1269134
+        },
+        {
+          "file": "apertura.jpg",
+          "sha256": "87e06542b3d3c81cead27973309ff92aef932a92818aec9b785e27a907cfc2ef",
+          "bytes": 165675
+        }
+      ]
+    },
+    {
+      "slug": "ascesa",
+      "head": 0.24,
+      "tail": 0.24,
+      "reason": "Enter the existing meadow motion and leave before its final few frames.",
+      "sourceHash": "6ae155ff76476ea07f723b21fb813ca3094af711978270722e3304436524f544",
+      "duration": 11.52,
+      "sourceDuration": 12.0,
+      "first": [
+        0.45432814571532315,
+        0.11801352578068264
+      ],
+      "last": [
+        0.4150096912309368,
+        0.10518527596223674
+      ],
+      "inBrightness": -0.006126290976761067,
+      "outBrightness": 0.02043222593500363,
+      "inSaturation": -0.06,
+      "outSaturation": -0.06,
+      "editedFirst": [
+        0.43771480889615105,
+        0.12057997458242556
+      ],
+      "editedLast": [
+        0.42535086156499635,
+        0.10966230936819173
+      ],
+      "source": "ascesa-1080.mp4",
+      "derivatives": [
+        {
+          "file": "ascesa-1080.mp4",
+          "sha256": "ad324dfbd530e31d1a6f47483294cc9dad02af5d3e1a234801ca9120ba9f8359",
+          "bytes": 5178637
+        },
+        {
+          "file": "ascesa-720.mp4",
+          "sha256": "034e0429e8418c8dc338d971b2cf1300e8c17c1f1940e670aba98b517a56fb7b",
+          "bytes": 1583876
+        },
+        {
+          "file": "ascesa-720.webm",
+          "sha256": "6f5f986cc36fc88d446d2908595fe7892f161ed2d8cd639d3872a56623a2f81c",
+          "bytes": 772304
+        },
+        {
+          "file": "ascesa.jpg",
+          "sha256": "445d5a89d785214ee9ac817b72b8d1380eafca50eba3f6100e6b231823cab588",
+          "bytes": 92093
+        }
+      ]
+    },
+    {
+      "slug": "vetta",
+      "head": 0.12,
+      "tail": 0.12,
+      "reason": "Retain the ridge-to-rock tilt; preserve the downward movement into the hikers' shot.",
+      "sourceHash": "db7b5dd0ec87659a6cbaef594f7792880178524a92a0529652ff0ea13224c92a",
+      "duration": 9.760000000000002,
+      "sourceDuration": 10.0,
+      "first": [
+        0.4967385949709513,
+        0.057678376906318087
+      ],
+      "last": [
+        0.42026860226942625,
+        0.08510720769789397
+      ],
+      "inBrightness": -0.02043222593500363,
+      "outBrightness": 0.022,
+      "inSaturation": 0.06,
+      "outSaturation": 0.06,
+      "editedFirst": [
+        0.4715517866557734,
+        0.06234241103848947
+      ],
+      "editedLast": [
+        0.4337388339324619,
+        0.09213126361655774
+      ],
+      "source": "vetta-1080.mp4",
+      "derivatives": [
+        {
+          "file": "vetta-1080.mp4",
+          "sha256": "c406aa35c8842e7648519c8e8e6eaae0cd2320924d8dc385fe8945eec9150526",
+          "bytes": 4661717
+        },
+        {
+          "file": "vetta-720.mp4",
+          "sha256": "42f54c9dc00e69dd1ec07bbcf103e579cc62f1e5cf3171119a6112e86956be95",
+          "bytes": 2333780
+        },
+        {
+          "file": "vetta-720.webm",
+          "sha256": "73b6648bb6c28503bb029ec0cdc71db235dc6d6ae49767e83242d4c5686db486",
+          "bytes": 3033321
+        },
+        {
+          "file": "vetta.jpg",
+          "sha256": "58edcd31f3e6816e0218174126de0d1433a6174a367319af8b1692fbe01b2e4a",
+          "bytes": 211155
+        }
+      ]
+    },
+    {
+      "slug": "silenzio",
+      "head": 0.2,
+      "tail": 0.16,
+      "reason": "Begin just inside the existing moving shot; temper the bright rock and sky at the incoming edge.",
+      "sourceHash": "e91c2e8ff9dd466b64da761666753db2b98873950e87156ed4da0e5b64e483d4",
+      "duration": 13.64,
+      "sourceDuration": 14.0,
+      "first": [
+        0.5364485124183006,
+        0.15906381626724764
+      ],
+      "last": [
+        0.5491139994190268,
+        0.11321595860566448
+      ],
+      "inBrightness": -0.022,
+      "outBrightness": -0.01123699663671024,
+      "inSaturation": -0.06,
+      "outSaturation": -0.06,
+      "editedFirst": [
+        0.5072006771423384,
+        0.15531663035584606
+      ],
+      "editedLast": [
+        0.5299329111655773,
+        0.10929547930283225
+      ],
+      "source": "silenzio-1080.mp4",
+      "derivatives": [
+        {
+          "file": "silenzio-1080.mp4",
+          "sha256": "a9bb53d30a914385b77b01f817e51486c1cdb3621091e6dc45096d11bf8a65de",
+          "bytes": 6486518
+        },
+        {
+          "file": "silenzio-720.mp4",
+          "sha256": "ea27082e6b94163bb374556fb8f08844c884d669e4903cb8da6d5de5843968c8",
+          "bytes": 3212420
+        },
+        {
+          "file": "silenzio-720.webm",
+          "sha256": "db7c9a129c35dda6362e179f0bf3c28966fb83a397b0e405c72df8a140d9037d",
+          "bytes": 3530745
+        },
+        {
+          "file": "silenzio.jpg",
+          "sha256": "8d1ac041dcd907798396f91230f6d38ba02aaa816fbba47644fff4aa35565d37",
+          "bytes": 214545
+        }
+      ]
+    },
+    {
+      "slug": "oltre",
+      "head": 0.12,
+      "tail": 0,
+      "reason": "Enter the closing aerial in motion and preserve its complete ending.",
+      "sourceHash": "ce7acb99042fd562cd84875fa25d0686da263315ccf89989b42efec2eb07c636",
+      "duration": 11.88,
+      "sourceDuration": 12.0,
+      "first": [
+        0.5041660128721859,
+        0.044372912127814086
+      ],
+      "last": [
+        0.5055374925562818,
+        0.050755900508351486
+      ],
+      "inBrightness": 0.01123699663671024,
+      "outBrightness": 0.0,
+      "inSaturation": 0.06,
+      "outSaturation": 0.0,
+      "editedFirst": [
+        0.5060817797022512,
+        0.04897748729121278
+      ],
+      "editedLast": [
+        0.5060054365105301,
+        0.05062300290486565
+      ],
+      "source": "oltre-1080.mp4",
+      "derivatives": [
+        {
+          "file": "oltre-1080.mp4",
+          "sha256": "a1d883a25d30342f5714f3027462279a10914931af6952afb95530b9b7a361f0",
+          "bytes": 5637354
+        },
+        {
+          "file": "oltre-720.mp4",
+          "sha256": "66fd407bcafe52e47b5cf8bb35dfc13a7a64b6fbdd2aae2581102bc62232b395",
+          "bytes": 2193139
+        },
+        {
+          "file": "oltre-720.webm",
+          "sha256": "034bff79b7141d1f2da039f6fe5ed51c6b8a9c29daef48c692604701a198c265",
+          "bytes": 1048955
+        },
+        {
+          "file": "oltre.jpg",
+          "sha256": "f4ba18677dc4f21dd8144a65e68183b47c6e9185e5d05bed74749c11081ff4b0",
+          "bytes": 139222
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "fromShot": "apertura",
+      "toShot": "ascesa",
+      "originalLumaGap": 0.02450516390704427,
+      "originalChromaGap": 0.04329911038489469,
+      "editedLumaGap": 0.010648604557008001,
+      "editedChromaGap": 0.03502605301379812
+    },
+    {
+      "fromShot": "ascesa",
+      "toShot": "vetta",
+      "originalLumaGap": 0.08172890374001451,
+      "originalChromaGap": 0.04750689905591866,
+      "editedLumaGap": 0.046200925090777056,
+      "editedChromaGap": 0.04731989832970226
+    },
+    {
+      "fromShot": "vetta",
+      "toShot": "silenzio",
+      "originalLumaGap": 0.11617991014887435,
+      "originalChromaGap": 0.07395660856935367,
+      "editedLumaGap": 0.07346184320987653,
+      "editedChromaGap": 0.06318536673928832
+    },
+    {
+      "fromShot": "silenzio",
+      "toShot": "oltre",
+      "originalLumaGap": 0.04494798654684096,
+      "originalChromaGap": 0.06884304647785039,
+      "editedLumaGap": 0.02385113146332607,
+      "editedChromaGap": 0.06031799201161946
+    }
+  ]
+}

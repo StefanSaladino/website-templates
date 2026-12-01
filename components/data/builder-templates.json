@@ -159,6 +159,13 @@
     "configuratorBlocker": "Dedicated photographic colour-zone editor, equipment movement simulator and Explorer require separate configurator and media-rights review."
   },
   {
+    "slug": "oltre-dolomiti",
+    "title": "OLTRE / Al di sopra dell’ordinario",
+    "route": "../templates/oltre-dolomiti/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Dedicated bilingual five-chapter film, independently authorized soundtrack and layered native-scroll playback require separate configurator integration."
+  },
+  {
     "slug": "orbit-cinema",
     "title": "Orbit Cinema",
     "route": "../templates/orbit-cinema/"

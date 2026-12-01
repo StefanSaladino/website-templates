@@ -1,0 +1,172 @@
+[
+  {
+    "slug": "apertura",
+    "source": "https://www.pexels.com/video/scenic-dolomite-mountains-aerial-view-31617604/",
+    "originalSha256": "a51c8ca1eef36c20a42ed008299db5cfb18bcc7e23f2c87280a779196d6bdaa9",
+    "originalBytes": 45494932,
+    "derivatives": [
+      {
+        "file": "apertura-1080.mp4",
+        "sha256": "95927b4fe3ea8684cce3918bf3383879b6287b9856b99065c955716b033c8093",
+        "bytes": 4945970,
+        "height": 1080,
+        "duration": 12.0
+      },
+      {
+        "file": "apertura-720.mp4",
+        "sha256": "035dde136307516b01f27bd01e39458f8d6a27956cb827b592ebce1d3c55ccf0",
+        "bytes": 1962444,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "apertura-720.webm",
+        "sha256": "fbfaa759841b0e503a3fbf8b126ac3e00aee9ad3f33315e4dffc822e0f968f8a",
+        "bytes": 1331769,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "apertura.jpg",
+        "sha256": "f07fc30cbf84d2d20c358dba3fb1175b3f5ee2117c25ce553c0125afe2266b9c",
+        "bytes": 190455
+      }
+    ]
+  },
+  {
+    "slug": "ascesa",
+    "source": "https://www.pexels.com/video/breathtaking-view-of-alpine-meadow-and-dolomites-31486538/",
+    "originalSha256": "5eca6796f538ed4a634fbba2e520323f70ca815363b2cf015343b62df6252d5e",
+    "originalBytes": 66268805,
+    "derivatives": [
+      {
+        "file": "ascesa-1080.mp4",
+        "sha256": "6ae155ff76476ea07f723b21fb813ca3094af711978270722e3304436524f544",
+        "bytes": 4091533,
+        "height": 1080,
+        "duration": 12.0
+      },
+      {
+        "file": "ascesa-720.mp4",
+        "sha256": "405ec118398e1f2b4e44f9a34085f56c3be420c6af42324a3db45cb8f963a226",
+        "bytes": 1338357,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "ascesa-720.webm",
+        "sha256": "96b19e565042539544acdbea8ce84f9d5b03f393b2fe882100093dfcc67e5ac2",
+        "bytes": 868067,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "ascesa.jpg",
+        "sha256": "71796887a1d187adf1bde6baeda586e2d5ff2c77f409f52be49b8b9ef6c14324",
+        "bytes": 108396
+      }
+    ]
+  },
+  {
+    "slug": "vetta",
+    "source": "https://www.pexels.com/video/scenic-aerial-view-of-seceda-dolomites-32070064/",
+    "originalSha256": "ce1acc97578d1bb0463b70d46825b9fa01617a5826b5174f025a8756c60b7d1d",
+    "originalBytes": 50345702,
+    "derivatives": [
+      {
+        "file": "vetta-1080.mp4",
+        "sha256": "db7b5dd0ec87659a6cbaef594f7792880178524a92a0529652ff0ea13224c92a",
+        "bytes": 4357252,
+        "height": 1080,
+        "duration": 10.0
+      },
+      {
+        "file": "vetta-720.mp4",
+        "sha256": "229db41591965c8a2ba46ea212b9f0a5ccf5b65403a086f844d87e607272df2c",
+        "bytes": 2130613,
+        "height": 720,
+        "duration": 10.0
+      },
+      {
+        "file": "vetta-720.webm",
+        "sha256": "8a7b2792f78eb2c6d465ecd12cb695d450fd48901d2ca1121ab58dcd00f5de10",
+        "bytes": 3486896,
+        "height": 720,
+        "duration": 10.0
+      },
+      {
+        "file": "vetta.jpg",
+        "sha256": "49ddfdfdd91926f83bbf73164343a3e541f5632b909cb3c7e741d6345042971f",
+        "bytes": 245456
+      }
+    ]
+  },
+  {
+    "slug": "silenzio",
+    "source": "https://www.pexels.com/video/aerial-view-of-dolomites-mountain-range-32070063/",
+    "originalSha256": "9f0f96ba75f1357f8584e26eff82b1b93ebf80df80b76c6aeb9146d38f7e2dc1",
+    "originalBytes": 131366371,
+    "derivatives": [
+      {
+        "file": "silenzio-1080.mp4",
+        "sha256": "e91c2e8ff9dd466b64da761666753db2b98873950e87156ed4da0e5b64e483d4",
+        "bytes": 6378796,
+        "height": 1080,
+        "duration": 14.0
+      },
+      {
+        "file": "silenzio-720.mp4",
+        "sha256": "759024fdc098fb7c3b2f63a1ee4a4d1f29aa3d56db9c363c8f61e4b41d77c408",
+        "bytes": 3161453,
+        "height": 720,
+        "duration": 14.0
+      },
+      {
+        "file": "silenzio-720.webm",
+        "sha256": "86941a0bbc74b400a4b3195b5152119894e5ffe86ff9263f783aee92b35dc20b",
+        "bytes": 3930955,
+        "height": 720,
+        "duration": 14.0
+      },
+      {
+        "file": "silenzio.jpg",
+        "sha256": "42155bf7352ce82d032de4bdb7ade653eecd934387b13a012384d7394d22df67",
+        "bytes": 268041
+      }
+    ]
+  },
+  {
+    "slug": "oltre",
+    "source": "https://www.pexels.com/video/breathtaking-aerial-view-of-the-dolomites-32070077/",
+    "originalSha256": "c0997613ac62c60126cab271f6cf2b108ef6618aed4f78e0b383a174169feb5e",
+    "originalBytes": 69559979,
+    "derivatives": [
+      {
+        "file": "oltre-1080.mp4",
+        "sha256": "ce7acb99042fd562cd84875fa25d0686da263315ccf89989b42efec2eb07c636",
+        "bytes": 5161470,
+        "height": 1080,
+        "duration": 12.0
+      },
+      {
+        "file": "oltre-720.mp4",
+        "sha256": "92ce5bc5d8a170b157bc829a9a2e337d91a6e2c6e867c7359b9812abd144faa9",
+        "bytes": 1898320,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "oltre-720.webm",
+        "sha256": "6a886c0083b0bbc983586c7b6d53dc8b2aad0d35c10ebc3836b5c49a845c1dbe",
+        "bytes": 1130393,
+        "height": 720,
+        "duration": 12.0
+      },
+      {
+        "file": "oltre.jpg",
+        "sha256": "f60691265e6f9dfd916ca6882b0bc06adf8f0098458c3903b7dcaedd7e056b69",
+        "bytes": 161285
+      }
+    ]
+  }
+]

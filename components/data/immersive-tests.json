@@ -529,5 +529,13 @@
       "test-vanta-registration.mjs"
     ],
     "reason": "Six-viewport photographic contour, colour-zone editor, device rendering, keyboard focus and rigid equipment movement regression, plus gallery navigation."
+  },
+  "oltre-dolomiti": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-oltre.yml",
+    "scripts": [
+      "test-oltre-registration.mjs"
+    ],
+    "reason": "Real five-chapter video, mobile autoplay policy, independent soundtrack, muted replay, compact credits, reduced motion and canonical gallery route."
   }
 }
