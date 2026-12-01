@@ -41,3 +41,11 @@ main{display:block;position:relative;overflow:visible}
 #credits a{width:fit-content;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){#credits{padding-top:94px}.credits-inner{gap:14px}#credits h2{font-size:clamp(54px,18vw,96px)}}
 @media(max-height:480px) and (orientation:landscape){#credits{padding-top:80px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}.credits-inner{gap:12px}#credits h2{font-size:56px}}
+
+/* O07: the opening is a visible, inline native video before playback.
+   Priming keeps the incoming surface eligible for inline playback on WebKit. */
+.film-layer.is-starting video{opacity:1;transition:none}
+.film-layer.is-active.is-starting{visibility:visible;opacity:1}
+.film-layer.is-priming{visibility:visible;opacity:.001;z-index:2}
+.film-layer.is-incoming.is-revealed{opacity:1}
+#motion[data-blocked=true]{border:1px solid #f5f1e8a0;border-radius:4px}

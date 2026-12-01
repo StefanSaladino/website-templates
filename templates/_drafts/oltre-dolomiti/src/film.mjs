@@ -1,21 +1,22 @@
 // Two physical layers: one committed shot, one adjacent/prepared or incoming shot.
 // The committed image is never cleared until the incoming shot has become opaque.
 const scenes=[...document.querySelectorAll('.scene')],journey=document.querySelector('#journey'),motion=document.querySelector('#motion'),layers=[...document.querySelectorAll('.film-layer')],mq=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width:760px)');
-const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false}));
+const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false,blocked:false,playPending:false,advanceStarted:false}));
 let lang='it',paused=false,enabled=false,active=-1,committed=null,pending=null,raf=0,fade=0,deadline=0,direction=1,lastY=0;
 const credits=document.querySelector('#credits');
 let autoTarget=null,autoTimer=0,manualAt=-Infinity,queuedEnd=null;
 function stopAuto(cancelScroll=false){
  const hadTarget=autoTarget!==null;autoTarget=null;clearTimeout(autoTimer);delete journey.dataset.autoAdvance;
- if(cancelScroll){queuedEnd=null;if(hadTarget)window.scrollTo({top:scrollY,behavior:'instant'});}
+ if(cancelScroll){queuedEnd=null;if(committed)committed.advanceStarted=false;if(hadTarget)window.scrollTo({top:scrollY,behavior:'instant'});}
  else if(queuedEnd){const r=queuedEnd;queuedEnd=null;requestAnimationFrame(()=>advance(r));}
 }
 function userNavigation(){manualAt=performance.now();stopAuto(true);}
 function chapterAtViewport(){const y=innerHeight*.56;let i=0;for(let k=0;k<scenes.length;k++)if(scenes[k].getBoundingClientRect().top<=y)i=k;return i;}
-function advance(r){
- if(!canPlay()||r!==committed||r.index!==active||!r.v.ended||chapterAtViewport()!==r.index||performance.now()-manualAt<450)return false;
+function advance(r,overlap=false){
+ if(!canPlay()||r!==committed||r.index!==active||r.advanceStarted||(!r.v.ended&&!overlap)||chapterAtViewport()!==r.index||performance.now()-manualAt<450)return false;
  if(autoTarget!==null){queuedEnd=r;return false;}
  const next=scenes[r.index+1]||credits;
+ r.advanceStarted=true;journey.dataset.handoff=overlap?'overlap':'end';journey.dataset.handoffRemaining=String(Math.max(0,r.v.duration-r.v.currentTime));
  autoTarget=next;journey.dataset.autoAdvance=next.id;journey.dataset.lastAutoFrom=String(r.index);
  // A native scroll keeps the existing transition and text in sync. No
  // intercepting wheel events, synthetic end events, or timer-based clip cuts.
@@ -32,12 +33,12 @@ const visible=()=>!document.hidden&&journey.getBoundingClientRect().bottom>0&&jo
 const canPlay=()=>enabled&&!paused&&!mq.matches&&visible();
 const spare=()=>records.find(r=>r!==committed);
 function language(next){lang=next;document.documentElement.lang=next;for(const el of document.querySelectorAll('[data-it][data-en]'))el.textContent=el.dataset[next];for(const id of ['it','en'])document.querySelector('#lang-'+id).setAttribute('aria-pressed',String(next===id));motionLabel();try{localStorage.setItem('oltre-language',next)}catch{}}
-function motionLabel(){motion.textContent=paused?(lang==='it'?'Riprendi film':'Resume film'):(lang==='it'?'Pausa film':'Pause film');motion.setAttribute('aria-pressed',String(paused));}
-function stopAll(){for(const r of records)r.v.pause();}
-function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared');}
+function motionLabel(){const blocked=!!((pending||committed)?.blocked);motion.dataset.blocked=String(blocked);motion.textContent=blocked&&!paused?(lang==='it'?'Avvia film':'Play film'):paused?(lang==='it'?'Riprendi film':'Resume film'):(lang==='it'?'Pausa film':'Pause film');motion.setAttribute('aria-pressed',String(paused));}
+function stopAll(){for(const r of records){r.v.autoplay=false;r.v.pause();}}
+function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming');}
 function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
- const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');if(r===pending)reveal(r);if(r===committed)state(r);};
+ const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');r.layer.classList.remove('is-starting');if(r===pending)reveal(r);if(r===committed)state(r);};
  // loadeddata already represents decoded pixels; requestVideoFrameCallback is
  // not used for preloading a paused element (it may never fire).
  if(r.v.readyState>=2)done();
@@ -46,25 +47,46 @@ function loadVideo(r,epoch,autoPlay){
  const v=r.v,slug=scenes[r.index].id;let fallback=!v.canPlayType('video/mp4; codecs="avc1.640028"');
  const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
  const fail=()=>{if(epoch!==r.epoch)return;if(!fallback){fallback=true;source();if(r===pending||r===committed)start(r);return;}r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);};
- v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';
+ v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.poster='assets/'+slug+'.jpg';v.autoplay=autoPlay&&canPlay();
  v.onloadeddata=()=>firstFrame(r,epoch);
- v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.playing=true;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
+ v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
  v.onended=()=>{if(epoch!==r.epoch||r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
+ // Only overlap authentic final frames when the adjacent shot is decoded.
+ // The final chapter still runs to EOF, and a slow connection uses normal EOF.
+ v.ontimeupdate=()=>{if(epoch!==r.epoch||r!==committed||r.index===scenes.length-1||!Number.isFinite(v.duration)||v.duration-v.currentTime>.85||v.duration-v.currentTime<=0)return;const next=spare();if(next?.index===r.index+1&&next.frameReady&&!next.failed)advance(r,true);};
  v.onerror=fail;r.retry=fail;source();if(autoPlay)start(r);
 }
-function start(r){if(!r||!canPlay()||r.index<0||r.failed)return;const epoch=r.epoch;r.v.play().catch(e=>{if(epoch!==r.epoch||!canPlay()||e.name==='AbortError')return;if(e.name==='NotSupportedError')r.retry?.();else {r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);}});}
+function start(r,explicit=false){
+ if(!r||!canPlay()||r.index<0||r.failed||r.playPending||(!explicit&&r.blocked))return;
+ const epoch=r.epoch;r.blocked=false;r.v.autoplay=true;r.playPending=true;
+ r.v.play().then(()=>{if(epoch===r.epoch)r.playPending=false;}).catch(e=>{
+  if(epoch!==r.epoch)return;r.playPending=false;
+  if(!canPlay()||e.name==='AbortError')return;
+  if(e.name==='NotSupportedError'){r.retry?.();return;}
+  if(e.name==='NotAllowedError'){
+   r.blocked=true;r.v.autoplay=false;
+   if(r===pending&&r.posterReady)reveal(r);
+   if(r===committed){journey.dataset.autoplayBlocked='true';motionLabel();state(r);}
+   return;
+  }
+  r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);
+ });
+}
 function prepare(r,i,play=false){
- clear(r);r.index=i;const epoch=r.epoch;r.layer.classList.add('is-prepared');r.img.src='assets/'+scenes[i].id+'.jpg';
+ clear(r);r.index=i;const epoch=r.epoch;r.img.src='assets/'+scenes[i].id+'.jpg';
+ if(!committed&&r===pending){r.layer.classList.add('is-active','is-starting');}
+ else if(r===pending){r.layer.classList.add('is-priming');}
+ else r.layer.classList.add('is-prepared');
  r.img.decode().then(()=>{if(epoch!==r.epoch)return;r.posterReady=true;if(r===pending&&(!canPlay()||r.failed||r.frameReady))reveal(r);}).catch(()=>{if(epoch===r.epoch&&r===pending&&r.frameReady)reveal(r);});
  if(enabled&&!mq.matches&&!paused&&visible())loadVideo(r,epoch,play);
 }
 function settle(r){
  clearTimeout(fade);clearTimeout(deadline);if(!r||r!==pending)return;
- const previous=committed;r.layer.classList.remove('is-incoming','is-revealed','is-prepared');r.layer.classList.add('is-active');committed=r;pending=null;journey.dataset.transition='settled';journey.dataset.committed=String(r.index);if(previous&&previous!==r)clear(previous);state(r);if(r.v.ended)advance(r);else prepareAdjacent();
+ const previous=committed;r.layer.classList.remove('is-incoming','is-revealed','is-prepared','is-priming');r.layer.classList.add('is-active');committed=r;pending=null;journey.dataset.transition='settled';journey.dataset.committed=String(r.index);if(previous&&previous!==r)clear(previous);state(r);if(r.blocked&&canPlay())start(r,true);motionLabel();if(r.v.ended)advance(r);else prepareAdjacent();
 }
 function reveal(r){
  if(r!==pending||r.layer.classList.contains('is-incoming')||(!r.posterReady&&!r.frameReady))return;
- clearTimeout(deadline);r.layer.classList.remove('is-prepared');
+ clearTimeout(deadline);r.layer.classList.remove('is-prepared','is-priming');
  if(!committed){settle(r);return;}
  // The outgoing layer remains opaque through the entire fade.
  r.layer.classList.add('is-incoming');journey.dataset.transition='dissolving';const epoch=r.epoch;
@@ -82,9 +104,12 @@ function choose(i){
  if(i===active)return;active=i;journey.dataset.chapter=String(i);journey.dataset.playback='poster';journey.dataset.transition='preparing';delete journey.dataset.mediaError;delete journey.dataset.prepared;
  if(pending){if(pending.layer.classList.contains('is-revealed'))settle(pending);else{clearTimeout(deadline);clearTimeout(fade);clear(pending);pending=null;}}
  if(committed?.index===i){start(committed);state(committed);journey.dataset.transition='settled';return;}
- if(committed)committed.v.pause();
- const r=spare();pending=r;if(r.index!==i)prepare(r,i,true);else if(canPlay())start(r);
- if(!committed&&r.posterReady||r.frameReady||(!canPlay()&&r.posterReady))reveal(r);
+ // During a verified adjacent automatic handoff, let the outgoing tail
+ // keep moving beneath the incoming dissolve. Manual navigation cuts audio
+ // and playback immediately. The outgoing layer is cleared at settle.
+ if(committed&&!(autoTarget===scenes[i]&&committed.advanceStarted&&!committed.v.ended)){committed.v.autoplay=false;committed.v.pause();}
+ const r=spare();pending=r;if(r.index!==i)prepare(r,i,true);else {r.layer.classList.remove('is-prepared');r.layer.classList.add('is-priming');if(r.frameReady)reveal(r);if(canPlay())start(r);}
+ if(!committed&&r.posterReady||r.frameReady||(!canPlay()&&r.posterReady))reveal(r);motionLabel();
  // A slow connection may fall back to the authentic poster, but never black.
  deadline=setTimeout(()=>{if(r===pending&&r.posterReady)reveal(r);},1400);
 }
@@ -97,6 +122,6 @@ function update(){
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(update);}
 function configure(){queuedEnd=null;stopAuto(true);enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}
-motion.addEventListener('click',()=>{paused=!paused;motionLabel();if(paused){stopAuto(true);stopAll();if(pending?.posterReady)reveal(pending);return;}const r=pending||committed;if(r){if(!r.v.getAttribute('src')||r.failed){loadVideo(r,r.epoch,true);}else if(r.v.ended){if(!advance(r)){r.v.currentTime=0;start(r);}}else start(r);}schedule();});
+motion.addEventListener('click',()=>{const target=pending||committed;if(!paused&&target?.blocked){start(target,true);motionLabel();return;}paused=!paused;motionLabel();if(paused){stopAuto(true);stopAll();if(pending?.posterReady)reveal(pending);return;}const r=pending||committed;if(r){if(!r.v.getAttribute('src')||r.failed){loadVideo(r,r.epoch,true);}else if(r.v.ended){r.advanceStarted=false;if(!advance(r)){r.v.currentTime=0;start(r,true);}}else start(r,true);}schedule();});
 document.querySelector('#lang-it').addEventListener('click',()=>language('it'));document.querySelector('#lang-en').addEventListener('click',()=>language('en'));
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});mq.addEventListener('change',configure);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto(true);stopAll();}else schedule();});try{if(localStorage.getItem('oltre-language')==='en')lang='en'}catch{}language(lang);configure();
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});mq.addEventListener('change',configure);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto(true);stopAll();}else schedule();});addEventListener('pageshow',()=>{if(!enabled)return;const r=pending||committed;if(r?.blocked&&canPlay()&&!r.v.ended)start(r,true);schedule();});try{if(localStorage.getItem('oltre-language')==='en')lang='en'}catch{}language(lang);configure();
