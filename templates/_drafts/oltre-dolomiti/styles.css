@@ -5,3 +5,20 @@
 .site-header{position:fixed;z-index:6;pointer-events:none}.site-header a,.site-header nav,.site-header button{pointer-events:auto}.site-header{background:linear-gradient(#07100dbb,transparent)}
 .film-stage{isolation:isolate;background:#101715}.film-layer{z-index:0;transition:none}.film-layer.is-active{z-index:1;opacity:1}.film-layer.is-incoming{z-index:2;opacity:0;transition:opacity .72s ease}.film-layer.is-incoming.is-revealed{opacity:1}.shade{z-index:3}.film-layer video{transition:opacity .26s linear}.motion-enabled .film-stage{z-index:0}.motion-enabled .scene{z-index:1}.motion-enabled .scene .copy{z-index:2}
 @media(prefers-reduced-motion:reduce){.film-layer.is-incoming,.film-layer video{transition:none}}
+
+/* O03 — let each shot breathe; the video is the page, not decoration. */
+.motion-enabled .film-stage{background:#101715 url("assets/apertura.jpg") center/cover no-repeat}
+.motion-enabled .scene{min-height:112svh}
+.motion-enabled .scene.opening,.motion-enabled .scene.closing{min-height:100svh}
+.motion-enabled .scene .copy{max-width:680px}
+.motion-enabled #ascesa .copy{margin-left:auto}
+.motion-enabled #silenzio .copy{margin-left:auto}
+.motion-enabled #vetta .copy{max-width:760px}
+.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:clamp(100px,18svh,190px)}
+.film-layer.is-active{opacity:1;z-index:1}
+.film-layer.is-incoming{z-index:2;opacity:0;transition:opacity .72s cubic-bezier(.25,.46,.45,.94)}
+.film-layer.is-incoming.is-revealed{opacity:1}
+.film-layer.is-prepared{visibility:hidden}
+@media(max-width:760px){.motion-enabled .scene{min-height:108svh}.motion-enabled #ascesa .copy,.motion-enabled #silenzio .copy{margin-left:0}.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:90px}}
+@media(max-height:480px) and (orientation:landscape){.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:48px}.motion-enabled .scene{min-height:116svh}}
+@media(prefers-reduced-motion:reduce){.film-layer.is-incoming{transition:none}}
