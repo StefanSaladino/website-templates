@@ -4,16 +4,17 @@ const scenes=[...document.querySelectorAll('.scene')],journey=document.querySele
 const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false}));
 let lang='it',paused=false,enabled=false,active=-1,committed=null,pending=null,raf=0,fade=0,deadline=0,direction=1,lastY=0;
 const credits=document.querySelector('#credits');
-let autoTarget=null,autoTimer=0,manualAt=-Infinity;
+let autoTarget=null,autoTimer=0,manualAt=-Infinity,queuedEnd=null;
 function stopAuto(cancelScroll=false){
- if(autoTarget===null)return;
- autoTarget=null;clearTimeout(autoTimer);delete journey.dataset.autoAdvance;
- if(cancelScroll)window.scrollTo({top:scrollY,behavior:'instant'});
+ const hadTarget=autoTarget!==null;autoTarget=null;clearTimeout(autoTimer);delete journey.dataset.autoAdvance;
+ if(cancelScroll){queuedEnd=null;if(hadTarget)window.scrollTo({top:scrollY,behavior:'instant'});}
+ else if(queuedEnd){const r=queuedEnd;queuedEnd=null;requestAnimationFrame(()=>advance(r));}
 }
 function userNavigation(){manualAt=performance.now();stopAuto(true);}
 function chapterAtViewport(){const y=innerHeight*.56;let i=0;for(let k=0;k<scenes.length;k++)if(scenes[k].getBoundingClientRect().top<=y)i=k;return i;}
 function advance(r){
- if(!canPlay()||r!==committed||r.index!==active||!r.v.ended||autoTarget!==null||chapterAtViewport()!==r.index||performance.now()-manualAt<450)return false;
+ if(!canPlay()||r!==committed||r.index!==active||!r.v.ended||chapterAtViewport()!==r.index||performance.now()-manualAt<450)return false;
+ if(autoTarget!==null){queuedEnd=r;return false;}
  const next=scenes[r.index+1]||credits;
  autoTarget=next;journey.dataset.autoAdvance=next.id;journey.dataset.lastAutoFrom=String(r.index);
  // A native scroll keeps the existing transition and text in sync. No
@@ -89,13 +90,13 @@ function choose(i){
 }
 function update(){
  raf=0;if(!enabled)return;const y=innerHeight*.56;let i=0;const pos=scrollY;if(Math.abs(pos-lastY)>2)direction=pos>lastY?1:-1;lastY=pos;
- if(autoTarget&&Math.abs(autoTarget.getBoundingClientRect().top)<3)stopAuto();
- if(!visible()){stopAll();return;}
+ if(autoTarget&&(Math.abs(autoTarget.getBoundingClientRect().top)<5||(autoTarget===credits&&scrollY+innerHeight>=document.documentElement.scrollHeight-5)))stopAuto();
+ if(!visible()){stopAll();if(credits.getBoundingClientRect().top<=innerHeight*.56){journey.dataset.playback='credits';}return;}
  i=chapterAtViewport();
  choose(i);const r=pending||committed;if(canPlay()&&r&&r.v.paused&&!r.v.ended)start(r);prepareAdjacent();
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(update);}
-function configure(){stopAuto(true);enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}
+function configure(){queuedEnd=null;stopAuto(true);enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}
 motion.addEventListener('click',()=>{paused=!paused;motionLabel();if(paused){stopAuto(true);stopAll();if(pending?.posterReady)reveal(pending);return;}const r=pending||committed;if(r){if(!r.v.getAttribute('src')||r.failed){loadVideo(r,r.epoch,true);}else if(r.v.ended){if(!advance(r)){r.v.currentTime=0;start(r);}}else start(r);}schedule();});
 document.querySelector('#lang-it').addEventListener('click',()=>language('it'));document.querySelector('#lang-en').addEventListener('click',()=>language('en'));
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});mq.addEventListener('change',configure);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto(true);stopAll();}else schedule();});try{if(localStorage.getItem('oltre-language')==='en')lang='en'}catch{}language(lang);configure();

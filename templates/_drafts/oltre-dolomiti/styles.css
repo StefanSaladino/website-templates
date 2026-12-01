@@ -25,3 +25,19 @@
 
 /* O04 — the final frame leads into a quiet end-credit screen. */
 #credits{min-height:100svh;align-content:center;gap:18px;padding-top:100px;padding-bottom:60px}#credits .credits-replay{width:fit-content;font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center}#credits strong{font-size:clamp(48px,9vw,120px);line-height:1;letter-spacing:-.09em}@media(max-height:480px){#credits{min-height:100svh;gap:10px;padding-top:72px;padding-bottom:32px}}
+
+/* O05: credits are normal document flow, with no fixed height or clipping.
+   Keep the entire footer accessible below the sticky movie, including safe areas. */
+html,body,main{height:auto;min-height:100%;max-height:none;overflow-y:visible}
+main{display:block;position:relative;overflow:visible}
+.journey{isolation:isolate}
+#credits{position:relative;z-index:2;display:block;min-height:100vh;min-height:100svh;height:auto;max-height:none;overflow:visible;box-sizing:border-box;align-content:normal;background:#101715;padding:clamp(84px,12vh,144px) max(clamp(20px,6vw,100px),env(safe-area-inset-right)) calc(clamp(36px,8vh,90px) + env(safe-area-inset-bottom)) max(clamp(20px,6vw,100px),env(safe-area-inset-left));scroll-margin-top:0}
+.credits-inner{display:grid;gap:18px;max-width:760px;min-width:0;margin:0 auto;overflow-wrap:anywhere}
+#credits h2{font-size:clamp(56px,12vw,144px);letter-spacing:-.09em;line-height:.9;margin:0 0 12px}
+#credits .credits-replay{margin-bottom:10px}
+#credits details{border-block:1px solid #ffffff25;padding-block:6px;max-width:100%}
+#credits details ul{padding-bottom:12px}
+#credits details li{margin:6px 0}
+#credits a{width:fit-content;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){#credits{padding-top:94px}.credits-inner{gap:14px}#credits h2{font-size:clamp(54px,18vw,96px)}}
+@media(max-height:480px) and (orientation:landscape){#credits{padding-top:80px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}.credits-inner{gap:12px}#credits h2{font-size:56px}}
