@@ -98,3 +98,32 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
 
 // D11: layout and actual pointer reachability of every utility at compact widths.
 for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){const b=await engine.launch();try{for(const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]){const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});await p.goto(url);await p.waitForFunction(()=>document.querySelector('#visual').dataset.ready==='true');for(const id of ['inspect-photo','overview']){const el=p.locator('#'+id);await el.scrollIntoViewIfNeeded();assert(await el.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),name+' '+width+' '+id);}await p.screenshot({path:dir+'evidence/'+name+'-'+width+'-d11-interface.png'});await p.close();}}finally{await b.close();}}
+
+ // D13 simplified navigation: no numeric chapter UI, one clear next step,
+ // explicit hotspot labels, complete destination index, no tiny numbered metadata.
+ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
+  const b=await engine.launch();try{
+   for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
+    const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    await p.goto(url);await p.waitForFunction(()=>document.querySelector('#visual').dataset.ready==='true');
+    assert.equal(await p.locator('#view-number,#view-zone,.neighbor-num,.eyebrow,.study-label,.detail-kicker').count(),0);
+    assert.equal(await p.locator('.edition').innerText(),'Edith Farnsworth House');
+    assert.equal(await p.locator('#neighbors .primary-destination').count(),1);
+    assert.equal(await p.locator('#neighbors .primary-destination').getAttribute('data-view'),'porch');
+    assert.equal(await p.locator('#neighbors button').count(),2);
+    assert.equal(await p.locator('#inspect-photo').innerText(),'View full photo');
+    assert.equal(await p.locator('#overview').innerText(),'All viewpoints');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.screenshot({path:dir+'evidence/d13-'+name+'-'+width+'-opening.png'});
+    await p.locator('#overview').click();assert.equal(await p.locator('#index-list button').count(),6);
+    assert.equal(await p.locator('#index-list [aria-current=true]').getAttribute('data-view'),'approach');
+    await p.screenshot({path:dir+'evidence/d13-'+name+'-'+width+'-index.png'});
+    await p.keyboard.press('Escape');
+    await p.locator('#neighbors .primary-destination').click();
+    await p.waitForFunction(()=>document.querySelector('#visual').dataset.view==='porch'&&document.querySelector('#visual').dataset.busy==='false');
+    assert.equal(await p.locator('#neighbors .primary-destination').getAttribute('data-view'),'interior');
+    await p.close();
+   }
+   console.log('PASS D13 simplified navigation and chapter-counter removal',name);
+  }finally{await b.close();}
+ }

@@ -18,8 +18,9 @@ function renderHotspots(){
   const x=rect.left-box.left+point.x,y=rect.top-box.top+point.y;
   if(x<26||x>box.width-26||y<70||y>box.height-48)continue;
   const b=document.createElement('button');b.type='button';b.className='hotspot';b.dataset.view=anchor.target;b.style.left=x+'px';b.style.top=y+'px';b.setAttribute('aria-label',anchor.label);
-  const marker=document.createElement('span');marker.className='hotspot-mark';marker.setAttribute('aria-hidden','true');marker.textContent='+';
+  const marker=document.createElement('span');marker.className='hotspot-mark';marker.setAttribute('aria-hidden','true');marker.textContent='›';
   const label=document.createElement('span');label.className='hotspot-label';label.textContent=anchor.label;
+ if(x<100)b.classList.add('label-right');else if(x>box.width-100)b.classList.add('label-left');
   b.append(marker,label);b.addEventListener('click',()=>request(anchor.target,{record:true,focus:true,origin:b,anchor}));hotspots.append(b);
  }
  hotspots.hidden=!hotspots.childElementCount;
@@ -32,19 +33,20 @@ const viewHash=()=>valid.has(hash())?hash():null;
 const focusTitle=()=>{title.tabIndex=-1;title.focus({preventScroll:true});};
 function render(){
  const focused=document.activeElement,focusView=focused?.dataset?.view,focusIndex=focused?.closest('#index-list');
- title.textContent=current.title;$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');
- $('view-zone').textContent=current.area==='inside'?'INTERIOR':'EXTERIOR';
+ title.textContent=current.title;
  $('view-subtitle').textContent=current.subtitle;$('back').disabled=!historyTrail.length;
- $('neighbors').replaceChildren(...adjacent(current.id).map(v=>makeButton(v,false)));
+ const next=current.hotspots[0]?.target||({exterior:'porch',hearth:'living'}[current.id]);
+ const destinations=adjacent(current.id).sort((a,b)=>Number(b.id===next)-Number(a.id===next));
+ $('neighbors').replaceChildren(...destinations.map(v=>makeButton(v,false,v.id===next)));
  $('index-list').replaceChildren(...VIEWS.map(v=>makeButton(v,true)));
  frames[slot].alt='Edith Farnsworth House — '+current.title+' — Victor Grigas';
  visual.dataset.view=current.id;document.title='DIMORA — '+current.title;
  if(focusView){const target=(focusIndex?$('index-list'):$('neighbors')).querySelector('[data-view="'+focusView+'"]');if(target&&!target.closest('[hidden]'))target.focus({preventScroll:true});}
 }
-function makeButton(v,inIndex){
+function makeButton(v,inIndex,primary=false){
  const b=document.createElement('button');b.type='button';b.dataset.view=v.id;
- const num=document.createElement('span');num.className='neighbor-num';num.textContent=v.number;num.setAttribute('aria-hidden','true');
- const label=document.createElement('span');label.textContent=v.title;b.append(num,label);
+ const label=document.createElement('span');label.textContent=v.title;b.append(label);
+ if(primary)b.classList.add('primary-destination');
  if(inIndex&&v.id===current.id)b.setAttribute('aria-current','true');
  b.addEventListener('click',()=>{const origin=inIndex?overview:b;closeIndex(false);request(v.id,{record:true,focus:true,origin});});
  return b;
