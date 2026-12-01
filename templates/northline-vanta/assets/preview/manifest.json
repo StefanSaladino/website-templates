@@ -1,0 +1,447 @@
+{
+  "study": "NORTHLINE / VANTA",
+  "status": "Unlisted hosted design review; principal printed marks replaced; residual hardware marks may remain. Not a copyright or trademark clearance.",
+  "sourceImage": "front-pair.png",
+  "size": [
+    1250,
+    1250
+  ],
+  "splitBoxes": {
+    "left": [
+      144,
+      24,
+      632,
+      1226
+    ],
+    "right": [
+      629,
+      26,
+      1107,
+      1221
+    ]
+  },
+  "splitSeam": [
+    [
+      0,
+      630
+    ],
+    [
+      60,
+      631
+    ],
+    [
+      150,
+      630
+    ],
+    [
+      350,
+      630
+    ],
+    [
+      600,
+      629
+    ],
+    [
+      820,
+      632
+    ],
+    [
+      970,
+      632
+    ],
+    [
+      1050,
+      630
+    ],
+    [
+      1120,
+      631
+    ],
+    [
+      1170,
+      629
+    ],
+    [
+      1250,
+      629
+    ]
+  ],
+  "masks": {
+    "zone-1": "masks/zone-1.png",
+    "zone-2": "masks/zone-2.png",
+    "zone-3": "masks/zone-3.png",
+    "zone-4": "masks/zone-4.png",
+    "zone-5": "masks/zone-5.png",
+    "zone-6": "masks/zone-6.png"
+  },
+  "zoneLabels": {
+    "zone-1": "Upper chevron",
+    "zone-2": "Middle chevron",
+    "zone-3": "Lower chevron",
+    "zone-4": "Outer shoulder graphic",
+    "zone-5": "Long diagonal accent",
+    "zone-6": "Boot-rise accent",
+    "main-face": "Main face / base colour",
+    "northline-lettering": "NORTHLINE lettering",
+    "vanta-lettering": "VANTA lettering"
+  },
+  "sources": [
+    {
+      "name": "front-pair",
+      "source": "IMG_4364.png",
+      "file": "front-pair.png",
+      "sourceSha256": "9ee1707c5c3fdf1f3f888f33e27e79a57de9217e36630a192aff0c76b1a3e2d2",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGBA"
+    },
+    {
+      "name": "front-and-side",
+      "source": "IMG_4365.png",
+      "file": "front-and-side.png",
+      "sourceSha256": "6f1ff1a6e7f5244d628059ab1fedd892dc6ea2f39486a497425b1c04d65b5861",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGBA"
+    },
+    {
+      "name": "rear-pair",
+      "source": "IMG_4366.jpeg",
+      "file": "rear-pair.png",
+      "sourceSha256": "9b748b81966ef9c6827f766e91a8c6ee265f286283f7f40979ae0031a81f5af4",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGB"
+    },
+    {
+      "name": "knee-block",
+      "source": "IMG_4367.jpeg",
+      "file": "knee-block.png",
+      "sourceSha256": "6ce6e0abef6076425601a0975ea77b8f3e5be0ff98c495a584d734ae45df61b7",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGB"
+    },
+    {
+      "name": "side-profile",
+      "source": "IMG_4368.png",
+      "file": "side-profile.png",
+      "sourceSha256": "38ef4a1c81c75feb25ec72699b68f48c7cd4b4fea7bd58cde5691da39d280efd",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGBA"
+    },
+    {
+      "name": "strap-detail",
+      "source": "IMG_4369.jpeg",
+      "file": "strap-detail.png",
+      "sourceSha256": "318b2bab18de5ba39e5530c2c95fed2c407da5f867c1d0ff9e255884b8749ebf",
+      "width": 1250,
+      "height": 1250,
+      "mode": "RGB"
+    }
+  ],
+  "publish": true,
+  "branding": {
+    "brand": "NORTHLINE",
+    "model": "VANTA",
+    "method": "localized glyph masking and conventional inpainting plus typography; no generative imagery",
+    "review": "candidate; not trademark or copyright cleared",
+    "report": [
+      {
+        "view": "front-pair",
+        "changedPixels": 30535,
+        "percentChanged": 1.954,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de"
+      },
+      {
+        "view": "front-and-side",
+        "changedPixels": 15030,
+        "percentChanged": 0.962,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a"
+      },
+      {
+        "view": "rear-pair",
+        "changedPixels": 3939,
+        "percentChanged": 0.252,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "dc5ed4fd12275de2b9d7c44c68702d9db58784ab2bcb5af8bc99645250f7624b"
+      },
+      {
+        "view": "side-profile",
+        "changedPixels": 9866,
+        "percentChanged": 0.631,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "a299c11c8960bbc9727ba809cc24d35be279f005e1644443ecbe73a33ddfe4c5"
+      },
+      {
+        "view": "knee-block",
+        "changedPixels": 0,
+        "percentChanged": 0,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "473ffadc8823a62b376a5cb8d64cf810daef7fbe6ae00411317aceb314c79c8d"
+      },
+      {
+        "view": "strap-detail",
+        "changedPixels": 0,
+        "percentChanged": 0,
+        "alphaIdentical": true,
+        "outsideBrandRegionsIdentical": true,
+        "fileSha256": "ee17b0ec8961433955b686cd9d6c065ae4d6ad88e9020d4b6a1c2f7dea3d6520"
+      }
+    ]
+  },
+  "previewOnly": true,
+  "rightsClearance": false,
+  "iceSpray": {
+    "approved": true,
+    "source": "https://www.pexels.com/photo/a-person-ice-skating-on-ice-rink-6468935/",
+    "author": "Tony Schnagl",
+    "license": "https://www.pexels.com/license/",
+    "path": "assets/preview/ice-spray.png",
+    "sourceMatch": "User-provided crop matches independently acquired Pexels source (64x42 grayscale correlation 0.9999728, MAE 0.333/255).",
+    "sha256": "433c9447c4dbf17b2c0aa0d94be662a732249bb323160836e236e9c53011b01b",
+    "width": 176,
+    "height": 77
+  },
+  "faceMask": {
+    "method": "spatially supported neutral material coverage; cleaned accent coverage; continuous fractional protection and restrained highlight lift",
+    "review": "solid colour pinhole regression and physical-device visual review required"
+  },
+  "lettering": {
+    "method": "source-calibrated four glyph regions; dark antialias coverage; independent pigment transfer",
+    "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de"
+  },
+  "edgeQuality": {
+    "method": "Native 9-tap separable boundary-only coverage for full pair and separately split front pads, cleaned side endpoint; 5-tap on intermediate cached rotation frames; opaque interior untouched",
+    "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de",
+    "review": "DPR1 1440 and 1920 desktop added; visual device acceptance pending."
+  },
+  "sideMotion": {
+    "left": {
+      "source": "front-and-side.png",
+      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a",
+      "surface": "medial",
+      "reflected": true
+    },
+    "right": {
+      "source": "front-and-side.png",
+      "fileSha256": "3d7d791c7b203b936d3677008f2e994d607a9e943f19e888d071338fa11e9b2a",
+      "surface": "medial",
+      "reflected": false
+    },
+    "method": "Same medial landing photo and reflected counterpart; single silhouette row-contour correspondence and narrow directional texture reveal, cached intermediate frames; original native aspect ratios at endpoints; silhouette-based planted contact.",
+    "review": "User reported trailing line in held glide; F07g exact-photo and stance QA pending.",
+    "cleanup": "Native medial crop thick-core radius 6; intermediate frames radius 3; largest connected core with original alpha restored only in local support. Source photographs unchanged."
+  },
+  "splitInnerEdges": {
+    "left": [
+      [
+        0,
+        630
+      ],
+      [
+        60,
+        631
+      ],
+      [
+        100,
+        632
+      ],
+      [
+        150,
+        632
+      ],
+      [
+        200,
+        631
+      ],
+      [
+        300,
+        629
+      ],
+      [
+        400,
+        629
+      ],
+      [
+        500,
+        627
+      ],
+      [
+        600,
+        626
+      ],
+      [
+        650,
+        629
+      ],
+      [
+        700,
+        627
+      ],
+      [
+        750,
+        628
+      ],
+      [
+        800,
+        628
+      ],
+      [
+        850,
+        626
+      ],
+      [
+        900,
+        629
+      ],
+      [
+        950,
+        632
+      ],
+      [
+        1000,
+        630
+      ],
+      [
+        1050,
+        630
+      ],
+      [
+        1100,
+        624
+      ],
+      [
+        1120,
+        618
+      ],
+      [
+        1150,
+        616
+      ],
+      [
+        1180,
+        609
+      ],
+      [
+        1200,
+        590
+      ],
+      [
+        1250,
+        590
+      ]
+    ],
+    "right": [
+      [
+        0,
+        630
+      ],
+      [
+        60,
+        637
+      ],
+      [
+        100,
+        635
+      ],
+      [
+        150,
+        632
+      ],
+      [
+        200,
+        632
+      ],
+      [
+        300,
+        632
+      ],
+      [
+        400,
+        634
+      ],
+      [
+        500,
+        634
+      ],
+      [
+        600,
+        636
+      ],
+      [
+        650,
+        636
+      ],
+      [
+        700,
+        637
+      ],
+      [
+        750,
+        638
+      ],
+      [
+        800,
+        636
+      ],
+      [
+        850,
+        636
+      ],
+      [
+        900,
+        635
+      ],
+      [
+        950,
+        633
+      ],
+      [
+        1000,
+        633
+      ],
+      [
+        1050,
+        632
+      ],
+      [
+        1100,
+        634
+      ],
+      [
+        1120,
+        637
+      ],
+      [
+        1150,
+        641
+      ],
+      [
+        1180,
+        646
+      ],
+      [
+        1200,
+        660
+      ],
+      [
+        1250,
+        660
+      ]
+    ]
+  },
+  "splitReview": {
+    "sourceSha256": "c39f8c4f3460cc20cde1eb0715149fcdfd449493f21c46716c72df66acc021de",
+    "method": "Independent native inner-edge paths measured on the exact source. Keep the original centre split as ownership limit; trim only the inter-pad remnant on moving sprites. No front studio or Explorer photo change.",
+    "review": "Browser and colourway visual approval pending."
+  }
+}

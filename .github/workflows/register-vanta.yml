@@ -1,0 +1,63 @@
+name: Register VANTA approved gallery preview
+on:
+  push:
+    branches: [vanta-gallery-registration]
+    paths: ['.github/workflows/register-vanta.yml','templates/northline-vanta/**','components/scripts/test-vanta-registration.mjs']
+permissions:
+  contents: write
+concurrency:
+  group: register-vanta
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm preserved photographic assets and runtime
+        run: |
+          for dir in src assets; do
+            diff -u <(git ls-tree -r e3e7a45df71026f11735884246d030ef0ed718ce -- templates/_drafts/northline-vanta/$dir | sed 's@templates/_drafts/northline-vanta/@templates/northline-vanta/@') <(git ls-tree -r HEAD -- templates/northline-vanta/$dir)
+          done
+          node --test templates/northline-vanta/audit/*.test.mjs
+      - run: npm install --no-audit --no-fund
+        working-directory: components
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/northline-vanta
+      - run: npx playwright install --with-deps chromium
+        working-directory: components
+      - run: node scripts/capture-gallery-openings.mjs --only=northline-vanta --apply
+        working-directory: components
+      - run: npm run build
+        working-directory: components
+      - name: Verify gallery-only catalogue and rights status
+        working-directory: components
+        run: |
+          node --input-type=module -e "import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';const data=JSON.parse(readFileSync('data/builder-templates.json'));assert.equal(data.length,45);assert.equal(data.find(x=>x.slug==='northline-vanta').configuratorStatus,'gallery-only');assert.equal(JSON.parse(readFileSync('../templates/northline-vanta/assets/preview/manifest.json')).rightsClearance,false)"
+      - name: Canonical route and complete browser verification
+        working-directory: components
+        timeout-minutes: 9
+        run: node scripts/test-vanta-registration.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vanta-gallery-evidence
+          path: |
+            templates/northline-vanta/gallery-opening.webp
+            templates/northline-vanta/audit/captures/
+            components/data/gallery-opening-captures.json
+            components/gallery-opening-evidence/
+      - name: Preserve and promote verified gallery registration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/northline-vanta/gallery-opening.webp components/data/gallery-opening-captures.json index.html
+          git commit -m "VANTA: genuine opening capture and verified gallery registration"
+          git push origin HEAD:refs/heads/vanta-registration-verified
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "147ed629795cd244952361faba00f77703c0959e"
+          git push origin HEAD:refs/heads/main

@@ -152,6 +152,13 @@
     "route": "../templates/muskoka-retreat/"
   },
   {
+    "slug": "northline-vanta",
+    "title": "NORTHLINE / VANTA",
+    "route": "../templates/northline-vanta/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Dedicated photographic colour-zone editor, equipment movement simulator and Explorer require separate configurator and media-rights review."
+  },
+  {
     "slug": "orbit-cinema",
     "title": "Orbit Cinema",
     "route": "../templates/orbit-cinema/"

@@ -8,7 +8,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const allIds=["apex-automotive","resonance-sound","event-horizon","essence-fragrance","calibre-watch","shift-card","prism-optics","orbit-cinema","abyss-ocean","strata-architecture","fulcrum-light","fold-paper-studio","index-designer","matter-exhibition","atlas-terrain","relay-automation","threshold-studio","sticazzi-coffee","cadenza-cycling","aether-audio"];
+const allIds=["apex-automotive","resonance-sound","event-horizon","essence-fragrance","calibre-watch","shift-card","prism-optics","orbit-cinema","abyss-ocean","strata-architecture","fulcrum-light","fold-paper-studio","index-designer","matter-exhibition","atlas-terrain","relay-automation","threshold-studio","sticazzi-coffee","cadenza-cycling","aether-audio","northline-vanta"];
 const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7);
 if(only&&!allIds.includes(only))throw Error('Unknown capture id '+only);
 const ids=only?[only]:allIds;
@@ -47,7 +47,8 @@ try{
   if(id==='sticazzi-coffee')await page.waitForFunction(()=>document.body.dataset.pouchOwner==='hero'&&[...document.querySelectorAll('.art img')].every(i=>i.complete&&i.naturalWidth>0));
   if(id==='cadenza-cycling')await page.waitForFunction(()=>document.body.dataset.portalState==='bicycle'&&document.querySelector('#bike').naturalWidth===1600&&['webgl2','static'].includes(document.body.dataset.speedRenderer));
   if(id==='index-designer')await page.waitForFunction(()=>document.querySelector('#proof-track')?.dataset.motion==='live'&&document.querySelectorAll('.project-cover').length===6&&[...document.querySelectorAll('.project-cover img')].every(i=>i.complete&&i.naturalWidth>0));
-  const opening=await page.evaluate(id=>{const h=document.querySelector(id==='index-designer'?'.brand':'h1'),r=h?.getBoundingClientRect(),cs=h&&getComputedStyle(h);return {title:h?.textContent?.trim().replace(/\s+/g,' '),scrollY,overflow:document.documentElement.scrollWidth>innerWidth+2,headingVisible:!!r&&r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&cs.visibility!=='hidden'&&cs.display!=='none',canvases:[...document.querySelectorAll('canvas')].filter(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0}).length}},id);
+  if(id==='northline-vanta')await page.waitForFunction(()=>!document.querySelector('#take-ice').disabled&&!document.querySelector('#custom-photo-display').hidden);
+  const opening=await page.evaluate(id=>{const h=document.querySelector(id==='northline-vanta'?'#customize-title':id==='index-designer'?'.brand':'h1'),r=h?.getBoundingClientRect(),cs=h&&getComputedStyle(h);return {title:h?.textContent?.trim().replace(/\s+/g,' '),scrollY,overflow:document.documentElement.scrollWidth>innerWidth+2,headingVisible:!!r&&r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&cs.visibility!=='hidden'&&cs.display!=='none',canvases:[...document.querySelectorAll('canvas')].filter(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0}).length}},id);
   assert(opening.headingVisible&&!opening.overflow&&opening.scrollY===0,id+' opening viewport '+JSON.stringify(opening));
   // Take the actual viewport at the original opening, never scroll into a
   // later chapter. Wait two paints after decoded media and renderer readiness.

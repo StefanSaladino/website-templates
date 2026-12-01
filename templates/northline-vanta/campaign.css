@@ -1,0 +1,246 @@
+/* Recovery: the product lane is physically disjoint from the text lane. */
+.campaign .hero{height:calc(100svh - var(--header-height,73px));min-height:0;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:12px 3vw;padding:clamp(20px,4vw,64px);background:#0b1118;color:#f1f5f7;isolation:isolate;overflow:hidden}
+.campaign.is-motion{height:530svh}.campaign.is-motion .hero{height:calc(100svh - var(--header-height,73px));top:var(--header-height,73px)}
+.campaign .hero-text{position:relative;z-index:3;text-align:left;align-self:center;min-width:0;grid-column:1;grid-row:1}
+.campaign .hero-text h1{white-space:pre-line;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:clamp(42px,7.5vw,126px);line-height:.88;letter-spacing:-.045em;margin:.18em 0;color:inherit;overflow-wrap:normal}
+.campaign #hero-chapter{font-size:clamp(14px,1.4vw,19px);line-height:1.45;max-width:30ch;color:inherit;margin:0 0 24px}
+.campaign .eyebrow{color:inherit;opacity:.84}.campaign .primary{min-height:44px;padding:11px 18px}
+.campaign .hero-product,.campaign.is-motion .hero-product{position:relative;inset:auto;grid-column:2;grid-row:1;width:100%;height:100%;min-height:0;align-self:stretch;overflow:hidden;isolation:isolate;z-index:2}
+.campaign .hero-product canvas{filter:none;max-width:100%;max-height:100%}.campaign .hero-product .rigid-pad{max-width:none;max-height:none;z-index:2;filter:drop-shadow(0 10px 12px #0004)}
+.campaign #campaign-detail{position:absolute;right:0;top:14%;width:36%;height:72%;object-fit:contain;opacity:0;z-index:1}
+.campaign-wash,.campaign-floor{position:absolute;z-index:-1;pointer-events:none;opacity:0}.campaign-wash{inset:0;background:#c4d7e0}.campaign-floor{left:46%;right:-8%;bottom:-15%;height:43%;background:#9fb9c7;transform:perspective(650px) rotateX(55deg);transform-origin:50% 0}.campaign-floor:after{content:'';position:absolute;inset:5% 25% auto;aspect-ratio:1;border:2px solid #668697;border-radius:50%}
+.campaign.is-light .hero{color:#14242e}.campaign-cue{grid-column:1/-1;grid-row:2;font-size:10px;letter-spacing:.16em;text-align:right;z-index:4;color:inherit}.campaign #hero-empty{align-self:center}.technical-details{padding:18px 5vw;margin:0}.technical-details .construction{margin-top:15px}
+@media(max-width:760px) and (orientation:portrait){.campaign .hero,.campaign.is-motion .hero{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;align-items:start;padding:14px 18px;gap:8px}.campaign .hero-text{grid-column:1;grid-row:1}.campaign .hero-text h1{font-size:clamp(40px,12vw,70px);margin:.08em 0}.campaign #hero-chapter{font-size:13px;margin:5px 0 8px;max-width:none}.campaign .eyebrow{margin:0;font-size:10px}.campaign .primary{padding:7px 12px;min-height:36px;font-size:13px}.campaign .hero-product,.campaign.is-motion .hero-product{grid-column:1;grid-row:2;height:100%}.campaign-cue{grid-row:3}.campaign-floor{left:0}}
+@media(max-height:480px) and (orientation:landscape){.campaign .hero,.campaign.is-motion .hero{padding:10px 22px}.campaign .hero-text h1{font-size:clamp(32px,6vw,62px)}.campaign #hero-chapter{font-size:12px;margin-bottom:8px}.campaign .eyebrow{margin:0;font-size:9px}.campaign .primary{min-height:36px;font-size:12px;padding:7px 12px}}
+@media(prefers-reduced-motion:reduce){.campaign.is-motion{height:auto}.campaign .hero{position:relative;top:0}.campaign #campaign-detail{display:none}}
+
+#hero-fallback{width:100%;height:100%;min-height:0;object-fit:contain}#custom-fallback{width:100%;height:auto;max-height:75svh;object-fit:contain}#motion-toggle{margin:6px 0 0 6px;font-size:12px}#hero-empty{position:absolute;bottom:0;z-index:4}#setup-status:empty{display:none}.campaign .hero-product>#hero-fallback{position:absolute;inset:0}@media(prefers-reduced-motion:reduce){.campaign.is-motion{height:530svh}.campaign.is-motion .hero{position:sticky;top:var(--header-height,73px)}.campaign.is-motion #campaign-detail{display:block}}
+
+/* F06f: extended native runway, independent rigid pads and a fixed ice contact plane. */
+.campaign.is-motion{height:700svh}.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{color:inherit;font-size:clamp(40px,6.5vw,108px)}.campaign .campaign-floor{left:0;right:0;bottom:-20%;height:44%;background:#9fb9c7;transform:perspective(650px) rotateX(55deg);opacity:0}.campaign .hero-product .rigid-pad{position:absolute;left:0;top:0;inset:auto;left:0;top:0;transform-origin:center;filter:drop-shadow(0 7px 8px #0005)}.campaign .hero-text{min-width:0}.campaign .hero-text h1{overflow-wrap:normal}.campaign .primary{min-height:44px}
+@media(max-width:760px) and (orientation:portrait){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(35px,10vw,64px)}.campaign .hero-text{align-self:start}.campaign .primary{min-height:44px}}
+@media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}
+@media(prefers-reduced-motion:reduce){.campaign.is-motion{height:700svh}}
+
+/* F06g: the contact plane is local to the product stage; the copy lane stays clear. */
+.campaign .hero-product>#ice-contact{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;z-index:1;filter:none}.campaign .hero-product>.rigid-pad{z-index:2}.campaign.is-motion .hero-text{z-index:3}.campaign .hero-product>#ice-contact[hidden]{display:none!important}
+
+/* F06g-02: respond to system preference even when a browser delays MQL change events. */
+#motion-preference-sentinel{position:fixed;width:1px;height:1px;overflow:hidden;pointer-events:none;opacity:0;animation:vanta-pref-full .001s both}@keyframes vanta-pref-full{from{opacity:0}to{opacity:0}}@keyframes vanta-pref-reduced{from{opacity:0}to{opacity:0}}@media(prefers-reduced-motion:reduce){#motion-preference-sentinel{animation-name:vanta-pref-reduced}}
+#motion-toggle{min-height:44px;vertical-align:middle;background:transparent;color:inherit;border-color:currentColor}.campaign:not(.is-motion) .campaign-cue{visibility:hidden}
+@media(max-width:760px) and (orientation:portrait){#motion-toggle{min-height:44px;margin:0 0 0 4px;padding:6px 9px}}
+
+/* F06h — campaign to product proof to customisation. The five source views are
+   real static photographs, never simulated rotation or recoloured without masks. */
+.campaign .hero{background:#101820}
+.campaign .campaign-wash{background:#354d5d}
+.campaign.is-light .hero{color:#f1f5f7}
+.campaign .campaign-floor{background:#627c8b;bottom:-8%;height:32%;transform:perspective(800px) rotateX(58deg)}
+.campaign .campaign-floor:after{border-color:#425968;opacity:.6}
+.campaign .hero-product .rigid-pad{filter:drop-shadow(0 4px 4px #0003)}
+.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(42px,7vw,110px)}
+.campaign .primary{background:#e7f0f4;color:#10202b}
+.campaign .hero-text{align-self:center}
+.campaign .hero .eyebrow{letter-spacing:.16em}
+.campaign .hero #hero-chapter{max-width:34ch}
+.campaign .campaign-cue{opacity:.8}
+.editorial-construction{margin:0;padding:0;background:#101820;color:#edf2f5;scroll-margin-top:var(--header-height,73px)}
+.editorial-construction .construction-intro{padding:clamp(64px,9vw,136px) clamp(20px,7vw,110px) clamp(32px,5vw,72px);max-width:none;border-top:1px solid #344652}
+.editorial-construction .construction-intro h2{font-size:clamp(58px,10vw,148px);max-width:11ch;margin:.15em 0}
+.editorial-construction .construction-intro>p:last-child{max-width:42ch}
+.editorial-construction .construction-journey{display:block;max-width:1800px;margin:auto;padding:0 clamp(20px,7vw,110px)}
+.editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){min-height:0;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(24px,6vw,100px);align-items:center;background:transparent;color:inherit;padding:clamp(40px,7vw,105px) 0;border-top:1px solid #344652}
+.editorial-construction .scene-copy h3{font-size:clamp(48px,6vw,96px);max-width:12ch}
+.editorial-construction .scene-copy .eyebrow{color:#a3cde4}
+.editorial-construction .scene-copy>p:last-child{max-width:38ch;opacity:1;color:#c3cdd4}
+.editorial-construction figure{margin:0;min-width:0}
+.editorial-construction figure img{width:100%;height:auto;max-height:clamp(330px,66vh,720px);object-fit:contain;display:block}
+.editorial-construction figure figcaption{color:#b9c7d0;opacity:1}
+.editorial-construction [data-view="side-profile"] figure{grid-column:1;grid-row:1}
+.editorial-construction [data-view="side-profile"] .scene-copy{grid-column:2;grid-row:1}
+.editorial-construction [data-view="rear-pair"] figure img,.editorial-construction .detail-scene figure img{background:#e9edf0}
+.editorial-construction .detail-scene figure img{max-height:620px}
+.editorial-construction [data-view="strap-detail"] figure{grid-column:1;grid-row:1}
+.editorial-construction [data-view="strap-detail"] .scene-copy{grid-column:2;grid-row:1}
+.editorial-construction .construction-note{margin:0;padding-top:18px;border-top:1px solid #344652}
+.editorial-construction .construction-link{margin-bottom:clamp(48px,7vw,100px)}
+.custom{border-top:1px solid #344652;background:#17232d}
+@media(max-width:760px) and (orientation:portrait){
+ .campaign .hero,.campaign.is-motion .hero{padding:12px 16px 10px;gap:4px;grid-template-rows:auto minmax(0,1fr) auto}
+ .campaign .hero-text{align-self:start}
+ .campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(36px,11.6vw,68px)}
+ .campaign .hero #hero-chapter{margin:5px 0 8px;max-width:none}
+ .campaign .hero-product,.campaign.is-motion .hero-product{width:100%;height:100%;min-height:0}
+ .campaign .campaign-floor{bottom:0;height:32%}
+ .campaign .campaign-cue{font-size:9px}
+}
+@media(max-width:760px){
+ .editorial-construction .construction-intro{padding:48px 20px 26px}
+ .editorial-construction .construction-intro h2{font-size:clamp(48px,12vw,80px)}
+ .editorial-construction .construction-journey{padding:0 20px}
+ .editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){grid-template-columns:minmax(0,1fr);gap:22px;padding:34px 0}
+ .editorial-construction .construction-scene .scene-copy{grid-column:1;grid-row:1}
+ .editorial-construction .construction-scene figure{grid-column:1;grid-row:2}
+ .editorial-construction .scene-copy h3{font-size:clamp(42px,11vw,70px)}
+ .editorial-construction figure img{max-height:62svh}
+ .editorial-construction .detail-scene figure img{max-height:60svh}
+}
+@media(max-height:480px) and (orientation:landscape){.campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(28px,5vw,52px)}}
+
+/* F06i: the old decorative rink plane and detached shadows are superseded by the stage-local contact plane. */
+.campaign .campaign-floor{display:none}.campaign .hero-product .rigid-pad{filter:none}
+
+/* F06j: visible spray in front of the product, clipped to product stage only. */
+.campaign .hero-product>#ice-spray{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;z-index:3;filter:none}.campaign .hero-product>#ice-spray[hidden]{display:none!important}
+
+/* F06k: opening stays still; ice effects begin with the first shuffle. */
+.campaign .campaign-wash{display:none}
+
+/* F06l — fixed camera, continuous photographic rink, quieter controls. */
+.campaign .hero,.campaign[data-chapter] .hero{background:#101820;color:#f1f5f7;transition:none}
+.campaign .campaign-floor{display:block;position:absolute;inset:0;transform:none;height:auto;width:auto;opacity:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 65% 55%,#48657722,transparent 65%),linear-gradient(180deg,transparent 0%,transparent max(0px,calc(var(--ice-line,75%) - 115px)),#273e4c44 var(--ice-line,75%),#65849455 100%);overflow:hidden}
+.campaign .campaign-floor:after{display:none}
+.campaign .campaign-floor:before{content:'';position:absolute;inset:max(0px,calc(var(--ice-line,75%) - 100px)) 0 0;background:url('assets/preview/rink-surface.jpg') center 50%/cover no-repeat;opacity:.10;mix-blend-mode:screen;mask-image:linear-gradient(transparent,#000 48%,#000);-webkit-mask-image:linear-gradient(transparent,#000 48%,#000)}
+.campaign .campaign-cue{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:44px;opacity:1}
+.campaign:not(.is-motion) .campaign-cue{visibility:visible}
+.campaign:not(.is-motion) .campaign-cue>span{visibility:hidden}
+.campaign #motion-toggle{margin:0;padding:0 8px;min-height:44px;font-size:11px;letter-spacing:.04em;text-transform:none;background:transparent;border:1px solid transparent;color:#bbc9d3}
+.campaign #motion-toggle:hover{color:#fff}
+.campaign #motion-toggle:focus-visible{outline:2px solid #a3cde4;outline-offset:2px}
+.campaign .hero-text .primary{min-height:44px;padding:10px 16px}
+.editorial-construction{background:#101820}
+.editorial-construction .construction-intro{border-top:0;padding-top:clamp(48px,7vw,110px);background:linear-gradient(180deg,#172832 0%,#101820 100%)}
+.editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){border-top:1px solid #34465280}
+@media(max-width:760px) and (orientation:portrait){
+ .campaign .hero,.campaign.is-motion .hero{padding:12px 12px 6px;gap:4px;grid-template-rows:clamp(176px,23svh,205px) minmax(0,1fr) 44px}
+ .campaign .hero-text{padding-inline:4px;align-self:start}
+ .campaign .hero h1,.campaign.is-motion[data-chapter] .hero h1{font-size:clamp(34px,10.8vw,58px)}
+ .campaign .hero #hero-chapter{line-height:1.35;font-size:13px;margin:4px 0 6px}
+ .campaign .hero-product,.campaign.is-motion .hero-product{align-self:center;height:min(100%,max(210px,78vw));width:100%}
+ .campaign .campaign-cue{padding-inline:4px}
+}
+@media(max-height:480px) and (orientation:landscape){.campaign .campaign-cue{min-height:44px}.campaign .hero,.campaign.is-motion .hero{gap:4px}}
+
+/* F06o: reduce dead space while retaining fixed photographic scale and text lane. */
+.campaign.is-motion{height:610svh}
+@media(max-width:760px) and (orientation:portrait){.campaign .hero,.campaign.is-motion .hero{padding-inline:8px}.campaign .hero-text{padding-inline:8px}.campaign .hero-product,.campaign.is-motion .hero-product{align-self:start;margin-top:clamp(10px,3svh,24px);height:min(calc(100% - 24px),max(210px,78vw))}.campaign .campaign-cue{padding-inline:8px}}
+
+/* F07 — studio-first experience. No scroll hijacking or sticky campaign runway. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+header nav a[aria-current="page"]{color:#a3cde4;border-bottom:1px solid currentColor}
+.custom{min-height:calc(100svh - 73px);padding:clamp(20px,3vw,48px) clamp(16px,5vw,80px);background:#101820}
+.custom-heading{margin:0 0 18px}.custom-heading h2{font-size:clamp(54px,8vw,112px);line-height:.9;margin:.08em 0}
+.custom-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,5vw,72px);align-items:start}
+.custom .photo-panel{min-height:0;background:#1a2833;padding:12px}.custom .photo-panel canvas{max-height:58svh;width:100%;height:auto;cursor:crosshair}
+.custom .controls{align-self:start;min-width:0;gap:10px}.studio-instruction{margin:0}.zone-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.zone-tiles button{font-size:13px;text-align:left;padding:8px;min-height:44px}.zone-tiles button[aria-pressed=true]{border-color:#a3cde4;background:#273d4b;color:#fff}
+#take-ice{display:flex;justify-content:space-between;width:100%;margin-top:8px}.swatches{grid-template-columns:repeat(5,minmax(44px,1fr))}
+.simulator.campaign,.simulator.campaign.is-motion{height:auto}
+.simulator.campaign .hero,.simulator.campaign.is-motion .hero{position:relative;top:auto;height:auto;min-height:0;grid-template-rows:minmax(250px,50svh) auto;padding:clamp(16px,3vw,44px);gap:10px 3vw}
+.simulator .hero-text h2{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:clamp(46px,7vw,108px);line-height:.88;letter-spacing:-.045em;margin:.15em 0;white-space:pre-line}
+.simulator.campaign .hero-product,.simulator.campaign.is-motion .hero-product{margin:0;height:100%;align-self:stretch}
+.simulator .campaign-cue a{font-size:12px;letter-spacing:0;text-decoration:underline}.simulator.campaign:not(.is-motion) .campaign-cue{visibility:visible}
+#ice-status{font-size:13px;color:#c3d3df;min-height:1.4em}.ice-controls{padding:16px clamp(16px,5vw,80px) 32px;background:#101820}.control-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.movement-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.movement-grid button{text-align:left;font-size:14px}.movement-grid button:hover,.zone-tiles button:hover,.view-selector button:hover{border-color:#a3cde4}
+.view-selector{display:flex;flex-wrap:wrap;gap:6px;padding:0 clamp(20px,7vw,110px) 18px}.view-selector button{font-size:13px}.view-selector button[aria-pressed=true]{background:#d8e7ee;color:#101820}.editorial-construction .construction-intro{padding-top:32px;padding-bottom:20px}.editorial-construction .construction-intro h2{font-size:clamp(50px,7vw,110px)}.editorial-construction .construction-scene,.editorial-construction .construction-scene:not(.has-photo){padding:20px 0 32px}.editorial-construction figure img,.editorial-construction .detail-scene figure img,#explore-photo{width:100%;height:auto;max-height:65svh;object-fit:contain;display:block}.editorial-construction [data-view] figure,.editorial-construction [data-view] .scene-copy{grid-column:auto;grid-row:auto}.image-error{padding:20px;border:1px solid #53636e}
+@media(max-width:760px){.custom-layout{grid-template-columns:1fr;gap:12px}.custom-heading h2{font-size:clamp(46px,12vw,72px)}.custom .photo-panel canvas{max-height:38svh}.custom .photo-panel{padding:8px}.custom .photo-panel #photo-status{margin:3px 0}.zone-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.zone-tiles button{font-size:11px;overflow-wrap:anywhere}.swatches{grid-template-columns:repeat(5,minmax(44px,1fr))}.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-columns:1fr;grid-template-rows:auto minmax(185px,35svh) auto;padding:12px;gap:6px}.simulator .hero-text{grid-column:1;grid-row:1}.simulator .hero-text h2{font-size:clamp(36px,10vw,62px)}.simulator.campaign .hero-product,.simulator.campaign.is-motion .hero-product{grid-column:1;grid-row:2;height:100%}.simulator .campaign-cue{grid-row:3}.movement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-construction .construction-scene{display:flex!important;flex-direction:column;align-items:stretch;gap:12px}.editorial-construction .construction-scene[hidden]{display:none!important}.editorial-construction figure{order:-1}.editorial-construction figure img,.editorial-construction .detail-scene figure img,#explore-photo{max-height:52svh}.view-selector{padding-inline:16px}.view-selector button{flex:1 1 28%}}
+@media(max-width:360px){header{padding-inline:10px}header nav{gap:7px;font-size:12px}.custom{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* F07b — give the ice test a full-width playing surface. Copy and controls
+   sit outside the movement lane, rather than consuming its horizontal space. */
+.simulator.campaign .hero,.simulator.campaign.is-motion .hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(240px,47svh) auto;padding:clamp(12px,2vw,28px) 0 8px;gap:8px;overflow:hidden}
+.simulator .hero-text{grid-column:1;grid-row:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 20px;padding:0 clamp(12px,4vw,64px)}
+.simulator .hero-text .eyebrow{grid-column:1;margin:0}
+.simulator .hero-text h2{grid-column:1;font-size:clamp(36px,4.5vw,70px);margin:0;line-height:.92}
+.simulator #hero-chapter{grid-column:1;margin:0;font-size:13px;max-width:none}
+.simulator #campaign-action{grid-column:2;grid-row:1/3;justify-self:end;white-space:nowrap}
+.simulator #ice-status{grid-column:2;grid-row:3;text-align:right;margin:0}
+.simulator.campaign .hero-product,.simulator.campaign.is-motion .hero-product{grid-column:1;grid-row:2;inset:auto;width:100%;height:100%;margin:0;align-self:stretch;min-width:0}
+.simulator .campaign-cue{grid-column:1;grid-row:3;padding:0 clamp(12px,4vw,64px)}
+.simulator .campaign-floor{inset:0}
+.ice-controls{padding-top:4px}.movement-grid button{min-height:44px}
+@media(max-width:760px){.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-rows:auto minmax(210px,36svh) auto;gap:4px;padding-top:12px}.simulator .hero-text{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding-inline:12px}.simulator .hero-text h2{font-size:clamp(30px,8vw,48px)}.simulator #hero-chapter{display:none}.simulator #campaign-action{font-size:11px;padding:9px;max-width:125px;white-space:normal;text-align:center;grid-row:1/3}.simulator #ice-status{grid-row:3;grid-column:1/-1;text-align:left;font-size:12px}.simulator .campaign-cue{padding-inline:12px}}
+@media(max-height:480px) and (orientation:landscape){.simulator.campaign .hero,.simulator.campaign.is-motion .hero{grid-template-rows:auto minmax(185px,52svh) auto}.simulator .hero-text h2{font-size:34px}}
+
+/* F07c: preserve the native square image, no CSS stretch or global blur. */
+.custom .photo-panel #custom-photo,.custom .photo-panel #custom-fallback{display:block;width:min(100%,58svh);height:auto;max-height:none;aspect-ratio:1;object-fit:contain;image-rendering:auto;flex:none}
+#explore-photo,#hero-photo{image-rendering:auto}
+@media(max-width:760px){.custom .photo-panel #custom-photo,.custom .photo-panel #custom-fallback{width:min(100%,38svh)}}
+
+/* F07d: native aspect ratio side photographs, mounted only for lead yaw. */
+.side-pad{pointer-events:none;image-rendering:auto}.side-pad[hidden]{display:none!important}
+
+/* F07e: one opaque photographic composite during the lead-leg handoff. */
+.rotation-blend{pointer-events:none;image-rendering:auto}.rotation-blend[hidden]{display:none!important}
+
+/* F07f: registered single silhouette; cached photographic intermediates. */
+.rotation-blend{image-rendering:auto}
+
+/* F07g: movement controls are buttons, not selectable text. */
+.movement-grid button,.ice-controls [data-command],#campaign-action{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+/* F07h: never request nearest-neighbour filtering for photographic pads. */
+#custom-photo,#explore-photo,#hero-photo,.campaign .hero-product .rigid-pad{image-rendering:auto}
+
+/* F07i: rigid pads use their own explicit dimensions and a pure rotation. */
+.simulator .hero-product .rigid-pad{min-width:0;min-height:0;max-width:none;max-height:none;object-fit:contain;transform-origin:50% 50%;image-rendering:auto;aspect-ratio:auto}
+
+/* F07j — actual device-pixel raster. Native source canvases remain available
+   for hit testing and motion QA, but CSS never paints their scaled edges. */
+.simulator .hero-product .rigid-pad{clip-path:inset(100%);will-change:auto}
+.simulator .hero-product>#pad-display{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;pointer-events:none;z-index:2;filter:none;image-rendering:auto}
+.device-photo{position:relative;width:fit-content;max-width:100%;margin-inline:auto;line-height:0}
+.custom .photo-panel .device-photo{width:min(100%,58svh)}
+.custom .photo-panel .device-photo #custom-photo{width:100%;opacity:0}
+.device-photo #explore-photo{opacity:0;display:block}
+.custom .photo-panel .device-photo .device-photo-display,.device-photo .device-photo-display{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;pointer-events:none;image-rendering:auto}
+@media(max-width:760px){.custom .photo-panel .device-photo{width:min(100%,38svh)}}
+
+/* F07k — primary next step sits directly below the customized photograph. */
+.custom .photo-panel .ice-entry{width:min(100%,58svh);margin:12px auto 3px;text-align:center}
+.custom #take-ice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:15px 20px;background:#e7f0f4;color:#10202b;border:1px solid #e7f0f4;font-size:clamp(16px,1.5vw,20px);font-weight:800;text-align:left;letter-spacing:-.025em;transition:background .15s,color .15s}
+.custom #take-ice:hover:not(:disabled){background:#a3cde4;border-color:#a3cde4}
+.custom #take-ice span{font-size:1.3em;line-height:1}
+.ice-entry p{margin:8px 0 0;font-size:13px;color:#c4d3dd}
+.studio-guide{padding:0 0 15px;border-bottom:1px solid var(--line);margin:0 0 6px}
+.studio-guide h3{font-size:clamp(22px,2.2vw,30px);letter-spacing:-.035em;line-height:1.1;margin:0 0 10px;color:var(--ink)}
+.studio-guide .studio-instruction{font-size:clamp(14px,1.05vw,16px);line-height:1.65;color:#d6e1e8}
+.studio-guide strong{color:var(--ice);font-weight:800;margin-right:4px}
+@media(max-width:760px){.custom .photo-panel .ice-entry{width:100%;margin-top:10px}.custom #take-ice{min-height:54px;padding:12px 16px}.studio-guide{padding:8px 0 12px}}
+
+/* F07l — one primary ice-test action directly above individual movements. */
+.simulator .hero-text{grid-template-columns:minmax(0,1fr) auto}.simulator #ice-status{grid-column:2;grid-row:2/4;align-self:end}
+.simulator .sequence-entry{margin:8px 0 22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.simulator .sequence-entry #campaign-action{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:none;min-height:58px;padding:15px 20px;background:#e7f0f4;color:#10202b;border:1px solid #e7f0f4;font-size:clamp(16px,1.5vw,20px);font-weight:800;text-align:left;white-space:normal;letter-spacing:-.025em;transition:background .15s,color .15s}
+.simulator .sequence-entry #campaign-action:hover:not(:disabled){background:#a3cde4;border-color:#a3cde4}
+.simulator .sequence-entry #campaign-action span{font-size:1.3em;line-height:1}
+.simulator .sequence-entry p{font-size:14px;color:#c4d3dd;margin:9px 0 0;line-height:1.5}
+@media(max-width:760px){.simulator #ice-status{grid-column:1/-1;grid-row:3;text-align:left}.simulator .sequence-entry #campaign-action{min-height:54px;padding:12px 16px}.simulator .sequence-entry{margin-bottom:16px;padding-bottom:14px}}
+
+/* F07m — restrained steel-blue buttons with a darker, integrated control system. */
+:root{--action-bg:#315e78;--action-hover:#3b708d;--action-ink:#f4f8fa;--control-bg:#19242d;--control-line:#40525f;--control-hover:#243541;--control-selected:#294758}
+.custom #take-ice,.simulator .sequence-entry #campaign-action{background:var(--action-bg);color:var(--action-ink);border:1px solid #547f96;border-radius:8px;box-shadow:0 3px 8px #0002;transition:background .16s,border-color .16s,transform .16s}
+.custom #take-ice:hover:not(:disabled),.simulator .sequence-entry #campaign-action:hover:not(:disabled){background:var(--action-hover);border-color:#8bafc3}
+.custom #take-ice span,.simulator .sequence-entry #campaign-action span{color:#d4e8f2;transition:transform .16s}
+.custom #take-ice:hover:not(:disabled) span,.simulator .sequence-entry #campaign-action:hover:not(:disabled) span{transform:translateX(3px)}
+.movement-grid button,.control-head button,.view-selector button,.zone-tiles button,.custom .actions button,.custom-colour #apply{background:var(--control-bg);color:#e6eef3;border:1px solid var(--control-line);border-radius:7px;font-weight:600;transition:background .16s,border-color .16s;color-scheme:dark}
+.movement-grid button{min-height:52px;text-align:left}
+.movement-grid button:hover:not(:disabled),.control-head button:hover:not(:disabled),.view-selector button:hover:not(:disabled),.zone-tiles button:hover:not(:disabled),.custom .actions button:hover:not(:disabled),.custom-colour #apply:hover:not(:disabled){background:var(--control-hover);border-color:#789bad}
+.movement-grid button.is-running,.control-head button.is-running,.view-selector button[aria-pressed=true],.zone-tiles button[aria-pressed=true]{background:var(--control-selected);border-color:#8bb5cb;color:#f3f7fa;box-shadow:inset 0 -2px 0 #8bb5cb}
+.custom #take-ice:focus-visible,.simulator .sequence-entry #campaign-action:focus-visible,.movement-grid button:focus-visible,.view-selector button:focus-visible,.zone-tiles button:focus-visible{outline:2px solid #a3cde4;outline-offset:3px}
+.custom #take-ice:active:not(:disabled),.simulator .sequence-entry #campaign-action:active:not(:disabled){transform:translateY(1px)}
+.detail-photo{position:relative;display:block;width:fit-content;max-width:100%;margin-inline:auto;line-height:0}
+.detail-photo img{display:block;image-rendering:auto}
+.detail-photo img.detail-presented{opacity:0}
+.editorial-construction .construction-scene figure .detail-display{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;pointer-events:none;image-rendering:auto}
+@media(max-width:760px){.movement-grid button{min-height:48px;padding:11px 12px}.view-selector button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.custom #take-ice,.simulator .sequence-entry #campaign-action,.movement-grid button,.control-head button,.view-selector button,.zone-tiles button{transition:none}.custom #take-ice span,.simulator .sequence-entry #campaign-action span{transition:none}}
+
+/* F07n — no native tap rectangle or pointer-focus ring. Keep keyboard focus
+   visible; selected controls use their fill, not an extra outline. */
+#app{-webkit-tap-highlight-color:transparent}
+#app :is(button,a,input,select,summary,[tabindex]):focus:not(:focus-visible){outline:none}
+#app :is(h1,h2,main)[tabindex="-1"]:focus{outline:none}
+#app :is(button,a,input,select,summary):focus-visible{outline:2px solid #a3cde4;outline-offset:3px}
+#app .swatches button[aria-pressed=true]{outline:none;box-shadow:inset 0 0 0 2px #101820,inset 0 0 0 4px #b4d1df}
+#app .swatches button:focus-visible{outline:2px solid #a3cde4;outline-offset:3px}
+#app :is(.view-selector,.zone-tiles) button[aria-pressed=true],#app :is(.movement-grid,.control-head) button.is-running{background:var(--control-selected);border-color:var(--control-line);color:#f3f7fa;box-shadow:none}

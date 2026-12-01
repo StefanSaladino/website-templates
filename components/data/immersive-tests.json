@@ -521,5 +521,13 @@
       "test-aether-registration.mjs"
     ],
     "reason": "Approved six-viewport photographic journey and editorial suite, autonomous reversible GPU particle tests, warm-up and fallback coverage, plus permanent-route registration."
+  },
+  "northline-vanta": {
+    "dedicated": true,
+    "workflow": ".github/workflows/register-vanta.yml",
+    "scripts": [
+      "test-vanta-registration.mjs"
+    ],
+    "reason": "Six-viewport photographic contour, colour-zone editor, device rendering, keyboard focus and rigid equipment movement regression, plus gallery navigation."
   }
 }
