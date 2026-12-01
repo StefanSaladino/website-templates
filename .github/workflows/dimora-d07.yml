@@ -1,0 +1,41 @@
+name: DIMORA D07 English-only preview
+on:
+  push:
+    branches: [dimora-d07-english-only]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify untouched photographs
+        run: |
+          git diff --exit-code be999212d5797b26b384603b98f21c21a86a636d HEAD -- templates/_drafts/dimora/photos
+          node --check templates/_drafts/dimora/src/explorer.mjs
+          node --test templates/_drafts/dimora/audit/views.test.mjs
+      - run: pip install Pillow==11.3.0
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/dimora-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/dimora/audit/browser.mjs
+          python templates/_drafts/dimora/audit/check-opening-pixels.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dimora-d07-rendered-evidence
+          path: templates/_drafts/dimora/evidence/
+      - name: Publish verified unlisted candidate
+        run: |
+          current="$(git ls-remote origin refs/heads/main | cut -f1)"
+          case "$current" in be999212d5797b26b384603b98f21c21a86a636d|dae85f3952fe800d9b45997b78c54c29d3fc0e65) ;; *) echo "Main changed; stop"; exit 1;; esac
+          git merge-base --is-ancestor "$current" HEAD
+          git push origin HEAD:refs/heads/main

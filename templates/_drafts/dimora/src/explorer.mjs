@@ -2,34 +2,25 @@ import {VIEWS, resolve, adjacent} from './views.mjs';
 const $=id=>document.getElementById(id),frames=[$('frame-a'),$('frame-b')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const visual=$('visual'),title=$('view-title'),index=$('view-index'),overview=$('overview');
 const valid=new Set(VIEWS.map(v=>v.id));
-let current=VIEWS[0],slot=0,lang='it',historyTrail=[],busy=false,opened=false,queued=null,activeRequest=null,routeRevision=0;
-const text=(v,k)=>v[k+(lang==='it'?'It':'En')];
+let current=VIEWS[0],slot=0,historyTrail=[],busy=false,opened=false,queued=null,activeRequest=null,routeRevision=0;
 const hash=()=>location.hash.slice(1);
 const viewHash=()=>valid.has(hash())?hash():null;
 const focusTitle=()=>{title.tabIndex=-1;title.focus({preventScroll:true});};
-function setLanguage(value){
- lang=value==='en'?'en':'it';document.documentElement.lang=lang;
- for(const e of document.querySelectorAll('[data-it][data-en]'))e.textContent=e.dataset[lang];
- for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
- $('language').setAttribute('aria-label',lang==='it'?'Lingua':'Language');
- document.querySelector('.brand').setAttribute('aria-label',lang==='it'?'DIMORA — torna all’arrivo':'DIMORA — return to the approach');
- render();
-}
 function render(){
  const focused=document.activeElement,focusView=focused?.dataset?.view,focusIndex=focused?.closest('#index-list');
- title.textContent=current[lang];$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');
- $('view-zone').textContent=current.area==='inside'?(lang==='it'?'INTERNO':'INTERIOR'):(lang==='it'?'ESTERNO':'EXTERIOR');
- $('view-subtitle').textContent=text(current,'sub');$('back').disabled=!historyTrail.length;
+ title.textContent=current.title;$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');
+ $('view-zone').textContent=current.area==='inside'?'INTERIOR':'EXTERIOR';
+ $('view-subtitle').textContent=current.subtitle;$('back').disabled=!historyTrail.length;
  $('neighbors').replaceChildren(...adjacent(current.id).map(v=>makeButton(v,false)));
  $('index-list').replaceChildren(...VIEWS.map(v=>makeButton(v,true)));
- frames[slot].alt='Edith Farnsworth House — '+current[lang]+' — Victor Grigas';
- visual.dataset.view=current.id;document.title='DIMORA — '+current[lang];
+ frames[slot].alt='Edith Farnsworth House — '+current.title+' — Victor Grigas';
+ visual.dataset.view=current.id;document.title='DIMORA — '+current.title;
  if(focusView){const target=(focusIndex?$('index-list'):$('neighbors')).querySelector('[data-view="'+focusView+'"]');if(target&&!target.closest('[hidden]'))target.focus({preventScroll:true});}
 }
 function makeButton(v,inIndex){
  const b=document.createElement('button');b.type='button';b.dataset.view=v.id;
  const num=document.createElement('span');num.className='neighbor-num';num.textContent=v.number;num.setAttribute('aria-hidden','true');
- const label=document.createElement('span');label.textContent=v[lang];b.append(num,label);
+ const label=document.createElement('span');label.textContent=v.title;b.append(num,label);
  if(inIndex&&v.id===current.id)b.setAttribute('aria-current','true');
  b.addEventListener('click',()=>{const origin=inIndex?overview:b;closeIndex(false);request(v.id,{record:true,focus:true,origin});});
  return b;
@@ -72,7 +63,7 @@ async function perform(req){
  outgoing.hidden=true;outgoing.className='frame';outgoing.alt='';
  incoming.className='frame is-current'+(next.portrait?' is-portrait':'');slot=1-slot;
  updateHistory(req,from,next);
- current=next;render();visual.dataset.ready='true';$('status').textContent=next[lang];
+ current=next;render();visual.dataset.ready='true';$('status').textContent=next.title;
  if(req.focus&&!queued)focusTitle();
 }
 function request(id,opts={}){
@@ -88,7 +79,7 @@ function followRoute(){
  if(!busy&&current.id===id)return;
  routeRevision++;historyTrail=[];closeIndex(false);request(id,{route:true,revision:routeRevision});
 }
-$('controls').hidden=false;$('language').hidden=false;
+$('controls').hidden=false;
 overview.addEventListener('click',openIndex);$('close-index').addEventListener('click',()=>closeIndex());
 document.addEventListener('keydown',e=>{
  if(!opened)return;
@@ -102,9 +93,8 @@ document.addEventListener('keydown',e=>{
 $('back').addEventListener('click',()=>{if(historyTrail.length)request(historyTrail.at(-1),{record:true,focus:true,back:true,origin:$('back')});});
 document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();closeIndex(false);request('approach',{record:true,focus:true,origin:e.currentTarget});});
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();closeIndex(false);$('main').focus({preventScroll:true});$('main').scrollIntoView({block:'start',behavior:'instant'});});
-for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>setLanguage(b.dataset.lang));
 addEventListener('popstate',followRoute);addEventListener('hashchange',followRoute);
-setBusy(false);setLanguage('it');
+setBusy(false);render();
 const initial=viewHash();
 async function opening(){
  visual.dataset.ready='loading';
