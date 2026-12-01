@@ -24,10 +24,10 @@ export function createPadRenderer(canvas){
 }
 // Static studio/Explorer images use the same native device-sized backing.
 // Source stays native for colour selection and pixel-level QA.
-export function createPhotoPresenter(source,display){
+export function createPhotoPresenter(source,display,layout=source){
  const tile=document.createElement('canvas');let dirty=true,last='';
  function draw(){
-  const r=source.getBoundingClientRect();if(r.width<=0||r.height<=0||source.hidden)return;
+  const r=layout.getBoundingClientRect();if(r.width<=0||r.height<=0||layout.hidden)return;
   const size=rasterSize(r.width,r.height,window.devicePixelRatio||1),key=size.w+'x'+size.h;
   if(!dirty&&key===last)return;dirty=false;last=key;
   const ctx=resize(display,size.w,size.h);ctx.clearRect(0,0,size.w,size.h);quality(ctx);
@@ -36,6 +36,6 @@ export function createPhotoPresenter(source,display){
   t.drawImage(source,(tile.width-w)/2,(tile.height-h)/2,w,h);ctx.drawImage(tile,0,0,size.w,size.h);
   display.hidden=false;display.dataset.raster=JSON.stringify(size);
  }
- const observer=new ResizeObserver(draw);observer.observe(source);addEventListener('resize',draw);
+ const observer=new ResizeObserver(draw);observer.observe(layout);addEventListener('resize',draw);
  return {draw,invalidate(){dirty=true;draw();}};
 }

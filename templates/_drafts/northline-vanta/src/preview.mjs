@@ -1,14 +1,15 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07k';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07m';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07k';
-import {iceState,createIceLayer} from './ice.mjs?v=f07k';
-import {padSilhouette} from './silhouette.mjs?v=f07k';
-import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07k';
-import {createSimulator} from './simulator.mjs?v=f07k';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07k';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07k';
-import {contourPlan,paintContour} from './contour.mjs?v=f07k';
-import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07k';
+import {campaignFrame} from './campaign.mjs?v=f07m';
+import {iceState,createIceLayer} from './ice.mjs?v=f07m';
+import {padSilhouette} from './silhouette.mjs?v=f07m';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07m';
+import {createSimulator} from './simulator.mjs?v=f07m';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07m';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07m';
+import {contourPlan,paintContour} from './contour.mjs?v=f07m';
+import {refineDetailPhoto} from './detail-contour.mjs?v=f07m';
+import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07m';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -19,6 +20,14 @@ function start(){
  function prepareRotation(){if(!sidePhotos||rotationFrames)return;rotationFrames=Object.fromEntries(['left','right'].map(side=>[side,buildRotationFrames($('pad-'+side),$('side-'+side),side)]));rotationGeneration++;}
  const padRenderer=createPadRenderer($('pad-display'));
  const presenters=['custom-photo','explore-photo'].map(id=>createPhotoPresenter($(id),$(id+'-display')));
+ const detailCache=new Map();
+ async function prepareDetail(img){
+  if(detailCache.has(img))return detailCache.get(img);
+  const promise=(async()=>{await img.decode();const source=document.createElement('canvas');source.width=img.naturalWidth;source.height=img.naturalHeight;const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const raw=ctx.getImageData(0,0,source.width,source.height);let result;
+   try{result=refineDetailPhoto(raw.data,raw.width,raw.height);}catch(e){console.warn('Detail contour fallback',e);result={data:finishEdges(raw.data,prepareEdges(raw.data,raw.width,raw.height,true)),metrics:{method:'boundary-antialias-fallback',reason:e.message}};}
+   ctx.putImageData(new ImageData(result.data,raw.width,raw.height),0,0);const display=img.nextElementSibling,presenter=createPhotoPresenter(source,display,img);display.dataset.edgeMetrics=JSON.stringify(result.metrics);return {presenter,display};})();
+  detailCache.set(img,promise);try{return await promise;}catch(e){detailCache.delete(img);throw e;}
+ }
  const iceLayer=createIceLayer($('ice-contact'),$('ice-spray'));
  const query='(prefers-reduced-motion: reduce)',reduce=matchMedia(query);let motionOverride=null,lastPreference=reduce.matches;const preference=()=>matchMedia(query).matches;const motionDisabled=()=>motionOverride===null?preference():!motionOverride;
  $('motion-toggle').addEventListener('click',()=>{motionOverride=motionDisabled();syncMotion()});
@@ -49,6 +58,7 @@ function start(){
   const state=simulator.tick(now),a=['left','right'].map(side=>{const c=$('pad-'+side);return c.width/c.height});
   const q=campaignFrame(0,0,r.width,r.height,a,geometry,state.frame);
   track.dataset.movement=q.phase;track.dataset.action=q.action;track.dataset.phaseProgress=String(q.local);track.dataset.pushLoad=String(q.load);track.dataset.pushSide=q.push||'none';track.dataset.sprayStrength=String(state.active?q.spray:0);track.dataset.sealGap=String(q.sealGap);track.dataset.ground=String(q.ground);track.dataset.contactY=q.contact.map(v=>v.y).join(',');track.dataset.padLength=String(q.pads[0].h);track.dataset.stance=state.stance;track.dataset.busy=String(state.active);track.dataset.position=String(state.pos);track.dataset.stanceMetrics=JSON.stringify(q.stanceMetrics);
+  for(const el of document.querySelectorAll('.movement-grid [data-command],.control-head [data-command]')){const active=state.active&&(el.dataset.command===state.command||(el.dataset.command==='reset'&&state.command==='recenter'));el.classList.toggle('is-running',active);}
   const status=state.active?state.command.replaceAll('-',' ')+' · '+q.action+(state.queued?' · '+state.queued+' queued':''):(state.stance==='butterfly'?'Butterfly':'Standing')+' · ready';
   if(status!==lastStatus){lastStatus=status;$('ice-status').textContent=status;}
   $('campaign-floor').style.opacity='1';hero.style.setProperty('--ice-line',(r.top-hero.getBoundingClientRect().top+q.ground)+'px');
@@ -86,7 +96,7 @@ function start(){
   for(const a of document.querySelectorAll('header [data-panel]')){if(a.dataset.panel===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(id==='ride-track'){prepareRotation();if(!pack){$('ice-status').textContent='Preparing your pads…';}syncMotion();}
   else{simulator.visibility(false);if(frame){cancelAnimationFrame(frame);frame=0}}
-  for(const presenter of presenters)presenter.draw();
+  for(const presenter of presenters)presenter.draw();if(id==='construction')for(const [img,promise] of detailCache)if(!img.closest('article').hidden)promise.then(v=>v.presenter.draw()).catch(()=>{});
   window.scrollTo({top:0,behavior:'instant'});
   if(focus){const heading=$(id).querySelector('h1,h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});}
  }
@@ -103,7 +113,7 @@ function start(){
   for(const b of document.querySelectorAll('[data-view-select]'))b.setAttribute('aria-pressed',String(b===button));
   for(const article of document.querySelectorAll('#construction-journey [data-view]'))article.hidden=article.dataset.view!==name;
   const figure=document.querySelector('#construction-journey [data-view="'+name+'"] figure'),img=figure.querySelector('img');
-  if(img){let message=figure.querySelector('.image-error');if(message)message.remove();img.loading='eager';try{await img.decode();if(token!==viewToken)return;img.hidden=false;}catch{if(token!==viewToken)return;img.hidden=true;message=document.createElement('p');message.className='image-error';message.textContent='Photograph could not load. ';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry photograph';retry.addEventListener('click',()=>{img.src=img.src.split('?')[0]+'?retry='+Date.now();button.click()});message.append(retry);figure.append(message)}}
+  if(img){let message=figure.querySelector('.image-error');if(message)message.remove();img.loading='eager';try{await img.decode();if(token!==viewToken)return;img.hidden=false;const detail=await prepareDetail(img);if(token!==viewToken)return;detail.presenter.draw();if(!detail.display.hidden)img.classList.add('detail-presented');}catch{if(token!==viewToken)return;img.hidden=true;message=document.createElement('p');message.className='image-error';message.textContent='Photograph could not load. ';const retry=document.createElement('button');retry.type='button';retry.textContent='Retry photograph';retry.addEventListener('click',()=>{detailCache.delete(img);img.classList.remove('detail-presented');img.nextElementSibling.hidden=true;img.src=img.src.split('?')[0]+'?retry='+Date.now();button.click()});message.append(retry);figure.append(message)}}
  });
  function persist(){try{localStorage.setItem('northline-vanta-palette-v1',JSON.stringify(palette))}catch{}}
  function loadPalette(){try{return restorePalette(JSON.parse(localStorage.getItem('northline-vanta-palette-v1')||'{}'))}catch{return emptyPalette()}}
