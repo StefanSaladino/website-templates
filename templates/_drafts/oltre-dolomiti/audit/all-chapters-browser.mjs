@@ -5,7 +5,7 @@ async function chapter(p,i,label){
  try{
   await p.waitForFunction(i=>{const j=document.querySelector('#journey'),l=document.querySelector('.film-layer.is-active'),v=l?.querySelector('video');return j.dataset.chapter===String(i)&&j.dataset.committed===String(i)&&j.dataset.transition==='settled'&&j.dataset.playback==='video'&&l?.classList.contains('is-presenting')&&!l?.classList.contains('is-held')&&v&&!v.paused&&v.currentTime>.2&&v.videoWidth>0},i,{timeout:35000});
   const a=await p.locator('.film-layer.is-active video').evaluate(v=>({time:v.currentTime,controls:v.controls,poster:v.hasAttribute('poster'),remote:v.hasAttribute('disableremoteplayback'),pointer:getComputedStyle(v).pointerEvents,muted:v.muted,inline:v.playsInline,tab:v.tabIndex}));
-  assert(!a.controls&&!a.poster&&a.remote&&a.pointer==='none'&&a.muted&&a.inline&&a.tab===-1,JSON.stringify(a));
+  assert((await p.locator('.film-layer.is-active video').evaluate(v=>v.currentSrc)).includes('/assets/edit/'));assert(!a.controls&&!a.poster&&a.remote&&a.pointer==='none'&&a.muted&&a.inline&&a.tab===-1,JSON.stringify(a));
   await p.waitForFunction(t=>{const v=document.querySelector('.film-layer.is-active video');return v&&!v.paused&&v.currentTime>t+.12},a.time,{timeout:5000});
   assert.equal(await p.locator('.scene a,.scene button').count(),0);
   assert.equal(await p.locator('#motion').getAttribute('data-blocked'),'false');

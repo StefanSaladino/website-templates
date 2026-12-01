@@ -7,7 +7,7 @@
 @media(prefers-reduced-motion:reduce){.film-layer.is-incoming,.film-layer video{transition:none}}
 
 /* O03 — let each shot breathe; the video is the page, not decoration. */
-.motion-enabled .film-stage{background:#101715 url("assets/apertura.jpg") center/cover no-repeat}
+.motion-enabled .film-stage{background:#101715 url("assets/edit/apertura.jpg") center/cover no-repeat}
 .motion-enabled .scene{min-height:112svh}
 .motion-enabled .scene.opening,.motion-enabled .scene.closing{min-height:100svh}
 .motion-enabled .scene .copy{max-width:680px}
