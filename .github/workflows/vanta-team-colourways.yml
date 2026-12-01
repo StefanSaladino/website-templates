@@ -1,0 +1,35 @@
+name: VANTA team colourway review
+on:
+  push:
+    branches: [vanta-team-colourways]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test templates/northline-vanta/audit/*.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/northline-vanta
+      - run: npx playwright install --with-deps chromium
+        working-directory: templates/northline-vanta
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/vanta-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/northline-vanta/audit/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vanta-team-colourway-evidence
+          path: templates/northline-vanta/audit/captures/
+      - name: Promote verified colourways
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "9283d3eb1fbcac408db18f9ec2554714544012c2"
+          git push origin HEAD:refs/heads/main

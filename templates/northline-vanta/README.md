@@ -88,3 +88,6 @@ Suppress native tap highlight and pointer-focus outline across app; remove outli
 
 ## Gallery registration
 Stakeholder approved design for showroom inclusion. This is gallery-only, not a production or ordering tool, not a photographic licence grant. Six supplied images retain rightsClearance:false. New canonical folder, same runtime and assets as F07n; prior direct-entry URL redirects preserving query and fragment. Real opening viewport screenshot, no fabricated thumbnail. Final candidate is gated on six-viewport browser and catalogue verification. F07n mobile test had valid hover colour at the moment of the assertion; verify both approved resting and hover colours.
+
+## F08a — team colourways
+60 team-inspired presets: 32 current, 15 alternate, 13 retro. Compact expandable search and grouped native select, preview chips, explicit apply, all nine calibrated areas editable afterward. Base and accent assignment is a custom design interpretation, not an official uniform replica. No logos, images or claims of endorsement. Palette uses existing renderer, persisted storage, reset, side and ice motion. Reference: https://www.designyourway.net/blog/nhl-team-color-codes/ ; https://www.nhl.com/news/nhl-reveals-adidas-reverse-retro-jerseys-319633384 ; curated historic approximations. New unit and browser regression coverage.

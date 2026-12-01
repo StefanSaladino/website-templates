@@ -10,6 +10,7 @@ import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,
 import {contourPlan,paintContour} from './contour.mjs?v=f07n';
 import {refineDetailPhoto} from './detail-contour.mjs?v=f07n';
 import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07n';
+import {TEAM_PRESETS,PRESET_ZONES,paletteForPreset,matchingPreset} from './team-presets.mjs?v=f08a';
 const $=id=>document.getElementById(id);
 start();
 function start(){
@@ -40,9 +41,16 @@ function start(){
  for(const [name,c] of Object.entries(SWATCHES)){
   const b=document.createElement('button');b.type='button';b.style.backgroundColor=c;b.setAttribute('aria-label',name);b.title=name;b.dataset.colour=c;b.setAttribute('aria-pressed','false');b.disabled=true;b.addEventListener('click',()=>change(c));$('swatches').append(b)
  }
+ const team=$('preset-team'),search=$('preset-search'),applyPreset=$('preset-apply');
+ let appliedPreset='';
+ function listPresets(){const previous=team.value,q=search.value.trim().toLowerCase();team.replaceChildren(new Option('Choose a colourway',''));for(const category of ['Current','Alternate','Retro']){const matches=TEAM_PRESETS.filter(p=>p.category===category&&p.name.toLowerCase().includes(q));if(!matches.length)continue;const group=document.createElement('optgroup');group.label=category;for(const p of matches)group.append(new Option(p.name,p.id));team.append(group);}if([...team.options].some(o=>o.value===previous))team.value=previous;previewPreset();}
+ function previewPreset(){const p=TEAM_PRESETS.find(p=>p.id===team.value);$('preset-colours').replaceChildren();if(p)for(const c of p.colours){const chip=document.createElement('span');chip.style.backgroundColor=c;chip.title=c;chip.setAttribute('aria-label',c);$('preset-colours').append(chip);}applyPreset.disabled=!original||!p;}
+ search.addEventListener('input',listPresets);team.addEventListener('change',previewPreset);
+ applyPreset.addEventListener('click',()=>{if(!original||!team.value||!PRESET_ZONES.every(z=>masks[z]))return;const p=TEAM_PRESETS.find(p=>p.id===team.value);palette=paletteForPreset(p.id);appliedPreset=p.id;persist();render();refresh();$('preset-status').textContent=p.name+' applied. All nine areas remain editable.';});
+ listPresets();
  function refresh(){
   const valid=!!(original&&masks[zone.value]);
-  zone.disabled=!original;
+  zone.disabled=!original;team.disabled=search.disabled=!original;previewPreset();
   for(const el of [picker,hex,$('apply'),$('reset-zone')])el.disabled=!valid;
   $('reset-all').disabled=!original;
   for(const b of $('swatches').children){b.disabled=!valid;b.setAttribute('aria-pressed',String(palette[zone.value]===b.dataset.colour))}
@@ -134,9 +142,9 @@ function start(){
   $('hero-fallback').hidden=true;$('custom-fallback').hidden=true;$('hero-empty').hidden=true;$('custom-empty').hidden=true;
   $('photo-status').textContent=Object.values(palette).filter(Boolean).length+' coloured areas · '+Object.keys(masks).length+' available areas';
  }
- function change(c){if(!original||!masks[zone.value])return;try{palette=setZone(palette,zone.value,c);persist();render();refresh();$('setup-status').textContent='Colour updated.'}catch(e){$('setup-status').textContent=e.message;hex.focus()}}
+ function change(c){if(!original||!masks[zone.value])return;try{palette=setZone(palette,zone.value,c);if(appliedPreset){$('preset-status').textContent='Colourway customized.';appliedPreset='';}persist();render();refresh();$('setup-status').textContent='Colour updated.'}catch(e){$('setup-status').textContent=e.message;hex.focus()}}
  zone.addEventListener('change',refresh);picker.addEventListener('change',()=>change(picker.value));$('apply').addEventListener('click',()=>change(hex.value));hex.addEventListener('keydown',e=>{if(e.key==='Enter')change(hex.value)});
- $('reset-zone').addEventListener('click',()=>change(null));$('reset-all').addEventListener('click',()=>{palette=emptyPalette();persist();render();refresh()});
+ $('reset-zone').addEventListener('click',()=>change(null));$('reset-all').addEventListener('click',()=>{palette=emptyPalette();appliedPreset='';team.value='';search.value='';listPresets();$('preset-status').textContent='';persist();render();refresh()});
  async function decode(blob){let b,url;try{if(typeof createImageBitmap==='function'){try{b=await createImageBitmap(blob)}catch{}}if(!b){url=URL.createObjectURL(blob);b=new Image();await new Promise((resolve,reject)=>{b.onload=resolve;b.onerror=()=>reject(Error('Unable to decode photograph'));b.src=url})}const w=b.width,h=b.height;if(w*h>12000000)throw Error('Image exceeds 12 megapixels');const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(b,0,0);return ctx.getImageData(0,0,w,h)}finally{if(b?.close)b.close();if(url)URL.revokeObjectURL(url)}}
  async function loadPack(){
   const token=++revision,root='assets/preview/';
@@ -154,7 +162,7 @@ function start(){
   if(!loaded['main-face'].some(Boolean))throw Error('Main face mask is empty');
   for(const option of [...zone.options])if(!loaded[option.value])option.remove();
   zone.value='main-face';
-  original=img;edgePlan=contourPlan(img.data,img.width,img.height,'pair');pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
+  original=img;edgePlan=contourPlan(img.data,img.width,img.height,'pair');pack=m;masks=loaded;zoneLabels=Object.fromEntries(ZONES.filter(z=>typeof m.zoneLabels?.[z]==='string').map(z=>[z,m.zoneLabels[z]]));palette=loadPalette();appliedPreset=matchingPreset(palette);if(appliedPreset){team.value=appliedPreset;$('preset-status').textContent='Saved colourway restored.';}render();refresh();$('take-ice').disabled=false;if(m.iceSpray?.approved===true&&m.iceSpray?.source&&m.iceSpray?.license)iceLayer.loadTexture(m.iceSpray.path).then(ok=>{ $('ride-track').dataset.iceTexture=ok?'ready':'unavailable';if(ok)schedule()});$('setup-status').textContent='Photographs and '+Object.keys(masks).length+' colour zones ready.'+(sidePhotos?' Medial T-push profiles ready.':' Side profiles unavailable; front-only motion enabled.');
  }
  refresh();showPanel(location.hash.slice(1),false);
  
