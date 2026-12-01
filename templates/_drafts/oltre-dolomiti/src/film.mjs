@@ -78,7 +78,7 @@ const spare=()=>records.find(r=>r!==committed);
 function language(next){lang=next;document.documentElement.lang=next;for(const el of document.querySelectorAll('[data-it][data-en]'))el.textContent=el.dataset[next];for(const id of ['it','en'])document.querySelector('#lang-'+id).setAttribute('aria-pressed',String(next===id));motionLabel();soundLabel();try{localStorage.setItem('oltre-language',next)}catch{}}
 function motionLabel(){const blocked=!!((pending||committed)?.blocked);motion.dataset.blocked=String(blocked);motion.textContent=blocked&&!paused?(lang==='it'?'Avvia film':'Play film'):paused?(lang==='it'?'Riprendi film':'Resume film'):(lang==='it'?'Pausa film':'Pause film');motion.setAttribute('aria-pressed',String(paused));}
 function stopAll(){for(const r of records){r.v.autoplay=false;r.v.pause();}}
-function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming');}
+function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting');}
 function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
  const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');r.layer.classList.remove('is-starting');if(r===pending)reveal(r);if(r===committed)state(r);};
@@ -88,11 +88,11 @@ function firstFrame(r,epoch){
 }
 function loadVideo(r,epoch,autoPlay){
  const v=r.v,slug=scenes[r.index].id;let fallback=!v.canPlayType('video/mp4; codecs="avc1.640028"');
- const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
+ const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing','is-presenting');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
  const fail=()=>{if(epoch!==r.epoch)return;if(!fallback){fallback=true;source();if(r===pending||r===committed)start(r);return;}r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);};
- v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.poster='assets/'+slug+'.jpg';v.autoplay=autoPlay&&canPlay();
+ v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;v.removeAttribute('controls');v.removeAttribute('poster');v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=autoPlay&&canPlay();
  v.onloadeddata=()=>firstFrame(r,epoch);
- v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
+ v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;r.layer.classList.add('is-presenting');motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
  v.onended=()=>{if(epoch!==r.epoch||r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
  // Only overlap authentic final frames when the adjacent shot is decoded.
  // The final chapter still runs to EOF, and a slow connection uses normal EOF.

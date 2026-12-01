@@ -51,3 +51,16 @@ main{display:block;position:relative;overflow:visible}
 #motion[data-blocked=true]{border:1px solid #f5f1e8a0;border-radius:4px}
 /* O06: optional soundtrack, one restrained transport control. */
 #sound{display:flex;align-items:center;gap:6px;white-space:nowrap}#sound[hidden]{display:none}.sound-indicator{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;opacity:.65}#sound[aria-pressed=true] .sound-indicator{background:#d9e3c7;border-color:#d9e3c7;opacity:1}#sound[aria-pressed=true]{color:#d9e3c7}.music-credit{display:grid;gap:5px;min-width:0}.music-credit p:first-child{font-weight:700;color:var(--paper)}.music-credit p{font-size:13px;overflow-wrap:anywhere}@media(max-width:390px){.site-header{gap:2px;padding-inline:10px}.site-header button{padding-inline:5px;font-size:11px}.wordmark{font-size:21px}.sound-indicator{width:6px;height:6px}}
+/* O09: film surfaces are decorative, not native video players. Keep the real
+   still over the video until it is moving, shielding platform startup chrome. */
+.film-layer video{pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:0;opacity:1}
+.film-layer img{pointer-events:none;z-index:1;opacity:1;transition:opacity .18s linear}
+.film-layer.is-presenting img{opacity:0}
+.film-layer video::-webkit-media-controls{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-enclosure{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-play-button{display:none!important;-webkit-appearance:none!important}
+.film-layer video::-webkit-media-controls-timeline{display:none!important}
+@media(prefers-reduced-motion:reduce){.film-layer img{transition:none}}
