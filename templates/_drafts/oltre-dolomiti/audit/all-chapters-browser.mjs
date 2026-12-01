@@ -22,7 +22,7 @@ async function run(browser,label,options){
  await p.locator('#motion').click();assert(await p.locator('video').evaluateAll(v=>v.every(x=>x.paused)));
  await p.waitForFunction(()=>{const l=document.querySelector('.film-layer.is-active');return !l.classList.contains('is-presenting')&&l.classList.contains('is-held')});
  await p.locator('#motion').click();await chapter(p,0,label+'-resumed');
- for(const i of [3,1,4]){await p.locator('[data-scene="'+i+'"]').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));await chapter(p,i,label+'-manual');if(options.hasTouch){await p.touchscreen.tap(195,160);assert(await p.locator('.film-layer.is-active video').evaluate(v=>!v.paused&&!v.controls));}}
+ for(const i of [3,1,4,2,0]){await p.locator('[data-scene="'+i+'"]').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));await chapter(p,i,label+'-manual');if(options.hasTouch){await p.touchscreen.tap(195,160);assert(await p.locator('.film-layer.is-active video').evaluate(v=>!v.paused&&!v.controls));}}
  await p.close();
 }
 const chrome=await chromium.launch({headless:true,executablePath});

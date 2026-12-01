@@ -1,7 +1,7 @@
 // Two physical layers: one committed shot, one adjacent/prepared or incoming shot.
 // The committed image is never cleared until the incoming shot has become opaque.
 const scenes=[...document.querySelectorAll('.scene')],journey=document.querySelector('#journey'),motion=document.querySelector('#motion'),layers=[...document.querySelectorAll('.film-layer')],mq=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width:760px)');
-const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),hold:layer.querySelector('.film-hold'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false,blocked:false,playPending:false,advanceStarted:false}));
+const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),hold:layer.querySelector('.film-hold'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false,blocked:false,playPending:false,advanceStarted:false,lastTime:0,lastProgress:0,recoveries:0,forceWebm:false}));
 let lang='it',paused=false,enabled=false,active=-1,committed=null,pending=null,raf=0,fade=0,deadline=0,direction=1,lastY=0;
 const credits=document.querySelector('#credits');
 const sound=document.querySelector('#sound'),score=document.querySelector('#score');
@@ -89,8 +89,30 @@ function holdRealFrame(r){
  r.layer.classList.remove('is-presenting');
 }
 function showMotion(r){r.layer.classList.remove('is-held');r.layer.classList.add('is-presenting');}
+function progress(r){
+ const now=performance.now(),v=r.v;
+ if(v.currentTime>r.lastTime+.025){r.lastTime=v.currentTime;r.lastProgress=now;r.playing=true;showMotion(r);state(r);}
+}
+function recoverStall(){
+ const r=pending||committed;
+ if(!canPlay()||!r||r.index!==active||r.failed||r.blocked||r.v.ended||!r.v.getAttribute('src'))return;
+ progress(r);
+ if(performance.now()-r.lastProgress<3500)return;
+ if(r.recoveries>=2){r.failed=true;r.v.autoplay=false;r.v.pause();holdRealFrame(r);state(r);return;}
+ // Release the competing decoder before reloading. Keep the actual frame
+ // over the surface, and retry once with the alternative codec if needed.
+ const other=records.find(x=>x!==r);
+ if(other&&other!==committed)clear(other);
+ if(r===pending&&committed){committed.v.autoplay=false;committed.v.pause();}
+ r.recoveries++;r.lastProgress=performance.now();r.lastTime=0;
+ holdRealFrame(r);r.epoch++;r.playPending=false;r.playing=false;r.frameReady=false;r.blocked=false;
+ if(r.recoveries===2)r.forceWebm=r.codec!=='vp9';
+ journey.dataset.recovery=String(r.recoveries);
+ loadVideo(r,r.epoch,true);
+}
+setInterval(recoverStall,500);
 function stopAll(){for(const r of records){r.v.autoplay=false;r.v.pause();}}
-function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=r.v.onpause=r.v.onwaiting=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting','is-held');r.hold.width=1;r.hold.height=1;}
+function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.lastTime=0;r.lastProgress=performance.now();r.recoveries=0;r.forceWebm=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=r.v.onpause=r.v.onwaiting=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting','is-held');r.hold.width=1;r.hold.height=1;}
 function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
  const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');r.layer.classList.remove('is-starting');if(r===pending)reveal(r);if(r===committed)state(r);};
@@ -99,23 +121,23 @@ function firstFrame(r,epoch){
  if(r.v.readyState>=2)done();
 }
 function loadVideo(r,epoch,autoPlay){
- const v=r.v,slug=scenes[r.index].id;let fallback=!v.canPlayType('video/mp4; codecs="avc1.640028"');
- const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing','is-presenting','is-held');v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
+ const v=r.v,slug=scenes[r.index].id;let fallback=r.forceWebm||!v.canPlayType('video/mp4; codecs="avc1.640028"');
+ const source=()=>{r.codec=fallback?'vp9':'h264';r.frameReady=false;r.failed=false;r.layer.classList.remove('is-playing','is-presenting');r.lastProgress=performance.now();v.src='assets/'+slug+(fallback?'-720.webm':'-'+mode()+'.mp4');v.load();};
  const fail=()=>{if(epoch!==r.epoch)return;if(!fallback){fallback=true;source();if(r===pending||r===committed)start(r);return;}r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);};
  v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.controls=false;v.removeAttribute('controls');v.removeAttribute('poster');v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.autoplay=autoPlay&&canPlay();
  v.onloadeddata=()=>firstFrame(r,epoch);
- v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;showMotion(r);motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
+ v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;r.lastProgress=performance.now();showMotion(r);motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
  v.onpause=()=>{if(epoch===r.epoch)holdRealFrame(r);};
- v.onwaiting=()=>{if(epoch===r.epoch&&r.playing)holdRealFrame(r);};
+ v.onwaiting=()=>{if(epoch===r.epoch&&r.playing){r.playing=false;holdRealFrame(r);state(r);}};
  v.onended=()=>{if(epoch!==r.epoch)return;holdRealFrame(r);if(r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
  // Only overlap authentic final frames when the adjacent shot is decoded.
  // The final chapter still runs to EOF, and a slow connection uses normal EOF.
- v.ontimeupdate=()=>{if(epoch!==r.epoch||r!==committed||r.index===scenes.length-1||!Number.isFinite(v.duration)||v.duration-v.currentTime>.85||v.duration-v.currentTime<=0)return;const next=spare();if(next?.index===r.index+1&&next.frameReady&&!next.failed)advance(r,true);};
+ v.ontimeupdate=()=>{if(epoch!==r.epoch)return;progress(r);if(r===committed&&r.v.currentTime>=.4)prepareAdjacent();if(r!==committed||r.index===scenes.length-1||!Number.isFinite(v.duration)||v.duration-v.currentTime>.85||v.duration-v.currentTime<=0)return;const next=spare();if(next?.index===r.index+1&&next.frameReady&&!next.failed)advance(r,true);};
  v.onerror=fail;r.retry=fail;source();if(autoPlay)start(r);
 }
 function start(r,explicit=false){
  if(!r||!canPlay()||r.index<0||r.failed||r.playPending||(!explicit&&r.blocked))return;
- const epoch=r.epoch;r.blocked=false;r.v.autoplay=true;r.playPending=true;
+ const epoch=r.epoch;r.blocked=false;r.v.autoplay=true;r.playPending=true;r.lastProgress=performance.now();
  r.v.play().then(()=>{if(epoch===r.epoch)r.playPending=false;}).catch(e=>{
   if(epoch!==r.epoch)return;r.playPending=false;
   if(!canPlay()||e.name==='AbortError')return;
@@ -150,7 +172,7 @@ function reveal(r){
  requestAnimationFrame(()=>{if(r===pending&&r.epoch===epoch){r.layer.classList.add('is-revealed');fade=setTimeout(()=>settle(r),780);}});
 }
 function prepareAdjacent(){
- if(!canPlay()||pending||!committed||!committed.frameReady||navigator.connection?.saveData)return;
+ if(!canPlay()||pending||!committed||!committed.frameReady||committed.v.paused||committed.v.currentTime<.4||committed.v.readyState<3||navigator.connection?.saveData)return;
  const i=committed.index+direction;if(i<0||i>=scenes.length)return;
  const boundary=direction>0?scenes[i].getBoundingClientRect().top:scenes[committed.index].getBoundingClientRect().top;
  if(direction>0&&boundary>innerHeight*1.7||direction<0&&boundary< -innerHeight*.7)return;
@@ -158,9 +180,9 @@ function prepareAdjacent(){
  journey.dataset.prepared=String(i);
 }
 function choose(i){
- if(i===active)return;active=i;journey.dataset.chapter=String(i);journey.dataset.playback='poster';journey.dataset.transition='preparing';delete journey.dataset.mediaError;delete journey.dataset.prepared;
+ if(i===active)return;active=i;journey.dataset.chapter=String(i);journey.dataset.playback='poster';journey.dataset.transition='preparing';delete journey.dataset.mediaError;delete journey.dataset.prepared;delete journey.dataset.recovery;
  if(pending){if(pending.layer.classList.contains('is-revealed'))settle(pending);else{clearTimeout(deadline);clearTimeout(fade);clear(pending);pending=null;}}
- if(committed?.index===i){start(committed);state(committed);journey.dataset.transition='settled';return;}
+ if(committed?.index===i){committed.lastProgress=performance.now();start(committed);state(committed);journey.dataset.transition='settled';return;}
  // During a verified adjacent automatic handoff, let the outgoing tail
  // keep moving beneath the incoming dissolve. Manual navigation cuts audio
  // and playback immediately. The outgoing layer is cleared at settle.
