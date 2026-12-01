@@ -1,0 +1,27 @@
+name: DIMORA D01 authentic photo review
+on:
+  push:
+    branches: [dimora-d01-photographic-foundation]
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python templates/_drafts/dimora/audit/acquire.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dimora-source-review
+          path: |
+            templates/_drafts/dimora/review/contact-sheet.jpg
+            templates/_drafts/dimora/review/provenance.json
+            templates/_drafts/dimora/review/CREDITS.txt
+            templates/_drafts/dimora/review/photos/
+          retention-days: 7

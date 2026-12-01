@@ -1,0 +1,76 @@
+{
+  "project": "DIMORA",
+  "property": "Edith Farnsworth House, Plano, Illinois",
+  "candidateOnly": true,
+  "photographer": "Victor Grigas",
+  "captured": "2013-11-09",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "reviewStatus": "source-pages-verified; original-byte and visual review pending",
+  "notes": "Independent architectural study, not an official website, listing, virtual survey, or claim of affiliation. No generated imagery. All source pages individually checked 2026-11-30. Resizing/recompression only, derivative photographs retain same licence.",
+  "photos": [
+    {
+      "id": "approach",
+      "filename": "Approaching Farnsworth House by Mies Van Der Rohe.jpg",
+      "sha1": "65180006c5132a65911149751918ffb13d770bb3",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Approaching_Farnsworth_House_by_Mies_Van_Der_Rohe.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "exterior",
+      "filename": "Farnsworth House by Mies Van Der Rohe - exterior-2.jpg",
+      "sha1": "17c14694746d7805ea1f6ea1a8e7ede039388983",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_exterior-2.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "porch",
+      "filename": "Farnsworth House by Mies Van Der Rohe - porch.jpg",
+      "sha1": "cb4fa6f06f976313956ffec8db9dfa8d35201cc9",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_porch.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "interior",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior.jpg",
+      "sha1": "d4cda72e611dda69076b5f97d703a19ec7266df0",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "living",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior-2.jpg",
+      "sha1": "ae1361b3d7f8faba2f731fd542b7054bb9943910",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior-2.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "hearth",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior fireplace.jpg",
+      "sha1": "dd1e00bc2c95044b3ca7bfc32d7631954401e23c",
+      "width": 5698,
+      "height": 3798,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior_fireplace.jpg",
+      "visualReview": "pending"
+    },
+    {
+      "id": "kitchen",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior kitchen.jpg",
+      "sha1": "7be1cf4474e100dd13e341ff2a285a9334cb14dd",
+      "width": 3840,
+      "height": 5760,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior_kitchen.jpg",
+      "visualReview": "pending"
+    }
+  ]
+}
