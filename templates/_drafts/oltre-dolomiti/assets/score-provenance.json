@@ -1,0 +1,16 @@
+{
+  "source": {
+    "title": "Skyward",
+    "creator": "Scott Buckley",
+    "source": "https://www.scottbuckley.com.au/library/skyward/",
+    "download": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/05/sb_skyward.mp3",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseName": "CC BY 4.0",
+    "adaptation": "MP3 compressed to 128 kbps stereo; full track, no cuts"
+  },
+  "originalSha256": "6f8558efdfce9d942431634536916f946168624723238d0b2c55c24374298cd2",
+  "duration": 259.813878,
+  "file": "skyward.mp3",
+  "sha256": "521133338fdd9769387b600ea40ced3793aa1ea00e5c7777d28e599e138761ce",
+  "bytes": 4157611
+}
