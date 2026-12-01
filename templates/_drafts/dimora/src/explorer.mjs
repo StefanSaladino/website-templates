@@ -5,7 +5,7 @@ const text=(v,k)=>v[k+(lang==='it'?'It':'En')];
 const hash=()=>resolve(location.hash.slice(1));
 function setLanguage(value){lang=value==='en'?'en':'it';document.documentElement.lang=lang;for(const e of document.querySelectorAll('[data-it][data-en]'))e.textContent=e.dataset[lang];for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));render();}
 function render(){
- $('view-title').textContent=current[lang];$('view-number').textContent=current.number+' / 07';$('view-zone').textContent=current.area==='inside'?(lang==='it'?'INTERNO':'INTERIOR'):(lang==='it'?'ESTERNO':'EXTERIOR');$('view-subtitle').textContent=text(current,'sub');$('back').disabled=!historyTrail.length;
+ $('view-title').textContent=current[lang];$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');$('view-zone').textContent=current.area==='inside'?(lang==='it'?'INTERNO':'INTERIOR'):(lang==='it'?'ESTERNO':'EXTERIOR');$('view-subtitle').textContent=text(current,'sub');$('back').disabled=!historyTrail.length;
  $('neighbors').replaceChildren(...adjacent(current.id).map(v=>makeButton(v,false)));
  $('index-list').replaceChildren(...VIEWS.map(v=>makeButton(v,true)));
  frames[slot].alt='Edith Farnsworth House — '+current[lang]+' — Victor Grigas';
@@ -42,4 +42,4 @@ $('back').addEventListener('click',()=>{if(historyTrail.length)navigate(historyT
 document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();closeIndex(false);navigate('approach',{record:true,focus:true});});
 for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>setLanguage(b.dataset.lang));
 addEventListener('popstate',()=>{historyTrail=[];navigate(hash().id);});addEventListener('hashchange',()=>{if(hash().id!==current.id)navigate(hash().id);});
-render();if(location.hash&&hash().id!=='approach')navigate(hash().id,{replace:true});else history.replaceState({view:'approach'},'','#approach');
+$('visual').dataset.busy='false';render();if(location.hash&&hash().id!=='approach')navigate(hash().id,{replace:true});else history.replaceState({view:'approach'},'','#approach');

@@ -58,7 +58,6 @@ export const VIEWS=[
     "neighbors": [
       "porch",
       "living",
-      "kitchen",
       "hearth"
     ],
     "number": "04",
@@ -91,29 +90,12 @@ export const VIEWS=[
     "area": "inside",
     "neighbors": [
       "interior",
-      "living",
-      "kitchen"
+      "living"
     ],
     "number": "06",
     "src": "photos/hearth.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior_fireplace.jpg",
     "portrait": false
-  },
-  {
-    "id": "kitchen",
-    "it": "La cucina",
-    "en": "The kitchen",
-    "subIt": "La funzione incontra la forma.",
-    "subEn": "Function meets form.",
-    "area": "inside",
-    "neighbors": [
-      "interior",
-      "hearth"
-    ],
-    "number": "07",
-    "src": "photos/kitchen.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior_kitchen.jpg",
-    "portrait": true
   }
 ];
 export function resolve(id){return VIEWS.find(v=>v.id===id)||VIEWS[0]}
