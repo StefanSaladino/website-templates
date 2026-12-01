@@ -1,0 +1,121 @@
+{
+  "project": "DIMORA",
+  "property": "Edith Farnsworth House, Plano, Illinois",
+  "candidateOnly": true,
+  "photographer": "Victor Grigas",
+  "captured": "2013-11-09",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "reviewStatus": "source-pages-verified; original-byte and visual review pending",
+  "notes": "Independent architectural study, not an official website, listing, virtual survey, or claim of affiliation. No generated imagery. All source pages individually checked 2026-11-30. Resizing/recompression only, derivative photographs retain same licence.",
+  "photos": [
+    {
+      "id": "approach",
+      "filename": "Approaching Farnsworth House by Mies Van Der Rohe.jpg",
+      "sha1": "65180006c5132a65911149751918ffb13d770bb3",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Approaching_Farnsworth_House_by_Mies_Van_Der_Rohe.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "3997c325af9923215b50b2b53955c49957eb1a3192943715a3224cd97ae646fe",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    },
+    {
+      "id": "exterior",
+      "filename": "Farnsworth House by Mies Van Der Rohe - exterior-2.jpg",
+      "sha1": "17c14694746d7805ea1f6ea1a8e7ede039388983",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_exterior-2.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "91e587ecc020f6315aee658e6f168e29615626201f680dd23da76d1b1a02f5c4",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    },
+    {
+      "id": "porch",
+      "filename": "Farnsworth House by Mies Van Der Rohe - porch.jpg",
+      "sha1": "cb4fa6f06f976313956ffec8db9dfa8d35201cc9",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_porch.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "3fe5b2e5a62b0ce3e25cebd68c0b2a57936d2a1b7cd31518937622f994102d7d",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    },
+    {
+      "id": "interior",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior.jpg",
+      "sha1": "d4cda72e611dda69076b5f97d703a19ec7266df0",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "025b969e39b3054e72c6b29bc7176f996bcc2eb61ac6a09f1e488765d7bed19c",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    },
+    {
+      "id": "living",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior-2.jpg",
+      "sha1": "ae1361b3d7f8faba2f731fd542b7054bb9943910",
+      "width": 5760,
+      "height": 3840,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior-2.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "d2a1ead8e7a3a2ff7b0185ec4222a6235c2faf469e99d143285c1c2ac3bdceb6",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    },
+    {
+      "id": "hearth",
+      "filename": "Farnsworth House by Mies Van Der Rohe - interior fireplace.jpg",
+      "sha1": "dd1e00bc2c95044b3ca7bfc32d7631954401e23c",
+      "width": 5698,
+      "height": 3798,
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Farnsworth_House_by_Mies_Van_Der_Rohe_-_interior_fireplace.jpg",
+      "visualReview": "pending",
+      "derivativeSha256": "22b8527fe0dddef708a8601000391bf5563885d8a4fd44c21f12d8f3984fe021",
+      "derivativeDimensions": [
+        2400,
+        1600
+      ],
+      "derivativeLicense": "CC BY-SA 3.0",
+      "modifications": "resize/recompress only",
+      "verification": "Original SHA-1 and dimensions verified in D01 job 142399136251, unchanged derivative from artifact 15451624905"
+    }
+  ],
+  "deferred": [
+    "kitchen"
+  ],
+  "artifactId": 15451624905,
+  "sourceRun": 46576180987,
+  "visualReview": "pending"
+}
