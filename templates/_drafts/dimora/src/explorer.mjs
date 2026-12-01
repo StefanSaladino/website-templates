@@ -49,14 +49,15 @@ function makeButton(v,inIndex){
  b.addEventListener('click',()=>{const origin=inIndex?overview:b;closeIndex(false);request(v.id,{record:true,focus:true,origin});});
  return b;
 }
+const indexBackground=[$('controls'),document.querySelector('.masthead'),document.querySelector('.skip'),document.querySelector('.view-caption'),document.querySelector('.site-footer'),$('visual')];
 function closeIndex(restore=true){
  if(!opened)return;opened=false;index.hidden=true;overview.setAttribute('aria-expanded','false');
- $('controls').inert=false;document.querySelector('.masthead').inert=false;
+ for(const el of indexBackground)el.inert=false;
  renderHotspots();if(restore)overview.focus({preventScroll:true});
 }
 function openIndex(){
  if(opened)return;opened=true;index.hidden=false;overview.setAttribute('aria-expanded','true');
- $('controls').inert=true;document.querySelector('.masthead').inert=true;renderHotspots();$('close-index').focus({preventScroll:true});
+ for(const el of indexBackground)el.inert=true;renderHotspots();$('close-index').focus({preventScroll:true});
 }
 function setBusy(value){busy=value;visual.dataset.busy=String(value);detail.setAvailable(!value&&visual.dataset.ready==='true');renderHotspots();}
 function failure(req){
@@ -126,6 +127,7 @@ document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();
 addEventListener('popstate',followRoute);addEventListener('hashchange',followRoute);
 setBusy(false);render();
 const initial=viewHash();
+if(!initial)history.replaceState({view:'approach'},'','#approach');
 async function opening(){
  visual.dataset.ready='loading';
  try{
@@ -134,7 +136,7 @@ async function opening(){
   visual.dataset.ready='true';detail.setAvailable(!busy);renderHotspots();
  }catch{visual.dataset.ready='error';$('error').hidden=false;}
  if(initial&&initial!=='approach'&&!activeRequest&&current.id==='approach')request(initial,{replace:true,route:true});
- else if(!initial)history.replaceState({view:current.id},'','#'+current.id);
+
 }
 new ResizeObserver(()=>renderHotspots()).observe(visual);
 window.addEventListener('resize',renderHotspots,{passive:true});

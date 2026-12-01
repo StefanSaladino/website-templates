@@ -120,3 +120,7 @@ html.detail-open{overflow:hidden}
  .utilities button,#inspect-photo{padding:8px 4px;border:0;text-decoration:underline;text-underline-offset:4px}
 }
 @media(prefers-reduced-motion:reduce){.hotspot-label{transition:none}}
+
+/* D12: give the architecture more of the available portrait screen. */
+@media(max-width:680px) and (orientation:portrait){.visual{height:clamp(240px,59svh,550px)}.experience{padding-bottom:16px}.view-caption{margin-top:-18px}}
+@media(max-width:360px) and (orientation:portrait){.visual{height:48svh;min-height:210px}}
