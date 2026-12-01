@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "apertura",
+    "id": 31617604,
+    "file": "13470965_3840_2160_25fps.mp4",
+    "page": "scenic-dolomite-mountains-aerial-view-31617604",
+    "seconds": 17,
+    "trim": 12,
+    "title": "Cloudy aerial panorama",
+    "creator": "Rui Veiga",
+    "source": "https://www.pexels.com/video/scenic-dolomite-mountains-aerial-view-31617604/",
+    "download": "https://videos.pexels.com/video-files/31617604/13470965_3840_2160_25fps.mp4",
+    "original": [
+      3840,
+      2160
+    ],
+    "fps": 25,
+    "license": "https://www.pexels.com/legal-pages/license/"
+  },
+  {
+    "slug": "ascesa",
+    "id": 31486538,
+    "file": "13425726_3840_2160_25fps.mp4",
+    "page": "breathtaking-view-of-alpine-meadow-and-dolomites-31486538",
+    "seconds": 25,
+    "trim": 12,
+    "title": "Alpine meadow",
+    "creator": "Rui Veiga",
+    "source": "https://www.pexels.com/video/breathtaking-view-of-alpine-meadow-and-dolomites-31486538/",
+    "download": "https://videos.pexels.com/video-files/31486538/13425726_3840_2160_25fps.mp4",
+    "original": [
+      3840,
+      2160
+    ],
+    "fps": 25,
+    "license": "https://www.pexels.com/legal-pages/license/"
+  },
+  {
+    "slug": "vetta",
+    "id": 32070064,
+    "file": "13670373_3840_2160_25fps.mp4",
+    "page": "scenic-aerial-view-of-seceda-dolomites-32070064",
+    "seconds": 11,
+    "trim": 10,
+    "title": "Seceda ridge",
+    "creator": "Rui Veiga",
+    "source": "https://www.pexels.com/video/scenic-aerial-view-of-seceda-dolomites-32070064/",
+    "download": "https://videos.pexels.com/video-files/32070064/13670373_3840_2160_25fps.mp4",
+    "original": [
+      3840,
+      2160
+    ],
+    "fps": 25,
+    "license": "https://www.pexels.com/legal-pages/license/"
+  },
+  {
+    "slug": "silenzio",
+    "id": 32070063,
+    "file": "13670449_3840_2160_25fps.mp4",
+    "page": "aerial-view-of-dolomites-mountain-range-32070063",
+    "seconds": 32,
+    "trim": 14,
+    "title": "Hikers seen from above",
+    "creator": "Rui Veiga",
+    "source": "https://www.pexels.com/video/aerial-view-of-dolomites-mountain-range-32070063/",
+    "download": "https://videos.pexels.com/video-files/32070063/13670449_3840_2160_25fps.mp4",
+    "original": [
+      3840,
+      2160
+    ],
+    "fps": 25,
+    "license": "https://www.pexels.com/legal-pages/license/"
+  },
+  {
+    "slug": "oltre",
+    "id": 32070077,
+    "file": "13670455_3840_2160_25fps.mp4",
+    "page": "breathtaking-aerial-view-of-the-dolomites-32070077",
+    "seconds": 24,
+    "trim": 12,
+    "title": "Closing mountain panorama",
+    "creator": "Rui Veiga",
+    "source": "https://www.pexels.com/video/breathtaking-aerial-view-of-the-dolomites-32070077/",
+    "download": "https://videos.pexels.com/video-files/32070077/13670455_3840_2160_25fps.mp4",
+    "original": [
+      3840,
+      2160
+    ],
+    "fps": 25,
+    "license": "https://www.pexels.com/legal-pages/license/"
+  }
+]
