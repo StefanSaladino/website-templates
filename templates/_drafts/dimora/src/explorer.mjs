@@ -1,5 +1,6 @@
 import {VIEWS, resolve, adjacent} from './views.mjs';
 import {projectPoint} from './geometry.mjs';
+import {createPhotoDetail} from './photo-detail.mjs';
 const $=id=>document.getElementById(id),frames=[$('frame-a'),$('frame-b')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const visual=$('visual'),title=$('view-title'),index=$('view-index'),overview=$('overview');
 const valid=new Set(VIEWS.map(v=>v.id));
@@ -55,7 +56,7 @@ function openIndex(){
  if(opened)return;opened=true;index.hidden=false;overview.setAttribute('aria-expanded','true');
  $('controls').inert=true;document.querySelector('.masthead').inert=true;renderHotspots();$('close-index').focus({preventScroll:true});
 }
-function setBusy(value){busy=value;visual.dataset.busy=String(value);renderHotspots();}
+function setBusy(value){busy=value;visual.dataset.busy=String(value);detail.setAvailable(!value&&visual.dataset.ready==='true');renderHotspots();}
 function failure(req){
  $('error').hidden=false;
  if(req.route&&req.revision===routeRevision)history.replaceState({view:current.id},'','#'+current.id);
@@ -103,8 +104,9 @@ function followRoute(){
  // popstate and hashchange can describe the same navigation.
  if((activeRequest?.route&&activeRequest.id===id&&activeRequest.revision===routeRevision)||(queued?.route&&queued.id===id&&queued.revision===routeRevision))return;
  if(!busy&&current.id===id)return;
- routeRevision++;historyTrail=[];closeIndex(false);request(id,{route:true,revision:routeRevision});
+ routeRevision++;historyTrail=[];detail.close();closeIndex(false);request(id,{route:true,revision:routeRevision});
 }
+const detail=createPhotoDetail(()=>current);
 $('controls').hidden=false;
 overview.addEventListener('click',openIndex);$('close-index').addEventListener('click',()=>closeIndex());
 document.addEventListener('keydown',e=>{
@@ -127,7 +129,7 @@ async function opening(){
  try{
   await frames[0].decode();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  visual.dataset.ready='true';renderHotspots();
+  visual.dataset.ready='true';detail.setAvailable(!busy);renderHotspots();
  }catch{visual.dataset.ready='error';$('error').hidden=false;}
  if(initial&&initial!=='approach'&&!activeRequest&&current.id==='approach')request(initial,{replace:true,route:true});
  else if(!initial)history.replaceState({view:current.id},'','#'+current.id);

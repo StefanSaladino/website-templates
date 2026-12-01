@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {fitBounds,clampPan} from '../src/photo-detail-geometry.mjs';
+test('fit is uncropped and zoom keeps natural aspect',()=>{const fit=fitBounds(400,600,2400,1600,1);assert(Math.abs(fit.width-400)<1e-8&&Math.abs(fit.height-400/1.5)<1e-8&&fit.maxX<1e-8&&fit.maxY===0);const b=fitBounds(600,400,2400,1600,2);assert.deepEqual(b,{width:1200,height:800,maxX:300,maxY:200});assert.deepEqual(clampPan(900,-500,b),{x:300,y:-200});assert.equal(fitBounds(0,600,2400,1600,1),null)});

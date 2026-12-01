@@ -67,3 +67,31 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
    console.log('PASS real-image anchors, pointer hit testing and reduced motion',name);
   }finally{await b.close();}
  }
+
+ // D10 full, genuine photographic inspection, keyboard/drag and focus restoration.
+ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
+  const b=await engine.launch();try{
+   for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+    const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+    await p.waitForFunction(()=>document.querySelector('#visual').dataset.ready==='true');
+    await p.locator('#inspect-photo').click();
+    await p.waitForFunction(()=>document.querySelector('#detail-stage').dataset.ready==='true');
+    assert(await p.locator('#photo-detail').evaluate(e=>e.open));
+    assert.equal(await p.locator('#detail-image').getAttribute('src'),'photos/approach.webp');
+    const box=await p.locator('#detail-stage').boundingBox(),photo=await p.locator('#detail-image').boundingBox();
+    assert(photo.width<=box.width+.5&&photo.height<=box.height+.5);
+    await p.screenshot({path:dir+'evidence/'+name+'-'+width+'-detail-fit.png'});
+    for(let i=0;i<4;i++)await p.locator('#detail-in').click();
+    assert.equal(await p.locator('#detail-level').innerText(),'200%');
+    await p.locator('#detail-stage').focus();await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowDown');
+    const stage=p.locator('#detail-stage');const pos=await stage.evaluate(e=>[Number(e.dataset.panX),Number(e.dataset.panY)]);
+    assert(pos.some(n=>n<0));
+    if(width===1440){await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(box.x+box.width/2+70,box.y+box.height/2+40,{steps:5});await p.mouse.up();assert.notDeepEqual(await stage.evaluate(e=>[Number(e.dataset.panX),Number(e.dataset.panY)]),pos);}
+    await p.screenshot({path:dir+'evidence/'+name+'-'+width+'-detail-zoom.png'});
+    await p.locator('#detail-reset').click();assert.equal(await p.locator('#detail-level').innerText(),'100%');assert.deepEqual(await stage.evaluate(e=>[Number(e.dataset.panX),Number(e.dataset.panY)]),[0,0]);
+    await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#photo-detail').open);assert.equal(await p.evaluate(()=>document.activeElement.id),'inspect-photo');
+    assert.equal(new URL(p.url()).hash,'#approach');assert.deepEqual(errors,[]);await p.close();
+   }
+  }finally{await b.close();}
+ }
