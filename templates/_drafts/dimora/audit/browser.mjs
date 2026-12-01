@@ -42,3 +42,28 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
    }
   }finally{await b.close();}
  }
+
+ // D09 real-image hotspots, actual viewport hit-testing, and reduced-motion behavior.
+ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
+  const b=await engine.launch();try{
+   for(const [width,height] of [[1440,900],[390,844]]){
+    const page=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    await page.goto(url);
+    await page.waitForFunction(()=>document.querySelector('#visual').dataset.ready==='true'&&!document.querySelector('#hotspots').hidden);
+    for(const target of ['porch','interior','living','hearth']){
+     const h=page.locator('#hotspots [data-view="'+target+'"]');
+     await h.waitFor({state:'visible'});
+     await h.scrollIntoViewIfNeeded();
+     assert(await h.evaluate(e=>{const r=e.getBoundingClientRect(),v=document.querySelector('#visual').getBoundingClientRect();const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(top)&&r.x>=v.x&&r.right<=v.right&&r.y>=v.y&&r.bottom<=v.bottom;}));
+     await page.screenshot({path:dir+'evidence/'+name+'-'+width+'-hotspot-'+target+'.png'});
+     await h.click();
+     await page.waitForFunction(id=>document.querySelector('#visual').dataset.view===id&&document.querySelector('#visual').dataset.busy==='false',target);
+    }
+    assert.equal(await page.locator('#hotspots button').count(),0);
+    assert(await page.locator('#neighbors [data-view="living"]').isVisible());
+    assert.equal(await page.locator('.frame.is-current').evaluate(e=>getComputedStyle(e).transform),'none');
+    await page.close();
+   }
+   console.log('PASS real-image anchors, pointer hit testing and reduced motion',name);
+  }finally{await b.close();}
+ }

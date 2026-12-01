@@ -47,3 +47,19 @@
 
 /* D07: English-only header; no empty locale switcher. */
 @media(max-width:680px){.edition{display:block;font-size:9px;letter-spacing:.1em;text-align:right}.edition span{display:none}}
+
+/* D08/D09: real-image anchor points and modest optical push. No perspective warp. */
+.visual{z-index:0}
+.view-caption,.controls,.error{position:relative;z-index:3}
+.hotspots{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.hotspot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;pointer-events:auto;isolation:isolate}
+.hotspot-mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #f5f1e7;border-radius:50%;background:#171916d9;color:#fff;font:400 25px/1 Arial,sans-serif;transition:background .2s,transform .2s}
+.hotspot-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#171916ec;color:#f5f1e7;padding:5px 9px;white-space:nowrap;font-size:11px;letter-spacing:.015em;line-height:1.4}
+.hotspot:hover .hotspot-mark,.hotspot:focus-visible .hotspot-mark{background:#171916;transform:scale(1.08)}
+.hotspot:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.frame{transition:opacity .65s ease,transform .65s cubic-bezier(.2,.65,.3,1)}
+.frame.is-arriving{transform:scale(1.025)}
+.frame.is-leaving{transform:scale(1.055)}
+@media(max-width:680px) and (orientation:portrait){.hotspot-label{font-size:10px}.hotspot-mark{width:38px;height:38px}}
+@media(max-height:480px) and (orientation:landscape){.hotspots{z-index:3}.hotspot-label{display:none}.hotspot:hover .hotspot-label,.hotspot:focus-visible .hotspot-label{display:block}}
+@media(prefers-reduced-motion:reduce){.frame,.hotspot-mark{transition:none}.frame.is-arriving,.frame.is-leaving{transform:none}}
