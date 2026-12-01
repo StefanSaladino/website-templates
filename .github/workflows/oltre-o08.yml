@@ -1,0 +1,48 @@
+name: OLTRE O08 score transport and film review
+on:
+  push:
+    branches: [oltre-dolomiti-o08]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python3 templates/_drafts/oltre-dolomiti/audit/acquire-score.py
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/oltre-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/oltre-dolomiti/audit/autoplay-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/score-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oltre-o08-score-evidence
+          path: |
+            templates/_drafts/oltre-dolomiti/audit/*.png
+            templates/_drafts/oltre-dolomiti/assets/score-provenance.json
+      - name: Preserve verified candidate and promote only against O07
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/oltre-dolomiti/assets/skyward.mp3 templates/_drafts/oltre-dolomiti/assets/score-provenance.json
+          git commit -m "OLTRE O08: attributed continuous score"
+          git push origin HEAD:refs/heads/oltre-o08-verified
+          if test "$(git ls-remote origin refs/heads/main | cut -f1)" = "22d66fbf74f0c721ff83cc967fc7101ea4469769"; then
+            git push origin HEAD:refs/heads/main
+          else
+            echo "O07 not current on main; verified candidate preserved."
+          fi
