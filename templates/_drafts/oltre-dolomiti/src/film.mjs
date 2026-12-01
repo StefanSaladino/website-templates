@@ -105,6 +105,7 @@ function holdRealFrame(r){
 function showMotion(r){r.layer.classList.remove('is-held');r.layer.classList.add('is-presenting');}
 function progress(r){
  const now=performance.now(),v=r.v;
+ if(!canPlay()||v.paused||v.ended)return;
  if(v.currentTime>r.lastTime+.025){r.lastTime=v.currentTime;r.lastProgress=now;r.playing=true;showMotion(r);state(r);}
 }
 function recoverStall(){
@@ -127,7 +128,7 @@ function recoverStall(){
 setInterval(recoverStall,500);
 function stopAll(){for(const r of records){r.v.autoplay=false;r.v.pause();}}
 function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=r.blocked=r.playPending=r.advanceStarted=false;r.lastTime=0;r.lastProgress=performance.now();r.recoveries=0;r.forceWebm=false;r.v.autoplay=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=r.v.ontimeupdate=r.v.onpause=r.v.onwaiting=null;r.v.pause();if(r.v.hasAttribute('src')){r.v.removeAttribute('src');r.v.load();}r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared','is-starting','is-priming','is-presenting','is-held');r.hold.width=1;r.hold.height=1;}
-function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
+function state(r){if(creditsInView()){journey.dataset.playback='credits';return;}if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
  const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');r.layer.classList.remove('is-starting');if(r===pending)reveal(r);if(r===committed)state(r);};
  // loadeddata already represents decoded pixels; requestVideoFrameCallback is
@@ -143,7 +144,7 @@ function loadVideo(r,epoch,autoPlay){
  v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.blocked=false;r.playing=true;r.lastProgress=performance.now();showMotion(r);motionLabel();delete journey.dataset.autoplayBlocked;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
  v.onpause=()=>{if(epoch===r.epoch)holdRealFrame(r);};
  v.onwaiting=()=>{if(epoch===r.epoch&&r.playing){r.playing=false;holdRealFrame(r);state(r);}};
- v.onended=()=>{if(epoch!==r.epoch)return;holdRealFrame(r);if(r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
+ v.onended=()=>{if(epoch!==r.epoch)return;holdRealFrame(r);if(creditsInView()){journey.dataset.playback='credits';return;}if(r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
  // Only overlap authentic final frames when the adjacent shot is decoded.
  // The final chapter still runs to EOF, and a slow connection uses normal EOF.
  v.ontimeupdate=()=>{if(epoch!==r.epoch)return;progress(r);if(r===committed&&r.v.currentTime>=.4)prepareAdjacent();if(r!==committed||r.index===scenes.length-1||!Number.isFinite(v.duration)||v.duration-v.currentTime>.85||v.duration-v.currentTime<=0)return;const next=spare();if(next?.index===r.index+1&&next.frameReady&&!next.failed)advance(r,true);};
@@ -210,9 +211,9 @@ function update(){
  raf=0;if(!enabled){pauseScore();return;}const y=innerHeight*.56;let i=0;const pos=scrollY;if(Math.abs(pos-lastY)>2)direction=pos>lastY?1:-1;lastY=pos;
  if(autoTarget&&(Math.abs(autoTarget.getBoundingClientRect().top)<5||(autoTarget===credits&&scrollY+innerHeight>=document.documentElement.scrollHeight-5)))stopAuto();
  const atCredits=creditsInView();motion.hidden=sound.hidden=atCredits;
- if(!visible()||atCredits){stopAll();pauseScore();if(atCredits){journey.dataset.playback='credits';}return;}
+ if(!visible()||atCredits){if(atCredits)journey.dataset.playback='credits';stopAll();pauseScore();return;}
  i=chapterAtViewport();
- choose(i);const r=pending||committed;if(canPlay()&&r&&r.v.paused&&!r.v.ended)start(r);prepareAdjacent();syncScore();
+ const returning=journey.dataset.playback==='credits';choose(i);const r=pending||committed;if(returning&&r)state(r);if(canPlay()&&r&&r.v.paused&&!r.v.ended)start(r);prepareAdjacent();syncScore();
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(update);}
 function configure(){queuedEnd=null;stopAuto(true);enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;sound.hidden=!enabled;if(!enabled)pauseScore();active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}

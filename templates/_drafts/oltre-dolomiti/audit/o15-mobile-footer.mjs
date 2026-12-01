@@ -11,7 +11,7 @@ async function run(b,label){
  await p.locator('#sound').click();assert(await p.locator('#score').evaluate(a=>a.paused));
  await p.locator('#motion').click();assert(await p.locator('video').evaluateAll(v=>v.every(x=>x.paused)));
  await p.locator('#credits').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
- await p.waitForFunction(()=>document.querySelector('#journey').dataset.playback==='credits');
+ try{await p.waitForFunction(()=>document.querySelector('#journey').dataset.playback==='credits'&&document.querySelector('#credits').getBoundingClientRect().top<=innerHeight*.56);}catch(e){console.error('O15 CREDITS DIAGNOSTIC',await p.evaluate(()=>({state:{...document.querySelector('#journey').dataset},scrollY,innerHeight,docHeight:document.documentElement.scrollHeight,footer:document.querySelector('#credits').getBoundingClientRect().toJSON(),journey:document.querySelector('#journey').getBoundingClientRect().toJSON(),motionHidden:document.querySelector('#motion').hidden,videos:[...document.querySelectorAll('video')].map(v=>({time:v.currentTime,paused:v.paused,ended:v.ended,ready:v.readyState}))})));await p.screenshot({path:dir+'o15-'+label+'-credits-failure.png'});throw e;}
  assert(!(await p.locator('#motion').isVisible()));assert(!(await p.locator('#sound').isVisible()));
  assert.equal(await p.locator('#credits details').count(),1);assert.equal(await p.locator('#credits details').getAttribute('open'),null);
  await p.screenshot({path:dir+'o15-'+label+'-footer.png'});
