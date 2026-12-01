@@ -1,0 +1,36 @@
+name: DIMORA D05 publish verified unlisted preview
+on:
+  push:
+    branches: [dimora-d05-unlisted-preview]
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged D04 experience and authentic photos
+        run: |
+          git diff --exit-code ca4543a914403bd542943cf665ee43c60bc52488 HEAD -- templates/_drafts/dimora/index.html templates/_drafts/dimora/styles.css templates/_drafts/dimora/src templates/_drafts/dimora/photos templates/_drafts/dimora/audit
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('templates/_drafts/dimora/photos')
+          d=json.loads((p/'provenance.json').read_text())
+          assert len(d['photos'])==6
+          for f in d['photos']:
+              assert hashlib.sha256((p/(f['id']+'.webp')).read_bytes()).hexdigest()==f['derivativeSha256'],f['id']
+          assert len(list(p.glob('*.webp')))==6
+          PY
+          node --check templates/_drafts/dimora/src/explorer.mjs
+          node --test templates/_drafts/dimora/audit/views.test.mjs
+      - name: Verify isolation from existing gallery
+        run: |
+          git diff --name-only 1bb5148ab1ae364f384ee57258eda3bf118cb85c HEAD | python3 -c "import sys; paths=sys.stdin.read().splitlines(); assert paths and all(p.startswith('templates/_drafts/dimora/') or p.startswith('.github/workflows/dimora-') for p in paths),paths"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "1bb5148ab1ae364f384ee57258eda3bf118cb85c"
+          git push origin HEAD:refs/heads/main
