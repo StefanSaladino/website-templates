@@ -22,3 +22,6 @@
 @media(max-width:760px){.motion-enabled .scene{min-height:108svh}.motion-enabled #ascesa .copy,.motion-enabled #silenzio .copy{margin-left:0}.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:90px}}
 @media(max-height:480px) and (orientation:landscape){.motion-enabled .scene:not(.opening):not(.closing){padding-bottom:48px}.motion-enabled .scene{min-height:116svh}}
 @media(prefers-reduced-motion:reduce){.film-layer.is-incoming{transition:none}}
+
+/* O04 — the final frame leads into a quiet end-credit screen. */
+#credits{min-height:100svh;align-content:center;gap:18px;padding-top:100px;padding-bottom:60px}#credits .credits-replay{width:fit-content;font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center}#credits strong{font-size:clamp(48px,9vw,120px);line-height:1;letter-spacing:-.09em}@media(max-height:480px){#credits{min-height:100svh;gap:10px;padding-top:72px;padding-bottom:32px}}

@@ -3,6 +3,29 @@
 const scenes=[...document.querySelectorAll('.scene')],journey=document.querySelector('#journey'),motion=document.querySelector('#motion'),layers=[...document.querySelectorAll('.film-layer')],mq=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width:760px)');
 const records=layers.map(layer=>({layer,img:layer.querySelector('img'),v:layer.querySelector('video'),index:-1,epoch:0,posterReady:false,frameReady:false,codec:'',failed:false,playing:false}));
 let lang='it',paused=false,enabled=false,active=-1,committed=null,pending=null,raf=0,fade=0,deadline=0,direction=1,lastY=0;
+const credits=document.querySelector('#credits');
+let autoTarget=null,autoTimer=0,manualAt=-Infinity;
+function stopAuto(cancelScroll=false){
+ if(autoTarget===null)return;
+ autoTarget=null;clearTimeout(autoTimer);delete journey.dataset.autoAdvance;
+ if(cancelScroll)window.scrollTo({top:scrollY,behavior:'instant'});
+}
+function userNavigation(){manualAt=performance.now();stopAuto(true);}
+function chapterAtViewport(){const y=innerHeight*.56;let i=0;for(let k=0;k<scenes.length;k++)if(scenes[k].getBoundingClientRect().top<=y)i=k;return i;}
+function advance(r){
+ if(!canPlay()||r!==committed||r.index!==active||!r.v.ended||autoTarget!==null||chapterAtViewport()!==r.index||performance.now()-manualAt<450)return false;
+ const next=scenes[r.index+1]||credits;
+ autoTarget=next;journey.dataset.autoAdvance=next.id;journey.dataset.lastAutoFrom=String(r.index);
+ // A native scroll keeps the existing transition and text in sync. No
+ // intercepting wheel events, synthetic end events, or timer-based clip cuts.
+ next.scrollIntoView({behavior:'smooth',block:'start'});
+ autoTimer=setTimeout(()=>stopAuto(),2200);return true;
+}
+addEventListener('wheel',userNavigation,{passive:true});
+addEventListener('touchstart',e=>{if(!e.target.closest('button,a,summary'))userNavigation();},{passive:true});
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,summary'))userNavigation();},{passive:true});
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&!e.target.closest('button,a,input,summary'))userNavigation();});
+document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))userNavigation();});
 const mode=()=>small.matches?'720':'1080';
 const visible=()=>!document.hidden&&journey.getBoundingClientRect().bottom>0&&journey.getBoundingClientRect().top<innerHeight;
 const canPlay=()=>enabled&&!paused&&!mq.matches&&visible();
@@ -11,7 +34,7 @@ function language(next){lang=next;document.documentElement.lang=next;for(const e
 function motionLabel(){motion.textContent=paused?(lang==='it'?'Riprendi film':'Resume film'):(lang==='it'?'Pausa film':'Pause film');motion.setAttribute('aria-pressed',String(paused));}
 function stopAll(){for(const r of records)r.v.pause();}
 function clear(r){if(!r)return;r.epoch++;r.index=-1;r.posterReady=r.frameReady=r.failed=r.playing=false;r.v.onplaying=r.v.onended=r.v.onerror=r.v.onloadeddata=null;r.v.pause();r.v.removeAttribute('src');r.v.load();r.layer.classList.remove('is-active','is-incoming','is-revealed','is-playing','is-prepared');}
-function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
+function state(r){if(r.index!==active)return;journey.dataset.codec=r.codec||'poster';journey.dataset.playback=r.v.ended?'ended':r.playing&&r.frameReady?'video':'poster';if(r.failed)journey.dataset.mediaError='Video unavailable; original frame retained';else delete journey.dataset.mediaError;}
 function firstFrame(r,epoch){
  const done=()=>{if(r.epoch!==epoch)return;r.frameReady=true;r.layer.classList.add('is-playing');if(r===pending)reveal(r);if(r===committed)state(r);};
  // loadeddata already represents decoded pixels; requestVideoFrameCallback is
@@ -25,7 +48,7 @@ function loadVideo(r,epoch,autoPlay){
  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';
  v.onloadeddata=()=>firstFrame(r,epoch);
  v.onplaying=()=>{if(epoch!==r.epoch)return;if(!canPlay()||(r!==pending&&r!==committed)){v.pause();return;}r.playing=true;firstFrame(r,epoch);state(r);if(r===committed)prepareAdjacent();};
- v.onended=()=>{if(epoch===r.epoch&&r.index===active){journey.dataset.playback='ended';r.playing=false;}};
+ v.onended=()=>{if(epoch!==r.epoch||r.index!==active||(r!==pending&&r!==committed))return;r.playing=false;journey.dataset.playback='ended';advance(r);};
  v.onerror=fail;r.retry=fail;source();if(autoPlay)start(r);
 }
 function start(r){if(!r||!canPlay()||r.index<0||r.failed)return;const epoch=r.epoch;r.v.play().catch(e=>{if(epoch!==r.epoch||!canPlay()||e.name==='AbortError')return;if(e.name==='NotSupportedError')r.retry?.();else {r.failed=true;if(r===pending&&r.posterReady)reveal(r);if(r===committed)state(r);}});}
@@ -36,7 +59,7 @@ function prepare(r,i,play=false){
 }
 function settle(r){
  clearTimeout(fade);clearTimeout(deadline);if(!r||r!==pending)return;
- const previous=committed;r.layer.classList.remove('is-incoming','is-revealed','is-prepared');r.layer.classList.add('is-active');committed=r;pending=null;journey.dataset.transition='settled';journey.dataset.committed=String(r.index);if(previous&&previous!==r)clear(previous);state(r);prepareAdjacent();
+ const previous=committed;r.layer.classList.remove('is-incoming','is-revealed','is-prepared');r.layer.classList.add('is-active');committed=r;pending=null;journey.dataset.transition='settled';journey.dataset.committed=String(r.index);if(previous&&previous!==r)clear(previous);state(r);if(r.v.ended)advance(r);else prepareAdjacent();
 }
 function reveal(r){
  if(r!==pending||r.layer.classList.contains('is-incoming')||(!r.posterReady&&!r.frameReady))return;
@@ -66,11 +89,13 @@ function choose(i){
 }
 function update(){
  raf=0;if(!enabled)return;const y=innerHeight*.56;let i=0;const pos=scrollY;if(Math.abs(pos-lastY)>2)direction=pos>lastY?1:-1;lastY=pos;
- if(!visible()){stopAll();return;}for(let k=0;k<scenes.length;k++)if(scenes[k].getBoundingClientRect().top<=y)i=k;
+ if(autoTarget&&Math.abs(autoTarget.getBoundingClientRect().top)<3)stopAuto();
+ if(!visible()){stopAll();return;}
+ i=chapterAtViewport();
  choose(i);const r=pending||committed;if(canPlay()&&r&&r.v.paused&&!r.v.ended)start(r);prepareAdjacent();
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(update);}
-function configure(){enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}
-motion.addEventListener('click',()=>{paused=!paused;motionLabel();if(paused){stopAll();if(pending?.posterReady)reveal(pending);return;}const r=pending||committed;if(r){if(!r.v.getAttribute('src')||r.failed){loadVideo(r,r.epoch,true);}else if(r.v.ended){r.v.currentTime=0;start(r);}else start(r);}schedule();});
+function configure(){stopAuto(true);enabled=!mq.matches;document.body.classList.toggle('motion-enabled',enabled);motion.hidden=!enabled;active=-1;committed=pending=null;clearTimeout(fade);clearTimeout(deadline);for(const r of records)clear(r);delete journey.dataset.prepared;if(enabled)update();else journey.dataset.playback='still';}
+motion.addEventListener('click',()=>{paused=!paused;motionLabel();if(paused){stopAuto(true);stopAll();if(pending?.posterReady)reveal(pending);return;}const r=pending||committed;if(r){if(!r.v.getAttribute('src')||r.failed){loadVideo(r,r.epoch,true);}else if(r.v.ended){if(!advance(r)){r.v.currentTime=0;start(r);}}else start(r);}schedule();});
 document.querySelector('#lang-it').addEventListener('click',()=>language('it'));document.querySelector('#lang-en').addEventListener('click',()=>language('en'));
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});mq.addEventListener('change',configure);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();else schedule();});try{if(localStorage.getItem('oltre-language')==='en')lang='en'}catch{}language(lang);configure();
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});mq.addEventListener('change',configure);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAuto(true);stopAll();}else schedule();});try{if(localStorage.getItem('oltre-language')==='en')lang='en'}catch{}language(lang);configure();
