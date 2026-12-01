@@ -81,3 +81,6 @@ main{display:block;position:relative;overflow:visible}
 .film-layer video::-webkit-media-controls-seek-forward-button{display:none!important}
 .film-layer video::-webkit-media-controls-rewind-button{display:none!important}
 .film-layer video::-webkit-media-controls-return-to-realtime-button{display:none!important}
+
+/* O13a: progressive enhancement and visible, compact keyboard focus. */
+.site-header nav[hidden]{display:none}.site-header nav button{min-width:24px}.site-header .wordmark{min-height:44px;display:inline-flex;align-items:center}.site-header a:focus-visible,.site-header button:focus-visible{outline-offset:2px}
