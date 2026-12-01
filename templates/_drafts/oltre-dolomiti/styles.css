@@ -41,3 +41,6 @@ main{display:block;position:relative;overflow:visible}
 #credits a{width:fit-content;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){#credits{padding-top:94px}.credits-inner{gap:14px}#credits h2{font-size:clamp(54px,18vw,96px)}}
 @media(max-height:480px) and (orientation:landscape){#credits{padding-top:80px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}.credits-inner{gap:12px}#credits h2{font-size:56px}}
+
+/* O06: optional soundtrack, one restrained transport control. */
+#sound{display:flex;align-items:center;gap:6px;white-space:nowrap}#sound[hidden]{display:none}.sound-indicator{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;opacity:.65}#sound[aria-pressed=true] .sound-indicator{background:#d9e3c7;border-color:#d9e3c7;opacity:1}#sound[aria-pressed=true]{color:#d9e3c7}.music-credit{display:grid;gap:5px;min-width:0}.music-credit p:first-child{font-weight:700;color:var(--paper)}.music-credit p{font-size:13px;overflow-wrap:anywhere}@media(max-width:390px){.site-header{gap:2px;padding-inline:10px}.site-header button{padding-inline:5px;font-size:11px}.wordmark{font-size:21px}.sound-indicator{width:6px;height:6px}}

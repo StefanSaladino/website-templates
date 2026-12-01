@@ -1,0 +1,47 @@
+name: OLTRE O06 optional cinematic score
+on:
+  push:
+    branches: [oltre-dolomiti-o06]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python3 templates/_drafts/oltre-dolomiti/audit/acquire-score.py
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: npx playwright install --with-deps chromium
+        working-directory: templates/_drafts/oltre-dolomiti/
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/oltre-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/oltre-dolomiti/audit/score-browser.mjs
+          node templates/_drafts/oltre-dolomiti/audit/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oltre-o06-score-evidence
+          path: |
+            templates/_drafts/oltre-dolomiti/audit/*.png
+            templates/_drafts/oltre-dolomiti/assets/score-provenance.json
+      - name: Preserve verified score candidate and promote only after O05
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/oltre-dolomiti/assets/skyward.mp3 templates/_drafts/oltre-dolomiti/assets/score-provenance.json
+          git commit -m "OLTRE O06: attributed licensed soundtrack"
+          git push origin HEAD:refs/heads/oltre-o06-verified
+          if test "$(git ls-remote origin refs/heads/main | cut -f1)" = "7031f3bacfd421ebcbdf2a0e4b24ff1c2ead8b46"; then
+            git push origin HEAD:refs/heads/main
+          else
+            echo "O05 not current on main; score candidate preserved for later review."
+          fi
