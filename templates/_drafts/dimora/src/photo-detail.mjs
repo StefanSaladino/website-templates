@@ -25,7 +25,7 @@ export function createPhotoDetail(getView){
  }
  function close(){if(dialog.open)dialog.close();}
  trigger.addEventListener('click',open);$('detail-close').addEventListener('click',close);
- dialog.addEventListener('close',()=>{revision++;ready=false;drag=null;document.documentElement.classList.remove('detail-open');if(!trigger.disabled)trigger.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{revision++;ready=false;drag=null;stage.classList.remove('dragging');document.documentElement.classList.remove('detail-open');if(!trigger.disabled)trigger.focus({preventScroll:true});});
  plus.addEventListener('click',()=>zoom(scale+.25));minus.addEventListener('click',()=>zoom(scale-.25));reset.addEventListener('click',()=>{x=y=0;zoom(1);plus.focus();});
  stage.addEventListener('keydown',e=>{if(!ready)return;const delta={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(delta){e.preventDefault();x+=delta[0];y+=delta[1];render();}});
  stage.addEventListener('pointerdown',e=>{if(!ready||!stage.classList.contains('can-pan')||e.button!==0||drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:x,panY:y};stage.setPointerCapture(e.pointerId);stage.classList.add('dragging');});

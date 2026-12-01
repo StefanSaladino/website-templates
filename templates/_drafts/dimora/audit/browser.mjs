@@ -54,7 +54,7 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
      const h=page.locator('#hotspots [data-view="'+target+'"]');
      await h.waitFor({state:'visible'});
      await h.scrollIntoViewIfNeeded();
-     assert(await h.evaluate(e=>{const r=e.getBoundingClientRect(),v=document.querySelector('#visual').getBoundingClientRect();const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(top)&&r.x>=v.x&&r.right<=v.right&&r.y>=v.y&&r.bottom<=v.bottom;}));
+     const hit=await h.evaluate(e=>{const r=e.getBoundingClientRect(),v=document.querySelector('#visual').getBoundingClientRect();const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:e.contains(top)&&r.x>=v.x&&r.right<=v.right&&r.y>=v.y&&r.bottom<=v.bottom,top:top?.outerHTML?.slice(0,200),marker:{x:r.x,y:r.y,width:r.width,height:r.height},visual:{x:v.x,y:v.y,width:v.width,height:v.height}};});assert(hit.ok,JSON.stringify({engine:name,width,target,...hit}));
      await page.screenshot({path:dir+'evidence/'+name+'-'+width+'-hotspot-'+target+'.png'});
      await h.click();
      await page.waitForFunction(id=>document.querySelector('#visual').dataset.view===id&&document.querySelector('#visual').dataset.busy==='false',target);
@@ -90,8 +90,11 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
     if(width===1440){await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(box.x+box.width/2+70,box.y+box.height/2+40,{steps:5});await p.mouse.up();assert.notDeepEqual(await stage.evaluate(e=>[Number(e.dataset.panX),Number(e.dataset.panY)]),pos);}
     await p.screenshot({path:dir+'evidence/'+name+'-'+width+'-detail-zoom.png'});
     await p.locator('#detail-reset').click();assert.equal(await p.locator('#detail-level').innerText(),'100%');assert.deepEqual(await stage.evaluate(e=>[Number(e.dataset.panX),Number(e.dataset.panY)]),[0,0]);
-    await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#photo-detail').open);assert.equal(await p.evaluate(()=>document.activeElement.id),'inspect-photo');
+    await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#photo-detail').open&&document.activeElement.id==='inspect-photo');
     assert.equal(new URL(p.url()).hash,'#approach');assert.deepEqual(errors,[]);await p.close();
    }
   }finally{await b.close();}
  }
+
+// D11: layout and actual pointer reachability of every utility at compact widths.
+for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){const b=await engine.launch();try{for(const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]){const p=await b.newPage({viewport:{width,height},reducedMotion:'reduce'});await p.goto(url);await p.waitForFunction(()=>document.querySelector('#visual').dataset.ready==='true');for(const id of ['inspect-photo','overview']){const el=p.locator('#'+id);await el.scrollIntoViewIfNeeded();assert(await el.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),name+' '+width+' '+id);}await p.screenshot({path:dir+'evidence/'+name+'-'+width+'-d11-interface.png'});await p.close();}}finally{await b.close();}}

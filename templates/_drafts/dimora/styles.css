@@ -85,3 +85,38 @@ html.detail-open{overflow:hidden}
 .detail-tools output{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
 @media(max-width:680px){#photo-detail[open]{gap:12px}.detail-footer{align-items:flex-start;flex-direction:column;gap:10px}.detail-tools{width:100%;justify-content:space-between}.detail-kicker{font-size:9px}.utilities{gap:4px}.utilities button{padding-inline:9px;font-size:13px}}
 @media(max-height:480px) and (orientation:landscape){#photo-detail[open]{gap:6px;padding:8px 16px}.detail-header h2{font-size:24px}.detail-footer p{font-size:11px}.detail-header button,.detail-tools button{min-height:44px}}
+
+/* D11: remove the visual layer's stacking context so the real-image marker
+   is above caption decoration, below the masthead and viewpoint dialog. */
+.visual{z-index:auto}
+.hotspots{z-index:4}
+.view-caption{pointer-events:none}
+.hotspot-label{border:1px solid #ffffff30}
+@media(min-width:681px) and (min-height:481px){
+ .view-caption{max-width:min(54vw,610px);padding-bottom:18px}
+ .view-caption h1{font-size:clamp(50px,6.1vw,96px);letter-spacing:-.055em}
+ .study-label{margin-bottom:9px}
+ .view-caption .eyebrow{margin-bottom:6px}
+ .controls{align-items:center;gap:20px}
+ .utilities{gap:12px}
+ .utilities button{border:0;border-bottom:1px solid #ffffff65;padding:8px 0;min-height:44px}
+ #inspect-photo{text-decoration:none;border-bottom:1px solid #ffffff65}
+ .hotspot-label{opacity:0;transition:opacity .15s ease;pointer-events:none}
+ .hotspot:hover .hotspot-label,.hotspot:focus-visible .hotspot-label{opacity:1}
+}
+@media(max-width:680px) and (orientation:portrait){
+ .visual{z-index:auto}
+ .view-caption{padding-bottom:12px}
+ .study-label{margin-bottom:5px}
+ .view-caption .eyebrow{margin-bottom:5px}
+ .utilities{justify-content:flex-start;gap:18px;margin-top:8px}
+ .utilities button,#inspect-photo{padding:8px 0;min-height:44px;border:0;border-bottom:1px solid #ffffff65;text-decoration:none}
+ .controls{flex:0 0 auto}
+ .experience{min-height:100svh}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .hotspots{z-index:4}
+ .utilities{flex-shrink:1;gap:8px}
+ .utilities button,#inspect-photo{padding:8px 4px;border:0;text-decoration:underline;text-underline-offset:4px}
+}
+@media(prefers-reduced-motion:reduce){.hotspot-label{transition:none}}

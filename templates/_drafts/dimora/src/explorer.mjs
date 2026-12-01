@@ -7,6 +7,7 @@ const valid=new Set(VIEWS.map(v=>v.id));
 const hotspots=$('hotspots');
 function renderHotspots(){
  const frame=frames[slot];
+ const focused=hotspots.contains(document.activeElement)?document.activeElement.dataset.view:null;
  hotspots.replaceChildren();
  if(busy||opened||!frame.naturalWidth||visual.dataset.ready!=='true'){hotspots.hidden=true;return;}
  const rect=frame.getBoundingClientRect(),box=visual.getBoundingClientRect(),style=getComputedStyle(frame);
@@ -22,6 +23,7 @@ function renderHotspots(){
   b.append(marker,label);b.addEventListener('click',()=>request(anchor.target,{record:true,focus:true,origin:b,anchor}));hotspots.append(b);
  }
  hotspots.hidden=!hotspots.childElementCount;
+ if(focused&&!hotspots.hidden){const target=[...hotspots.children].find(b=>b.dataset.view===focused);if(target)target.focus({preventScroll:true});}
 }
 
 let current=VIEWS[0],slot=0,historyTrail=[],busy=false,opened=false,queued=null,activeRequest=null,routeRevision=0;
