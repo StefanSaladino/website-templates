@@ -1,15 +1,15 @@
-import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07m';
+import {ZONES,SWATCHES,emptyPalette,setZone,restorePalette,recolourPhoto,deriveMainFace,cleanAccentMask,deriveLettering} from './colour.mjs?v=f07n';
 import {clamp} from './motion.mjs';
-import {campaignFrame} from './campaign.mjs?v=f07m';
-import {iceState,createIceLayer} from './ice.mjs?v=f07m';
-import {padSilhouette} from './silhouette.mjs?v=f07m';
-import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07m';
-import {createSimulator} from './simulator.mjs?v=f07m';
-import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07m';
-import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07m';
-import {contourPlan,paintContour} from './contour.mjs?v=f07m';
-import {refineDetailPhoto} from './detail-contour.mjs?v=f07m';
-import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07m';
+import {campaignFrame} from './campaign.mjs?v=f07n';
+import {iceState,createIceLayer} from './ice.mjs?v=f07n';
+import {padSilhouette} from './silhouette.mjs?v=f07n';
+import {validatePack,extractPad,decodeMask,brandingStatus} from './photo-pack.mjs?v=f07n';
+import {createSimulator} from './simulator.mjs?v=f07n';
+import {prepareEdges,finishEdges} from './photo-edges.mjs?v=f07n';
+import {SIDE_FILES,prepareSidePhoto,paintSidePhoto,sidePose,buildRotationFrames,rotationFrame} from './side-photo.mjs?v=f07n';
+import {contourPlan,paintContour} from './contour.mjs?v=f07n';
+import {refineDetailPhoto} from './detail-contour.mjs?v=f07n';
+import {createPadRenderer,createPhotoPresenter} from './device-render.mjs?v=f07n';
 const $=id=>document.getElementById(id);
 start();
 function start(){
