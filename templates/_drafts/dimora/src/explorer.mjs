@@ -1,45 +1,109 @@
 import {VIEWS, resolve, adjacent} from './views.mjs';
 const $=id=>document.getElementById(id),frames=[$('frame-a'),$('frame-b')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let current=VIEWS[0],slot=0,lang='it',serial=0,historyTrail=[],busy=false,opened=false;
+const visual=$('visual'),title=$('view-title'),index=$('view-index'),overview=$('overview');
+const valid=new Set(VIEWS.map(v=>v.id));
+let current=VIEWS[0],slot=0,lang='it',historyTrail=[],busy=false,opened=false,queued=null,activeRequest=null,routeRevision=0;
 const text=(v,k)=>v[k+(lang==='it'?'It':'En')];
-const hash=()=>resolve(location.hash.slice(1));
-function setLanguage(value){lang=value==='en'?'en':'it';document.documentElement.lang=lang;for(const e of document.querySelectorAll('[data-it][data-en]'))e.textContent=e.dataset[lang];for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));render();}
+const hash=()=>location.hash.slice(1);
+const viewHash=()=>valid.has(hash())?hash():null;
+const focusTitle=()=>{title.tabIndex=-1;title.focus({preventScroll:true});};
+function setLanguage(value){
+ lang=value==='en'?'en':'it';document.documentElement.lang=lang;
+ for(const e of document.querySelectorAll('[data-it][data-en]'))e.textContent=e.dataset[lang];
+ for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+ $('language').setAttribute('aria-label',lang==='it'?'Lingua':'Language');
+ document.querySelector('.brand').setAttribute('aria-label',lang==='it'?'DIMORA — torna all’arrivo':'DIMORA — return to the approach');
+ render();
+}
 function render(){
- $('view-title').textContent=current[lang];$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');$('view-zone').textContent=current.area==='inside'?(lang==='it'?'INTERNO':'INTERIOR'):(lang==='it'?'ESTERNO':'EXTERIOR');$('view-subtitle').textContent=text(current,'sub');$('back').disabled=!historyTrail.length;
+ const focused=document.activeElement,focusView=focused?.dataset?.view,focusIndex=focused?.closest('#index-list');
+ title.textContent=current[lang];$('view-number').textContent=current.number+' / '+String(VIEWS.length).padStart(2,'0');
+ $('view-zone').textContent=current.area==='inside'?(lang==='it'?'INTERNO':'INTERIOR'):(lang==='it'?'ESTERNO':'EXTERIOR');
+ $('view-subtitle').textContent=text(current,'sub');$('back').disabled=!historyTrail.length;
  $('neighbors').replaceChildren(...adjacent(current.id).map(v=>makeButton(v,false)));
  $('index-list').replaceChildren(...VIEWS.map(v=>makeButton(v,true)));
  frames[slot].alt='Edith Farnsworth House — '+current[lang]+' — Victor Grigas';
- $('visual').dataset.view=current.id;document.title='DIMORA — '+current[lang];
+ visual.dataset.view=current.id;document.title='DIMORA — '+current[lang];
+ if(focusView){const target=(focusIndex?$('index-list'):$('neighbors')).querySelector('[data-view="'+focusView+'"]');if(target&&!target.closest('[hidden]'))target.focus({preventScroll:true});}
 }
-function makeButton(v,index){const b=document.createElement('button');b.type='button';b.dataset.view=v.id;const num=document.createElement('span');num.className='neighbor-num';num.textContent=v.number;const label=document.createElement('span');label.textContent=v[lang];b.append(num,label);if(index)b.setAttribute('aria-current',String(v.id===current.id));b.addEventListener('click',()=>{closeIndex(false);navigate(v.id,{record:true,focus:true});});return b;}
-function closeIndex(focus=true){if(!opened)return;opened=false;$('view-index').hidden=true;$('overview').setAttribute('aria-expanded','false');if(focus)$('overview').focus();}
-function openIndex(){opened=true;$('view-index').hidden=false;$('overview').setAttribute('aria-expanded','true');$('close-index').focus();}
-async function navigate(id,{record=false,focus=false,replace=false,back=false}={}){
- const next=resolve(id),token=++serial;const from=current;
- $('error').hidden=true;busy=true;$('visual').dataset.busy='true';
- // Keep the committed photograph visible until its replacement is decoded.
- const probe=new Image();probe.src=next.src;
- try{await probe.decode();}catch{if(token===serial){busy=false;$('visual').dataset.busy='false';$('error').hidden=false;if(!record)history.replaceState(null,'','#'+current.id);}return;}
- if(token!==serial)return;
+function makeButton(v,inIndex){
+ const b=document.createElement('button');b.type='button';b.dataset.view=v.id;
+ const num=document.createElement('span');num.className='neighbor-num';num.textContent=v.number;num.setAttribute('aria-hidden','true');
+ const label=document.createElement('span');label.textContent=v[lang];b.append(num,label);
+ if(inIndex&&v.id===current.id)b.setAttribute('aria-current','true');
+ b.addEventListener('click',()=>{const origin=inIndex?overview:b;closeIndex(false);request(v.id,{record:true,focus:true,origin});});
+ return b;
+}
+function closeIndex(restore=true){
+ if(!opened)return;opened=false;index.hidden=true;overview.setAttribute('aria-expanded','false');
+ $('controls').inert=false;document.querySelector('.masthead').inert=false;
+ if(restore)overview.focus({preventScroll:true});
+}
+function openIndex(){
+ if(opened)return;opened=true;index.hidden=false;overview.setAttribute('aria-expanded','true');
+ $('controls').inert=true;document.querySelector('.masthead').inert=true;$('close-index').focus({preventScroll:true});
+}
+function setBusy(value){busy=value;visual.dataset.busy=String(value);}
+function failure(req){
+ $('error').hidden=false;
+ if(req.route&&req.revision===routeRevision)history.replaceState({view:current.id},'','#'+current.id);
+ if(req.focus){const target=req.origin;if(target?.isConnected&&!target.closest('[hidden],[inert]'))target.focus({preventScroll:true});else overview.focus({preventScroll:true});}
+}
+function updateHistory(req,from,next){
+ if(req.revision!==routeRevision)return;
+ if(req.record&&from.id!==next.id){
+  if(req.back)historyTrail.pop();else historyTrail.push(from.id);
+  history.pushState({view:next.id},'','#'+next.id);
+ }else if(req.replace)history.replaceState({view:next.id},'','#'+next.id);
+}
+async function perform(req){
+ const next=resolve(req.id),from=current;
+ $('error').hidden=true;
+ if(next.id===current.id){updateHistory(req,from,next);if(req.focus)focusTitle();return;}
  const outgoing=frames[slot],incoming=frames[1-slot];
- incoming.hidden=false;incoming.className='frame'+(next.portrait?' is-portrait':'');incoming.src=next.src;incoming.alt='';
- try{await incoming.decode();}catch{if(token===serial){incoming.hidden=true;busy=false;$('visual').dataset.busy='false';$('error').hidden=false;}return;}
- if(token!==serial)return;
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(token!==serial)return;
+ // Decode the actual incoming image while the committed image remains visible.
+ // A failed image never removes or obscures the committed photograph.
+ incoming.hidden=true;incoming.className='frame'+(next.portrait?' is-portrait':'');incoming.alt='';incoming.src=next.src;
+ try{await incoming.decode();}catch{failure(req);return;}
+ incoming.hidden=false;
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  incoming.classList.add('is-incoming');
  if(!reduced.matches)await new Promise(r=>setTimeout(r,690));
- if(token!==serial){incoming.classList.remove('is-incoming');return;}
- outgoing.hidden=true;outgoing.className='frame';outgoing.alt='';incoming.className='frame is-current'+(next.portrait?' is-portrait':'');slot=1-slot;
- if(record&&from.id!==next.id){if(back)historyTrail.pop();else historyTrail.push(from.id);history.pushState({view:next.id},'','#'+next.id);}else if(replace)history.replaceState({view:next.id},'','#'+next.id);
- current=next;busy=false;$('visual').dataset.busy='false';render();$('status').textContent=next[lang];if(focus){$('view-title').tabIndex=-1;$('view-title').focus({preventScroll:true});}
+ outgoing.hidden=true;outgoing.className='frame';outgoing.alt='';
+ incoming.className='frame is-current'+(next.portrait?' is-portrait':'');slot=1-slot;
+ updateHistory(req,from,next);
+ current=next;render();$('status').textContent=next[lang];
+ if(req.focus&&!queued)focusTitle();
 }
-// Serialize transition requests; last requested viewpoint wins without reusing a
-// visible incoming layer during its dissolve.
-let queued=null;const perform=navigate;navigate=function(id,opts={}){if(busy){queued=[id,opts];return;}return perform(id,opts).finally(()=>{if(queued){const [n,o]=queued;queued=null;navigate(n,o);}});};
+function request(id,opts={}){
+ const req={id:resolve(id).id,revision:routeRevision,...opts};
+ if(activeRequest){if(activeRequest.id===req.id&&!queued&&activeRequest.revision===req.revision)return;queued=req;return;}
+ activeRequest=req;setBusy(true);
+ perform(req).finally(()=>{activeRequest=null;setBusy(false);if(queued){const next=queued;queued=null;request(next.id,next);}});
+}
+function followRoute(){
+ const id=viewHash();if(!id)return;
+ // popstate and hashchange can describe the same navigation.
+ if((activeRequest?.route&&activeRequest.id===id&&activeRequest.revision===routeRevision)||(queued?.route&&queued.id===id&&queued.revision===routeRevision))return;
+ if(!busy&&current.id===id)return;
+ routeRevision++;historyTrail=[];closeIndex(false);request(id,{route:true,revision:routeRevision});
+}
 $('controls').hidden=false;$('language').hidden=false;
-$('overview').addEventListener('click',()=>opened?closeIndex():openIndex());$('close-index').addEventListener('click',()=>closeIndex());document.addEventListener('keydown',e=>{if(e.key==='Escape')closeIndex();});
-$('back').addEventListener('click',()=>{if(historyTrail.length)navigate(historyTrail.at(-1),{record:true,focus:true,back:true});});
-document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();closeIndex(false);navigate('approach',{record:true,focus:true});});
+overview.addEventListener('click',openIndex);$('close-index').addEventListener('click',()=>closeIndex());
+document.addEventListener('keydown',e=>{
+ if(!opened)return;
+ if(e.key==='Escape'){e.preventDefault();closeIndex();return;}
+ if(e.key==='Tab'){
+  const buttons=[...index.querySelectorAll('button:not([disabled])')],first=buttons[0],last=buttons.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ }
+});
+$('back').addEventListener('click',()=>{if(historyTrail.length)request(historyTrail.at(-1),{record:true,focus:true,back:true,origin:$('back')});});
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();closeIndex(false);request('approach',{record:true,focus:true,origin:e.currentTarget});});
+document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();closeIndex(false);$('main').focus({preventScroll:true});$('main').scrollIntoView({block:'start',behavior:'instant'});});
 for(const b of document.querySelectorAll('[data-lang]'))b.addEventListener('click',()=>setLanguage(b.dataset.lang));
-addEventListener('popstate',()=>{historyTrail=[];navigate(hash().id);});addEventListener('hashchange',()=>{if(hash().id!==current.id)navigate(hash().id);});
-$('visual').dataset.busy='false';render();if(location.hash&&hash().id!=='approach')navigate(hash().id,{replace:true});else history.replaceState({view:'approach'},'','#approach');
+addEventListener('popstate',followRoute);addEventListener('hashchange',followRoute);
+setBusy(false);setLanguage('it');
+const initial=viewHash();
+if(initial&&initial!=='approach')request(initial,{replace:true,route:true});else history.replaceState({view:'approach'},'','#approach');

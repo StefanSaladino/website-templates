@@ -1,0 +1,50 @@
+name: DIMORA D04 navigation and accessibility polish
+on:
+  push:
+    branches: [dimora-d04-navigation-polish]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check templates/_drafts/dimora/src/explorer.mjs && node --test templates/_drafts/dimora/audit/views.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: dimora-source-review
+          run-id: 46576180987
+          github-token: ${{ github.token }}
+          path: templates/_drafts/dimora/review
+      - run: pip install Pillow==11.3.0
+      - run: python templates/_drafts/dimora/audit/reuse-verified.py
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/dimora-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/dimora/audit/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dimora-d04-review
+          path: |
+            templates/_drafts/dimora/review/contact-sheet.jpg
+            templates/_drafts/dimora/photos/
+            templates/_drafts/dimora/evidence/
+          retention-days: 14
+      - name: Preserve verified candidate without publishing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add templates/_drafts/dimora/photos/
+          git commit -m "DIMORA D04: preserve six verified photographic derivatives"
+          git push origin HEAD:refs/heads/dimora-d04-verified

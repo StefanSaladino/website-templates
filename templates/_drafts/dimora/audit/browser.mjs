@@ -3,3 +3,28 @@ for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){const b=aw
 const b=await chromium.launch();try{const p=await b.newPage({reducedMotion:'reduce'});await p.goto(url);await p.route('**/photos/porch.webp',r=>r.abort());await p.locator('#neighbors [data-view="porch"]').click();await p.locator('#error').waitFor({state:'visible'});assert.equal(await p.locator('#visual').getAttribute('data-view'),'approach');assert.equal(await p.locator('.frame.is-current').count(),1);await p.unroute('**/photos/porch.webp');await p.locator('#neighbors [data-view="porch"]').click();await p.waitForFunction(()=>document.querySelector('#visual').dataset.view==='porch');await p.close();console.log('PASS failed photo retains previous view and allows retry');}finally{await b.close();}
 // Additional regression: queued navigation, reduced motion, native browser history and complete local attribution.
 const extra=await chromium.launch();try{const q=await extra.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await q.goto(url);await q.locator('#overview').click();await q.locator('#index-list [data-view="living"]').click();await q.waitForFunction(()=>document.querySelector('#visual').dataset.view==='living');await q.locator('#neighbors [data-view="hearth"]').click();await q.waitForFunction(()=>document.querySelector('#visual').dataset.view==='hearth');await q.goBack();await q.waitForFunction(()=>document.querySelector('#visual').dataset.view==='living');assert.equal(await q.locator('#credits ul li').count(),6);await q.locator('#credits summary').click();assert(await q.locator('#credits a[href="https://creativecommons.org/licenses/by-sa/3.0/"]').isVisible());await q.close();const n=await extra.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await n.goto(url);assert.equal(await n.locator('main figure').count(),5);assert(!(await n.locator('#controls').isVisible()));assert(await n.locator('#frame-a').isVisible());await n.close();console.log('PASS browser history, credits and no-script photo access');}finally{await extra.close();}
+
+// D04: real-photo decoding, repeated view, keyboard focus, rapid requests, and native navigation.
+for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){
+ const b=await engine.launch();try{
+ const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const settled=id=>p.waitForFunction(id=>document.querySelector('#visual').dataset.view===id&&document.querySelector('#visual').dataset.busy==='false'&&document.querySelector('.is-current').naturalWidth>0,id);
+ await p.goto(url);await settled('approach');
+ await p.locator('#overview').click();assert.equal(await p.locator('#view-index').getAttribute('aria-modal'),'true');
+ assert(await p.locator('#controls').evaluate(e=>e.inert));assert.equal(await p.evaluate(()=>document.activeElement.id),'close-index');
+ await p.keyboard.press('Shift+Tab');assert.equal(await p.evaluate(()=>document.activeElement.dataset.view),'hearth');
+ await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'close-index');
+ await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'overview');assert(!(await p.locator('#controls').evaluate(e=>e.inert)));
+ await p.locator('#neighbors [data-view="porch"]').click();await settled('porch');
+ await p.locator('.skip').focus();await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>document.activeElement.id),'main');assert.equal(new URL(p.url()).hash,'#porch');await settled('porch');
+ await p.locator('#overview').click();await p.locator('#index-list [data-view="porch"]').click();await settled('porch');assert.equal(await p.evaluate(()=>document.activeElement.id),'view-title');
+ await p.locator('#neighbors [data-view="interior"]').click();await settled('interior');
+ await p.goBack();await settled('porch');await p.goForward();await settled('interior');
+ await p.route('**/photos/living.webp',async route=>{await new Promise(r=>setTimeout(r,500));await route.continue();});
+ await p.locator('#neighbors [data-view="living"]').click();await p.waitForFunction(()=>document.querySelector('#visual').dataset.busy==='true');
+ assert.equal(await p.locator('.frame.is-current').count(),1);
+ await p.locator('#neighbors [data-view="hearth"]').click();await settled('hearth');assert.equal(new URL(p.url()).hash,'#hearth');
+ assert.equal(await p.locator('.frame.is-current').count(),1);
+ await p.close();console.log('D04 keyboard, skip, history, rapid navigation and image hold PASS',name);
+ }finally{await b.close();}
+}
