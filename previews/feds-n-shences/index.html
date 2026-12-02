@@ -294,41 +294,46 @@ html[data-input="pointer"] :is(a,button,[tabindex]):focus{outline:none;box-shado
 main:focus,.scene:focus{outline:none;box-shadow:none}
 @media(forced-colors:active){html[data-input="pointer"] :is(a,button,[tabindex]):focus{outline:none;box-shadow:none}}
 
-/* Entrance — a scroll-driven, single-hinge photograph, not a video or scroll trap. */
-main{--gate-travel:calc(var(--vh)*.82)}
+
+/* Entrance: one photo, complementary masks, inward leaf rotation, then a camera dolly. */
+main{--gate-travel:calc(var(--vh)*1.2)}
 .gate-distance{position:absolute;top:0;width:1px;height:var(--gate-travel);visibility:hidden;pointer-events:none}
-.gate-entrance{position:fixed;inset:0;z-index:45;perspective:clamp(1000px,150vw,2300px);perspective-origin:50% 50%;pointer-events:none;overflow:hidden;isolation:isolate}
-.gate-panel{position:absolute;inset:0;transform-origin:0 50%;transform:rotateY(var(--gate-angle,0deg));opacity:var(--gate-panel-opacity,1);backface-visibility:hidden;will-change:transform,opacity;background:var(--deep)}
-.gate-panel:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#171819d9 0%,#17181970 22%,transparent 57%),linear-gradient(90deg,#17181936,transparent 35%);pointer-events:none}
-.gate-photo{width:100%;height:100%;object-fit:cover;object-position:50% 48%;display:block}
+.gate-entrance{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;isolation:isolate}
+.gate-camera{position:absolute;inset:0;transform-origin:var(--gate-center-x,50%) var(--gate-center-y,50%);transform:scale(var(--gate-camera-scale,1));opacity:var(--gate-scene-opacity,1);will-change:transform,opacity}
+.gate-frame,.gate-hinge,.gate-leaf,.gate-leaf-surface{position:absolute;inset:0}
+.gate-frame{clip-path:var(--gate-frame-mask,none)}
+.gate-hinge{perspective:var(--gate-perspective,1500px);perspective-origin:var(--gate-center-x,50%) var(--gate-center-y,50%);transform-style:preserve-3d}
+.gate-leaf{transform-origin:var(--gate-hinge-x,20%) 50%;transform:rotateY(var(--gate-angle,0deg));backface-visibility:hidden;will-change:transform}
+.gate-leaf-surface{clip-path:var(--gate-leaf-mask,none)}
+.gate-frame img,.gate-leaf-photo{position:absolute;inset:auto;left:var(--gate-img-x,0px);top:var(--gate-img-y,0px);width:var(--gate-img-w,100%);height:var(--gate-img-h,100%);max-width:none;object-fit:fill;display:block}
+.gate-leaf-surface:after{content:"";position:absolute;inset:0;background:#171819;opacity:var(--gate-leaf-shade,0)}
+.gate-camera:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#171819c7,transparent 46%);opacity:var(--gate-label-opacity,1);pointer-events:none}
 .gate-invitation{position:absolute;left:var(--pad);bottom:max(46px,calc(env(safe-area-inset-bottom) + 24px));max-width:calc(100% - 2*var(--pad));color:var(--paper);opacity:var(--gate-label-opacity,1);transform:translate3d(0,var(--gate-label-y,0px),0);text-shadow:0 2px 12px #000;pointer-events:none}
 .gate-kicker{font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .gate-title{font-size:clamp(40px,6.5vw,100px);line-height:1.02;font-weight:650;letter-spacing:-.05em;margin:0 0 12px}
 .gate-instruction{font-size:clamp(14px,1.3vw,18px);line-height:1.5;margin-bottom:14px}
 .gate-enter{pointer-events:auto;display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:10px 15px;border:1px solid #eeeae4;border-radius:var(--radius);background:#171819c9;color:var(--paper);font:600 13px/1.4 var(--font);text-shadow:none}
-.gate-enter:hover{border-color:var(--accent);color:var(--accent)}
-.gate-enter span{color:var(--accent);font-size:18px;line-height:1}
+.gate-enter:hover{border-color:var(--accent);color:var(--accent)}.gate-enter span{color:var(--accent);font-size:18px;line-height:1}
 main.gate-enabled .film.motion .scene-fencing{min-height:calc(var(--vh)*1.1 + var(--gate-travel))}
 main.gate-enabled .film.motion .scene-fencing .scene-inner{position:sticky;top:0;min-height:var(--vh)}
 main.gate-enabled .film.motion .scene-fencing .copy{transform:none}
 main.gate-enabled .film.motion .scene-fencing .caption{bottom:32px}
-body.high-contrast .gate-panel:after{background:linear-gradient(0deg,#171819f5,transparent 80%)}
+main.gate-enabled .film.motion .shot-0 img{transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0) scale(calc(var(--zoom,1.09)*var(--gate-hero-scale,1)))}
+main.gate-enabled .film.motion .scene-fencing .copy{opacity:var(--gate-hero-copy,1)}
+main.gate-enabled .film.motion .scene-fencing:focus-within .copy{opacity:1}
 @media(max-width:850px){
- main{--gate-travel:calc(var(--vh)*.72)}
- .gate-entrance{perspective:clamp(850px,180vw,1600px)}
- .gate-photo{object-position:53% 28%}
+ main{--gate-travel:calc(var(--vh)*1.02)}
  .gate-invitation{bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px))}
  .gate-title{font-size:clamp(38px,10vw,60px)}
  main.gate-enabled .film.motion .scene-fencing{min-height:calc(var(--vh)*1.06 + var(--gate-travel))}
  main.gate-enabled .film.motion .scene-fencing .caption{bottom:25px}
 }
-@media(max-height:420px){.gate-entrance{display:none!important}main.gate-enabled .film.motion .scene-fencing{min-height:var(--vh)}main.gate-enabled .film.motion .scene-fencing .scene-inner{position:relative}}
-@media(prefers-reduced-motion:reduce),(forced-colors:active){.gate-entrance{display:none!important}main.gate-enabled .film.motion .scene-fencing{min-height:var(--vh)}main.gate-enabled .film.motion .scene-fencing .scene-inner{position:relative}}
+@media(max-height:420px),(prefers-reduced-motion:reduce),(forced-colors:active){.gate-entrance{display:none!important}main.gate-enabled .film.motion .scene-fencing{min-height:var(--vh)}main.gate-enabled .film.motion .scene-fencing .scene-inner{position:relative}}
 </style><noscript><style>.site-menu,.replay,[data-replay],.view-options,.motion-toggle,.contrast-toggle,.review-controls,.chapter-indicator,.progress{display:none!important}.review-track{grid-template-columns:1fr}.review-item{min-height:0}</style></noscript></head><body>
 <a class="skip" href="#main">Skip to main content</a><header class="mast"><a class="brand" href="#fencing" aria-label="Feds N’ Shences home"><svg viewBox="0 0 930 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><linearGradient id="mast-logo" gradientUnits="userSpaceOnUse" x1="2" y1="245" x2="295" y2="245"><stop stop-color="#e44e43"/><stop offset=".55" stop-color="#f17d42"/><stop offset="1" stop-color="#f7b84d"/></linearGradient></defs>
 <g fill="none" stroke="url(#mast-logo)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path pathLength="1" d="M7 247H294"/><path pathLength="1" d="M20 247V164L58 126"/><path pathLength="1" d="M76 247V87L150 10L224 87V247"/><path pathLength="1" d="M150 247V10"/><path pathLength="1" d="M113 247V83"/><path pathLength="1" d="M187 247V83"/><path pathLength="1" d="M242 126L279 164V247"/></g>
 <g fill="#fff" fill-rule="evenodd"><path d="M568 52L582 52L590 54L600 61L606 73L605 92L602 98L595 105L586 109L572 109L571 110L566 107L566 54ZM793 31L793 130L794 131L817 131L817 74L818 73L822 77L858 131L882 131L882 31L859 31L859 88L858 89L855 87L818 31ZM543 31L543 131L587 131L604 126L612 121L624 107L628 98L629 87L630 86L630 77L629 76L628 65L626 59L620 49L608 38L594 32L589 32L588 31ZM446 31L446 131L520 131L521 130L520 129L520 110L519 109L517 110L515 109L481 109L480 110L477 109L475 110L471 109L469 107L469 94L471 92L510 92L510 73L511 72L510 70L471 70L469 68L469 54L471 52L520 52L521 51L520 50L520 33L521 32L520 31ZM423 31L349 31L349 131L373 131L373 93L374 92L413 92L414 91L414 71L413 70L374 70L373 69L373 53L374 52L423 52L424 51L424 32ZM724 33L716 31L695 30L694 29L680 30L667 33L661 36L654 42L649 52L649 66L653 76L659 82L667 87L695 94L701 97L706 103L702 108L692 110L657 109L649 107L649 129L658 131L667 131L668 132L694 132L708 129L716 125L722 120L726 114L728 106L728 97L726 90L723 85L716 79L710 76L689 71L674 65L671 58L674 54L682 52L700 52L701 53L712 53L713 54L724 55ZM913 15L910 16L906 22L906 30L907 31L911 63L912 64L919 64L920 63L922 42L924 36L925 23L921 16Z"/><path d="M922 163L910 160L884 160L876 162L868 166L864 170L860 178L860 190L863 197L872 205L882 209L897 212L903 215L907 220L904 224L895 226L860 224L860 241L868 243L880 243L881 244L901 243L909 241L915 238L922 231L925 222L925 215L922 207L913 199L898 194L887 192L881 189L878 185L878 182L885 178L905 178L906 179L922 180ZM784 160L784 243L845 243L845 225L805 225L803 223L803 213L805 210L837 210L837 193L805 193L803 191L803 180L805 178L845 178L845 160ZM717 165L709 171L705 176L699 188L698 211L701 221L704 226L713 236L722 241L729 243L748 244L749 243L757 243L765 241L765 222L755 225L745 225L744 226L732 225L727 223L721 218L717 209L717 194L720 187L726 181L736 178L749 178L765 182L765 163L754 160L730 160ZM605 160L605 243L624 243L624 196L625 195L629 199L630 202L658 243L677 243L678 242L678 160L659 160L659 206L657 208L624 160ZM525 160L525 242L526 243L586 243L586 225L546 225L544 223L544 213L546 210L578 210L578 193L546 193L544 191L544 180L546 178L585 178L586 177L586 160ZM433 160L432 161L432 242L433 243L451 243L452 242L452 212L454 210L481 210L483 212L483 242L484 243L502 243L502 160L484 160L483 161L483 192L482 193L453 193L451 187L452 185L452 161L451 160ZM373 160L359 165L352 172L349 180L350 192L353 198L358 203L368 208L380 210L389 213L395 217L396 221L391 225L385 225L384 226L349 224L349 241L357 243L369 243L370 244L391 243L404 238L410 233L414 224L413 210L410 205L404 200L398 197L376 192L372 190L367 184L369 180L374 178L397 178L398 179L411 180L411 163L399 160Z"/><rect x="2" y="282" width="923" height="12"/></g></svg></a><nav class="nav" aria-label="Main navigation"><a href="#fencing">Our work</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a></nav><div class="mast-actions"><button class="replay" type="button" data-replay aria-label="Replay intro"><svg class="ui-icon icon-replay" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 4v8h8"/></svg><span class="replay-label">Replay intro</span></button><a class="button header-quote" href="#contact" aria-label="Get a quote"><span class="desktop-only">Get a </span>quote</a><button type="button" class="site-menu" aria-label="Open menu" aria-expanded="false" aria-controls="site-links"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span></button></div></header><nav id="site-links" class="site-links" aria-label="Expanded site navigation" hidden><div class="focused-menu"><div class="focused-menu-primary"><p class="section-kicker">Explore</p><ul class="focused-menu-list"><li><a href="#fencing" data-menu-link><span>Home</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li><li><a href="#gates" data-menu-link><span>Our work</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li><li><a href="#services" data-menu-link><span>Services</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li><li><a href="#about" data-menu-link><span>About us</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li><li><a href="#reviews" data-menu-link><span>Reviews</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li><li><a href="#contact" data-menu-link><span>Contact</span><span class="menu-chevron" aria-hidden="true">&gt;</span></a></li></ul></div><div class="focused-menu-aside"><div class="menu-contact"><p class="section-kicker">Let’s talk</p><p class="menu-contact-title">Have a project in mind?</p><a class="button" href="https://fedsnshences.com/contact/">Request a free quote</a><a class="menu-phone" href="tel:+17059056693"><svg class="ui-icon icon-phone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.09 2h3a2 2 0 0 1 2 1.72l.73 3.2a2 2 0 0 1-.57 2.11L8 10.3a16 16 0 0 0 5.7 5.7l1.27-1.25a2 2 0 0 1 2.1-.57l3.21.73A2 2 0 0 1 22 16.9z"/></svg><span>705-905-6693</span></a><p class="menu-region">Simcoe County · Georgian Bay</p></div><div class="menu-preferences" aria-label="Display preferences"><p class="menu-utility-label">Display preferences</p><div class="menu-preference-actions"><button type="button" class="motion-toggle" aria-pressed="false">Reduce motion</button><button type="button" class="contrast-toggle" aria-pressed="false">High contrast</button></div></div></div></div></nav>
-<main id="main" tabindex="-1"><div class="gate-entrance" hidden aria-label="Enter through the timber gate"><div class="gate-panel" aria-hidden="true"><img class="gate-photo" src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/custom-wood-gate-grey-county-1-edited-2.webp?resize=1024%2C1365&amp;ssl=1" alt="" decoding="async" fetchpriority="high"></div><div class="gate-invitation"><p class="gate-kicker">Feds N’ Shences</p><p class="gate-title">Welcome.</p><p class="gate-instruction">Scroll to open the gate</p><button type="button" class="gate-enter">Enter website <span aria-hidden="true">&gt;</span></button></div></div><div class="gate-distance" aria-hidden="true"></div><div class="film"><div class="stage" aria-hidden="true"><div class="shot shot-0" data-shot="0" style="--pos:68% 49%;--mobile-pos:56% 33%;--alpha:1"><img src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/modern-slat-fence-collingwood-2.webp?resize=1176%2C1189&amp;ssl=1" alt="" fetchpriority="high" decoding="async"></div>
+<main id="main" tabindex="-1"><div class="gate-entrance" hidden aria-label="Enter through the timber gate"><div class="gate-camera" aria-hidden="true"><div class="gate-frame"><img class="gate-photo" src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/custom-wood-gate-grey-county-1-edited-2.webp?resize=1024%2C1365&amp;ssl=1" alt="" decoding="async" fetchpriority="high"></div><div class="gate-hinge"><div class="gate-leaf"><div class="gate-leaf-surface"><img class="gate-leaf-photo" src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/custom-wood-gate-grey-county-1-edited-2.webp?resize=1024%2C1365&amp;ssl=1" alt="" decoding="async"></div></div></div></div><div class="gate-invitation"><p class="gate-kicker">Feds N’ Shences</p><p class="gate-title">Welcome.</p><p class="gate-instruction">Scroll to open the gate</p><button type="button" class="gate-enter">Enter website <span aria-hidden="true">&gt;</span></button></div></div><div class="gate-distance" aria-hidden="true"></div><div class="film"><div class="stage" aria-hidden="true"><div class="shot shot-0" data-shot="0" style="--pos:68% 49%;--mobile-pos:56% 33%;--alpha:1"><img src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/modern-slat-fence-collingwood-2.webp?resize=1176%2C1189&amp;ssl=1" alt="" fetchpriority="high" decoding="async"></div>
 <div class="shot shot-1" data-shot="1" style="--pos:68% 46%;--mobile-pos:53% 28%;--alpha:0"><img src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2026/01/custom-wood-gate-grey-county-1-edited-2.webp?resize=1024%2C1365&amp;ssl=1" alt="" loading="lazy" decoding="async"></div>
 <div class="shot shot-2" data-shot="2" style="--pos:65% 49%;--mobile-pos:53% 30%;--alpha:0"><img src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2024/12/Screenshot-2024-12-13-174610-1.png?resize=1211%2C1095&amp;ssl=1" alt="" loading="lazy" decoding="async"></div>
 <div class="shot shot-3" data-shot="3" style="--pos:69% 52%;--mobile-pos:58% 29%;--alpha:0"><img src="https://i0.wp.com/fedsnshences.com/wp-content/uploads/2025/02/IMG_0159-rotated-e1740001863916.jpg?resize=713%2C950&amp;ssl=1" alt="" loading="lazy" decoding="async"></div>
@@ -357,27 +362,53 @@ const poses=[{z:[1.09,1.23],x:[0,-.017],y:[.012,-.018]},{z:[1.12,1.26],x:[0,.017
 const getPref=k=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}},savePref=(k,v)=>{try{sessionStorage.setItem(k,v?'1':'0')}catch{}};let raf=0,timer=0,playing=false,manual=getPref('feds-reduce-motion'),still=media.matches||manual,contrast=getPref('feds-high-contrast'),restore=null,menuOpen=false;
 
 
-let gateEnabled=false;
+let gateEnabled=false,gateGeometryKey='';
+// Provisional photo-space outline. Recalibrate these normalized coordinates against the original image.
+// Curve describes the arched top; left edge is the presumed hinge. The identical outline
+// cuts the aperture in the fixed surround and extracts the leaf, preventing duplicated wood.
+const gateOutline={left:.19,right:.83,shoulder:.30,crown:.19,bottom:.95,hinge:'left'};
+function calibrateGate(){
+ const w=gate.clientWidth||innerWidth,h=gate.clientHeight||innerHeight,nw=gatePhoto.naturalWidth,nh=gatePhoto.naturalHeight;
+ if(!nw||!nh||!w||!h)return false;
+ const key=[w,h,nw,nh].join(':');if(key===gateGeometryKey)return true;
+ const cover=Math.max(w/nw,h/nh),iw=nw*cover,ih=nh*cover;
+ const ox=(w-iw)*.5,oy=(h-ih)*(mobile.matches?.28:.48);
+ const g=gateOutline,points=[];
+ for(let i=0;i<=24;i++){const t=i/24,x=g.left+(g.right-g.left)*t,y=g.shoulder-(g.shoulder-g.crown)*Math.sin(Math.PI*t);points.push([ox+x*iw,oy+y*ih])}
+ points.push([ox+g.right*iw,oy+g.bottom*ih],[ox+g.left*iw,oy+g.bottom*ih]);
+ const fmt=pt=>pt.map(v=>v.toFixed(3)+'px').join(' '),hole=points.map(fmt),first=hole[0];
+ const frame=['0px 0px',w+'px 0px',w+'px '+h+'px','0px '+h+'px','0px 0px',first,...hole.slice(1).reverse(),first,'0px 0px'];
+ const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon(evenodd,'+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+(g.hinge==='left'?g.left:g.right)*iw)+'px','--gate-center-x':(ox+(g.left+g.right)*.5*iw)+'px','--gate-center-y':(oy+(g.crown+g.bottom)*.5*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
+ Object.entries(values).forEach(([k,v])=>gate.style.setProperty(k,v));gateGeometryKey=key;return true
+}
 const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches;
 const gateLength=()=>gateDistance.getBoundingClientRect().height;
 function setGate(enabled){
  gateEnabled=enabled;main.classList.toggle('gate-enabled',enabled);
- if(!enabled){gate.hidden=true;gate.inert=true}
+ if(!enabled){gate.hidden=true;gate.inert=true;main.style.removeProperty('--gate-hero-scale');main.style.removeProperty('--gate-hero-copy')}
 }
 function maybeGate(){
  // If the photo misses the intro or fails to load, never block the landing page.
- if(gateEligible()&&(!location.hash||location.hash==='#fencing')&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0){setGate(true);queue()}
+ if(gateEligible()&&(!location.hash||location.hash==='#fencing')&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0&&CSS.supports('clip-path','polygon(evenodd,0px 0px,1px 0px,1px 1px)')){setGate(true);queue()}
 }
 function updateGate(y){
  if(!gateEnabled)return;
  if(!gateEligible()){setGate(false);return}
- const raw=clamp(y/Math.max(1,gateLength())),p=ease(clamp((raw-.025)/.94));
- const label=1-ease(clamp(raw/.35));
- gate.hidden=raw>=.985;gate.inert=raw>=.38;
- gate.style.setProperty('--gate-angle',(p*99).toFixed(3)+'deg');
- gate.style.setProperty('--gate-panel-opacity',String(1-ease(clamp((raw-.88)/.105))));
+ const raw=clamp(y/Math.max(1,gateLength()));
+ gate.hidden=raw>=.995;gate.inert=raw>=.30;
+ if(!calibrateGate()){setGate(false);return}
+ const open=ease(clamp(raw/.57)),push=ease(clamp((raw-.49)/.51)),label=1-ease(clamp(raw/.26));
+ // A left hinge rotates its free edge away from the viewer (negative z).
+ const angle=(gateOutline.hinge==='left'?1:-1)*open*91;
+ const fade=1-ease(clamp((raw-.72)/.275));
+ gate.style.setProperty('--gate-angle',angle.toFixed(3)+'deg');
+ gate.style.setProperty('--gate-camera-scale',String(1+push*2.4));
+ gate.style.setProperty('--gate-scene-opacity',String(fade));
+ gate.style.setProperty('--gate-leaf-shade',String(open*.30));
  gate.style.setProperty('--gate-label-opacity',String(label));
  gate.style.setProperty('--gate-label-y',(-12*(1-label)).toFixed(2)+'px');
+ main.style.setProperty('--gate-hero-scale',String(.91+.09*push));
+ main.style.setProperty('--gate-hero-copy',String(ease(clamp((raw-.36)/.60))));
 }
 function enterGate(focus=true){
  if(!gateEnabled||gate.hidden)return;
