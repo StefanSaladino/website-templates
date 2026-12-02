@@ -301,10 +301,10 @@ main{--gate-travel:calc(var(--vh)*1.2)}
 .gate-entrance{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;isolation:isolate}
 .gate-camera{position:absolute;inset:0;transform-origin:var(--gate-center-x,50%) var(--gate-center-y,50%);transform:scale(var(--gate-camera-scale,1));opacity:var(--gate-scene-opacity,1);will-change:transform,opacity}
 .gate-frame,.gate-hinge,.gate-leaf,.gate-leaf-surface{position:absolute;inset:0}
-.gate-frame{clip-path:var(--gate-frame-mask,none)}
+.gate-frame{-webkit-clip-path:var(--gate-frame-mask,none);clip-path:var(--gate-frame-mask,none)}
 .gate-hinge{perspective:var(--gate-perspective,1500px);perspective-origin:var(--gate-center-x,50%) var(--gate-center-y,50%);transform-style:preserve-3d}
 .gate-leaf{transform-origin:var(--gate-hinge-x,20%) 50%;transform:rotateY(var(--gate-angle,0deg));backface-visibility:hidden;will-change:transform}
-.gate-leaf-surface{clip-path:var(--gate-leaf-mask,none)}
+.gate-leaf-surface{-webkit-clip-path:var(--gate-leaf-mask,none);clip-path:var(--gate-leaf-mask,none)}
 .gate-frame img,.gate-leaf-photo{position:absolute;inset:auto;left:var(--gate-img-x,0px);top:var(--gate-img-y,0px);width:var(--gate-img-w,100%);height:var(--gate-img-h,100%);max-width:none;object-fit:fill;display:block}
 .gate-leaf-surface:after{content:"";position:absolute;inset:0;background:#171819;opacity:var(--gate-leaf-shade,0)}
 .gate-camera:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#171819c7,transparent 46%);opacity:var(--gate-label-opacity,1);pointer-events:none}
@@ -368,7 +368,7 @@ let gateEnabled=false,gateGeometryKey='';
 // cuts the aperture in the fixed surround and extracts the leaf, preventing duplicated wood.
 const gateOutline={left:.19,right:.83,shoulder:.30,crown:.19,bottom:.95,hinge:'left'};
 function calibrateGate(){
- const w=gate.clientWidth||innerWidth,h=gate.clientHeight||innerHeight,nw=gatePhoto.naturalWidth,nh=gatePhoto.naturalHeight;
+ const w=gate.clientWidth||document.documentElement.clientWidth||innerWidth,h=gate.clientHeight||innerHeight,nw=gatePhoto.naturalWidth,nh=gatePhoto.naturalHeight;
  if(!nw||!nh||!w||!h)return false;
  const key=[w,h,nw,nh].join(':');if(key===gateGeometryKey)return true;
  const cover=Math.max(w/nw,h/nh),iw=nw*cover,ih=nh*cover;
@@ -378,7 +378,7 @@ function calibrateGate(){
  points.push([ox+g.right*iw,oy+g.bottom*ih],[ox+g.left*iw,oy+g.bottom*ih]);
  const fmt=pt=>pt.map(v=>v.toFixed(3)+'px').join(' '),hole=points.map(fmt),first=hole[0];
  const frame=['0px 0px',w+'px 0px',w+'px '+h+'px','0px '+h+'px','0px 0px',first,...hole.slice(1).reverse(),first,'0px 0px'];
- const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon(evenodd,'+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+(g.hinge==='left'?g.left:g.right)*iw)+'px','--gate-center-x':(ox+(g.left+g.right)*.5*iw)+'px','--gate-center-y':(oy+(g.crown+g.bottom)*.5*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
+ const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+(g.hinge==='left'?g.left:g.right)*iw)+'px','--gate-center-x':(ox+(g.left+g.right)*.5*iw)+'px','--gate-center-y':(oy+(g.crown+g.bottom)*.5*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
  Object.entries(values).forEach(([k,v])=>gate.style.setProperty(k,v));gateGeometryKey=key;return true
 }
 const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches;
@@ -389,7 +389,7 @@ function setGate(enabled){
 }
 function maybeGate(){
  // If the photo misses the intro or fails to load, never block the landing page.
- if(gateEligible()&&(!location.hash||location.hash==='#fencing')&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0&&CSS.supports('clip-path','polygon(evenodd,0px 0px,1px 0px,1px 1px)')){setGate(true);queue()}
+ if(gateEligible()&&(!location.hash||location.hash==='#fencing')&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0&&(CSS.supports('clip-path','polygon(0px 0px,1px 0px,1px 1px)')||CSS.supports('-webkit-clip-path','polygon(0px 0px,1px 0px,1px 1px)'))){setGate(true);queue()}
 }
 function updateGate(y){
  if(!gateEnabled)return;
@@ -419,7 +419,7 @@ function enterGate(focus=true){
  queue()
 }
 gateEnter.addEventListener('click',()=>enterGate());
-gatePhoto.addEventListener('load',()=>{if(playing)maybeGate()});
+gatePhoto.addEventListener('load',()=>{if(!gateEnabled)maybeGate()});
 gatePhoto.addEventListener('error',()=>setGate(false));
 [gateShort,gateForced].forEach(m=>m.addEventListener?.('change',()=>{if(!gateEligible()){setGate(false);queue()}}));
 document.addEventListener('focusin',e=>{
