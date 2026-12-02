@@ -357,8 +357,8 @@ const poses=[{z:[1.09,1.23],x:[0,-.017],y:[.012,-.018]},{z:[1.12,1.26],x:[0,.017
 const getPref=k=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}},savePref=(k,v)=>{try{sessionStorage.setItem(k,v?'1':'0')}catch{}};let raf=0,timer=0,playing=false,manual=getPref('feds-reduce-motion'),still=media.matches||manual,contrast=getPref('feds-high-contrast'),restore=null,menuOpen=false;
 
 
-let gateEnabled=false,gateDone=false;
-const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches&&(!location.hash||location.hash==='#fencing')&&!gateDone;
+let gateEnabled=false;
+const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches;
 const gateLength=()=>gateDistance.getBoundingClientRect().height;
 function setGate(enabled){
  gateEnabled=enabled;main.classList.toggle('gate-enabled',enabled);
@@ -366,7 +366,7 @@ function setGate(enabled){
 }
 function maybeGate(){
  // If the photo misses the intro or fails to load, never block the landing page.
- if(gateEligible()&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0){setGate(true);queue()}
+ if(gateEligible()&&(!location.hash||location.hash==='#fencing')&&scrollY<8&&gatePhoto.complete&&gatePhoto.naturalWidth>0){setGate(true);queue()}
 }
 function updateGate(y){
  if(!gateEnabled)return;
