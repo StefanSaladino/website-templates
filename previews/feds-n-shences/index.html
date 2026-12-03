@@ -363,16 +363,9 @@ const getPref=k=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}
 
 
 let gateEnabled=false,gateGeometryKey='';
-// Door outline calibrated from the supplied mobile recording (512 x 859 visible photo).
-// Source-normalized coordinates are mapped through the actual cover crop on each device.
-// The handle is on the left; the hinge is on the right. The left post and overhead beam stay fixed.
-const gateOutline={hinge:'right',hingeX:.870,centerX:.635,centerY:.55,points:[
- [.419,.160],[.450,.146],[.482,.134],[.520,.126],[.558,.121],
- [.596,.119],[.635,.121],[.674,.125],[.711,.132],[.748,.144],
- [.785,.159],[.820,.177],[.852,.196],[.870,.202],
- [.861,.879],[.810,.892],[.744,.908],[.675,.925],[.607,.942],
- [.537,.956],[.470,.969],[.390,.977]
-]};
+// Refined from the closed and partially opened mobile recording, at the actual timber edges.
+// The arch follows its asymmetrical curve; the bottom follows the angled wooden rail, not the grass.
+const gateOutline={hinge:'right',hingeX:0.86933,centerX:.635,centerY:.55,points:[[0.42086,0.15949],[0.44413,0.15017],[0.47517,0.1397],[0.50621,0.13155],[0.53724,0.12573],[0.56828,0.12107],[0.59932,0.11991],[0.63035,0.11991],[0.66139,0.12224],[0.69242,0.12689],[0.72346,0.13388],[0.7545,0.14319],[0.78553,0.15483],[0.81657,0.1688],[0.84761,0.18277],[0.86933,0.19325],[0.86312,0.45984],[0.85847,0.66938],[0.85381,0.87544],[0.80105,0.88475],[0.72346,0.89988],[0.64587,0.91502],[0.56828,0.92899],[0.49069,0.94412],[0.42862,0.95576],[0.38982,0.96158],[0.39758,0.73923],[0.40534,0.5064],[0.4131,0.27357]]};
 function calibrateGate(){
  const w=gate.clientWidth||document.documentElement.clientWidth||innerWidth,h=gate.clientHeight||innerHeight,nw=gatePhoto.naturalWidth,nh=gatePhoto.naturalHeight;
  if(!nw||!nh||!w||!h)return false;
@@ -380,9 +373,14 @@ function calibrateGate(){
  const cover=Math.max(w/nw,h/nh),iw=nw*cover,ih=nh*cover;
  const ox=(w-iw)*.5,oy=(h-ih)*(mobile.matches?.28:.48);
  const g=gateOutline,points=g.points.map(([x,y])=>[ox+x*iw,oy+y*ih]);
- const fmt=pt=>pt.map(v=>v.toFixed(3)+'px').join(' '),hole=points.map(fmt),first=hole[0];
+ const fmt=pt=>pt.map(v=>v.toFixed(3)+'px').join(' ');
+ // Slightly expand only the stationary aperture, so no original timber rim is left behind.
+ // Keep the moving leaf on its traced edge, excluding grass and adjacent posts.
+ const cx=ox+g.centerX*iw,cy=oy+g.centerY*ih,bleed=Math.max(.75,Math.min(2,iw*.002));
+ const aperture=points.map(([x,y])=>{const dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy)||1;return [x+dx/l*bleed,y+dy/l*bleed]});
+ const leaf=points.map(fmt),hole=aperture.map(fmt),first=hole[0];
  const frame=['0px 0px',w+'px 0px',w+'px '+h+'px','0px '+h+'px','0px 0px',first,...hole.slice(1).reverse(),first,'0px 0px'];
- const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+g.hingeX*iw)+'px','--gate-center-x':(ox+g.centerX*iw)+'px','--gate-center-y':(oy+g.centerY*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
+ const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+leaf.join(',')+')','--gate-hinge-x':(ox+g.hingeX*iw)+'px','--gate-center-x':(ox+g.centerX*iw)+'px','--gate-center-y':(oy+g.centerY*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
  Object.entries(values).forEach(([k,v])=>gate.style.setProperty(k,v));gateGeometryKey=key;return true
 }
 const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches;
