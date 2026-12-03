@@ -296,7 +296,7 @@ main:focus,.scene:focus{outline:none;box-shadow:none}
 
 
 /* Entrance: one photo, complementary masks, inward leaf rotation, then a camera dolly. */
-main{--gate-travel:calc(var(--vh)*1.2)}
+main{--gate-travel:calc(var(--vh)*1.4)}
 .gate-distance{position:absolute;top:0;width:1px;height:var(--gate-travel);visibility:hidden;pointer-events:none}
 .gate-entrance{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;isolation:isolate}
 .gate-camera{position:absolute;inset:0;transform-origin:var(--gate-center-x,50%) var(--gate-center-y,50%);transform:scale(var(--gate-camera-scale,1));opacity:var(--gate-scene-opacity,1);will-change:transform,opacity}
@@ -319,10 +319,10 @@ main.gate-enabled .film.motion .scene-fencing .scene-inner{position:sticky;top:0
 main.gate-enabled .film.motion .scene-fencing .copy{transform:none}
 main.gate-enabled .film.motion .scene-fencing .caption{bottom:32px}
 main.gate-enabled .film.motion .shot-0 img{transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0) scale(calc(var(--zoom,1.09)*var(--gate-hero-scale,1)))}
-main.gate-enabled .film.motion .scene-fencing .copy{opacity:var(--gate-hero-copy,1)}
+main.gate-enabled .film.motion .scene-fencing .copy,main.gate-enabled .film.motion .scene-fencing .caption{opacity:var(--gate-hero-copy,1)}
 main.gate-enabled .film.motion .scene-fencing:focus-within .copy{opacity:1}
 @media(max-width:850px){
- main{--gate-travel:calc(var(--vh)*1.02)}
+ main{--gate-travel:calc(var(--vh)*1.22)}
  .gate-invitation{bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px))}
  .gate-title{font-size:clamp(38px,10vw,60px)}
  main.gate-enabled .film.motion .scene-fencing{min-height:calc(var(--vh)*1.06 + var(--gate-travel))}
@@ -363,22 +363,26 @@ const getPref=k=>{try{return sessionStorage.getItem(k)==='1'}catch{return false}
 
 
 let gateEnabled=false,gateGeometryKey='';
-// Provisional photo-space outline. Recalibrate these normalized coordinates against the original image.
-// Curve describes the arched top; left edge is the presumed hinge. The identical outline
-// cuts the aperture in the fixed surround and extracts the leaf, preventing duplicated wood.
-const gateOutline={left:.19,right:.83,shoulder:.30,crown:.19,bottom:.95,hinge:'left'};
+// Door outline calibrated from the supplied mobile recording (512 x 859 visible photo).
+// Source-normalized coordinates are mapped through the actual cover crop on each device.
+// The handle is on the left; the hinge is on the right. The left post and overhead beam stay fixed.
+const gateOutline={hinge:'right',hingeX:.870,centerX:.635,centerY:.55,points:[
+ [.419,.160],[.450,.146],[.482,.134],[.520,.126],[.558,.121],
+ [.596,.119],[.635,.121],[.674,.125],[.711,.132],[.748,.144],
+ [.785,.159],[.820,.177],[.852,.196],[.870,.202],
+ [.861,.879],[.810,.892],[.744,.908],[.675,.925],[.607,.942],
+ [.537,.956],[.470,.969],[.390,.977]
+]};
 function calibrateGate(){
  const w=gate.clientWidth||document.documentElement.clientWidth||innerWidth,h=gate.clientHeight||innerHeight,nw=gatePhoto.naturalWidth,nh=gatePhoto.naturalHeight;
  if(!nw||!nh||!w||!h)return false;
  const key=[w,h,nw,nh].join(':');if(key===gateGeometryKey)return true;
  const cover=Math.max(w/nw,h/nh),iw=nw*cover,ih=nh*cover;
  const ox=(w-iw)*.5,oy=(h-ih)*(mobile.matches?.28:.48);
- const g=gateOutline,points=[];
- for(let i=0;i<=24;i++){const t=i/24,x=g.left+(g.right-g.left)*t,y=g.shoulder-(g.shoulder-g.crown)*Math.sin(Math.PI*t);points.push([ox+x*iw,oy+y*ih])}
- points.push([ox+g.right*iw,oy+g.bottom*ih],[ox+g.left*iw,oy+g.bottom*ih]);
+ const g=gateOutline,points=g.points.map(([x,y])=>[ox+x*iw,oy+y*ih]);
  const fmt=pt=>pt.map(v=>v.toFixed(3)+'px').join(' '),hole=points.map(fmt),first=hole[0];
  const frame=['0px 0px',w+'px 0px',w+'px '+h+'px','0px '+h+'px','0px 0px',first,...hole.slice(1).reverse(),first,'0px 0px'];
- const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+(g.hinge==='left'?g.left:g.right)*iw)+'px','--gate-center-x':(ox+(g.left+g.right)*.5*iw)+'px','--gate-center-y':(oy+(g.crown+g.bottom)*.5*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
+ const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+hole.join(',')+')','--gate-hinge-x':(ox+g.hingeX*iw)+'px','--gate-center-x':(ox+g.centerX*iw)+'px','--gate-center-y':(oy+g.centerY*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
  Object.entries(values).forEach(([k,v])=>gate.style.setProperty(k,v));gateGeometryKey=key;return true
 }
 const gateEligible=()=>!still&&!gateShort.matches&&!gateForced.matches;
@@ -397,18 +401,18 @@ function updateGate(y){
  const raw=clamp(y/Math.max(1,gateLength()));
  gate.hidden=raw>=.995;gate.inert=raw>=.30;
  if(!calibrateGate()){setGate(false);return}
- const open=ease(clamp(raw/.57)),push=ease(clamp((raw-.49)/.51)),label=1-ease(clamp(raw/.26));
+ const open=ease(clamp(raw/.52)),push=ease(clamp((raw-.40)/.60)),label=1-ease(clamp(raw/.20));
  // A left hinge rotates its free edge away from the viewer (negative z).
- const angle=(gateOutline.hinge==='left'?1:-1)*open*91;
- const fade=1-ease(clamp((raw-.72)/.275));
+ const angle=(gateOutline.hinge==='left'?1:-1)*open*88;
+ const fade=1-ease(clamp((raw-.80)/.195));
  gate.style.setProperty('--gate-angle',angle.toFixed(3)+'deg');
- gate.style.setProperty('--gate-camera-scale',String(1+push*2.4));
+ gate.style.setProperty('--gate-camera-scale',String(1+push*3.4));
  gate.style.setProperty('--gate-scene-opacity',String(fade));
  gate.style.setProperty('--gate-leaf-shade',String(open*.30));
  gate.style.setProperty('--gate-label-opacity',String(label));
  gate.style.setProperty('--gate-label-y',(-12*(1-label)).toFixed(2)+'px');
- main.style.setProperty('--gate-hero-scale',String(.91+.09*push));
- main.style.setProperty('--gate-hero-copy',String(ease(clamp((raw-.36)/.60))));
+ main.style.setProperty('--gate-hero-scale',String(.94+.06*push));
+ main.style.setProperty('--gate-hero-copy',String(ease(clamp((raw-.62)/.37))));
 }
 function enterGate(focus=true){
  if(!gateEnabled||gate.hidden)return;
