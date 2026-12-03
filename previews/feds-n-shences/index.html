@@ -385,7 +385,14 @@ function calibrateGate(){
    let nx=dy/len,ny=-dx/len;if(nx*(x-cx)+ny*(y-cy)<0){nx=-nx;ny=-ny}
    return [x+nx*distance,y+ny*distance]
  });
- const aperture=offset(bleed),leaf=offset(-trim).map(fmt),hole=aperture.map(fmt),first=hole[0];
+ // Remove the last narrow timber rim on the upper-right arch only.
+ // Photo-space correction keeps the adjustment proportional across viewport sizes.
+ const aperture=offset(bleed).map(([x,y],i)=>{
+   if(i<9||i>20)return [x,y];
+   const t=clamp((g.points[i][0]-.619701)/(.869218-.619701));
+   return [x,y-ih*.008*ease(t)];
+ });
+ const leaf=offset(-trim).map(fmt),hole=aperture.map(fmt),first=hole[0];
  const frame=['0px 0px',w+'px 0px',w+'px '+h+'px','0px '+h+'px','0px 0px',first,...hole.slice(1).reverse(),first,'0px 0px'];
  const values={'--gate-img-x':ox+'px','--gate-img-y':oy+'px','--gate-img-w':iw+'px','--gate-img-h':ih+'px','--gate-frame-mask':'polygon('+frame.join(',')+')','--gate-leaf-mask':'polygon('+leaf.join(',')+')','--gate-hinge-x':(ox+g.hingeX*iw)+'px','--gate-center-x':(ox+g.centerX*iw)+'px','--gate-center-y':(oy+g.centerY*ih)+'px','--gate-perspective':Math.max(850,w*1.35)+'px'};
  Object.entries(values).forEach(([k,v])=>gate.style.setProperty(k,v));gateGeometryKey=key;return true
