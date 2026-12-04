@@ -28,7 +28,7 @@ function makePieces(){
   framePieces.push({group,slice,strip,cx,cy,row,col})
  });
 }
-makePieces();
+function clearPieces(){fragmentSvg.hidden=true;fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
 function measure(){
  const s=stage.getBoundingClientRect(),a=arts[0].getBoundingClientRect(),im=arts[0].querySelector('img');
  // Measure the resting emblem, not a pointer-tilted bounding box. CSS uses right:50% + translateX(50%) on mobile.
@@ -45,7 +45,9 @@ function measure(){
 }
 function select(n){if(n===active)return;active=n;arts.forEach((a,i)=>{const on=i===n;a.dataset.active=String(on);a.inert=enabled()&&!on;if(enabled()&&!on)a.setAttribute('aria-hidden','true');else a.removeAttribute('aria-hidden')});buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))}
 function pieces(p){
+ if(p<=.15){if(framePieces.length)clearPieces();fragmentSvg.dataset.assembled='false';return;}
  if(!heroRect||!artRect)return;
+ if(!framePieces.length)makePieces();
  const baseScale=heroRect.w/890;
  const border=innerWidth<=700?2.5:3, gap=1, pad=gap+border/2;
  const left=artRect.x-pad,right=artRect.x+artRect.w+pad,top=artRect.y-pad,bottom=artRect.y+artRect.h+pad;
@@ -82,7 +84,7 @@ function pieces(p){
   strip.setAttribute('x',(-railLength/2).toFixed(3));strip.setAttribute('y',(-railThickness/2).toFixed(3));
   strip.setAttribute('width',railLength.toFixed(3));strip.setAttribute('height',railThickness.toFixed(3));strip.setAttribute('opacity',stripMix.toFixed(3));
  });
- if(fragmentOpacity>0)fragmentSvg.dataset.renderReady='true';
+ if(fragmentOpacity>0){fragmentSvg.dataset.renderReady='true';fragmentSvg.hidden=false;}
 }
 /* Allocate independent scroll distances to the transformation and four artwork changes.
    The stage still uses native scrolling, with no wheel or touch interception. */
@@ -190,7 +192,7 @@ const t=clamp(q-1,0,4),lo=Math.floor(t),blend=smooth((t-lo-.52)/.48),chosen=blen
 const ease=1-Math.exp(-dt/110);x+=(tx-x)*ease;y+=(ty-y)*ease;const glint=Math.sin(now/1700)*.12;const strength=enabled()?1-smooth((q-.02)/.12):1;prop(emblem,'--lion-x',(x*18*strength).toFixed(2)+'px');prop(emblem,'--lion-y',(y*11*strength).toFixed(2)+'px');prop(emblem,'--lion-rx',(-y*6*strength).toFixed(2)+'deg');prop(emblem,'--lion-ry',(x*8*strength).toFixed(2)+'deg');light.setAttribute('cx',(.46+x*.29+glint).toFixed(4));light.setAttribute('cy',(.34+y*.29+Math.cos(now/2000)*.06).toFixed(4));face.setAttribute('x1',(.12+x*.13).toFixed(3));face.setAttribute('x2',(.89+x*.08).toFixed(3));emblem.dataset.lightX=x.toFixed(3);emblem.dataset.lightY=y.toFixed(3);cinema.dataset.phase=q.toFixed(4);if(!reduced.matches&&(q<.20||Math.abs(targetPhase-q)>.0015||Math.abs(tx-x)+Math.abs(ty-y)>.005))request();else last=0}
 function request(){if(!raf&&visible&&!document.hidden&&!playing&&!reduced.matches)raf=requestAnimationFrame(draw)}
 function resetLion(){clearTimeout(touchTimer);tx=ty=x=y=0;for(const key of ['--lion-x','--lion-y','--lion-rx','--lion-ry'])emblem.style.removeProperty(key);light.setAttribute('cx','.46');light.setAttribute('cy','.34');emblem.dataset.lightX='0';emblem.dataset.lightY='0'}
-function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';fragmentSvg.style.opacity='0';fragmentSvg.dataset.renderReady='false';fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
+function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';clearPieces();fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:reduced.matches?'instant':'smooth'})}
 buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(i+1)));document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));
 function pointer(e){if(reduced.matches||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
@@ -214,41 +216,31 @@ function drawRail(){
 }
 function requestRail(){if(!railRaf)railRaf=requestAnimationFrame(drawRail)}
  addEventListener('scroll',requestRail,{passive:true});addEventListener('resize',requestRail,{passive:true});reduced.addEventListener('change',requestRail);requestRail();
-/* B12r: a geometry-based match cut without transform animation on a filtered SVG.
-   This avoids displaced composited SVG tiles on mobile Safari. */
-const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));
+/* B12r.3: the hero stays mounted in its original location throughout the opening.
+   No moving SVG, no reparenting, no fragment geometry during startup. */
+const opening=document.querySelector('#opening'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));
 let introRaf=0,timer=0,keyboard=false,prior=null;
-function restoreEmblem(){if(emblem.parentNode!==subject)subject.prepend(emblem);}
 function finish(manual=false){
  if(!playing)return;
  playing=false;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
  const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();
- // Hide the moving copy before revealing the underlying page, in the same frame.
- travel.style.visibility='hidden';travel.style.opacity='0';restoreEmblem();opening.hidden=true;root.classList.remove('opening-active','intro-arriving');
- outside.forEach(e=>e.inert=false);
+ opening.hidden=true;root.classList.remove('opening-active','intro-arriving','in-place-opening');outside.forEach(e=>e.inert=false);
  if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}
  prior=null;dirty=true;last=0;request();
 }
 function play(){
  if(playing||reduced.matches)return;
- cancelAnimationFrame(raf);raf=0;resetLion();
+ cancelAnimationFrame(raf);raf=0;resetLion();clearPieces();
  if(emblem.getBoundingClientRect().width<10){request();return;}
  playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();
- root.classList.add('opening-active');outside.forEach(e=>e.inert=true);
- const rect=emblem.getBoundingClientRect(),duration=2250;
- const w=Math.min(innerWidth*.62,innerHeight*.45,300),h=w*1000/890,fromX=(innerWidth-w)/2,fromY=(innerHeight-h)/2;
- function place(x,y,width,height){Object.assign(travel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});}
- place(fromX,fromY,w,h);travel.append(emblem);travel.style.opacity='1';travel.style.visibility='visible';veil.style.opacity='1';opening.hidden=false;
+ root.classList.add('opening-active','in-place-opening');outside.forEach(e=>e.inert=true);
+ veil.style.opacity='1';opening.hidden=false;
  if(keyboard)skip.focus({preventScroll:true});
- const started=performance.now();
+ const duration=1800,started=performance.now();
  function tick(now){
   if(!playing)return;
-  const p=clamp((now-started)/duration),q=smooth((p-.35)/.51);
-  place(mix(fromX,rect.left,q),mix(fromY,rect.top,q),mix(w,rect.width,q),mix(h,rect.height,q));
-  // Only switch to the real emblem once the moving copy has reached its exact bounds.
-  const arrived=p>=.86;
-  if(arrived){travel.style.visibility='hidden';travel.style.opacity='0';restoreEmblem();root.classList.add('intro-arriving');}
-  veil.style.opacity=String(1-smooth((p-.86)/.14));
+  const p=clamp((now-started)/duration);
+  veil.style.opacity=String(1-smooth((p-.16)/.84));
   if(p>=1){finish();return;}
   introRaf=requestAnimationFrame(tick);
  }
