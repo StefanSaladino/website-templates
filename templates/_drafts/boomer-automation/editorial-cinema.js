@@ -139,6 +139,7 @@ function samplePalette(img){
  }
  return [region(1,24),region(24,47)];
 }
+let ambientKey='',lastRenderedPhase=NaN,paletteDirty=true;
 arts.forEach((a,i)=>{
  const img=a.querySelector('img');
  function readPalette(){
@@ -149,7 +150,7 @@ arts.forEach((a,i)=>{
  img.addEventListener('load',readPalette,{once:true});
  if(img.complete&&img.naturalWidth)readPalette();
 });
-let ambientKey='',lastRenderedPhase=NaN,paletteDirty=true;
+
 function ambient(lo,next,blend){
  const p=palettes[lo],n=palettes[next];
  const rgb=i=>p[i].map((v,j)=>Math.round(mix(v,n[i][j],blend))).join(' ');
@@ -266,7 +267,6 @@ motionButton.addEventListener('click',()=>{
  manualReduction=!manualReduction;
  try{sessionStorage.setItem('boomer-motion-reduced',manualReduction?'1':'0')}catch{}
  if(playing)finish(false);
- const y=scrollY;
  syncMotionButton();setup();requestRail();
  // Layout changes from pinned to normal flow. Keep the focused footer control in view.
  motionButton.scrollIntoView({block:'nearest',behavior:'instant'});
