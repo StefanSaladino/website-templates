@@ -10,10 +10,10 @@ svg.style.setProperty('--lion-x',(x*12).toFixed(2)+'px');svg.style.setProperty('
 if(Math.abs(tx-x)+Math.abs(ty-y)+Math.abs(scrollTarget-scroll)>.004)request();else last=0}
 function point(e){if(reduce.matches||root.classList.contains('opening-active'))return;const r=hero.getBoundingClientRect();if(r.width<1||r.height<1)return;tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
 function neutral(){tx=ty=0;request()}
-function reset(){cancelAnimationFrame(raf);raf=0;last=0;x=y=tx=ty=scroll=scrollTarget=0;['--lion-x','--lion-y','--lion-rx','--lion-ry'].forEach(p=>svg.style.removeProperty(p));frame.style.removeProperty('--ambient-x');frame.style.removeProperty('--ambient-y');light.setAttribute('cx','.46');light.setAttribute('cy','.34');reflection.setAttribute('opacity','.48');svg.dataset.lightX='0';svg.dataset.lightY='0'}
+function reset(){clearTimeout(touchTimer);cancelAnimationFrame(raf);raf=0;last=0;x=y=tx=ty=scroll=scrollTarget=0;['--lion-x','--lion-y','--lion-rx','--lion-ry'].forEach(p=>svg.style.removeProperty(p));frame.style.removeProperty('--ambient-x');frame.style.removeProperty('--ambient-y');light.setAttribute('cx','.46');light.setAttribute('cy','.34');reflection.setAttribute('opacity','.48');svg.dataset.lightX='0';svg.dataset.lightY='0'}
 hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')point(e)},{passive:true});
-hero.addEventListener('pointerleave',neutral,{passive:true});
-hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);point(e);touchTimer=setTimeout(neutral,850)}},{passive:true});
+hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')neutral()},{passive:true});
+hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);point(e);touchTimer=setTimeout(neutral,1100)}},{passive:true});
 hero.addEventListener('pointercancel',neutral,{passive:true});
 addEventListener('scroll',()=>{const r=hero.getBoundingClientRect();scrollTarget=clamp(-r.top/Math.max(r.height,1),0,1);request()},{passive:true});
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else request()}).observe(hero);
