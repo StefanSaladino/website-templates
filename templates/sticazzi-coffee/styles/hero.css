@@ -123,3 +123,13 @@ body[data-pouch-owner="hero"] .roast-art::before,body[data-pouch-owner="transit"
  .art .pouch{left:calc(50% - min(6%,4svh));right:auto}
  .art .cup{left:auto;right:calc(50% - min(9%,6svh))}
 }
+
+/* N07 — portrait tablet: maintain the approved desktop product composition.
+   The tall viewport previously enlarged the art box without enlarging the
+   photographs, leaving the top-anchored pouch and bottom-anchored cup apart.
+   Size the composition from its available width, not the viewport height. */
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+ .hero .art{height:auto;aspect-ratio:1.05;min-width:0;align-self:center}
+ .art .pouch{width:52%;left:44%;right:auto;top:0}
+ .art .cup{width:41%;left:auto;right:41%;bottom:3%}
+}
