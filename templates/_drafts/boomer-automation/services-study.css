@@ -27,3 +27,13 @@
  .workshop-stage[data-device=tablet] .device-stage{height:clamp(320px,104vw,400px)}
  .workshop-stage[data-device=tablet] .device-shell{--device-w:min(100%,clamp(190px,66vw,260px))}
 }
+
+
+/* B16r.2 — explicit track and bezel widths avoid WebKit's cyclic intrinsic
+   percentage sizing of a grid item containing a replaced iframe/image. */
+.device-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.device-shell{min-width:0}
+.device-screen{min-width:0;min-height:0}
+.device-screen img{position:absolute;inset:0}
+.workshop-stage[data-device=tablet] .device-shell{width:clamp(240px,34vw,400px);max-width:100%;min-width:0}
+@media(max-width:700px){.workshop-stage[data-device=tablet] .device-shell{width:clamp(190px,66vw,260px)}}
