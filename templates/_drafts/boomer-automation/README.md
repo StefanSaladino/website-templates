@@ -19,3 +19,7 @@ The universe study now uses a warm, sparse hero field and cooler dense exhibitio
 
 ## B08c — current direction (approved)
 The stars are rejected. Current build target: sculptural editorial hero, a separate persistent cinematic artwork stage, no arrows. [Implementation blueprint](B08C-IMPLEMENTATION-BLUEPRINT.md) is the source of truth. `universe.html` is historical; `editorial.html` is proposed, not yet created. The approved cleaned lion restoration is a study derivative and the final genuine roar is still unresolved. Production and existing preview untouched in this documentation pass.
+
+
+## B08c.1 — first implementation, pending visual approval
+Isolated editorial.html implements native WebGL sculptural material with derivative normals, restrained lighting and pointer motion, SVG fallback; separate fixed light stage with actual five captures and reversible native scroll, no arrows or stars. Ivory capabilities and closing CTA. Reuses interim stylized vector mouth animation (not filmed roar), skip/replay/reduced motion. No index, universe, gallery or production changes. Browser review and Pages pending. Geometry, proportions, copy and stage lighting are proposed creative choices, not visually approved. Authentic roar footage still unresolved. Full accessibility, performance and commercial asset rights audit deferred to major review; no measured engagement claims.
