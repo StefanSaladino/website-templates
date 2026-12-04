@@ -3,21 +3,7 @@ const root=document.documentElement,cinema=document.querySelector('.cinema'),sta
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t,prop=(el,key,val)=>el.style.setProperty(key,String(val));
 let raf=0,active=-1,visible=true,tx=0,ty=0,x=0,y=0,touchTimer=0,last=0,phase=0,targetPhase=0,framePieces=[],heroRect=null,artRect=null,dirty=true,playing=false;
 const enabled=()=>!reduced.matches&&sufficient.matches;
-const bridge=document.querySelector('.build-bridge'),bridgeSlot=bridge.querySelector('.bridge-slot'),liveViewport=document.querySelector('.demo-viewport'),viewportHome=liveViewport.parentElement,demoSection=document.querySelector('.demo');
-let portalled=false,savedStyle='',savedSize='';
-function mountBridge(on){
- if(on===portalled)return;
- if(on){
-  savedStyle=liveViewport.dataset.style;savedSize=liveViewport.dataset.size;
-  liveViewport.dataset.style='structure';liveViewport.dataset.size='wide';
-  bridgeSlot.append(liveViewport);portalled=true;
- }else{
-  viewportHome.append(liveViewport);
-  liveViewport.dataset.style=savedStyle;liveViewport.dataset.size=savedSize;portalled=false;
- }
- cinema.dataset.bridgeMounted=String(portalled);
-}
-
+const bridge=document.querySelector('.build-bridge'),bridgeSlot=bridge.querySelector('.bridge-slot'),demoSection=document.querySelector('.demo');
 function svgElement(tag,attrs,parent){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(parent)parent.append(e);return e}
 /* Twelve cut areas of the approved lion, each with a continuous destination on the frame.
    The silhouette hands off to an elongated metal strip inside the same moving group.
@@ -169,8 +155,7 @@ function ambient(lo,next,blend){
 function buildHandoff(p){
  // Ignore subpixel scroll rounding at the last gallery stop.
  const moving=p>.01,stageBox=stage.getBoundingClientRect();
- const homeNeeded=!moving||stageBox.bottom<=2||demoSection.getBoundingClientRect().top<=0;
- mountBridge(!homeNeeded);
+
  const t=clamp(p),leave=smooth((t-.03)/.28),copy=smooth((t-.35)/.30),component=smooth((t-.64)/.28);
  prop(stage,'--work-exit',1-leave);prop(stage,'--bridge-visible',moving?'visible':'hidden');prop(stage,'--bridge-copy',copy);prop(stage,'--bridge-copy-y',((1-copy)*14)+'px');prop(stage,'--bridge-component',component);prop(stage,'--bridge-dim',smooth((t-.25)/.65));
  cinema.dataset.bridgeProgress=t.toFixed(4);
@@ -208,49 +193,29 @@ const t=clamp(q-1,0,4),lo=Math.floor(t),blend=smooth((t-lo-.52)/.48),chosen=blen
 const ease=1-Math.exp(-dt/110);x+=(tx-x)*ease;y+=(ty-y)*ease;const glint=Math.sin(now/1700)*.12;const strength=enabled()?1-smooth((q-.02)/.12):1;prop(emblem,'--lion-x',(x*18*strength).toFixed(2)+'px');prop(emblem,'--lion-y',(y*11*strength).toFixed(2)+'px');prop(emblem,'--lion-rx',(-y*6*strength).toFixed(2)+'deg');prop(emblem,'--lion-ry',(x*8*strength).toFixed(2)+'deg');light.setAttribute('cx',(.46+x*.29+glint).toFixed(4));light.setAttribute('cy',(.34+y*.29+Math.cos(now/2000)*.06).toFixed(4));face.setAttribute('x1',(.12+x*.13).toFixed(3));face.setAttribute('x2',(.89+x*.08).toFixed(3));emblem.dataset.lightX=x.toFixed(3);emblem.dataset.lightY=y.toFixed(3);cinema.dataset.phase=q.toFixed(4);if(!reduced.matches&&(q<.20||Math.abs(targetPhase-q)>.0015||Math.abs(tx-x)+Math.abs(ty-y)>.005))request();else last=0}
 function request(){if(!raf&&visible&&!document.hidden&&!playing&&!reduced.matches)raf=requestAnimationFrame(draw)}
 function resetLion(){clearTimeout(touchTimer);tx=ty=x=y=0;for(const key of ['--lion-x','--lion-y','--lion-rx','--lion-ry'])emblem.style.removeProperty(key);light.setAttribute('cx','.46');light.setAttribute('cy','.34');emblem.dataset.lightX='0';emblem.dataset.lightY='0'}
-function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;mountBridge(false);stage.removeAttribute('style');ambientKey='';fragmentSvg.style.opacity='0';fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
+function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';fragmentSvg.style.opacity='0';fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:reduced.matches?'instant':'smooth'})}
 buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(i+1)));document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));
 function pointer(e){if(reduced.matches||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
 hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)},{passive:true});hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tx=ty=0;request()}},{passive:true});hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);pointer(e);touchTimer=setTimeout(()=>{tx=ty=0;request()},1150)}},{passive:true});hero.addEventListener('pointercancel',()=>{tx=ty=0;request()},{passive:true});
-addEventListener('scroll',request,{passive:true});addEventListener('resize',()=>{dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){mountBridge(false);cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;request()}}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
+addEventListener('scroll',request,{passive:true});addEventListener('resize',()=>{dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;request()}}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
 setup();if(location.hash==='#work'&&enabled())requestAnimationFrame(()=>seek(1));
-/* B12a: one actual responsive HTML component, guided and manual controls,
-   and a local example inquiry carrying explicit source metadata. */
-const viewport=document.querySelector('.demo-viewport'),designButtons=[...document.querySelectorAll('[data-design]')],sizeButtons=[...document.querySelectorAll('[data-viewport]')],action=document.querySelector('.sample-action'),reset=document.querySelector('.reset-flow'),nodes=[...document.querySelectorAll('[data-flow]')],status=document.querySelector('.flow-status'),source=document.querySelector('#demo-source'),record=document.querySelector('.inquiry-record'),recordSource=record.querySelector('[data-record-source]'),recordRoute=record.querySelector('[data-record-route]'),recordEvent=record.querySelector('[data-record-event]'),stepButtons=[...document.querySelectorAll('[data-build-step]')],description=document.querySelector('.build-description'),playBuild=document.querySelector('.play-build');
-let flowTimers=[],guideTimers=[],guideRunning=false,step=0;
-document.querySelector('.demo-controls').hidden=false;document.querySelector('.guided-build').hidden=false;document.querySelector('.demo-context').hidden=false;action.hidden=false;reset.hidden=false;
-const descriptions=['The content, navigation and action are already real HTML.','Typography, spacing and colour give the same component an identity.','The actual layout reflows at a smaller width, not a scaled-down screenshot.','An example inquiry carries its selected source into a local workflow.'];
-function design(mode){mountBridge(false);viewport.dataset.style=mode;designButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.design===mode)))}
-function size(mode){mountBridge(false);viewport.dataset.size=mode;sizeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewport===mode)))}
-function markStep(n){step=n;stepButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));description.textContent=descriptions[n];demoSection.dataset.buildStep=String(n)}
-function stopGuide(){guideTimers.forEach(clearTimeout);guideTimers=[];guideRunning=false;playBuild.textContent='Play demonstration'}
-function resetFlow(){flowTimers.forEach(clearTimeout);flowTimers=[];nodes.forEach(n=>delete n.dataset.state);action.disabled=false;record.hidden=true;recordSource.textContent='Not yet captured';recordRoute.textContent='Awaiting inquiry';recordEvent.textContent='Not yet recorded';status.textContent='Send an example inquiry from the website.'}
-function runFlow(){
- resetFlow();action.disabled=true;record.hidden=false;recordSource.textContent=source.value;nodes[0].dataset.state='active';
- const lines=['Example inquiry captured from '+source.value+'.','Example inquiry routed to the team.','Example inquiry attributed to its source.'];
- nodes.forEach((node,i)=>{flowTimers.push(setTimeout(()=>{node.dataset.state='done';if(nodes[i+1])nodes[i+1].dataset.state='active';status.textContent=lines[i];if(i===1)recordRoute.textContent='Team follow-up';if(i===2){recordEvent.textContent='example_inquiry';action.disabled=false}},reduced.matches?0:(i+1)*550))});
+/* B12b: one-time electrical ignition. Only the small accent lamp and
+   panel border/wash animate; semantic text stays visible and readable. */
+const servicePanels=[...document.querySelectorAll('.service-panel')];
+function powerPanel(panel){
+ if(panel.dataset.power==='on')return;
+ panel.dataset.power='on';
 }
-function goStep(n){
- markStep(n);
- if(n<3)resetFlow();
- design(n===0?'structure':'design');size(n>=2?'narrow':'wide');
- if(n===3)runFlow();
-}
-function playGuide(){
- if(guideRunning){stopGuide();return}
- stopGuide();guideRunning=true;playBuild.textContent='Stop demonstration';goStep(0);
- const intervals=reduced.matches?[0,700,1400,2100]:[0,1550,3150,4900];
- for(let n=1;n<4;n++)guideTimers.push(setTimeout(()=>goStep(n),intervals[n]));
- guideTimers.push(setTimeout(()=>{guideRunning=false;guideTimers=[];playBuild.textContent='Replay demonstration'},intervals[3]+(reduced.matches?250:1750)));
-}
-stepButtons.forEach((b,i)=>b.addEventListener('click',()=>{stopGuide();goStep(i)}));
-designButtons.forEach(b=>b.addEventListener('click',()=>{stopGuide();design(b.dataset.design);markStep(b.dataset.design==='structure'?0:1)}));
-sizeButtons.forEach(b=>b.addEventListener('click',()=>{stopGuide();size(b.dataset.viewport);markStep(b.dataset.viewport==='narrow'?2:viewport.dataset.style==='structure'?0:1)}));
-source.addEventListener('change',()=>{stopGuide();resetFlow()});
-action.addEventListener('click',()=>{stopGuide();markStep(3);runFlow()});reset.addEventListener('click',()=>{stopGuide();resetFlow();markStep(viewport.dataset.size==='narrow'?2:viewport.dataset.style==='structure'?0:1)});
-playBuild.addEventListener('click',playGuide);
-design('structure');markStep(0);
+if('IntersectionObserver' in window&&!reduced.matches){
+ const powerObserver=new IntersectionObserver(entries=>{
+  entries.filter(e=>e.isIntersecting).sort((a,b)=>servicePanels.indexOf(a.target)-servicePanels.indexOf(b.target)).forEach(e=>{
+   powerPanel(e.target);powerObserver.unobserve(e.target);
+  });
+ },{threshold:.16});
+ servicePanels.forEach((panel,i)=>{panel.dataset.power='off';prop(panel,'--power-delay',(i%2)*110+'ms');powerObserver.observe(panel);panel.addEventListener('focusin',()=>{powerPanel(panel);powerObserver.unobserve(panel)},{once:true})});
+ reduced.addEventListener('change',()=>{if(reduced.matches){powerObserver.disconnect();servicePanels.forEach(powerPanel)}});
+}else servicePanels.forEach(powerPanel);
 /* A measured match cut: the same sculpture lands in the hero. */
 const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let anim=[],timer=0,arrive=0,keyboard=false,prior=null;
 function finish(manual=false){if(!playing)return;playing=false;clearTimeout(timer);clearTimeout(arrive);const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();opening.hidden=true;root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);anim.forEach(a=>a.cancel());anim=[];if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}prior=null;dirty=true;last=0;request()}
