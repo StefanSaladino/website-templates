@@ -50,3 +50,12 @@ html.cinema-active .project-nav{margin-top:7px}
 html.cinema-active .fragments{pointer-events:none;overflow:hidden;z-index:5}
 html.cinema-active .fragments[data-assembled=true]{filter:drop-shadow(0 1px 1px #0008)}
 html:not(.cinema-active) .art-plane{box-shadow:0 0 0 2px #b49353,0 24px 50px #0009,0 3px 10px #0008}
+
+/* B10d — a built gallery room, not a flat ambient gradient. The illustration is
+   authored SVG geometry, shared by every project and invisible to interaction. */
+.exhibition-room{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:var(--stage-light,0);overflow:hidden}
+html.cinema-active .exhibition-room{display:block}
+html.cinema-active .scene-light::after{opacity:calc(var(--stage-light,0) * .2)}
+html.cinema-active .artworks{isolation:isolate;filter:drop-shadow(0 10px 21px #0008)}
+html:not(.cinema-active) .work{background:radial-gradient(ellipse at 50% 0%,#3a3830 0%,#232724 35%,#101416 80%)}
+@media(max-width:700px){html.cinema-active .exhibition-room{opacity:var(--stage-light,0)}html.cinema-active .artworks{filter:drop-shadow(0 9px 16px #0009)}}
