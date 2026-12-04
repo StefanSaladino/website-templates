@@ -1,0 +1,30 @@
+/* P4: matte architectural light stage, unchanged across all artworks. */
+.work{background:#121416}
+.stage-environment{background:#121416}
+.stage-environment .wall{background:radial-gradient(ellipse at 50% 10%,#444641 0%,#2d302e 30%,#1b1e1f 56%,#101214 88%);}
+.stage-environment .floor{inset:73% 0 0;background:radial-gradient(ellipse at 50% 0%,#343733 0%,#1c1f20 52%,#101214 100%);border-top:1px solid #7c807322}
+.stage-content h2{font-weight:500;letter-spacing:-.035em;color:#eeece5}
+.art-plane{position:relative;isolation:isolate;background:#0b0d0e;box-shadow:0 17px 34px #0007,0 3px 7px #0005}
+.art-plane img{position:relative;display:block;border:0}
+.art-caption{padding-top:2px}
+.art-caption h3{font-weight:600;letter-spacing:-.055em}
+.art-caption p{color:#c9c9c1}
+.art-caption a{text-decoration-color:#a9a9a1;text-decoration-thickness:1px;text-underline-offset:6px}
+@media(min-width:701px){
+ html.motion .stage-content{--frame-width:min(100%,1220px,calc((100svh - 218px)*1.6));padding-top:clamp(20px,3.5vh,36px);padding-bottom:clamp(20px,3.5vh,36px);gap:14px}
+ html.motion .artwork{gap:16px;align-content:center}
+ html.motion .artwork figure{transform:none;will-change:opacity}
+ html.motion .art-caption{min-height:64px}
+ html.motion .artwork[data-active=true] .art-caption{position:relative}
+}
+@media(max-width:700px){
+ .stage-content{padding:38px 12px 56px}
+ .stage-content h2{font-size:24px;margin-bottom:25px;padding-inline:2px}
+ .artworks{gap:40px}
+ .artwork{gap:14px}
+ .art-caption{padding-inline:2px;align-items:center}
+ .art-caption h3{font-size:clamp(22px,6vw,33px)}
+ .art-caption a{font-size:13px}
+ .stage-environment .floor{inset:75% 0 0}
+}
+@media(max-width:350px){.art-caption h3{font-size:21px}.art-caption a{font-size:12px}.art-caption{gap:8px}}
