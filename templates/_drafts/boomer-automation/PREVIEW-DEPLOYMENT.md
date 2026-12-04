@@ -1,0 +1,5 @@
+# Boomer draft deployment
+
+B06a package successfully completed workflow 47244943073; independent B06b workflow 47245023860 passed all ten browser/viewport tests and both reduced-motion/replay tests before failing Git ancestry verification in a shallow checkout. Reused exact packaged blobs from 5dbfa21a804b0a3839d3c2922eeb7d080da8ed9c on main with an explicit expected-head guard. Only Boomer draft files changed. No re-capture or duplicate test run needed for this package. Existing gallery and production Boomer repo untouched.
+
+Draft policy: publish coherent reviewable static assets after checking entry point, referenced local assets and safe scoped commit. Record visual/browser QA separately; reserve full regression gates for production release. Keep a main-head guard and never overwrite unrelated changes. If a runner needs ancestry checks, use checkout fetch-depth: 0; do not disable the safety guard. No generated image assets. Verify underlying client screenshot rights before production launch, and preserve existing template photo attributions. Unlisted Pages is public, not private.

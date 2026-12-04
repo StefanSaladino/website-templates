@@ -1,0 +1,77 @@
+{
+  "source": "B04 and B05 previously captured public pages; B06 local template captures",
+  "assets": [
+    {
+      "file": "brand-mark.png",
+      "url": "https://boomerautomation.com/assets/images/brand/boomer-automation-mark.png",
+      "sha256": "daa390f7a26d7896efc44cd28e8b07d7ca324d15343ca9f711ee8915ff9b4135",
+      "kind": "Exact Boomer brand asset"
+    },
+    {
+      "file": "favicon.ico",
+      "url": "https://boomerautomation.com/assets/icons/favicon.ico",
+      "sha256": "3a47de55d267c87a5521a067204c28d9d20297132bd8350ef0328ec82ccd9d4f",
+      "kind": "Exact Boomer brand asset"
+    },
+    {
+      "file": "david.png",
+      "url": "https://davidcolavita.com/",
+      "sha256": "f87dc0473cca22b2739f23d1859a2ec6e1552c987dee241ec54376b8962bff1c",
+      "kind": "Actual client desktop screenshot"
+    },
+    {
+      "file": "longonot.png",
+      "url": "https://longonotgroup.com/",
+      "sha256": "0b7bd503f68eed2d35cf5a7b5fd4cd63e039a02859c0e9e9912653b320e17baf",
+      "kind": "Actual client desktop screenshot"
+    },
+    {
+      "file": "sticazzi.png",
+      "url": "https://stefansaladino.github.io/website-templates/templates/sticazzi-coffee/",
+      "sha256": "1627e328c26a6e92d4a4690ebfb1a1c474d35ae08b72f59f35dc239cee217246",
+      "kind": "Actual template screenshot captured from checked-out repository"
+    },
+    {
+      "file": "calibre.png",
+      "url": "https://stefansaladino.github.io/website-templates/templates/calibre-watch/",
+      "sha256": "aeb79d5a1069b1a5586055a3c634f79e29d3bc95ed5fbb48366ec897bbdf6bdb",
+      "kind": "Actual template screenshot captured from checked-out repository"
+    },
+    {
+      "file": "oltre.png",
+      "url": "https://stefansaladino.github.io/website-templates/templates/oltre-dolomiti/",
+      "sha256": "a6feb7ca18d3010e0e4a0a5e455ebb272c41b21bb0b9b57e6eaa2327c30158a7",
+      "kind": "Actual template screenshot captured from checked-out repository"
+    },
+    {
+      "file": "longonot.webp",
+      "derivedFrom": "longonot.png",
+      "sha256": "9307b3f68aadf87a7ffb74696a810cd6da22185f062430541c5dbb2464d29106",
+      "kind": "WebP encoding of actual desktop screenshot"
+    },
+    {
+      "file": "david.webp",
+      "derivedFrom": "david.png",
+      "sha256": "272955922e5fc1b64d1f820d342bbbbc4dac79c73563898ee89c80818081c925",
+      "kind": "WebP encoding of actual desktop screenshot"
+    },
+    {
+      "file": "sticazzi.webp",
+      "derivedFrom": "sticazzi.png",
+      "sha256": "6ea7d5f333d729991536fb51e86222c54eb857314169f371f2090fac51931eed",
+      "kind": "WebP encoding of actual desktop screenshot"
+    },
+    {
+      "file": "calibre.webp",
+      "derivedFrom": "calibre.png",
+      "sha256": "6569a5c44ca0648152afe7558fe0e5ba7e04e9a6f8f553885405aa74a81bf961",
+      "kind": "WebP encoding of actual desktop screenshot"
+    },
+    {
+      "file": "oltre.webp",
+      "derivedFrom": "oltre.png",
+      "sha256": "f956495bc6b3e6d22a037005760c3f9b68958bb9e33212614bda4d8a99ef8381",
+      "kind": "WebP encoding of actual desktop screenshot"
+    }
+  ]
+}
