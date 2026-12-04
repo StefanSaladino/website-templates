@@ -204,7 +204,6 @@ html.cinema-active .scene-light::after{opacity:calc(var(--stage-light,0) * (1 - 
 .service-power{width:19px;height:4px;background:#e0bd78;box-shadow:0 0 9px #dfbc7899;flex:none}
 .service-role{color:#cfc9b5;font-size:13px}
 .service-panel h3{font-size:clamp(26px,3.2vw,45px);line-height:1.03;letter-spacing:-.055em;font-weight:600;overflow-wrap:anywhere}
-.service-benefit{font-size:clamp(16px,1.75vw,21px);line-height:1.3;color:#e7d0a1;margin-top:12px;font-weight:600}
 .service-description{font-size:16px;line-height:1.55;color:#d2d7cd;margin-top:12px;max-width:52ch}
 .service-details{border-top:1px solid #ac9d7745;margin-top:22px}
 .service-details summary{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;min-height:48px;color:#eee3cb;font-size:14px;font-weight:600;list-style:none}
@@ -215,16 +214,26 @@ html.cinema-active .scene-light::after{opacity:calc(var(--stage-light,0) * (1 - 
 .detail-mark::after{transform:rotate(90deg);transition:transform .2s}
 .service-details[open] .detail-mark::after{transform:rotate(0)}
 .service-details>p{font-size:14px;color:#c4cbbf;line-height:1.55;padding:0 0 6px}
-.service-panel[data-power=off]{border-color:#8b938344;background:#151e1a;box-shadow:none}
-.service-panel[data-power=off]::before{opacity:0}
-.service-panel[data-power=off] .service-power{background:#777b6b;box-shadow:none}
-.service-panel[data-power=on]{animation:panel-ignite .76s ease-out var(--power-delay,0ms) both}
-.service-panel[data-power=on]::before{animation:wash-ignite .76s ease-out var(--power-delay,0ms) both}
-.service-panel[data-power=on] .service-power{animation:lamp-ignite .76s ease-out var(--power-delay,0ms) both}
-@keyframes panel-ignite{0%{border-color:#8b938344;background:#151e1a}28%{border-color:#bba26b98;background:#202820}48%{border-color:#9a946b60;background:#19231e}100%{border-color:#a3946a70;background:#1a231f}}
-@keyframes wash-ignite{0%{opacity:0}28%{opacity:1}48%{opacity:.45}100%{opacity:.9}}
-@keyframes lamp-ignite{0%{background:#777b6b;box-shadow:none}28%{background:#f1d39a;box-shadow:0 0 10px #dfbc7899}48%{background:#b6a079;box-shadow:0 0 4px #dfbc7855}100%{background:#e0bd78;box-shadow:0 0 9px #dfbc7899}}
+/* The complete panel, including its background, border and content, disappears.
+   Layout is retained; there is no reflow or hidden interactive pointer target. */
+.service-panel[data-power=off]{opacity:0;pointer-events:none}
+.service-panel[data-power=igniting]{animation:panel-power-cycle 1.4s step-end both;pointer-events:none}
+.service-panel[data-power=on]{opacity:1}
+@keyframes panel-power-cycle{
+ 0%{opacity:0}
+ 12%{opacity:1}
+ 23%{opacity:0}
+ 45%{opacity:1}
+ 78%{opacity:0}
+ 88%{opacity:1}
+ 100%{opacity:1}
+}
 .service-conclusion{display:flex;justify-content:space-between;align-items:center;gap:24px;border-top:1px solid #c8b88d40;margin-top:28px;padding-top:28px}
 .service-conclusion p{margin-top:10px}.service-conclusion .cta{flex:none}
 @media(max-width:700px){.service-grid{grid-template-columns:1fr;gap:10px}.service-system-intro,.service-conclusion{align-items:flex-start;flex-direction:column;gap:10px}.service-panel{padding:24px 20px 14px}.service-description{font-size:15px}.service-panel-top{margin-bottom:16px}.service-conclusion .cta{margin-top:8px}.system-overview-body span{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.service-panel,.service-panel::before,.service-power{animation:none!important}.service-panel[data-power=off]{background:#1a231f;border-color:#a3946a70}.service-panel[data-power=off]::before{opacity:.9}.service-panel[data-power=off] .service-power{background:#e0bd78;box-shadow:0 0 9px #dfbc7899}}
+@media(prefers-reduced-motion:reduce){.service-panel,.service-panel::before,.service-power{animation:none!important}.service-panel[data-power=off],.service-panel[data-power=igniting]{opacity:1;pointer-events:auto}}
+
+/* Natural copy takes precedence over forced slogan line breaks. */
+.hero-offer p{max-width:630px}
+html.cinema-active .gallery-head p{max-width:200px}
+@media(max-width:700px){html.cinema-active .gallery-head p{max-width:106px}.hero-offer p{max-width:320px}}

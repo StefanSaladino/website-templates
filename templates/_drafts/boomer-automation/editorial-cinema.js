@@ -200,22 +200,55 @@ function pointer(e){if(reduced.matches||playing||phase>.15)return;const r=hero.g
 hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)},{passive:true});hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tx=ty=0;request()}},{passive:true});hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);pointer(e);touchTimer=setTimeout(()=>{tx=ty=0;request()},1150)}},{passive:true});hero.addEventListener('pointercancel',()=>{tx=ty=0;request()},{passive:true});
 addEventListener('scroll',request,{passive:true});addEventListener('resize',()=>{dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;request()}}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
 setup();if(location.hash==='#work'&&enabled())requestAnimationFrame(()=>seek(1));
-/* B12b: one-time electrical ignition. Only the small accent lamp and
-   panel border/wash animate; semantic text stays visible and readable. */
+/* B12d: full-panel ignition, two short failed attempts and a lasting on state.
+   One active panel at a time; no repeating or synchronized flashes.
+   Keep the semantic DOM intact and force illumination on keyboard focus. */
 const servicePanels=[...document.querySelectorAll('.service-panel')];
-function powerPanel(panel){
- if(panel.dataset.power==='on')return;
+let powerObserver=null,activePanel=null,ignitionTimer=0,nextTimer=0;
+const pendingPower=new Set();
+function finishPower(panel){
+ if(!panel)return;
  panel.dataset.power='on';
+ pendingPower.delete(panel);powerObserver?.unobserve(panel);
+ if(activePanel===panel){clearTimeout(ignitionTimer);ignitionTimer=0;activePanel=null;}
+}
+function drainPower(){
+ if(activePanel||nextTimer||reduced.matches||document.hidden)return;
+ const panel=servicePanels.find(e=>pendingPower.has(e)&&e.dataset.power==='off');
+ if(!panel)return;
+ pendingPower.delete(panel);powerObserver?.unobserve(panel);
+ activePanel=panel;panel.dataset.power='igniting';
+ ignitionTimer=setTimeout(()=>{
+  finishPower(panel);
+  nextTimer=setTimeout(()=>{nextTimer=0;drainPower()},160);
+ },1450);
+}
+function forcePower(panel){
+ if(panel.dataset.power==='on')return;
+ const wasActive=activePanel===panel;
+ finishPower(panel);
+ if(wasActive)drainPower();
 }
 if('IntersectionObserver' in window&&!reduced.matches){
- const powerObserver=new IntersectionObserver(entries=>{
-  entries.filter(e=>e.isIntersecting).sort((a,b)=>servicePanels.indexOf(a.target)-servicePanels.indexOf(b.target)).forEach(e=>{
-   powerPanel(e.target);powerObserver.unobserve(e.target);
+ powerObserver=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+   if(e.target.dataset.power!=='off')return;
+   if(e.isIntersecting)pendingPower.add(e.target);else pendingPower.delete(e.target);
   });
- },{threshold:.16});
- servicePanels.forEach((panel,i)=>{panel.dataset.power='off';prop(panel,'--power-delay',(i%2)*110+'ms');powerObserver.observe(panel);panel.addEventListener('focusin',()=>{powerPanel(panel);powerObserver.unobserve(panel)},{once:true})});
- reduced.addEventListener('change',()=>{if(reduced.matches){powerObserver.disconnect();servicePanels.forEach(powerPanel)}});
-}else servicePanels.forEach(powerPanel);
+  drainPower();
+ },{threshold:.12});
+ servicePanels.forEach(panel=>{
+  panel.dataset.power='off';powerObserver.observe(panel);
+  panel.addEventListener('focusin',()=>forcePower(panel));
+ });
+ reduced.addEventListener('change',()=>{
+  if(reduced.matches){
+   powerObserver.disconnect();clearTimeout(ignitionTimer);clearTimeout(nextTimer);
+   ignitionTimer=nextTimer=0;activePanel=null;pendingPower.clear();servicePanels.forEach(finishPower);
+  }
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)drainPower()});
+}else servicePanels.forEach(finishPower);
 /* A measured match cut: the same sculpture lands in the hero. */
 const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let anim=[],timer=0,arrive=0,keyboard=false,prior=null;
 function finish(manual=false){if(!playing)return;playing=false;clearTimeout(timer);clearTimeout(arrive);const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();opening.hidden=true;root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);anim.forEach(a=>a.cancel());anim=[];if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}prior=null;dirty=true;last=0;request()}
