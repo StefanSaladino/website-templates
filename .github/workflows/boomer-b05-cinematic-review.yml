@@ -1,0 +1,40 @@
+name: Boomer B05 cinematic reference study
+on:
+  push:
+    branches: [boomer-b05-cinematic-storyboard]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node templates/_drafts/boomer-automation/capture-cinematic.mjs
+      - run: |
+          pip install Pillow==11.3.0
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for f in Path('templates/_drafts/boomer-automation/reference').glob('project-*.png'):
+              Image.open(f).convert('RGB').save(f.with_suffix('.webp'),quality=90,method=6)
+          PY
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-cinematic.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/audit-cinematic.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-b05-cinematic-review
+          path: |
+            templates/_drafts/boomer-automation/reference/
+            templates/_drafts/boomer-automation/review.html
+            templates/_drafts/boomer-automation/cinematic.css
+            templates/_drafts/boomer-automation/cinematic.js
+            templates/_drafts/boomer-automation/review-evidence/
