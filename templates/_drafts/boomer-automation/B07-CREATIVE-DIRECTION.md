@@ -43,3 +43,6 @@ The stakeholder rejected gallery photography and approved a hero-first digital u
 
 ## B08b — two atmospheric acts and restored opening
 User requested different hero/exhibition backgrounds and noted missing loading screen. Replace identical background with independently seeded star fields and warm-to-cool transition, preserving a single pinned canvas. Add short silent vector opening with approved restoration trace and a mouth-region movement/zoom study, not a realistic roar. Authentic original favicon unchanged. First visit per tab, optional replay, skip and Escape, reduced motion bypass, deep link bypass. No external media and no newly generated scene assets. Final B09 remains open.
+
+## B08c — superseding direction
+Stakeholder rejected starfield as insufficiently polished/professional, and approved luxury editorial sculptural movement (hero) plus a distinct cinematic presentation stage (portfolio). No arrows, stars, generated scene imagery, or repeated background. See [implementation blueprint](B08C-IMPLEMENTATION-BLUEPRINT.md). Prior architectural and starfield sections are historical. B08c is specification only in this pass; final authentic roar footage remains unavailable.

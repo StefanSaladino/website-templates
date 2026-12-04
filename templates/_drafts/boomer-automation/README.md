@@ -16,3 +16,6 @@ The stakeholder approved a moving starfield in place of architectural galleries,
 
 ## B08b — separate atmospheres and opening
 The universe study now uses a warm, sparse hero field and cooler dense exhibition field with a scroll-linked handoff. Restored branded loading animation (interim vector mouth movement and zoom; not genuine footage) with skip/replay and motion fallback. No index or production changes.
+
+## B08c — current direction (approved)
+The stars are rejected. Current build target: sculptural editorial hero, a separate persistent cinematic artwork stage, no arrows. [Implementation blueprint](B08C-IMPLEMENTATION-BLUEPRINT.md) is the source of truth. `universe.html` is historical; `editorial.html` is proposed, not yet created. The approved cleaned lion restoration is a study derivative and the final genuine roar is still unresolved. Production and existing preview untouched in this documentation pass.
