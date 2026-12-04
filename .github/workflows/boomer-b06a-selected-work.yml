@@ -1,0 +1,64 @@
+name: Boomer B06a selected work review
+on:
+  push:
+    branches: [boomer-b06a-selected-work]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: boomer-b04-brand-reference
+          run-id: 47242695541
+          github-token: ${{ github.token }}
+          path: brand-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: boomer-b05-cinematic-review
+          run-id: 47243184517
+          github-token: ${{ github.token }}
+          path: client-evidence
+      - run: node --check templates/_drafts/boomer-automation/premium.js
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: pip install Pillow==11.3.0
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-b06.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/capture-premium.mjs
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json
+          d=Path('templates/_drafts/boomer-automation/media')
+          p=d/'sources.json'
+          manifest=json.loads(p.read_text())
+          for name in ['longonot','david','sticazzi','calibre','oltre']:
+              src=d/(name+'.png')
+              dest=d/(name+'.webp')
+              im=Image.open(src).convert('RGB')
+              assert im.size==(1440,900), (name,im.size)
+              im.save(dest,quality=90,method=6)
+              manifest['assets'].append({'file':dest.name,'derivedFrom':src.name,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'kind':'WebP encoding of actual desktop screenshot'})
+          p.write_text(json.dumps(manifest,indent=2))
+          PY
+          node templates/_drafts/boomer-automation/audit-premium.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-b06a-selected-work-review
+          path: |
+            templates/_drafts/boomer-automation/premium.html
+            templates/_drafts/boomer-automation/premium.css
+            templates/_drafts/boomer-automation/premium.js
+            templates/_drafts/boomer-automation/media/
+            templates/_drafts/boomer-automation/b06a-evidence/
