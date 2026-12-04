@@ -1,0 +1,11 @@
+# B04 — Creative reset, December 3, 2026
+
+The B03 homepage was rejected by the user: incorrect palette, tacky animations, insufficient fidelity to reference recording, and a substitute lion rather than the real logo. Do not extend its art direction.
+
+Reference reviewed directly: ScreenRecording_12-03-2026 19-58-37_1.mp4, 27.3 seconds. 0–6s: centrally framed beverage object, high-contrast detailed product rendering, surrounding composition changes, headline behind/flanking subject, transition into a three-product arrangement. ~21–26s: water/splash detail gives way to central product, headline and three products. The relevant idea is sustained subject continuity, material realism, spacious typography, cinematic composition and controlled transitions — not copying the beverage product or its images. The recording is inspiration only; do not publish any frames or third-party designs.
+
+Brand source of truth: actual boomerautomation.com favicon, official logo/wordmark, and computed production colour/type tokens. Do not guess values. Current tool access yielded published page text but no raw favicon/CSS; production GitHub repo not connected. This isolated audit collects exact same-origin public brand assets, CSS and rendered screenshots using Chromium, without altering the production site, the live draft, or main.
+
+Remove B03's green palette, isometric machine, substitute lion, glowing orbit graphics, and visual dashboard as the primary creative proposition. New direction: original quiet, polished marketing art direction centred on real brand mark and authentic project footage; restrained motion that changes composition through scroll. Preserve actual service proposition, real client work, existing CTA and SEO structure. No generative imagery; existing brand assets, authorized real screenshots/recordings, verified licensed photos only. No fabricated outcomes. Keep loading motion silent; animate authentic mark only, and do not redesign it unilaterally.
+
+Gate: visually inspect captured logo and actual colour values, then redesign as a new draft revision. No automatic promotion. This commit is an evidence-gathering tool and brief, not a redesigned homepage.
