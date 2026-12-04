@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'templates/_drafts/boomer-automation/editorial*'
+      - 'templates/_drafts/boomer-automation/lion-experience.*'
       - 'templates/_drafts/boomer-automation/smoke-editorial.mjs'
       - '.github/workflows/boomer-b08c-editorial.yml'
   workflow_dispatch:
@@ -20,6 +21,8 @@ jobs:
           node-version: '22'
       - run: |
           node --check templates/_drafts/boomer-automation/editorial.js
+          node --check templates/_drafts/boomer-automation/editorial-p3.js
+          node --check templates/_drafts/boomer-automation/lion-experience.js
           node --check templates/_drafts/boomer-automation/editorial-material.js
           for f in longonot david sticazzi calibre oltre; do test -s "templates/_drafts/boomer-automation/media/$f.webp"; done
       - run: npm install --no-save --no-package-lock playwright@1.56.1

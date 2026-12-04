@@ -1,0 +1,17 @@
+/* P3: a single metallic identity, opening to hero. Scoped to the working preview. */
+.study-a .signature-emblem{--lion-x:0px;--lion-y:0px;--lion-rx:0deg;--lion-ry:0deg;--lion-base:0%;transform:translate3d(calc(var(--lion-base) + var(--lion-x)),var(--lion-y),0) perspective(1200px) rotateX(var(--lion-rx)) rotateY(var(--lion-ry));transform-origin:50% 50%;backface-visibility:hidden}
+.study-a .emblem-reflection{mix-blend-mode:screen}
+.study-a .hero-frame{background:radial-gradient(ellipse at var(--ambient-x,67%) var(--ambient-y,37%),#2d2a24 0%,#17191a 36%,#080b0e 73%)}
+.study-a .emblem-scene{pointer-events:none}
+#opening{background:transparent;opacity:1;overflow:hidden}
+#opening.playing{animation:none}
+.opening-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 43%,#22211d 0%,#0d1013 48%,#080b0e 83%);opacity:1}
+.opening-travel{position:absolute;left:var(--intro-left,0px);top:var(--intro-top,0px);width:var(--intro-width,0px);height:var(--intro-height,0px);transform-origin:0 0;pointer-events:none}
+.opening-emblem{width:100%;height:100%;display:block;overflow:visible}
+#skip-opening{background:transparent}
+html.opening-active .study-a .signature-emblem{visibility:hidden}
+html.opening-active .study-a .hero-copy{visibility:hidden}
+html.opening-active .mast{visibility:hidden}
+html.intro-arriving .study-a .signature-emblem,html.intro-arriving .study-a .hero-copy,html.intro-arriving .mast{visibility:visible}
+@media(max-width:700px){.study-a .signature-emblem{--lion-base:50%}.study-a .hero-frame{background:radial-gradient(ellipse at var(--ambient-x,51%) var(--ambient-y,31%),#2d2a24,#151719 40%,#080b0e 76%)}}
+@media(prefers-reduced-motion:reduce){.study-a .signature-emblem{transform:translateX(var(--lion-base));}.study-a .emblem-reflection{opacity:.48}}
