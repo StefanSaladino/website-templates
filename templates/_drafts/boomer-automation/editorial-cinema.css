@@ -270,3 +270,40 @@ html.cinema-active .gallery-head p{max-width:200px}
 html .fragments[hidden],html.opening-active .fragments{display:none!important}
 .opening-travel{contain:paint;overflow:hidden;visibility:hidden}
 .opening-emblem{object-fit:contain;pointer-events:none}
+
+/* B13a — the company chapter: editorial composition, no cards or invented proof.
+   The existing document rail is the only motion driver. All copy stays visible. */
+.company-section{position:relative;padding:clamp(70px,10vw,155px) var(--pad) clamp(75px,11vw,155px) var(--chapter-inset);background:radial-gradient(ellipse at 92% 30%,#26231e 0%,#151719 29%,#080b0e 70%);border-top:1px solid #ad8d5538;scroll-margin-top:0}
+.company-inner{position:relative;min-width:0}
+.company-heading{position:relative;padding-top:22px;border-top:1px solid #ad8d555c}
+.company-heading::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,#ebc984,#b28a4c 32%,transparent);transform:scaleX(.18);transform-origin:left;transition:transform 900ms cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.company-section[data-current] .company-heading::before{transform:scaleX(1)}
+.company-section[data-current] .chapter-junction::before{background:#f4ddb0;box-shadow:0 0 12px #d9b978,0 0 0 3px #080b0e}
+.company-heading h2{font-size:clamp(52px,8.1vw,116px);line-height:.94;letter-spacing:-.074em;font-weight:650;margin:18px 0 clamp(32px,5vw,70px);overflow-wrap:break-word}
+.company-heading h2 span{color:var(--gold)}
+.company-editorial{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(30px,7vw,110px);align-items:start}
+.company-statement>p:first-child{font-size:clamp(23px,3vw,42px);line-height:1.23;letter-spacing:-.035em;color:var(--paper);max-width:24ch}
+.company-statement>p:nth-child(2){font-size:clamp(16px,1.5vw,21px);line-height:1.6;color:var(--connected-text);margin-top:25px;max-width:50ch}
+.company-link{display:inline-flex;min-height:44px;align-items:center;color:#e0c58e;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#b28a4c;line-height:1.45}
+.company-link:hover,.company-link:focus-visible{color:var(--paper);text-decoration-color:var(--paper)}
+.company-statement .company-link{margin-top:20px}
+.company-principles{margin:0;border-bottom:1px solid #ad8d5538}
+.company-principles>div{padding:20px 0;border-top:1px solid #ad8d5538}
+.company-principles dt{font-size:clamp(21px,2.1vw,31px);line-height:1.15;font-weight:600;letter-spacing:-.035em}
+.company-principles dd{margin:9px 0 0;font-size:clamp(15px,1.25vw,18px);line-height:1.55;color:var(--connected-text)}
+.company-proof{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:clamp(35px,5vw,70px);padding-top:23px;border-top:1px solid #ad8d5538}
+.company-proof p{font-size:clamp(16px,1.5vw,20px);line-height:1.5;max-width:53ch;color:var(--connected-text)}
+.company-proof .company-link{flex:none}
+@media(max-width:700px){
+ .company-section{padding:60px 20px 68px var(--chapter-inset)}
+ .company-heading h2{font-size:clamp(40px,10vw,65px);margin-bottom:28px;line-height:.98}
+ .company-break{display:none}
+ .company-editorial{grid-template-columns:1fr;gap:29px}
+ .company-statement>p:first-child{font-size:clamp(23px,6.1vw,30px);max-width:none}
+ .company-statement>p:nth-child(2){margin-top:18px}
+ .company-principles>div{padding:17px 0}
+ .company-proof{display:block;margin-top:30px}
+ .company-proof .company-link{margin-top:10px}
+ footer nav{flex-wrap:wrap;gap:0 16px}
+}
+@media(prefers-reduced-motion:reduce){.company-heading::before{transition:none;transform:scaleX(1)}}
