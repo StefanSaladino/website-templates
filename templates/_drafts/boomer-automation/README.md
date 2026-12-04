@@ -5,3 +5,7 @@ User requested a lion roaring visually, without sound. Original official lion ar
 
 ## B03 — connected experience and asset provenance
 Verified current Boomer homepage and portfolio content on Dec 3, 2026. Replace unverified remote project artwork with editorial project links and factual descriptions based on the official portfolio; include Feds N’ Shences. No external imagery, generated imagery or stock photos; temporary code-drawn lion and machine remain motion-study geometry, not official brand artwork. Add explicit four-stage system controls, mobile-friendly stage selection, scroll-responsive assembly, and direct access to client work. Keep all contact actions pointing to existing official contact page; simulations send no data. B01/B02 had no workflow run returned by GitHub API; don't claim automatic publication. B03 is an unlisted draft only, with independent review workflow for changes on main or draft branch. No production repository access or production changes. Real screenshots and approved brand assets remain to be sourced and permission checked.
+
+
+## Current direction — B07 (in progress)
+B06a was rejected for lack of polish, persistent background, meaningful reference-video continuity and excessive arrows. The stakeholder approved the [B07–B15 flagship rebuild roadmap](ROADMAP.md). See [B07 creative direction and asset ledger](B07-CREATIVE-DIRECTION.md). B01–B06 are historical experiments, not accepted visual architecture. Current live draft is retained while sourcing and composition studies are completed; no production or gallery changes.
