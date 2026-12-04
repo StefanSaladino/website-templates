@@ -14,7 +14,7 @@ with sync_playwright() as p:
   for enabled in [True,False]:
    ctx=browser.new_context(viewport={'width':w,'height':h},locale='en-US',java_script_enabled=enabled,has_touch=w<600,is_mobile=w<600)
    page=ctx.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.goto(base+'index.html?v=N05',wait_until='networkidle')
+   page.goto(base+'index.html?v=N07',wait_until='networkidle')
    for lang in ['it','en','it']:
     page.locator('.languages a[hreflang='+lang+']').click()
     page.wait_for_load_state('networkidle')
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     assert page.locator('html').get_attribute('translate')=='no'
     assert page.locator('.languages [aria-current=page]').get_attribute('hreflang')==lang
     assert ('it.html' if lang=='it' else 'index.html') in page.url
-    assert 'v=N05' in page.url
+    assert 'v=N07' in page.url
     assert page.locator('#hero-title .accent').inner_text()==('Il caffè no.' if lang=='it' else 'Coffee isn’t.')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     if enabled:

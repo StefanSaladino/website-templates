@@ -18,3 +18,12 @@
 .scope-selector{padding:20px 0 25px;border-top:1px solid var(--line)}.scope-selector>div{margin:10px 0}.scope-selector>p:last-child{font-size:14px;color:var(--muted)}.price-list article[data-selected]{background:linear-gradient(90deg,#b28a4c17,transparent);border-bottom:2px solid #d0ad70}
 @media(max-width:900px){.workshop-intro,.craft-detail,.discovery-inner{grid-template-columns:1fr}.channel-controls{flex-direction:row}.channel-controls button{padding:9px 13px}.device-stage{height:clamp(290px,62vw,480px)}}
 @media(max-width:700px){.workshop-intro{gap:22px}.workshop-intro h1{font-size:clamp(56px,14vw,88px)}.workshop-intro>div:last-child>p,.scene-heading>p:not(.page-kicker){font-size:18px}.workshop-stage{margin-inline:-8px;padding:13px}.stage-top{align-items:start}.stage-top .page-kicker{font-size:12px}.project-credit{font-size:11px}.device-stage{height:clamp(300px,90vw,390px);margin:12px 0}.workshop-stage[data-device=desktop] .device-shell{--device-w:100%}.workshop-stage[data-device=tablet] .device-shell{--device-w:clamp(160px,56vw,205px)}.workshop-stage[data-device=mobile] .device-shell{--device-w:clamp(128px,42vw,161px)}.device-chrome{height:18px}.device-shell{padding:4px}.stage-bottom{gap:7px}.stage-bottom .device-controls{width:100%}.device-controls button{padding:8px 11px}.craft-detail h2{font-size:clamp(38px,10vw,62px)}.workflow-stage{grid-template-columns:1fr;gap:30px;padding:20px 17px}.workflow-track li{grid-template-columns:1fr;gap:3px}.workflow-state{margin:0}.channel-controls button{font-size:14px}}
+
+/* B16r.1 — make the corrected portrait-tablet composition legible in the workshop.
+   Preserve the native 768:1024 screen ratio and reserve enough space for its
+   bezel at every host width. The desktop and phone modes retain their sizing. */
+.workshop-stage[data-device=tablet] .device-shell{--device-w:min(100%,clamp(240px,34vw,400px))}
+@media(max-width:700px){
+ .workshop-stage[data-device=tablet] .device-stage{height:clamp(320px,104vw,400px)}
+ .workshop-stage[data-device=tablet] .device-shell{--device-w:min(100%,clamp(190px,66vw,260px))}
+}

@@ -3,7 +3,21 @@ const url='http://127.0.0.1:8080/templates/_drafts/boomer-automation/services.ht
 const expected={traffic:['website','capture','tracking'],followup:['capture','automation','tracking'],ads:['ads','website','tracking'],site:['website','seo','capture'],foundation:['website','seo','ads','capture','automation','tracking']};
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const browser=await engine.launch();try{for(const [width,height] of [[1440,900],[768,1024],[390,844],[320,568]]){const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.locator('.diagnosis-machine.enhanced').waitFor();assert.equal(await page.locator('h1').count(),1);
 await page.locator('.device-controls').waitFor({state:'visible',timeout:15000});
-for(const [device,w,h] of [['desktop',1280,800],['tablet',768,1024],['mobile',390,844]]){await page.locator('[data-device-choice="'+device+'"]').click();assert.equal(await page.locator('.workshop-stage').getAttribute('data-device'),device);assert.equal(await page.locator('.device-screen iframe').evaluate(e=>e.contentWindow.innerWidth),w);assert.equal(await page.locator('.device-screen iframe').evaluate(e=>e.contentWindow.innerHeight),h);assert.equal(await page.locator('[data-craft-note]:visible').count(),1);await page.waitForTimeout(600);await page.locator('.workshop-stage').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:out+'/'+name+'-'+width+'-craft-'+device+'.png'});}
+for(const [device,w,h] of [['desktop',1280,800],['tablet',768,1024],['mobile',390,844]]){await page.locator('[data-device-choice="'+device+'"]').click();assert.equal(await page.locator('.workshop-stage').getAttribute('data-device'),device);assert.equal(await page.locator('.device-screen iframe').evaluate(e=>e.contentWindow.innerWidth),w);assert.equal(await page.locator('.device-screen iframe').evaluate(e=>e.contentWindow.innerHeight),h);assert.equal(await page.locator('[data-craft-note]:visible').count(),1);await page.waitForTimeout(600);
+if(device==='tablet'){
+ const geometry=await page.locator('.device-screen iframe').evaluate(e=>{
+  const d=e.contentDocument,rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+  const p=rect(d.querySelector('.art .pouch')),c=rect(d.querySelector('.art .cup')),art=rect(d.querySelector('.art')),screen=rect(e.parentElement),frame=rect(e),shell=rect(e.closest('.device-shell')),stage=rect(e.closest('.device-stage'));
+  return {release:d.documentElement.dataset.release,version:new URL(e.contentWindow.location.href).searchParams.get('v'),p,c,art,screen,frame,shell,stage};
+ });
+ assert.equal(geometry.release,'N07-tablet-composition');assert.equal(geometry.version,'N07');
+ const {p,c,art,screen,frame,shell,stage}=geometry;
+ assert(Math.min(p.right,c.right)-Math.max(p.left,c.left)>art.width*.06,'corrected horizontal product overlap '+JSON.stringify(geometry));
+ assert(Math.min(p.bottom,c.bottom)-Math.max(p.top,c.top)>c.height*.35,'corrected vertical product overlap '+JSON.stringify(geometry));
+ assert(Math.abs(frame.width/screen.width-1)<.01&&Math.abs(frame.height/screen.height-1)<.01,'undistorted tablet viewport');
+ assert(shell.top>=stage.top-1&&shell.bottom<=stage.bottom+1&&shell.left>=stage.left-1&&shell.right<=stage.right+1,'full tablet bezel fits in stage '+JSON.stringify(geometry));
+}
+await page.locator('.workshop-stage').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:out+'/'+name+'-'+width+'-craft-'+device+'.png'});}
 for(const channel of ['organic','search','social']){await page.locator('[data-channel="'+channel+'"]').click();assert.equal(await page.locator('[data-channel-panel]:visible').count(),1);assert(await page.locator('[data-channel-panel="'+channel+'"]').isVisible());}
 await page.locator('#run-workflow').click();await page.waitForFunction(()=>document.querySelectorAll('[data-workflow-step][data-done]').length===5,null,{timeout:5000});assert.equal(await page.locator('#run-workflow').textContent(),'Replay demonstration');assert.match(await page.locator('#workflow-status').textContent(),/No real inquiry/);
 await page.locator('[data-scope="2"]').click();assert.equal(await page.locator('.price-list article[data-selected] h3').textContent(),'Business Growth');assert.match(await page.locator('#scope-status').textContent(),/2,200/);

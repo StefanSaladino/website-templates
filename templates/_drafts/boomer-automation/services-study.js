@@ -4,11 +4,16 @@
 "use strict";
 const stage=document.querySelector('.workshop-stage'),shell=stage.querySelector('.device-shell'),screen=stage.querySelector('.device-screen'),frame=screen.querySelector('iframe'),controls=stage.querySelector('.device-controls'),size=stage.querySelector('.device-size'),notes=[...document.querySelectorAll('[data-craft-note]')],deviceButtons=[...controls.querySelectorAll('button')];
 const dimensions={desktop:[1280,800],tablet:[768,1024],mobile:[390,844]};
-let device='desktop',loaded=false;
-function fit(){const [w,h]=dimensions[device],scale=screen.clientWidth/w;frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+scale+')'}
+let device='desktop';
+function fit(){const [w,h]=dimensions[device],scale=screen.getBoundingClientRect().width/w;frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+scale+')'}
 function setDevice(id){if(!dimensions[id])return;device=id;stage.dataset.device=id;deviceButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deviceChoice===id)));notes.forEach(n=>n.hidden=n.dataset.craftNote!==id);const [w,h]=dimensions[id];size.textContent=id[0].toUpperCase()+id.slice(1)+' · '+w+' × '+h;fit()}
-frame.addEventListener('load',()=>{if(!frame.getAttribute('src'))return;loaded=true;frame.hidden=false;shell.dataset.live='';fit();controls.hidden=false;setDevice(device)});
-frame.addEventListener('error',()=>{frame.hidden=true;delete shell.dataset.live;controls.hidden=true;notes.forEach(n=>n.hidden=false)});
+function fallback(){frame.hidden=true;delete shell.dataset.live;controls.hidden=true;notes.forEach(n=>n.hidden=false);stage.dataset.device='desktop';size.textContent='Desktop capture · 1440 × 900'}
+frame.addEventListener('load',()=>{if(!frame.getAttribute('src'))return;
+ // A successful iframe load event can also be a 404 page. Do not replace the
+ // authentic desktop capture unless the real STICAZZI product scene exists.
+ try{const doc=frame.contentDocument;if(!doc?.querySelector('.hero .art .pouch')||!doc.querySelector('.hero .art .cup')){fallback();return}}catch{fallback();return}
+ frame.hidden=false;shell.dataset.live='';fit();controls.hidden=false;setDevice(device)});
+frame.addEventListener('error',fallback);
 fit();frame.src=frame.dataset.src;
 if('ResizeObserver' in window)new ResizeObserver(fit).observe(screen);else addEventListener('resize',fit,{passive:true});
 deviceButtons.forEach(b=>b.addEventListener('click',()=>setDevice(b.dataset.deviceChoice)));
