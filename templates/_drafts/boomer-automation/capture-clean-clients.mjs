@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const dir='boomer-client-capture-review';mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch();const report=[];
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const names=/^(reject( all| non-essential| non essential| optional)?|decline( all)?|deny( all)?|only necessary|necessary only|essential only|use necessary cookies only|accept necessary only|continue without accepting|reject optional cookies|reject non-essential cookies|do not consent|refuse all)$/i;
+const names=/^(reject( all| non-essential| non essential| optional)?|decline( all| optional| non-essential| non essential)?|deny( all)?|only necessary|necessary only|essential only|use necessary cookies only|accept necessary only|continue without accepting|reject optional cookies|reject non-essential cookies|decline optional cookies|do not consent|refuse all)$/i;
 const acceptNames=/^(accept( all)?|allow all|accept all cookies|agree|i agree|accept cookies|got it|ok|okay)$/i;
 try{for(const [slug,url] of [['longonot','https://longonotgroup.com/'],['david','https://davidcolavita.com/']]){
  const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});const page=await context.newPage();let action=null;
