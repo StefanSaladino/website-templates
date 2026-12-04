@@ -1,0 +1,87 @@
+name: Boomer B06b unlisted draft deployment
+on:
+  push:
+    branches: [boomer-b06b-draft-deploy]
+    paths:
+      - '.github/workflows/boomer-b06b-draft-deploy.yml'
+      - 'templates/_drafts/boomer-automation/premium.html'
+      - 'templates/_drafts/boomer-automation/premium.css'
+      - 'templates/_drafts/boomer-automation/premium.js'
+      - 'templates/_drafts/boomer-automation/capture-premium.mjs'
+      - 'templates/_drafts/boomer-automation/audit-premium.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: boomer-b04-brand-reference
+          run-id: 47242695541
+          github-token: ${{ github.token }}
+          path: brand-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: boomer-b05-cinematic-review
+          run-id: 47243184517
+          github-token: ${{ github.token }}
+          path: client-evidence
+      - run: node --check templates/_drafts/boomer-automation/premium.js
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: pip install Pillow==11.3.0
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-b06.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/capture-premium.mjs
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import hashlib,json
+          d=Path('templates/_drafts/boomer-automation/media')
+          p=d/'sources.json'
+          manifest=json.loads(p.read_text())
+          for name in ['longonot','david','sticazzi','calibre','oltre']:
+              src=d/(name+'.png')
+              dest=d/(name+'.webp')
+              im=Image.open(src).convert('RGB')
+              assert im.size==(1440,900), (name,im.size)
+              im.save(dest,quality=90,method=6)
+              manifest['assets'].append({'file':dest.name,'derivedFrom':src.name,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'kind':'WebP encoding of actual desktop screenshot'})
+          p.write_text(json.dumps(manifest,indent=2))
+          PY
+          node templates/_drafts/boomer-automation/audit-premium.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-b06b-draft-package
+          path: |
+            templates/_drafts/boomer-automation/premium.html
+            templates/_drafts/boomer-automation/premium.css
+            templates/_drafts/boomer-automation/premium.js
+            templates/_drafts/boomer-automation/media/
+            templates/_drafts/boomer-automation/b06a-evidence/
+      - name: Publish verified files to unlisted draft on main
+        if: success() && github.ref == 'refs/heads/boomer-b06b-draft-deploy'
+        run: |
+          set -eu
+          p=templates/_drafts/boomer-automation/
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "e4e001d616ac1a98fbfa60840d70e233ea73188c"
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+          cp "${p}premium.html" "${p}index.html"
+          git add "${p}index.html" "${p}media/brand-mark.png" "${p}media/favicon.ico" "${p}media/sources.json" "${p}media/"*.webp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish premium Boomer redesign to unlisted draft"
+            git push origin HEAD:refs/heads/main
+          fi

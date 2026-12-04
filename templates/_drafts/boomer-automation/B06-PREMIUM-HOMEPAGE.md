@@ -7,3 +7,7 @@ User selected Longonot Group, David Colavita, STICAZZI, CALIBRE and OLTRE, in th
 
 ## Preview branch package
 User explicitly requested deployment to preview branch only. `boomer-preview` is isolated from main and Boomer production. Packaging workflow captures the approved five projects, runs the existing cross-browser audit and commits the verified entry point and media to this branch only. GitHub Pages currently publishes main, not this branch; no live public Pages URL for the isolated branch is asserted. The review artifact remains the alternative for rendered evidence. Do not modify Pages source or main without approval. Client and template screenshot reuse remains subject to underlying rights and attribution requirements.
+
+
+## B06b — unlisted Pages deployment
+User clarified that main of website-templates is authorized, limited to the existing Boomer draft folder. Preserve production Boomer repository, gallery/configurator, and unrelated templates. Use full B06a source, exact captured brand assets and all five selected website captures. Browser audit gates packaging and guarded fast-forward to exact expected main. No indexing or gallery registration. Public Pages draft is link-accessible, not access-controlled; underlying client screenshot reuse rights still require confirmation before production launch. No AI-generated images. Earlier preview-only branch remains isolated.
