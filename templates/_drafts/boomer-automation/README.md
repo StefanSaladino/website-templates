@@ -13,3 +13,6 @@ B06a was rejected for lack of polish, persistent background, meaningful referenc
 
 ## B07a/B08a — approved hero-first digital universe
 The stakeholder approved a moving starfield in place of architectural galleries, with a distinct hero followed by all five website artworks. [Roadmap](ROADMAP.md) updated. Open universe.html for the isolated first composition/motion study; current index remains unchanged. Actual captures and original favicon reused; the approved cleaned mark is a traced study derivative, not the original production vector. B09 lion footage, full homepage and creative review remain outstanding.
+
+## B08b — separate atmospheres and opening
+The universe study now uses a warm, sparse hero field and cooler dense exhibition field with a scroll-linked handoff. Restored branded loading animation (interim vector mouth movement and zoom; not genuine footage) with skip/replay and motion fallback. No index or production changes.
