@@ -30,3 +30,22 @@ html.intro-playing .hero .module,html.intro-playing .hero .signals,html.intro-pl
 @keyframes roar-trace{0%{opacity:0;transform:translateX(-8px)}40%{opacity:.8}100%{opacity:0;transform:translateX(12px)}}
 @keyframes lockup-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#brand-intro[open] *{animation:none!important;transition:none!important}}
+
+/* B03: clear visual hierarchy and an interactive system on every screen. */
+.hero-art .assembly{transform-origin:360px 350px;translate:0 var(--assembly-shift,0px);scale:var(--assembly-scale,1)}
+.stage-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-bottom:14px}
+.stage-choices button{background:#101812;border:1px solid #69816e;color:#eff2e9;min-height:44px;padding:8px 3px;font-size:13px}
+.stage-choices button[aria-pressed=true]{background:var(--lime);color:#142019;border-color:var(--lime);font-weight:700}
+.project-index{border-top:1px solid #89988b}
+.project-index .project{display:grid;grid-template-columns:1.05fr 1fr auto;align-items:center;gap:24px;padding:32px 0;margin:0;border-bottom:1px solid #89988b}
+.project-index h3{font:400 clamp(28px,4vw,55px)/1.05 var(--serif);letter-spacing:-.05em;margin:0}
+.project-index .project-type{font-size:14px;color:#4d584f;margin:0 0 8px}
+.project-index .project p{font-size:16px;line-height:1.5;margin:0 0 8px;color:#344239}
+.project-index .project .project-tags{font-size:13px;color:#4d584f}
+.project-link,.portfolio-link{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #718374;min-height:44px;padding:12px 18px;font-weight:700}
+.project-link:hover,.portfolio-link:hover{background:#172018;color:#e7e9e0}
+.work a:focus-visible{outline-color:#172018}
+.portfolio-link{margin-top:25px}
+@media(max-width:900px){.project-index .project{grid-template-columns:1fr 1fr;gap:18px}.project-link{justify-self:start}}
+@media(max-width:680px){.project-index .project{grid-template-columns:1fr;gap:12px;padding:26px 0}.stage-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-choices button{font-size:14px}.hero-art .assembly{translate:none;scale:none}}
+@media(prefers-reduced-motion:reduce){.hero-art .assembly{translate:none;scale:none}}
