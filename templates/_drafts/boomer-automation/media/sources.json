@@ -114,6 +114,12 @@
       "sha256": "fb1e5e87ed45e87ed0e9d7d0040276ad40d4e101f5109af6837804910d767d8b",
       "kind": "WebP encoding of verified actual desktop screenshot",
       "quality": 92
+    },
+    {
+      "file": "opening-lion.svg",
+      "derivedFrom": "editorial.html at b9b6903943e10267903042b079248dff0197728f",
+      "kind": "Direct extraction of the existing approved procedural intro SVG; no generated artwork",
+      "note": "SVG rendered as a self-contained image in B12r.4"
     }
   ]
 }

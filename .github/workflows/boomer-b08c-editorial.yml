@@ -8,6 +8,9 @@ on:
       - 'templates/_drafts/boomer-automation/journey.css'
       - 'templates/_drafts/boomer-automation/exhibition.css'
       - 'templates/_drafts/boomer-automation/smoke-editorial.mjs'
+      - 'templates/_drafts/boomer-automation/audit-b14.mjs'
+      - 'templates/_drafts/boomer-automation/media/sources.json'
+      - 'templates/_drafts/boomer-automation/media/opening-lion.svg'
       - '.github/workflows/boomer-b08c-editorial.yml'
   workflow_dispatch:
 permissions:
@@ -15,13 +18,15 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: |
+          node --check templates/_drafts/boomer-automation/editorial-cinema.js
+          node --check templates/_drafts/boomer-automation/audit-b14.mjs
           node --check templates/_drafts/boomer-automation/editorial.js
           node --check templates/_drafts/boomer-automation/editorial-p3.js
           node --check templates/_drafts/boomer-automation/editorial-p5.js
@@ -34,6 +39,7 @@ jobs:
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/editorial.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           node templates/_drafts/boomer-automation/smoke-editorial.mjs
+          node templates/_drafts/boomer-automation/audit-b14.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

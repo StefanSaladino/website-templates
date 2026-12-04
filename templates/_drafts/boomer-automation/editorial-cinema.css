@@ -307,3 +307,15 @@ html .fragments[hidden],html.opening-active .fragments{display:none!important}
  footer nav{flex-wrap:wrap;gap:0 16px}
 }
 @media(prefers-reduced-motion:reduce){.company-heading::before{transition:none;transform:scaleX(1)}}
+
+/* B14a — accessible controls and reduced-motion override. Preserve pointer/tap styling. */
+#motion-control[aria-pressed=true]{color:#e0c58e;text-decoration-thickness:2px}
+#motion-control:focus-visible,#replay-opening:focus-visible,.project-nav button:focus-visible,.skip:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+html.motion-reduced{scroll-behavior:auto}
+html.motion-reduced *,html.motion-reduced *::before,html.motion-reduced *::after{animation:none!important;transition:none!important}
+html.motion-reduced .continuity-light{display:none}
+html.motion-reduced .continuity-fill{height:100%}
+html.motion-reduced .company-heading::before{transform:scaleX(1)}
+@media(max-width:700px){footer{align-items:flex-start}footer nav{width:100%}}
+
+#motion-control:disabled{opacity:.8;cursor:default}
