@@ -23,7 +23,7 @@ jobs:
           node --check templates/_drafts/boomer-automation/editorial-material.js
           for f in longonot david sticazzi calibre oltre; do test -s "templates/_drafts/boomer-automation/media/$f.webp"; done
       - run: npm install --no-save --no-package-lock playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/editorial.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
