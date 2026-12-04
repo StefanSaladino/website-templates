@@ -1,0 +1,36 @@
+name: Boomer interior page review
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/_drafts/boomer-automation/interior*'
+      - 'templates/_drafts/boomer-automation/services*'
+      - 'templates/_drafts/boomer-automation/smoke-services.mjs'
+      - '.github/workflows/boomer-interior-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check templates/_drafts/boomer-automation/interior.js
+          node --check templates/_drafts/boomer-automation/services-study.js
+          node --check templates/_drafts/boomer-automation/smoke-services.mjs
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-interior.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/smoke-services.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-services-evidence
+          path: boomer-services-evidence/
