@@ -167,13 +167,14 @@ function ambient(lo,next,blend){
 /* Keep the original rail groups. Transform their current geometry to the actual
    HTML component's outer edges and header/footer boundaries, not a fabricated room. */
 function buildHandoff(p){
- const moving=p>.0001,stageBox=stage.getBoundingClientRect();
+ // Ignore subpixel scroll rounding at the last gallery stop.
+ const moving=p>.01,stageBox=stage.getBoundingClientRect();
  const homeNeeded=!moving||stageBox.bottom<=2||demoSection.getBoundingClientRect().top<=0;
  mountBridge(!homeNeeded);
  const t=clamp(p),leave=smooth((t-.03)/.28),copy=smooth((t-.35)/.30),component=smooth((t-.64)/.28);
  prop(stage,'--work-exit',1-leave);prop(stage,'--bridge-visible',moving?'visible':'hidden');prop(stage,'--bridge-copy',copy);prop(stage,'--bridge-copy-y',((1-copy)*14)+'px');prop(stage,'--bridge-component',component);prop(stage,'--bridge-dim',smooth((t-.25)/.65));
  cinema.dataset.bridgeProgress=t.toFixed(4);
- if(!moving||!artRect)return;
+ if(!moving||!artRect){fragmentSvg.dataset.bridgeAssembled='false';return;}
  const box=bridgeSlot.getBoundingClientRect(),border=innerWidth<=700?2.5:3,pad=1+border/2;
  const l=box.left-stageBox.left-pad,r=box.right-stageBox.left+pad,top=box.top-stageBox.top-pad,bottom=box.bottom-stageBox.top+pad;
  const mid=(l+r)/2,cy=(top+bottom)/2,header=box.top-stageBox.top+38,footer=box.bottom-stageBox.top-30;
