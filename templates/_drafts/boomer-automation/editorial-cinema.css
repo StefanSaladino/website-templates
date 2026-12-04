@@ -264,3 +264,9 @@ html.cinema-active .build-bridge{display:block;padding:0;background:linear-gradi
 .hero-offer p{max-width:630px}
 html.cinema-active .gallery-head p{max-width:200px}
 @media(max-width:700px){html.cinema-active .gallery-head p{max-width:106px}.hero-offer p{max-width:320px}}
+
+/* B12r intro: isolate the moving copy; no transformed/filter SVG layer during the match cut. */
+.opening-travel{overflow:hidden;contain:paint;visibility:hidden;transform:none;opacity:0}
+.opening-emblem{overflow:hidden;transform:none;filter:none}
+html.opening-active .fragments{visibility:hidden}
+html.opening-active.intro-arriving .hero-subject{visibility:visible}

@@ -211,9 +211,44 @@ function drawRail(){
 }
 function requestRail(){if(!railRaf)railRaf=requestAnimationFrame(drawRail)}
  addEventListener('scroll',requestRail,{passive:true});addEventListener('resize',requestRail,{passive:true});reduced.addEventListener('change',requestRail);requestRail();
-/* A measured match cut: the same sculpture lands in the hero. */
-const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let anim=[],timer=0,arrive=0,keyboard=false,prior=null;
-function finish(manual=false){if(!playing)return;playing=false;clearTimeout(timer);clearTimeout(arrive);const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();opening.hidden=true;root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);anim.forEach(a=>a.cancel());anim=[];if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}prior=null;dirty=true;last=0;request()}
-function play(){if(playing||reduced.matches||!travel.animate)return;cancelAnimationFrame(raf);raf=0;resetLion();const rect=emblem.getBoundingClientRect();if(rect.width<10||rect.height<10)return;playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();const w=Math.min(innerWidth*.62,innerHeight*.45,300),height=w*1000/890,dx=(innerWidth-w)/2-rect.left,dy=(innerHeight-height)/2-rect.top,s=w/rect.width;Object.assign(travel.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});outside.forEach(e=>e.inert=true);root.classList.add('opening-active');opening.hidden=false;if(keyboard)skip.focus({preventScroll:true});const duration=2250,from='translate('+dx+'px,'+dy+'px) scale('+s+')';anim.push(travel.animate([{transform:from,opacity:1,offset:0},{transform:from,opacity:1,offset:.35},{transform:'translate(0px,0px) scale(1)',opacity:1,offset:.86},{transform:'translate(0px,0px) scale(1)',opacity:0,offset:1}],{duration,easing:'cubic-bezier(.35,.05,.22,1)',fill:'both'}));anim.push(veil.animate([{opacity:1,offset:0},{opacity:1,offset:.42},{opacity:0,offset:.88},{opacity:0,offset:1}],{duration,fill:'both'}));arrive=setTimeout(()=>root.classList.add('intro-arriving'),Math.round(duration*.74));timer=setTimeout(()=>finish(),duration+30)}
-document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')keyboard=true;if(!playing)return;if(e.key==='Escape'){e.preventDefault();finish(true)}else if(e.key==='Tab'){e.preventDefault();skip.focus({preventScroll:true})}});document.addEventListener('pointerdown',()=>{keyboard=false},{passive:true});skip.addEventListener('click',()=>finish(true));replay.hidden=reduced.matches;reduced.addEventListener('change',()=>{replay.hidden=reduced.matches});replay.addEventListener('click',()=>{scrollTo({top:0,behavior:'instant'});phase=targetPhase=0;dirty=true;visible=true;cancelAnimationFrame(raf);raf=0;draw(performance.now());play()});let seen=false;try{seen=sessionStorage.getItem('boomer-cinema-b10a')==='1';sessionStorage.setItem('boomer-cinema-b10a','1')}catch{}if(!seen&&!location.hash&&scrollY<10)play();
+/* B12r: a geometry-based match cut without transform animation on a filtered SVG.
+   This avoids displaced composited SVG tiles on mobile Safari. */
+const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));
+let introRaf=0,timer=0,keyboard=false,prior=null;
+function finish(manual=false){
+ if(!playing)return;
+ playing=false;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
+ const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();
+ // Hide the moving copy before revealing the underlying page, in the same frame.
+ travel.style.visibility='hidden';travel.style.opacity='0';opening.hidden=true;root.classList.remove('opening-active','intro-arriving');
+ outside.forEach(e=>e.inert=false);
+ if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}
+ prior=null;dirty=true;last=0;request();
+}
+function play(){
+ if(playing||reduced.matches)return;
+ cancelAnimationFrame(raf);raf=0;resetLion();
+ if(emblem.getBoundingClientRect().width<10){request();return;}
+ playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();
+ root.classList.add('opening-active');outside.forEach(e=>e.inert=true);
+ const rect=emblem.getBoundingClientRect(),duration=2250;
+ const w=Math.min(innerWidth*.62,innerHeight*.45,300),h=w*1000/890,fromX=(innerWidth-w)/2,fromY=(innerHeight-h)/2;
+ function place(x,y,width,height){Object.assign(travel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});}
+ place(fromX,fromY,w,h);travel.style.opacity='1';travel.style.visibility='visible';veil.style.opacity='1';opening.hidden=false;
+ if(keyboard)skip.focus({preventScroll:true});
+ const started=performance.now();
+ function tick(now){
+  if(!playing)return;
+  const p=clamp((now-started)/duration),q=smooth((p-.35)/.51);
+  place(mix(fromX,rect.left,q),mix(fromY,rect.top,q),mix(w,rect.width,q),mix(h,rect.height,q));
+  // Only switch to the real emblem once the moving copy has reached its exact bounds.
+  const arrived=p>=.86;
+  if(arrived){travel.style.visibility='hidden';travel.style.opacity='0';root.classList.add('intro-arriving');}
+  veil.style.opacity=String(1-smooth((p-.86)/.14));
+  if(p>=1){finish();return;}
+  introRaf=requestAnimationFrame(tick);
+ }
+ introRaf=requestAnimationFrame(tick);timer=setTimeout(()=>finish(),duration+180);
+}
+addEventListener('resize',()=>{if(playing)finish()},{passive:true});reduced.addEventListener('change',()=>{if(playing&&reduced.matches)finish()});document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')keyboard=true;if(!playing)return;if(e.key==='Escape'){e.preventDefault();finish(true)}else if(e.key==='Tab'){e.preventDefault();skip.focus({preventScroll:true})}});document.addEventListener('pointerdown',()=>{keyboard=false},{passive:true});skip.addEventListener('click',()=>finish(true));replay.hidden=reduced.matches;reduced.addEventListener('change',()=>{replay.hidden=reduced.matches});replay.addEventListener('click',()=>{scrollTo({top:0,behavior:'instant'});phase=targetPhase=0;dirty=true;visible=true;cancelAnimationFrame(raf);raf=0;draw(performance.now());play()});let seen=false;try{seen=sessionStorage.getItem('boomer-cinema-b10a')==='1';sessionStorage.setItem('boomer-cinema-b10a','1')}catch{}if(!seen&&!location.hash&&scrollY<10)play();
 })();
