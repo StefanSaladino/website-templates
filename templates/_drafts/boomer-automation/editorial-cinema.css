@@ -44,3 +44,9 @@ html.cinema-active .project-nav{margin-top:7px}
 @media(max-width:350px){.project-nav{gap:0 9px}.project-nav button{font-size:11px}}
 @media(max-height:650px) and (max-width:700px){html.cinema-active .work{padding-top:16px;padding-bottom:20px}html.cinema-active .gallery-head{margin-bottom:13px}html.cinema-active .gallery-head h2{font-size:39px}.project-nav button{min-height:40px}.demo-platform{min-height:300px}}
 @media(prefers-reduced-motion:reduce){.sample-page,.flow-list li[data-state=done]>div{animation:none!important}}
+
+/* B10c: a permanent sculptural gold mount, assembled from the actual moving fragment groups.
+   Decorative only, never a focus/tap rectangle. The image itself is not resized or cropped. */
+html.cinema-active .fragments{pointer-events:none;overflow:hidden;z-index:5}
+html.cinema-active .fragments[data-assembled=true]{filter:drop-shadow(0 1px 1px #0008)}
+html:not(.cinema-active) .art-plane{box-shadow:0 0 0 2px #b49353,0 24px 50px #0009,0 3px 10px #0008}
