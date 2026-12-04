@@ -9,7 +9,7 @@ function svgElement(tag,attrs,parent){const e=document.createElementNS(ns,tag);O
    The silhouette hands off to an elongated metal strip inside the same moving group.
    At the end the strips themselves ARE the border; no independent outline is faded in. */
 function makePieces(){
- fragmentSvg.replaceChildren();framePieces=[];
+ fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];
  const defs=svgElement('defs',{},fragmentSvg),shape=document.querySelector('#hero-shape').getAttribute('d');
  const grad=svgElement('linearGradient',{id:'piece-metal',x1:'.12',y1:'.08',x2:'.89',y2:'.92'},defs);
  for(const [offset,color] of [[0,'#65512b'],[.21,'#b8944d'],[.36,'#f1d49a'],[.43,'#957137'],[.63,'#5b4425'],[.81,'#d2af66'],[1,'#8b6b35']])svgElement('stop',{offset,'stop-color':color},grad);
@@ -52,7 +52,9 @@ function pieces(p){
  const width=right-left,height=bottom-top;
  const edges=[{x:left,y:top,dx:width,dy:0,angle:0},{x:right,y:top,dx:0,dy:height,angle:90},{x:right,y:bottom,dx:-width,dy:0,angle:180},{x:left,y:bottom,dx:0,dy:-height,angle:270}];
  // Frame stays mounted once formed; reversing the scroll reverses precisely the same construction.
- fragmentSvg.style.opacity=String(smooth((p-.15)/.07));
+ const fragmentOpacity=smooth((p-.15)/.07);
+ fragmentSvg.style.opacity=String(fragmentOpacity);
+ if(fragmentOpacity===0)fragmentSvg.dataset.renderReady='false';
  fragmentSvg.dataset.assembled=String(p>=.81);
  fragmentSvg.dataset.thickness=String(border);
  framePieces.forEach(({group,slice,strip,cx,cy,row,col},i)=>{
@@ -80,6 +82,7 @@ function pieces(p){
   strip.setAttribute('x',(-railLength/2).toFixed(3));strip.setAttribute('y',(-railThickness/2).toFixed(3));
   strip.setAttribute('width',railLength.toFixed(3));strip.setAttribute('height',railThickness.toFixed(3));strip.setAttribute('opacity',stripMix.toFixed(3));
  });
+ if(fragmentOpacity>0)fragmentSvg.dataset.renderReady='true';
 }
 /* Allocate independent scroll distances to the transformation and four artwork changes.
    The stage still uses native scrolling, with no wheel or touch interception. */
@@ -187,7 +190,7 @@ const t=clamp(q-1,0,4),lo=Math.floor(t),blend=smooth((t-lo-.52)/.48),chosen=blen
 const ease=1-Math.exp(-dt/110);x+=(tx-x)*ease;y+=(ty-y)*ease;const glint=Math.sin(now/1700)*.12;const strength=enabled()?1-smooth((q-.02)/.12):1;prop(emblem,'--lion-x',(x*18*strength).toFixed(2)+'px');prop(emblem,'--lion-y',(y*11*strength).toFixed(2)+'px');prop(emblem,'--lion-rx',(-y*6*strength).toFixed(2)+'deg');prop(emblem,'--lion-ry',(x*8*strength).toFixed(2)+'deg');light.setAttribute('cx',(.46+x*.29+glint).toFixed(4));light.setAttribute('cy',(.34+y*.29+Math.cos(now/2000)*.06).toFixed(4));face.setAttribute('x1',(.12+x*.13).toFixed(3));face.setAttribute('x2',(.89+x*.08).toFixed(3));emblem.dataset.lightX=x.toFixed(3);emblem.dataset.lightY=y.toFixed(3);cinema.dataset.phase=q.toFixed(4);if(!reduced.matches&&(q<.20||Math.abs(targetPhase-q)>.0015||Math.abs(tx-x)+Math.abs(ty-y)>.005))request();else last=0}
 function request(){if(!raf&&visible&&!document.hidden&&!playing&&!reduced.matches)raf=requestAnimationFrame(draw)}
 function resetLion(){clearTimeout(touchTimer);tx=ty=x=y=0;for(const key of ['--lion-x','--lion-y','--lion-rx','--lion-ry'])emblem.style.removeProperty(key);light.setAttribute('cx','.46');light.setAttribute('cy','.34');emblem.dataset.lightX='0';emblem.dataset.lightY='0'}
-function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';fragmentSvg.style.opacity='0';fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
+function setup(){const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on;active=-1;dirty=true;if(on){phase=targetPhase=progress();select(0);request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';fragmentSvg.style.opacity='0';fragmentSvg.dataset.renderReady='false';fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(reduced.matches){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:reduced.matches?'instant':'smooth'})}
 buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(i+1)));document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));
 function pointer(e){if(reduced.matches||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
@@ -215,12 +218,13 @@ function requestRail(){if(!railRaf)railRaf=requestAnimationFrame(drawRail)}
    This avoids displaced composited SVG tiles on mobile Safari. */
 const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));
 let introRaf=0,timer=0,keyboard=false,prior=null;
+function restoreEmblem(){if(emblem.parentNode!==subject)subject.prepend(emblem);}
 function finish(manual=false){
  if(!playing)return;
  playing=false;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
  const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();
  // Hide the moving copy before revealing the underlying page, in the same frame.
- travel.style.visibility='hidden';travel.style.opacity='0';opening.hidden=true;root.classList.remove('opening-active','intro-arriving');
+ travel.style.visibility='hidden';travel.style.opacity='0';restoreEmblem();opening.hidden=true;root.classList.remove('opening-active','intro-arriving');
  outside.forEach(e=>e.inert=false);
  if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}
  prior=null;dirty=true;last=0;request();
@@ -234,7 +238,7 @@ function play(){
  const rect=emblem.getBoundingClientRect(),duration=2250;
  const w=Math.min(innerWidth*.62,innerHeight*.45,300),h=w*1000/890,fromX=(innerWidth-w)/2,fromY=(innerHeight-h)/2;
  function place(x,y,width,height){Object.assign(travel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});}
- place(fromX,fromY,w,h);travel.style.opacity='1';travel.style.visibility='visible';veil.style.opacity='1';opening.hidden=false;
+ place(fromX,fromY,w,h);travel.append(emblem);travel.style.opacity='1';travel.style.visibility='visible';veil.style.opacity='1';opening.hidden=false;
  if(keyboard)skip.focus({preventScroll:true});
  const started=performance.now();
  function tick(now){
@@ -243,7 +247,7 @@ function play(){
   place(mix(fromX,rect.left,q),mix(fromY,rect.top,q),mix(w,rect.width,q),mix(h,rect.height,q));
   // Only switch to the real emblem once the moving copy has reached its exact bounds.
   const arrived=p>=.86;
-  if(arrived){travel.style.visibility='hidden';travel.style.opacity='0';root.classList.add('intro-arriving');}
+  if(arrived){travel.style.visibility='hidden';travel.style.opacity='0';restoreEmblem();root.classList.add('intro-arriving');}
   veil.style.opacity=String(1-smooth((p-.86)/.14));
   if(p>=1){finish();return;}
   introRaf=requestAnimationFrame(tick);

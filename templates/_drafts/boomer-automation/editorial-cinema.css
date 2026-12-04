@@ -270,3 +270,7 @@ html.cinema-active .gallery-head p{max-width:200px}
 .opening-emblem{overflow:hidden;transform:none;filter:none}
 html.opening-active .fragments{visibility:hidden}
 html.opening-active.intro-arriving .hero-subject{visibility:visible}
+
+/* B12r.2: never paint unpositioned fragment groups or a second intro lion. */
+html.cinema-active .fragments[data-render-ready="false"],html.opening-active .fragments{display:none!important;opacity:0!important;visibility:hidden!important}
+.opening-travel>.signature-emblem{position:static;display:block;inset:auto;width:100%;height:100%;transform:none!important;filter:none!important;overflow:hidden;pointer-events:none}
