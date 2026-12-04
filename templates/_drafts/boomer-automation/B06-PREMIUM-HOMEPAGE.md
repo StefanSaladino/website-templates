@@ -3,3 +3,7 @@ User direction: original lion roars silently, camera enters mouth, hero and CTA;
 
 ## B06a — approved showcase selection
 User selected Longonot Group, David Colavita, STICAZZI, CALIBRE and OLTRE, in that order. Remove Curbside Boyz and DIMORA from cards, controls and screenshot assembly. Reuse the exact previously captured client screenshots, capture three actual registered templates from the checked-out repository. CALIBRE's actual opening watch photo must decode before screenshot; no substitute imagery. OLTRE remains the hero visual. Verify order, source paths, all five active states and image decoding in both browser engines. Original template asset credits and license obligations apply; client image rights for public reuse remain to be confirmed. Internal review only, no production change.
+
+
+## Preview branch package
+User explicitly requested deployment to preview branch only. `boomer-preview` is isolated from main and Boomer production. Packaging workflow captures the approved five projects, runs the existing cross-browser audit and commits the verified entry point and media to this branch only. GitHub Pages currently publishes main, not this branch; no live public Pages URL for the isolated branch is asserted. The review artifact remains the alternative for rendered evidence. Do not modify Pages source or main without approval. Client and template screenshot reuse remains subject to underlying rights and attribution requirements.
