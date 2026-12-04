@@ -265,19 +265,8 @@ html.cinema-active .build-bridge{display:block;padding:0;background:linear-gradi
 html.cinema-active .gallery-head p{max-width:200px}
 @media(max-width:700px){html.cinema-active .gallery-head p{max-width:106px}.hero-offer p{max-width:320px}}
 
-/* B12r intro: isolate the moving copy; no transformed/filter SVG layer during the match cut. */
-.opening-travel{overflow:hidden;contain:paint;visibility:hidden;transform:none;opacity:0}
-.opening-emblem{overflow:hidden;transform:none;filter:none}
-html.opening-active .fragments{visibility:hidden}
-html.opening-active.intro-arriving .hero-subject{visibility:visible}
-
-/* B12r.2: never paint unpositioned fragment groups or a second intro lion. */
-html.cinema-active .fragments[data-render-ready="false"],html.opening-active .fragments{display:none!important;opacity:0!important;visibility:hidden!important}
-.opening-travel>.signature-emblem{position:static;display:block;inset:auto;width:100%;height:100%;transform:none!important;filter:none!important;overflow:hidden;pointer-events:none}
-
-/* B12r.3 — in-place reveal of the existing hero; no independent lion overlay. */
-html.opening-active.in-place-opening .hero-subject,html.opening-active.in-place-opening .hero-copy,html.opening-active.in-place-opening .mast{visibility:visible}
+/* B12r.4 — restore cinematic travel with isolated, authentic vector artwork.
+   SVG hidden state uses the actual content attribute, not an HTMLElement property. */
 html .fragments[hidden],html.opening-active .fragments{display:none!important}
-html.in-place-opening .signature-emblem{filter:none!important}
-html.in-place-opening .signature-emblem>g{filter:none!important}
-html.in-place-opening .signature-emblem .metal-reflection{mix-blend-mode:normal}
+.opening-travel{contain:paint;overflow:hidden;visibility:hidden}
+.opening-emblem{object-fit:contain;pointer-events:none}

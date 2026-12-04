@@ -9,7 +9,7 @@ function svgElement(tag,attrs,parent){const e=document.createElementNS(ns,tag);O
    The silhouette hands off to an elongated metal strip inside the same moving group.
    At the end the strips themselves ARE the border; no independent outline is faded in. */
 function makePieces(){
- fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];
+ fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];
  const defs=svgElement('defs',{},fragmentSvg),shape=document.querySelector('#hero-shape').getAttribute('d');
  const grad=svgElement('linearGradient',{id:'piece-metal',x1:'.12',y1:'.08',x2:'.89',y2:'.92'},defs);
  for(const [offset,color] of [[0,'#65512b'],[.21,'#b8944d'],[.36,'#f1d49a'],[.43,'#957137'],[.63,'#5b4425'],[.81,'#d2af66'],[1,'#8b6b35']])svgElement('stop',{offset,'stop-color':color},grad);
@@ -28,7 +28,7 @@ function makePieces(){
   framePieces.push({group,slice,strip,cx,cy,row,col})
  });
 }
-function clearPieces(){fragmentSvg.hidden=true;fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
+function clearPieces(){fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
 function measure(){
  const s=stage.getBoundingClientRect(),a=arts[0].getBoundingClientRect(),im=arts[0].querySelector('img');
  // Measure the resting emblem, not a pointer-tilted bounding box. CSS uses right:50% + translateX(50%) on mobile.
@@ -54,9 +54,7 @@ function pieces(p){
  const width=right-left,height=bottom-top;
  const edges=[{x:left,y:top,dx:width,dy:0,angle:0},{x:right,y:top,dx:0,dy:height,angle:90},{x:right,y:bottom,dx:-width,dy:0,angle:180},{x:left,y:bottom,dx:0,dy:-height,angle:270}];
  // Frame stays mounted once formed; reversing the scroll reverses precisely the same construction.
- const fragmentOpacity=smooth((p-.15)/.07);
- fragmentSvg.style.opacity=String(fragmentOpacity);
- if(fragmentOpacity===0)fragmentSvg.dataset.renderReady='false';
+ fragmentSvg.style.opacity=String(smooth((p-.15)/.07));
  fragmentSvg.dataset.assembled=String(p>=.81);
  fragmentSvg.dataset.thickness=String(border);
  framePieces.forEach(({group,slice,strip,cx,cy,row,col},i)=>{
@@ -84,7 +82,8 @@ function pieces(p){
   strip.setAttribute('x',(-railLength/2).toFixed(3));strip.setAttribute('y',(-railThickness/2).toFixed(3));
   strip.setAttribute('width',railLength.toFixed(3));strip.setAttribute('height',railThickness.toFixed(3));strip.setAttribute('opacity',stripMix.toFixed(3));
  });
- if(fragmentOpacity>0){fragmentSvg.dataset.renderReady='true';fragmentSvg.hidden=false;}
+ // Explicit SVG attribute removal is required; SVGElement.hidden is not reflected.
+ fragmentSvg.dataset.renderReady='true';fragmentSvg.removeAttribute('hidden');
 }
 /* Allocate independent scroll distances to the transformation and four artwork changes.
    The stage still uses native scrolling, with no wheel or touch interception. */
@@ -216,35 +215,39 @@ function drawRail(){
 }
 function requestRail(){if(!railRaf)railRaf=requestAnimationFrame(drawRail)}
  addEventListener('scroll',requestRail,{passive:true});addEventListener('resize',requestRail,{passive:true});reduced.addEventListener('change',requestRail);requestRail();
-/* B12r.3: the hero stays mounted in its original location throughout the opening.
-   No moving SVG, no reparenting, no fragment geometry during startup. */
-const opening=document.querySelector('#opening'),veil=opening.querySelector('.opening-veil'),skip=document.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));
-let introRaf=0,timer=0,keyboard=false,prior=null;
+/* Restore the original 2.25s centered lion travel and match cut.
+   The original vector is rendered as a self-contained image, not a second inline SVG. */
+const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),introImage=travel.querySelector('img'),veil=opening.querySelector('.opening-veil'),skip=opening.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let introRaf=0,timer=0,keyboard=false,prior=null,openingToken=0;
 function finish(manual=false){
- if(!playing)return;
- playing=false;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
+ if(!playing)return;playing=false;openingToken++;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
  const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();
- opening.hidden=true;root.classList.remove('opening-active','intro-arriving','in-place-opening');outside.forEach(e=>e.inert=false);
+ travel.style.visibility='hidden';opening.hidden=true;root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);
  if(manual&&keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}
  prior=null;dirty=true;last=0;request();
 }
 function play(){
- if(playing||reduced.matches)return;
- cancelAnimationFrame(raf);raf=0;resetLion();clearPieces();
+ if(playing||reduced.matches)return;cancelAnimationFrame(raf);raf=0;resetLion();clearPieces();
  if(emblem.getBoundingClientRect().width<10){request();return;}
- playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();
- root.classList.add('opening-active','in-place-opening');outside.forEach(e=>e.inert=true);
- veil.style.opacity='1';opening.hidden=false;
- if(keyboard)skip.focus({preventScroll:true});
- const duration=1800,started=performance.now();
- function tick(now){
-  if(!playing)return;
-  const p=clamp((now-started)/duration);
-  veil.style.opacity=String(1-smooth((p-.16)/.84));
-  if(p>=1){finish();return;}
+ playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();root.classList.add('opening-active');outside.forEach(e=>e.inert=true);
+ const rect=emblem.getBoundingClientRect(),duration=2250,w=Math.min(innerWidth*.62,innerHeight*.45,300),h=w*1000/890,fromX=(innerWidth-w)/2,fromY=(innerHeight-h)/2;
+ function place(x,y,width,height){Object.assign(travel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});}
+ place(fromX,fromY,w,h);travel.style.visibility='visible';travel.style.opacity='1';veil.style.opacity='1';opening.hidden=false;if(keyboard)skip.focus({preventScroll:true});
+ const token=++openingToken;
+ function run(){
+  if(!playing||token!==openingToken)return;
+  const started=performance.now();
+  function tick(now){
+   if(!playing||token!==openingToken)return;
+   const p=clamp((now-started)/duration),q=smooth((p-.35)/.51);
+   place(mix(fromX,rect.left,q),mix(fromY,rect.top,q),mix(w,rect.width,q),mix(h,rect.height,q));
+   if(p>=.86){travel.style.visibility='hidden';root.classList.add('intro-arriving');}
+   veil.style.opacity=String(1-smooth((p-.86)/.14));
+   if(p>=1){finish();return;}introRaf=requestAnimationFrame(tick);
+  }
   introRaf=requestAnimationFrame(tick);
  }
- introRaf=requestAnimationFrame(tick);timer=setTimeout(()=>finish(),duration+180);
+ timer=setTimeout(()=>finish(),duration+1200);
+ if(introImage.complete&&introImage.naturalWidth)run();else introImage.decode().then(run,()=>finish());
 }
-addEventListener('resize',()=>{if(playing)finish()},{passive:true});reduced.addEventListener('change',()=>{if(playing&&reduced.matches)finish()});document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')keyboard=true;if(!playing)return;if(e.key==='Escape'){e.preventDefault();finish(true)}else if(e.key==='Tab'){e.preventDefault();skip.focus({preventScroll:true})}});document.addEventListener('pointerdown',()=>{keyboard=false},{passive:true});skip.addEventListener('click',()=>finish(true));replay.hidden=reduced.matches;reduced.addEventListener('change',()=>{replay.hidden=reduced.matches});replay.addEventListener('click',()=>{scrollTo({top:0,behavior:'instant'});phase=targetPhase=0;dirty=true;visible=true;cancelAnimationFrame(raf);raf=0;draw(performance.now());play()});let seen=false;try{seen=sessionStorage.getItem('boomer-cinema-b10a')==='1';sessionStorage.setItem('boomer-cinema-b10a','1')}catch{}if(!seen&&!location.hash&&scrollY<10)play();
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')keyboard=true;if(!playing)return;if(e.key==='Escape'){e.preventDefault();finish(true)}else if(e.key==='Tab'){e.preventDefault();skip.focus({preventScroll:true})}});document.addEventListener('pointerdown',()=>{keyboard=false},{passive:true});skip.addEventListener('click',()=>finish(true));replay.hidden=reduced.matches;reduced.addEventListener('change',()=>{replay.hidden=reduced.matches});replay.addEventListener('click',()=>{scrollTo({top:0,behavior:'instant'});phase=targetPhase=0;dirty=true;visible=true;cancelAnimationFrame(raf);raf=0;draw(performance.now());play()});let seen=false;try{seen=sessionStorage.getItem('boomer-cinema-b12r4')==='1';sessionStorage.setItem('boomer-cinema-b12r4','1')}catch{}if((!seen||new URLSearchParams(location.search).get('intro')==='1')&&!location.hash&&scrollY<10)play();
 })();
