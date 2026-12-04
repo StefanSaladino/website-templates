@@ -7,6 +7,7 @@ on:
       - 'templates/_drafts/boomer-automation/services*'
       - 'templates/_drafts/boomer-automation/systems*'
       - 'templates/_drafts/boomer-automation/portfolio*'
+      - 'templates/_drafts/boomer-automation/process*'
       - 'templates/_drafts/boomer-automation/smoke-*.mjs'
       - '.github/workflows/boomer-interior-review.yml'
   workflow_dispatch:
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [services, systems, portfolio]
+        page: [services, systems, portfolio, process]
     name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -31,6 +32,7 @@ jobs:
           node --check templates/_drafts/boomer-automation/services-study.js
           node --check templates/_drafts/boomer-automation/systems-journey.js
           node --check templates/_drafts/boomer-automation/portfolio-exhibition.js
+          node --check templates/_drafts/boomer-automation/process-build.js
           node --check templates/_drafts/boomer-automation/smoke-${{ matrix.page }}.mjs
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium webkit
