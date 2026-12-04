@@ -57,3 +57,35 @@ html.cinema-active .scene-light::after{background:radial-gradient(ellipse at 48%
 html.cinema-active .artworks{isolation:isolate;filter:drop-shadow(0 10px 21px #0009)}
 html:not(.cinema-active) .work{background:radial-gradient(ellipse at 50% 0%,#302f29 0%,#202421 35%,#101416 80%)}
 @media(max-width:700px){html.cinema-active .scene-light::after{background:radial-gradient(ellipse at 50% 34%,#3b382f 0%,#262925 34%,#14191a 61%,#080b0e 93%)}html.cinema-active .artworks{filter:drop-shadow(0 9px 16px #0009)}}
+
+/* B10f — an ambient light field driven by real portfolio pixels.
+   The gold mount and all screenshot dimensions remain untouched. */
+.cinema-stage{--ambient-primary:102 91 71;--ambient-secondary:65 76 75}
+html.cinema-active .scene-light::after{
+ opacity:var(--stage-light,0);
+ background:
+  linear-gradient(180deg,#080b0e55 0%,transparent 27%,transparent 58%,#080b0ec4 88%,#080b0e 100%),
+  radial-gradient(ellipse at 12% 44%,rgb(var(--ambient-primary) / .57) 0%,rgb(var(--ambient-primary) / .24) 29%,transparent 65%),
+  radial-gradient(ellipse at 92% 42%,rgb(var(--ambient-secondary) / .55) 0%,rgb(var(--ambient-secondary) / .24) 31%,transparent 67%),
+  radial-gradient(ellipse at 50% 36%,#222928 0%,#101719 52%,#080b0e 100%);
+}
+html.cinema-active .artworks{
+ isolation:isolate;
+ filter:drop-shadow(0 14px 24px #000b) drop-shadow(0 0 27px rgb(var(--ambient-primary) / .18));
+}
+html.cinema-active .gallery-head h2,html.cinema-active .art-caption h3{
+ text-shadow:0 2px 16px #070b0e99;
+}
+html.cinema-active .gallery-head p,html.cinema-active .art-caption p,html.cinema-active .project-nav button{
+ text-shadow:0 1px 8px #070b0e;
+}
+@media(max-width:700px){
+ html.cinema-active .scene-light::after{
+  background:
+   linear-gradient(180deg,#080b0e77 0%,transparent 24%,transparent 54%,#080b0eac 82%,#080b0e 100%),
+   radial-gradient(ellipse at 8% 28%,rgb(var(--ambient-primary) / .62) 0%,rgb(var(--ambient-primary) / .30) 27%,transparent 63%),
+   radial-gradient(ellipse at 93% 66%,rgb(var(--ambient-secondary) / .52) 0%,rgb(var(--ambient-secondary) / .22) 29%,transparent 59%),
+   radial-gradient(ellipse at 50% 39%,#252b2a 0%,#111819 59%,#080b0e 100%);
+ }
+ html.cinema-active .artworks{filter:drop-shadow(0 10px 16px #000a) drop-shadow(0 0 21px rgb(var(--ambient-primary) / .19))}
+}
