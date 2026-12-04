@@ -12,3 +12,35 @@ html.cinema-active .cinema{height:calc(var(--stage-h) * 4.55)}html.cinema-active
 @media(max-height:540px) and (min-width:701px){.hero{padding-top:85px;padding-bottom:45px}.hero h1{font-size:clamp(60px,9vw,112px)}.hero-offer{margin-top:18px}.hero-subject .signature-emblem{width:min(45vw,75svh)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(forced-colors:active){a:focus-visible,button:focus-visible{outline:2px solid Highlight;outline-offset:3px}}
+
+/* B10b — choreography refinement, based on actual B10a Chromium and WebKit frames. */
+.stage-horizon{display:none;position:absolute;inset:74% 0 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#3d413846,transparent 70%),linear-gradient(180deg,#161b1a,#090c0e);border-top:1px solid #d2d1ba0d;opacity:var(--stage-light,0)}
+html.cinema-active .stage-horizon{display:block}
+html.cinema-active .hero{opacity:1}
+html.cinema-active .hero-copy,html.cinema-active .scroll-note{opacity:var(--hero-copy-opacity,1);transform:translateY(var(--hero-copy-y,0px))}
+html.cinema-active .hero-copy{visibility:var(--hero-copy-visible,visible)}
+html.cinema-active .scroll-note{visibility:var(--hero-copy-visible,visible)}
+html.cinema-active .gallery-head,html.cinema-active .art-caption,html.cinema-active .project-nav,html.cinema-active .project-progress{opacity:var(--gallery-label-opacity,0);transform:translateY(var(--gallery-label-y,0px))}
+html.cinema-active .work{opacity:1}
+html.cinema-active .art-plane{opacity:1;clip-path:inset(0 var(--image-clip,0%) 0 0);transform:translateY(var(--image-y,0px)) scale(var(--image-scale,1))}
+html.cinema-active .artwork{gap:16px}
+html.cinema-active .gallery-head h2{letter-spacing:-.075em}
+html.cinema-active .gallery-head p{color:#c7c8bf;line-height:1.2}
+html.cinema-active .gallery-head{margin-bottom:clamp(16px,2.5vh,26px)}
+html.cinema-active .art-caption{border-bottom:1px solid #d2d1ba24;padding-bottom:9px;min-height:65px}
+html.cinema-active .project-nav{margin-top:7px}
+.project-nav button{min-height:44px}
+.demo-platform{background:radial-gradient(ellipse at 50% 24%,#e4e1d7,#d0cdc2);min-height:390px}
+.demo-viewport[data-style=structure] .sample-copy h3{color:#464d45}
+.demo-viewport[data-style=structure] .sample-art i{border-style:dashed}
+.demo-viewport[data-style=design] .sample-page{animation:design-in .45s ease-out both}
+@keyframes design-in{from{opacity:.65}to{opacity:1}}
+.flow-list li[data-state=active]>span{border-color:#b48735;background:#e6d3a7;box-shadow:0 0 0 5px #d99a1d20}
+.flow-list li[data-state=done]>div{animation:flow-in .3s ease-out both}
+@keyframes flow-in{from{transform:translateX(4px);opacity:.55}to{transform:translateX(0);opacity:1}}
+.flow-status{border-top:1px solid #b9b6aa;padding-top:14px}
+@media(min-width:701px){html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,1180px,calc((var(--stage-h) - 282px)*1.6))}}
+@media(max-width:700px){html.cinema-active .work{padding-inline:10px;justify-content:center;padding-bottom:clamp(36px,8svh,78px)}html.cinema-active .gallery-head{margin-bottom:22px;padding-inline:4px}html.cinema-active .gallery-head h2{font-size:clamp(43px,11.2vw,64px)}html.cinema-active .art-caption{padding-inline:4px;min-height:67px;padding-bottom:8px}html.cinema-active .artwork{gap:12px}.project-nav{display:flex;gap:0 14px;justify-content:space-between;margin:5px 4px 0}.project-nav button{min-height:44px;font-size:12px}.project-progress{margin:0 4px}.stage-horizon{inset:66% 0 0}.demo-platform{min-height:320px}}
+@media(max-width:350px){.project-nav{gap:0 9px}.project-nav button{font-size:11px}}
+@media(max-height:650px) and (max-width:700px){html.cinema-active .work{padding-top:16px;padding-bottom:20px}html.cinema-active .gallery-head{margin-bottom:13px}html.cinema-active .gallery-head h2{font-size:39px}.project-nav button{min-height:40px}.demo-platform{min-height:300px}}
+@media(prefers-reduced-motion:reduce){.sample-page,.flow-list li[data-state=done]>div{animation:none!important}}

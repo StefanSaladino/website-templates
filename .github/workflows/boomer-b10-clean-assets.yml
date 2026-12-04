@@ -1,0 +1,63 @@
+name: Boomer verified client artwork staging
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/boomer-b10-clean-assets.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage-verified-blobs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: boomer-p4-client-capture-candidates
+          run-id: 47262144935
+          github-token: ${{ github.token }}
+          path: reviewed-captures
+      - name: Verify reviewed exact bytes and prepare lossless provenance
+        run: |
+          python3 -m pip install --user --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import hashlib,json
+          root=Path('reviewed-captures')
+          expected={'longonot':'41580f61d41b02a4f8a7748faf74502628364f841f50d09ea8651d017324febe','david':'10197eecd89c0570d4073570f4009e4010f5d6494533e5f08a1dcc945a6d37ae'}
+          records=[]
+          for slug,sha in expected.items():
+              src=root/(slug+'-candidate.png')
+              assert hashlib.sha256(src.read_bytes()).hexdigest()==sha
+              img=Image.open(src)
+              assert img.size==(1440,900)
+              dest=root/(slug+'-clean.webp')
+              img.convert('RGB').save(dest,'WEBP',quality=92,method=6)
+              records.append({'slug':slug,'source_sha256':sha,'webp_sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'dimensions':[1440,900]})
+          (root/'prepared.json').write_text(json.dumps(records))
+          PY
+      - name: Stage only reviewed binary blobs, without updating any ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,subprocess,os
+          from pathlib import Path
+          root=Path('reviewed-captures')
+          records=json.loads((root/'prepared.json').read_text())
+          for rec in records:
+              for kind,suffix in [('png','-candidate.png'),('webp','-clean.webp')]:
+                  data=(root/(rec['slug']+suffix)).read_bytes()
+                  payload=json.dumps({'encoding':'base64','content':base64.b64encode(data).decode()})
+                  result=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/git/blobs','--method','POST','--input','-'],input=payload.encode()))
+                  rec[kind+'_blob']=result['sha']
+          print('VERIFIED_ASSET_BLOBS '+json.dumps(records))
+          (root/'verified-blobs.json').write_text(json.dumps(records,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boomer-verified-clean-blob-ledger
+          path: reviewed-captures/verified-blobs.json
