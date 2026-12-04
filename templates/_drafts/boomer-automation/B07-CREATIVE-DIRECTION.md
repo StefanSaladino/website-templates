@@ -36,3 +36,7 @@ Exhibition: stationary background plus central plane, no arrows or extra chrome;
 
 ## B07 exit gate
 Need actual high-resolution room photo selected after visual review, authentic motion clip verified and licensed (or alternative approved), brand source and asset manifest, desktop/mobile crop and reference composition board. B08 then produces still composition studies for approval. No homepage markup, CSS, JS or runtime assets changed in this pass.
+
+
+## B07a — approved pivot, supersedes architectural sourcing
+The stakeholder rejected gallery photography and approved a hero-first digital universe with moving stars, followed by real websites as exhibited artwork. Stop room-photo sourcing. One persistent Canvas 2D field, seeded independent depth layers, understated midnight/gold atmosphere, pointer parallax and native scroll; no generated landscape, nebula or stock backdrop. Hero sells Boomer before showing any project; exhibition proves capability. Original favicon retained. Stakeholder explicitly approved the cleaned AI-assisted lion restoration supplied in this conversation for use; use a vector contour trace of that approved raster as a separate study asset, not an assertion of exact original logo geometry. Original PNG/favicon unchanged. Trace extracted by thresholding gold pixels and approximating contours (1.6 px tolerance from 1254×1254 source), transparent fill #e9b83e. No new generated image asset. B09 authentic lion roar footage still unresolved; no fake animation. B08a study: universe.html. Current index unchanged.

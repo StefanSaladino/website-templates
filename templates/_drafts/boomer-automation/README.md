@@ -9,3 +9,7 @@ Verified current Boomer homepage and portfolio content on Dec 3, 2026. Replace u
 
 ## Current direction — B07 (in progress)
 B06a was rejected for lack of polish, persistent background, meaningful reference-video continuity and excessive arrows. The stakeholder approved the [B07–B15 flagship rebuild roadmap](ROADMAP.md). See [B07 creative direction and asset ledger](B07-CREATIVE-DIRECTION.md). B01–B06 are historical experiments, not accepted visual architecture. Current live draft is retained while sourcing and composition studies are completed; no production or gallery changes.
+
+
+## B07a/B08a — approved hero-first digital universe
+The stakeholder approved a moving starfield in place of architectural galleries, with a distinct hero followed by all five website artworks. [Roadmap](ROADMAP.md) updated. Open universe.html for the isolated first composition/motion study; current index remains unchanged. Actual captures and original favicon reused; the approved cleaned mark is a traced study derivative, not the original production vector. B09 lion footage, full homepage and creative review remain outstanding.
