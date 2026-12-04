@@ -72,6 +72,48 @@
       "derivedFrom": "oltre.png",
       "sha256": "f956495bc6b3e6d22a037005760c3f9b68958bb9e33212614bda4d8a99ef8381",
       "kind": "WebP encoding of actual desktop screenshot"
+    },
+    {
+      "file": "longonot-clean.png",
+      "url": "https://longonotgroup.com/",
+      "sha256": "41580f61d41b02a4f8a7748faf74502628364f841f50d09ea8651d017324febe",
+      "kind": "Actual clean desktop screenshot; visible consent control used, optional cookies declined; no image retouch",
+      "viewport": [
+        1440,
+        900
+      ],
+      "capturedAt": "2026-12-04T03:51:00.111Z",
+      "captureRun": 47262144935,
+      "captureArtifact": 15807576107,
+      "consentAction": "Reject optional"
+    },
+    {
+      "file": "longonot-clean.webp",
+      "derivedFrom": "longonot-clean.png",
+      "sha256": "78a2a8bdeab0866c5f59d00de6ec1ab2148b0bffcb29ff38fd47163c39ba766b",
+      "kind": "WebP encoding of verified actual desktop screenshot",
+      "quality": 92
+    },
+    {
+      "file": "david-clean.png",
+      "url": "https://davidcolavita.com/",
+      "sha256": "10197eecd89c0570d4073570f4009e4010f5d6494533e5f08a1dcc945a6d37ae",
+      "kind": "Actual clean desktop screenshot; visible consent control used, optional cookies declined; no image retouch",
+      "viewport": [
+        1440,
+        900
+      ],
+      "capturedAt": "2026-12-04T03:51:04.418Z",
+      "captureRun": 47262144935,
+      "captureArtifact": 15807576107,
+      "consentAction": "DECLINE OPTIONAL"
+    },
+    {
+      "file": "david-clean.webp",
+      "derivedFrom": "david-clean.png",
+      "sha256": "fb1e5e87ed45e87ed0e9d7d0040276ad40d4e101f5109af6837804910d767d8b",
+      "kind": "WebP encoding of verified actual desktop screenshot",
+      "quality": 92
     }
   ]
 }
