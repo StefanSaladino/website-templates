@@ -5,9 +5,17 @@
 const stage=document.querySelector('.workshop-stage'),shell=stage.querySelector('.device-shell'),screen=stage.querySelector('.device-screen'),frame=screen.querySelector('iframe'),controls=stage.querySelector('.device-controls'),size=stage.querySelector('.device-size'),notes=[...document.querySelectorAll('[data-craft-note]')],deviceButtons=[...controls.querySelectorAll('button')];
 const dimensions={desktop:[1280,800],tablet:[768,1024],mobile:[390,844]};
 let device='desktop';
-function fit(){const [w,h]=dimensions[device],scale=screen.getBoundingClientRect().width/w;frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+scale+')'}
+function fit(){
+ const [w,h]=dimensions[device],stageBox=stage.querySelector('.device-stage'),r=stageBox.getBoundingClientRect();
+ if(r.width<1||r.height<1)return;
+ const cs=getComputedStyle(shell),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),chrome=shell.querySelector('.device-chrome').getBoundingClientRect().height;
+ const mobile=innerWidth<=700,cap=device==='desktop'?800:device==='tablet'?(mobile?Math.min(260,Math.max(190,innerWidth*.66)):Math.min(400,Math.max(240,innerWidth*.34))):(mobile?Math.min(161,Math.max(128,innerWidth*.42)):Math.min(230,Math.max(142,innerWidth*.2)));
+ const width=Math.max(1,Math.min(cap-pad,r.width-pad,(r.height-pad-chrome-2)*w/h));
+ shell.style.width=(width+pad)+'px';screen.style.width=width+'px';screen.style.height=(width*h/w)+'px';
+ frame.style.width=w+'px';frame.style.height=h+'px';frame.style.transform='scale('+(width/w)+')';
+}
 function setDevice(id){if(!dimensions[id])return;device=id;stage.dataset.device=id;deviceButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deviceChoice===id)));notes.forEach(n=>n.hidden=n.dataset.craftNote!==id);const [w,h]=dimensions[id];size.textContent=id[0].toUpperCase()+id.slice(1)+' · '+w+' × '+h;fit()}
-function fallback(){frame.hidden=true;delete shell.dataset.live;controls.hidden=true;notes.forEach(n=>n.hidden=false);stage.dataset.device='desktop';size.textContent='Desktop capture · 1440 × 900'}
+function fallback(){frame.hidden=true;delete shell.dataset.live;controls.hidden=true;notes.forEach(n=>n.hidden=false);stage.dataset.device='desktop';device='desktop';shell.style.removeProperty('width');screen.style.removeProperty('width');screen.style.removeProperty('height');size.textContent='Desktop capture · 1440 × 900'}
 frame.addEventListener('load',()=>{if(!frame.getAttribute('src'))return;
  // A successful iframe load event can also be a 404 page. Do not replace the
  // authentic desktop capture unless the real STICAZZI product scene exists.
@@ -15,7 +23,7 @@ frame.addEventListener('load',()=>{if(!frame.getAttribute('src'))return;
  frame.hidden=false;shell.dataset.live='';fit();controls.hidden=false;setDevice(device)});
 frame.addEventListener('error',fallback);
 fit();frame.src=frame.dataset.src;
-if('ResizeObserver' in window)new ResizeObserver(fit).observe(screen);else addEventListener('resize',fit,{passive:true});
+if('ResizeObserver' in window)new ResizeObserver(fit).observe(stage.querySelector('.device-stage'));else addEventListener('resize',fit,{passive:true});
 deviceButtons.forEach(b=>b.addEventListener('click',()=>setDevice(b.dataset.deviceChoice)));
 const channelStage=document.querySelector('.channel-stage'),channelControls=document.querySelector('.channel-controls'),channelButtons=[...channelControls.querySelectorAll('button')],channelPanels=[...channelStage.querySelectorAll('[data-channel-panel]')];
 function channel(id,animate=false){channelStage.dataset.channelActive=id;channelButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.channel===id)));channelPanels.forEach(p=>{p.hidden=p.dataset.channelPanel!==id;p.classList.remove('is-changing');if(!p.hidden&&animate)p.classList.add('is-changing')})}

@@ -37,3 +37,6 @@
 .device-screen img{position:absolute;inset:0}
 .workshop-stage[data-device=tablet] .device-shell{width:clamp(240px,34vw,400px);max-width:100%;min-width:0}
 @media(max-width:700px){.workshop-stage[data-device=tablet] .device-shell{width:clamp(190px,66vw,260px)}}
+
+/* B16r.3 — definite pixel geometry, not interpolated intrinsic grid sizing. */
+.device-stage{display:flex;justify-content:center;align-items:center}.device-shell{flex:none;transition:none!important;max-width:100%}.device-screen{flex:none}.device-shell[data-live] .device-screen{aspect-ratio:auto!important}.device-shell[data-live] .device-chrome{flex:none}

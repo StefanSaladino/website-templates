@@ -5,17 +5,22 @@ on:
     paths:
       - 'templates/_drafts/boomer-automation/interior*'
       - 'templates/_drafts/boomer-automation/services*'
-      - 'templates/_drafts/boomer-automation/smoke-services.mjs'
       - 'templates/_drafts/boomer-automation/systems*'
-      - 'templates/_drafts/boomer-automation/smoke-systems.mjs'
+      - 'templates/_drafts/boomer-automation/portfolio*'
+      - 'templates/_drafts/boomer-automation/smoke-*.mjs'
       - '.github/workflows/boomer-interior-review.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   review:
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [services, systems, portfolio]
+    name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,23 +29,17 @@ jobs:
       - run: |
           node --check templates/_drafts/boomer-automation/interior.js
           node --check templates/_drafts/boomer-automation/services-study.js
-          node --check templates/_drafts/boomer-automation/smoke-services.mjs
           node --check templates/_drafts/boomer-automation/systems-journey.js
-          node --check templates/_drafts/boomer-automation/smoke-systems.mjs
+          node --check templates/_drafts/boomer-automation/portfolio-exhibition.js
+          node --check templates/_drafts/boomer-automation/smoke-${{ matrix.page }}.mjs
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-interior.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
-          node templates/_drafts/boomer-automation/smoke-services.mjs
-          node templates/_drafts/boomer-automation/smoke-systems.mjs
+          node templates/_drafts/boomer-automation/smoke-${{ matrix.page }}.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: boomer-services-evidence
-          path: boomer-services-evidence/
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: boomer-systems-evidence
-          path: boomer-systems-evidence/
+          name: boomer-${{ matrix.page }}-evidence
+          path: boomer-${{ matrix.page }}-evidence/

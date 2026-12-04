@@ -10,7 +10,7 @@ if(device==='tablet'){
   const p=rect(d.querySelector('.art .pouch')),c=rect(d.querySelector('.art .cup')),art=rect(d.querySelector('.art')),screen=rect(e.parentElement),frame=rect(e),shell=rect(e.closest('.device-shell')),stage=rect(e.closest('.device-stage'));
   return {release:d.documentElement.dataset.release,version:new URL(e.contentWindow.location.href).searchParams.get('v'),p,c,art,screen,frame,shell,stage};
  });
- assert(geometry.shell.width<=400.5,'tablet shell must respect its width cap');assert.equal(geometry.release,'N07-tablet-composition');assert.equal(geometry.version,'N07');
+ assert(geometry.shell.width<=400.5,'tablet shell must respect its width cap '+JSON.stringify(geometry));assert.equal(geometry.release,'N07-tablet-composition');assert.equal(geometry.version,'N07');
  const {p,c,art,screen,frame,shell,stage}=geometry;
  assert(Math.min(p.right,c.right)-Math.max(p.left,c.left)>art.width*.06,'corrected horizontal product overlap '+JSON.stringify(geometry));
  assert(Math.min(p.bottom,c.bottom)-Math.max(p.top,c.top)>c.height*.35,'corrected vertical product overlap '+JSON.stringify(geometry));
