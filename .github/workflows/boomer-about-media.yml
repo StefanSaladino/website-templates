@@ -1,0 +1,31 @@
+name: Vendor Boomer About photography
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/_drafts/boomer-automation/about-media.json'
+      - 'templates/_drafts/boomer-automation/about-media-import.py'
+      - '.github/workflows/boomer-about-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install Pillow==11.3.0
+          python templates/_drafts/boomer-automation/about-media-import.py
+      - name: Commit only the verified local photography
+        run: |
+          git add templates/_drafts/boomer-automation/media/about-workbench.webp templates/_drafts/boomer-automation/media/about-circuit.webp templates/_drafts/boomer-automation/media/about-craft.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Boomer B20r.1: vendor licensed About photography"
+          git push origin HEAD:main
