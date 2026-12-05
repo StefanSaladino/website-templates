@@ -1,0 +1,45 @@
+BOOMER AUTOMATION INC.
+
+Google Ads Strategy & Pricing Guide
+
+December 2026 | Draft for review | CAD
+
+Search strategy, campaign scope, measurement and the cost of acquisition.
+
+Start with intent
+
+Google Search reaches people actively searching for your services. Start with the offer, geography, local search demand, landing page, conversion action and economics. E-commerce planning may include Shopping or other Google campaigns; purchase CPA is not Search-only. Budget is paid directly to Google; no guarantee of lead volume or sales.
+
+Management tiers — draft commercial framework
+
+Essential Visibility | $450/month management; recommended media $500-$1,500/month; indicative setup from $350. One focused Search campaign; tightly grouped keywords and responsive search ads; monthly optimization and reporting.
+
+Campaign Momentum | $850/month management; recommended media $1,500-$4,000/month; indicative setup from $500. 2-3 campaigns where demand supports them; search-term reviews, conversion measurement, testing and twice-monthly optimization.
+
+Full Campaign Strategy | $1,500+/month management; recommended media $4,000+/month; indicative setup from $750. 3-5 campaigns where warranted; extensive testing, weekly optimization, tracking and strategic reporting; scope by quote.
+
+Google management pricing is provisional for review before production. Final tier depends on complexity, not spend alone. Media, taxes, additional landing pages, creative and complex tracking excluded from management fees.
+
+Campaign development and measurement
+
+Account audit/access, search intent and keyword research, location controls, negative keywords, relevant ad copy, landing-page alignment, call/form tracking where appropriate, consent-aware measurement, conversion checks and ongoing reporting. Client supplies offer, service areas, account access, capacity, approved claims and feedback on actual lead quality. Optimization cadence does not mean delivery monitoring is limited to that date.
+
+Build a realistic budget
+
+Use the industry planner to estimate a range of raw inquiries or e-commerce purchases. Media budget divided by estimated cost per event is a scenario, not a forecast. Start narrow when budget is limited. Validate with local Keyword Planner, demand, seasonality and actual campaign data; do not split a small budget across many campaigns. Track qualified leads and completed sales separately.
+
+Economics, boundaries and next steps
+
+Contribution per completed job times close rate = break-even media CPL before fees. Include management, creative, landing pages and other acquisition costs for all-in economics. A lower CPL is not always better if lead quality is poor. Campaign scale depends on capacity and margins. Regulated industries require policy and legal review. Setup $350-$750 indicative depending on readiness; complex work by quote. Client-owned accounts; no guaranteed results.
+
+Research basis
+
+WordStream / LocaliQ: 2026 search advertising benchmarks | https://www.wordstream.com/blog/2026-google-ads-benchmarks | 23 industries; over 13,000 Google and Microsoft Search campaigns, April 2025-March 2026. USD, broad proxy.
+
+Ontario Lead Gen: 2026 Google Ads cost in Ontario | https://ontarioleadgen.com/google-ads-cost-ontario/ | CAD trade-level agency estimates, not representative national data.
+
+Kasvu: Canada/Quebec Google Ads benchmarks 2026 | https://kasvu.ca/guides/google-ads-benchmarks-canada/ | Keyword Planner data, October 16 2026; modeled CPL, not actual campaign outcomes.
+
+Triple Whale: 2026 Google Ads benchmarks | https://www.triplewhale.com/blog/google-ads-benchmarks | E-commerce purchase CPA, blended Google Ads, not Search-only.
+
+Reviewed December 4, 2026. Boomer planning ranges are estimates informed by these sources; illustrative USD-to-CAD factor 1.40, not a live rate.
