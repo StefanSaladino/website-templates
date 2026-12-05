@@ -39,11 +39,11 @@
     ],
     "pages": [
       {
-        "title": "Find the right website package",
+        "title": "Choose your website package",
         "blocks": [
           {
             "kind": "p",
-            "text": "Five website packages, plus a separately scoped online store. All figures are CAD before tax. Pricing is indicative; a written proposal defines final scope and allowances."
+            "text": "Indicative project investment in CAD, before tax. Final scope and allowances are confirmed in writing."
           },
           {
             "kind": "table",
@@ -110,45 +110,235 @@
             ]
           },
           {
-            "kind": "note",
-            "text": "Business Growth is the recommended starting point for established service businesses. Signature is scoped by creative and technical complexity rather than page count."
+            "kind": "sub",
+            "text": "Where to start"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Business Growth: recommended for established service businesses.",
+              "Signature: scoped by creative and technical complexity, not page count.",
+              "E-commerce: separately quoted."
+            ]
           }
         ]
       },
       {
-        "title": "Standard website scope",
+        "title": "Compare the four standard packages",
+        "blocks": [
+          {
+            "kind": "p",
+            "text": "Read across each row to compare the same deliverable or allowance."
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Deliverable",
+              "Starter",
+              "Professional",
+              "Growth",
+              "Premium"
+            ],
+            "rows": [
+              [
+                "Typical pages",
+                "1",
+                "Up to 4",
+                "5-8",
+                "10-15"
+              ],
+              [
+                "Production allowance",
+                "Up to 10 hrs",
+                "Up to 22 hrs",
+                "Up to 45 hrs",
+                "Up to 80 hrs"
+              ],
+              [
+                "Revision rounds",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              [
+                "Post-launch support",
+                "14 days",
+                "30 days",
+                "60 days",
+                "90 days"
+              ],
+              [
+                "SEO",
+                "No program",
+                "Foundational",
+                "Local and comprehensive",
+                "Advanced"
+              ],
+              [
+                "Copy",
+                "750 supplied words",
+                "2,500 supplied words; minor corrections",
+                "Editing and restructuring",
+                "Up to 3,500 new words; up to 5 core pages"
+              ],
+              [
+                "Images",
+                "8 web-ready",
+                "15 web-ready",
+                "Basic prep: 15",
+                "Basic prep: 25; up to 5 moderate edits"
+              ],
+              [
+                "Forms & tracking",
+                "Basic form",
+                "Standard form; basic analytics",
+                "Advanced inquiry; events",
+                "Expanded tracking and events"
+              ]
+            ],
+            "widths": [
+              126,
+              94,
+              100,
+              101,
+              103
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "Each package has a defined scope. Additional work is separately approved. Hosting setup is included; provider fees are client-paid."
+          }
+        ]
+      },
+      {
+        "title": "Starter & Professional Launch",
         "blocks": [
           {
             "kind": "sub",
             "text": "One-Page Starter  |  $650-$900"
           },
           {
-            "kind": "p",
-            "text": "Up to 10 hours; 1 page; 1 revision; 14 days support. Up to five sections, 750 supplied words, eight web-ready images, basic form; no SEO program, copywriting or advanced integrations."
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Best fit",
+                "A focused one-page presence."
+              ],
+              [
+                "Included",
+                "Up to 5 sections; supplied content and images; basic contact form; mobile-first layout; deployment, SSL and domain setup."
+              ],
+              [
+                "Not included",
+                "SEO program, full copywriting, image manipulation, advanced forms, tracking or integrations."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
           },
           {
             "kind": "sub",
             "text": "Professional Launch  |  $1,200-$1,800"
           },
           {
-            "kind": "p",
-            "text": "Up to 22 hours; up to 4 pages; 2 revisions; 30 days support. Up to 2,500 supplied words, 15 web-ready images, basic SEO, analytics, structured data and contact form. Copywriting and image manipulation separately quoted."
-          },
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Best fit",
+                "A credible multi-page business presence."
+              ],
+              [
+                "Included",
+                "Custom design, content placement, standard contact or quote form, basic titles/meta descriptions, structured data, Open Graph and analytics."
+              ],
+              [
+                "Separate scope",
+                "Full copywriting, image manipulation, advanced SEO research and e-commerce."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          }
+        ]
+      },
+      {
+        "title": "Growth & Premium Digital Presence",
+        "blocks": [
           {
             "kind": "sub",
             "text": "Business Growth  |  $2,200-$3,500"
           },
           {
-            "kind": "p",
-            "text": "Up to 45 hours; 5-8 pages; 3 revisions; 60 days support. Service pages, local SEO, copy editing, basic prep of 15 images, GA4, Search Console, events, advanced inquiry form and consent where required."
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Best fit",
+                "Established service businesses supporting organic and paid acquisition."
+              ],
+              [
+                "Included",
+                "Service pages, conversion-focused structure, local SEO, GA4, Search Console, event tracking, inquiry form, sitemap, robots and consent where required."
+              ],
+              [
+                "Separate scope",
+                "Full copywriting, advanced manipulation, custom tools and additional pages."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
           },
           {
             "kind": "sub",
             "text": "Premium Digital Presence  |  $4,000-$6,500+"
           },
           {
-            "kind": "p",
-            "text": "Up to 80 hours; 10-15 pages; 4 revisions; 90 days support. Advanced design and scoped motion, SEO/migration planning, expanded tracking, up to 3,500 new words across up to five core pages, basic prep of 25 images and up to five moderate image edits."
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Best fit",
+                "Larger or more sophisticated business websites."
+              ],
+              [
+                "Included",
+                "Advanced journey planning, service/location/campaign pages, scoped motion, SEO, migration planning, expanded analytics and defined content allowances."
+              ],
+              [
+                "Separate scope",
+                "Research-heavy writing, large image libraries, complex composites and custom applications."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
           }
         ]
       },
@@ -212,17 +402,82 @@
             "priceCols": []
           },
           {
-            "kind": "p",
-            "text": "Premium: sophisticated business website, advanced SEO, defined content allowance and scoped motion. Signature: a custom creative program where interaction complexity, not page count alone, determines scope. Bespoke cinematic scroll sequences, product choreography, 3D animation, WebGL and immersive environments can be included where appropriate; not every feature is automatically included. Accessible static or reduced-motion alternatives, cross-device testing and asset rights form part of planning. Original 3D modeling, footage, photography and complex integrations are separately scoped."
+            "kind": "sub",
+            "text": "Signature scope is bespoke"
           },
           {
-            "kind": "p",
-            "text": "See real original concepts: OLTRE (cinematic film), STICAZZI (product choreography), CALIBRE (luxury presentation). These are design concepts, not claimed client outcomes."
+            "kind": "list",
+            "items": [
+              "Cinematic scroll sequences, product choreography, 3D animation, WebGL or immersive environments where appropriate.",
+              "Responsive motion testing, accessible static or reduced-motion alternatives, and asset rights planning.",
+              "Original 3D models, filming, photography and complex integrations are separately scoped."
+            ]
+          },
+          {
+            "kind": "note",
+            "text": "The Signature price does not automatically include every capability. Production allowance, revisions and support are set in the proposal."
           }
         ]
       },
       {
-        "title": "Production add-ons",
+        "title": "Platforms & online stores",
+        "blocks": [
+          {
+            "kind": "table",
+            "headers": [
+              "Platform",
+              "Best fit",
+              "Operating considerations"
+            ],
+            "rows": [
+              [
+                "Custom code",
+                "Marketing and lead generation; occasional edits",
+                "Fine control over performance, design and motion; fewer plugin dependencies; developer-assisted edits."
+              ],
+              [
+                "WordPress",
+                "Frequent client publishing",
+                "Familiar editing; ongoing updates, backups, security and licences."
+              ],
+              [
+                "E-commerce",
+                "Online stores; from $3,500, separately scoped",
+                "Shopify or WooCommerce; storefront, catalogue, checkout, shipping/tax, analytics and handoff."
+              ]
+            ],
+            "widths": [
+              110,
+              180,
+              234
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "sub",
+            "text": "Store owner supplies"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Catalogue, product details, prices, inventory and web-ready photography.",
+              "Shipping, tax, payment verification and store policies."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "Separately quoted"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Large catalogue entry, subscriptions, wholesale and complex fulfilment."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Content and image production",
         "blocks": [
           {
             "kind": "sub",
@@ -306,12 +561,12 @@
           },
           {
             "kind": "note",
-            "text": "Basic preparation covers cropping, resizing, compression, format conversion and minor corrections. Copy editing is not full copywriting."
+            "text": "Basic image preparation: crop, resize, compress, convert and minor corrections. Copy editing is not full copywriting."
           }
         ]
       },
       {
-        "title": "Build add-ons & platforms",
+        "title": "Development add-ons",
         "blocks": [
           {
             "kind": "table",
@@ -350,29 +605,152 @@
             ]
           },
           {
-            "kind": "note",
-            "text": "CRM, booking, multilingual implementation, applications and asset production are separately scoped."
+            "kind": "sub",
+            "text": "Separately scoped"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "CRM and booking integrations.",
+              "Additional-language implementation.",
+              "Custom applications, complex asset production and work beyond agreed allowances."
+            ]
           },
           {
             "kind": "sub",
-            "text": "Choose the right platform"
+            "text": "Explore real original concepts"
           },
           {
-            "kind": "p",
-            "text": "Custom code: recommended for marketing sites with occasional edits; fine control over performance, design and motion, fewer plugin dependencies, developer-assisted updates. WordPress: useful for frequent client publishing; requires updates, backups, security and licenses. E-commerce: Shopify or WooCommerce, from $3,500 separately scoped. Store owners provide catalogue, prices, inventory, photos, shipping, tax, payment verification and policies. Complex fulfilment, subscriptions, wholesale and catalogue entry separately priced."
+            "kind": "table",
+            "headers": [
+              "Concept",
+              "Creative direction"
+            ],
+            "rows": [
+              [
+                "OLTRE",
+                "Cinematic film and scroll-led storytelling."
+              ],
+              [
+                "STICAZZI",
+                "Product choreography and photographic transitions."
+              ],
+              [
+                "CALIBRE",
+                "Luxury presentation and motion."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "Original design concepts, not claimed client outcomes."
           }
         ]
       },
       {
-        "title": "Ownership, support & terms",
+        "title": "Ownership & ongoing responsibilities",
         "blocks": [
           {
-            "kind": "p",
-            "text": "Client-owned hosting and domain; client pays provider fees directly. We configure deployment, SSL, forms, initial settings, launch testing and handoff. Support covers launch-related defects within agreed scope and period, not ongoing content, maintenance or billing. Standard support windows 14/30/60/90 days; Signature by proposal."
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Client owns and pays",
+                "Hosting account, domain, provider fees and premium licences."
+              ],
+              [
+                "Boomer handles",
+                "Deployment, SSL, forms, initial configuration, launch testing and handoff."
+              ],
+              [
+                "Launch support",
+                "Launch-related defects within the agreed period and scope."
+              ],
+              [
+                "Not included in support",
+                "Ongoing content changes, maintenance, provider billing or indefinite hosting administration."
+              ],
+              [
+                "Signature",
+                "Support window and allowances defined in proposal."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
           },
           {
-            "kind": "p",
-            "text": "Discovery, content, design, build, review, launch. Each revision round is one consolidated feedback set. Approved scope and allowance govern completion; written approval for extra work, typically $85/hour under existing framework or fixed quote. Unused hours do not roll over. Delays can affect schedule and time allowance. Typical payment schedule 50/25/25; proposal confirms terms."
+            "kind": "sub",
+            "text": "Project stages"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Discovery and content collection.",
+              "Design approval, development and testing.",
+              "Consolidated feedback, launch and handoff."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Project terms & approvals",
+        "blocks": [
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Production allowance",
+                "Approved deliverables and included hours govern completion."
+              ],
+              [
+                "Revision round",
+                "One consolidated set of feedback for the applicable review stage."
+              ],
+              [
+                "Additional work",
+                "Requires written approval; typically $85/hour under existing framework or fixed quote."
+              ],
+              [
+                "Unused hours",
+                "No cash value or rollover into maintenance credit."
+              ],
+              [
+                "Client delays",
+                "Missing content, access or approvals may affect schedule and production time."
+              ],
+              [
+                "Payment structure",
+                "Typical 50% to begin, 25% after design approval, 25% before launch."
+              ],
+              [
+                "Final proposal",
+                "Confirms scope, platform, readiness, add-ons, price and terms."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "All amounts are indicative CAD before tax. Final proposal governs the engagement."
           }
         ]
       }
@@ -419,16 +797,16 @@
     ],
     "pages": [
       {
-        "title": "Management & media investment",
+        "title": "Compare the investment",
         "blocks": [
           {
             "kind": "p",
-            "text": "Google Search campaigns. Management prices are provisional for review. Media is separate; all prices are CAD before tax."
+            "text": "Google Search management. Management rates are provisional for review."
           },
           {
             "kind": "table",
             "headers": [
-              "Monthly scope",
+              "Investment (CAD)",
               "Essential Visibility",
               "Campaign Momentum",
               "Full Campaign Strategy"
@@ -451,7 +829,72 @@
                 "From $350",
                 "From $500",
                 "From $750"
+              ]
+            ],
+            "widths": [
+              150,
+              124,
+              124,
+              126
+            ],
+            "priceCols": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "What each cost means"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Management",
+                "Boomer's monthly service fee."
               ],
+              [
+                "Media spend",
+                "Paid directly to the advertising platform."
+              ],
+              [
+                "Setup",
+                "One-time charge; depends on account and tracking readiness."
+              ],
+              [
+                "Other production",
+                "Additional creative, landing pages and complex tracking separately quoted."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "CAD before tax. Full Strategy is a starting price. Management scope depends on complexity, not spend alone."
+          }
+        ]
+      },
+      {
+        "title": "Compare campaign scope",
+        "blocks": [
+          {
+            "kind": "table",
+            "headers": [
+              "Campaign scope",
+              "Essential Visibility",
+              "Campaign Momentum",
+              "Full Campaign Strategy"
+            ],
+            "rows": [
               [
                 "Campaigns",
                 "1",
@@ -492,58 +935,64 @@
             "priceCols": []
           },
           {
+            "kind": "sub",
+            "text": "How to choose"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Essential: focused testing or a simple offer.",
+              "Momentum: recurring optimization, testing and growing lead generation.",
+              "Full: broader testing, higher complexity and strategic support."
+            ]
+          },
+          {
             "kind": "note",
-            "text": "Media is paid directly to the platform. The management tier depends on actual campaign complexity, not budget alone. Setup varies with account readiness. Full Strategy is a starting price; additional creative, landing pages, complex tracking and applicable taxes are excluded."
+            "text": "Campaign counts are scope allowances, not a requirement to split a limited budget."
           }
         ]
       },
       {
-        "title": "Choose your management scope",
+        "title": "Plan your Google Search campaign",
         "blocks": [
           {
             "kind": "sub",
-            "text": "Essential Visibility  |  $450/month"
+            "text": "When Search makes sense"
           },
           {
-            "kind": "p",
-            "text": "One focused Search campaign; tightly grouped keywords and responsive search ads; monthly optimization and reporting."
-          },
-          {
-            "kind": "sub",
-            "text": "Campaign Momentum  |  $850/month"
-          },
-          {
-            "kind": "p",
-            "text": "2-3 campaigns where demand supports them; search-term reviews, conversion measurement, testing and twice-monthly optimization."
+            "kind": "list",
+            "items": [
+              "Reach people actively searching for relevant products or services.",
+              "Choose a focused offer, geography, landing page and conversion action.",
+              "For e-commerce, Google may include Shopping or other campaign types; blended purchase CPA is not Search-only."
+            ]
           },
           {
             "kind": "sub",
-            "text": "Full Campaign Strategy  |  $1,500+/month"
+            "text": "What Boomer handles"
           },
           {
-            "kind": "p",
-            "text": "3-5 campaigns where warranted; extensive testing, weekly optimization, tracking and strategic reporting; scope by quote."
-          },
-          {
-            "kind": "p",
-            "text": "Google management pricing is provisional for review before production. Final tier depends on complexity, not spend alone. Media, taxes, additional landing pages, creative and complex tracking excluded from management fees."
-          }
-        ]
-      },
-      {
-        "title": "Start with intent",
-        "blocks": [
-          {
-            "kind": "p",
-            "text": "Google Search reaches people actively searching for your services. Start with the offer, geography, local search demand, landing page, conversion action and economics. E-commerce planning may include Shopping or other Google campaigns; purchase CPA is not Search-only. Budget is paid directly to Google; no guarantee of lead volume or sales."
+            "kind": "list",
+            "items": [
+              "Account audit, search intent and keyword research, location controls and negative keywords.",
+              "Ad copy and landing-page alignment; appropriate call/form tracking.",
+              "Consent-aware measurement, conversion checks and recurring reporting."
+            ]
           },
           {
             "kind": "sub",
-            "text": "Campaign development and measurement"
+            "text": "What the client provides"
           },
           {
-            "kind": "p",
-            "text": "Account audit/access, search intent and keyword research, location controls, negative keywords, relevant ad copy, landing-page alignment, call/form tracking where appropriate, consent-aware measurement, conversion checks and ongoing reporting. Client supplies offer, service areas, account access, capacity, approved claims and feedback on actual lead quality. Optimization cadence does not mean delivery monitoring is limited to that date."
+            "kind": "list",
+            "items": [
+              "Account access, offer, service area, approved assets and accurate claims.",
+              "Operating capacity and timely feedback on actual lead quality."
+            ]
+          },
+          {
+            "kind": "note",
+            "text": "Optimization cadence does not mean delivery monitoring is limited to that date."
           }
         ]
       },
@@ -551,42 +1000,173 @@
         "title": "Build a realistic budget",
         "blocks": [
           {
-            "kind": "p",
-            "text": "Use the industry planner to estimate a range of raw inquiries or e-commerce purchases. Media budget divided by estimated cost per event is a scenario, not a forecast. Start narrow when budget is limited. Validate with local Keyword Planner, demand, seasonality and actual campaign data; do not split a small budget across many campaigns. Track qualified leads and completed sales separately."
+            "kind": "sub",
+            "text": "Budget planning"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Choose industry, advertising channel and target event in the Boomer planner.",
+              "Use a focused pilot for smaller budgets; avoid unnecessary campaign fragmentation.",
+              "Validate local demand, seasonality and actual campaign data with Keyword Planner."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "Understand what the numbers mean"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Inquiry",
+                "A raw lead; not necessarily qualified."
+              ],
+              [
+                "Qualified lead",
+                "An inquiry that meets the business's criteria."
+              ],
+              [
+                "Completed sale",
+                "A booked and completed customer transaction."
+              ],
+              [
+                "Purchase CPA",
+                "Cost per measured e-commerce purchase; not equivalent to lead CPL."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "Media spend divided by modeled cost per event is a scenario, not a forecast. No guaranteed results."
           }
         ]
       },
       {
-        "title": "Economics, boundaries and next steps",
+        "title": "Measure profitability & manage risk",
         "blocks": [
           {
-            "kind": "p",
-            "text": "Contribution per completed job times close rate = break-even media CPL before fees. Include management, creative, landing pages and other acquisition costs for all-in economics. A lower CPL is not always better if lead quality is poor. Campaign scale depends on capacity and margins. Regulated industries require policy and legal review. Setup $350-$750 indicative depending on readiness; complex work by quote. Client-owned accounts; no guaranteed results."
+            "kind": "sub",
+            "text": "Acquisition economics"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Break-even media CPL",
+                "Contribution profit per completed job x lead-to-customer close rate."
+              ],
+              [
+                "Media cost per customer",
+                "Cost per inquiry divided by close rate."
+              ],
+              [
+                "All-in acquisition cost",
+                "Include management, creative, landing pages and other acquisition costs."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "sub",
+            "text": "Before increasing spend"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Check qualified lead quality, booking/completion rates, contribution margins and operating capacity.",
+              "Validate assumptions using measured results; a lower raw CPL is not necessarily better."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "Account ownership and policy"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Client owns the advertising accounts and pays media directly.",
+              "Healthcare, housing, employment, finance and other regulated sectors require applicable advertising and legal review.",
+              "Complex tracking and integrations require a separate quote."
+            ]
+          },
+          {
+            "kind": "note",
+            "text": "No guarantee of leads, sales or profitability."
           }
         ]
       },
       {
-        "title": "Research basis",
+        "title": "Research & methodology",
         "blocks": [
           {
-            "kind": "p",
-            "text": "WordStream / LocaliQ: 2026 search advertising benchmarks | https://www.wordstream.com/blog/2026-google-ads-benchmarks | 23 industries; over 13,000 Google and Microsoft Search campaigns, April 2025-March 2026. USD, broad proxy."
+            "kind": "sub",
+            "text": "WordStream / LocaliQ: 2026 search advertising benchmarks"
           },
           {
             "kind": "p",
-            "text": "Ontario Lead Gen: 2026 Google Ads cost in Ontario | https://ontarioleadgen.com/google-ads-cost-ontario/ | CAD trade-level agency estimates, not representative national data."
+            "text": "https://www.wordstream.com/blog/2026-google-ads-benchmarks"
           },
           {
             "kind": "p",
-            "text": "Kasvu: Canada/Quebec Google Ads benchmarks 2026 | https://kasvu.ca/guides/google-ads-benchmarks-canada/ | Keyword Planner data, October 16 2026; modeled CPL, not actual campaign outcomes."
+            "text": "23 industries; over 13,000 Google and Microsoft Search campaigns, April 2025-March 2026. USD, broad proxy."
+          },
+          {
+            "kind": "sub",
+            "text": "Ontario Lead Gen: 2026 Google Ads cost in Ontario"
           },
           {
             "kind": "p",
-            "text": "Triple Whale: 2026 Google Ads benchmarks | https://www.triplewhale.com/blog/google-ads-benchmarks | E-commerce purchase CPA, blended Google Ads, not Search-only."
+            "text": "https://ontarioleadgen.com/google-ads-cost-ontario/"
           },
           {
             "kind": "p",
-            "text": "Reviewed December 4, 2026. Boomer planning ranges are estimates informed by these sources; illustrative USD-to-CAD factor 1.40, not a live rate."
+            "text": "CAD trade-level agency estimates, not representative national data."
+          },
+          {
+            "kind": "sub",
+            "text": "Kasvu: Canada/Quebec Google Ads benchmarks 2026"
+          },
+          {
+            "kind": "p",
+            "text": "https://kasvu.ca/guides/google-ads-benchmarks-canada/"
+          },
+          {
+            "kind": "p",
+            "text": "Keyword Planner data, October 16 2026; modeled CPL, not actual campaign outcomes."
+          },
+          {
+            "kind": "sub",
+            "text": "Triple Whale: 2026 Google Ads benchmarks"
+          },
+          {
+            "kind": "p",
+            "text": "https://www.triplewhale.com/blog/google-ads-benchmarks"
+          },
+          {
+            "kind": "p",
+            "text": "E-commerce purchase CPA, blended Google Ads, not Search-only."
+          },
+          {
+            "kind": "note",
+            "text": "Reviewed December 4, 2026. Boomer's industry estimates are planning assumptions, not observed national subcategory averages or live forecasts. Illustrative USD-to-CAD factor: 1.40, not a live rate."
           }
         ]
       }
@@ -632,16 +1212,16 @@
     ],
     "pages": [
       {
-        "title": "Management & media investment",
+        "title": "Compare the investment",
         "blocks": [
           {
             "kind": "p",
-            "text": "Facebook and Instagram campaigns. Management fees are separate from media spend. All prices in CAD before tax."
+            "text": "Meta advertising on Facebook and Instagram."
           },
           {
             "kind": "table",
             "headers": [
-              "Monthly scope",
+              "Investment (CAD)",
               "Essential Visibility",
               "Campaign Momentum",
               "Full Campaign Strategy"
@@ -664,7 +1244,72 @@
                 "From $350",
                 "From $500",
                 "From $750"
+              ]
+            ],
+            "widths": [
+              150,
+              124,
+              124,
+              126
+            ],
+            "priceCols": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "What each cost means"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Management",
+                "Boomer's monthly service fee."
               ],
+              [
+                "Media spend",
+                "Paid directly to the advertising platform."
+              ],
+              [
+                "Setup",
+                "One-time charge; depends on account and tracking readiness."
+              ],
+              [
+                "Other production",
+                "Additional creative, landing pages and complex tracking separately quoted."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "CAD before tax. Full Strategy is a starting price. Management scope depends on complexity, not spend alone."
+          }
+        ]
+      },
+      {
+        "title": "Compare campaign scope",
+        "blocks": [
+          {
+            "kind": "table",
+            "headers": [
+              "Campaign scope",
+              "Essential Visibility",
+              "Campaign Momentum",
+              "Full Campaign Strategy"
+            ],
+            "rows": [
               [
                 "Campaigns",
                 "1",
@@ -711,51 +1356,26 @@
             "priceCols": []
           },
           {
+            "kind": "sub",
+            "text": "How to choose"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Essential: focused testing or a simple offer.",
+              "Momentum: recurring optimization, testing and growing lead generation.",
+              "Full: broader testing, higher complexity and strategic support."
+            ]
+          },
+          {
             "kind": "note",
-            "text": "Media is paid directly to the platform. The management tier depends on actual campaign complexity, not budget alone. Setup varies with account readiness. Full Strategy is a starting price; additional creative, landing pages, complex tracking and applicable taxes are excluded."
-          }
-        ]
-      },
-      {
-        "title": "Choose your management scope",
-        "blocks": [
-          {
-            "kind": "sub",
-            "text": "Essential Visibility  |  $450/month"
-          },
-          {
-            "kind": "p",
-            "text": "One campaign, one ad set, 1-2 active ads; monthly review and reporting; creative refreshes separately quoted."
-          },
-          {
-            "kind": "sub",
-            "text": "Campaign Momentum  |  $850/month"
-          },
-          {
-            "kind": "p",
-            "text": "2-3 campaigns, 2-4 ad sets, 4-8 active ads; 1-2 in-scope creative refreshes, testing and retargeting where viable; twice-monthly optimization."
-          },
-          {
-            "kind": "sub",
-            "text": "Full Campaign Strategy  |  $1,500+/month"
-          },
-          {
-            "kind": "p",
-            "text": "3-5 campaigns, 4-8 ad sets, 8-15 active ads; 3-4 in-scope refreshes, layered retargeting where viable; weekly optimization and strategy; scope by quote."
-          },
-          {
-            "kind": "p",
-            "text": "Media is separate and paid directly to the platform. Management tiers include defined scope and approved creative refreshes using supplied or separately commissioned assets; no unlimited content production. Final tier is based on scope. Setup $350-$750; complex integrations by quote; taxes excluded."
+            "text": "Campaign counts are scope allowances, not a requirement to split a limited budget."
           }
         ]
       },
       {
         "title": "Creative production rates",
         "blocks": [
-          {
-            "kind": "p",
-            "text": "Defined in-scope adaptations may be included in the higher management tiers. Additional original assets and production are separately approved."
-          },
           {
             "kind": "table",
             "headers": [
@@ -801,55 +1421,240 @@
             ]
           },
           {
+            "kind": "sub",
+            "text": "Included adaptations vs. original production"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "In-scope refreshes",
+                "Momentum: 1-2 per month. Full: 3-4 per month. Adapt existing or supplied assets."
+              ],
+              [
+                "Separately quoted",
+                "Essential refreshes, additional variants, filming, extensive editing, licensing and original production."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
             "kind": "note",
-            "text": "Refreshes mean in-scope adaptations; filming, extensive editing, licensing and additional variants are separately agreed."
+            "text": "Creative production is not unlimited. Organic social and community management are separate."
           }
         ]
       },
       {
-        "title": "A different kind of demand",
+        "title": "Plan your Meta campaign",
         "blocks": [
           {
-            "kind": "p",
-            "text": "Facebook and Instagram can introduce offers, demonstrate results visually and reach audiences before they search. Meta lead ads and website conversions require distinct measurement. Raw inquiries are not qualified leads or completed sales; retargeting requires eligible audiences and appropriate consent. Organic social management, community management and other platforms are separately scoped."
+            "kind": "sub",
+            "text": "When Meta makes sense"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Introduce offers and showcase real work visually.",
+              "Reach audiences before they actively search.",
+              "Choose a clear conversion action: a lead form or measured website conversion."
+            ]
           },
           {
             "kind": "sub",
-            "text": "Campaign strategy and testing"
+            "text": "What Boomer handles"
           },
           {
-            "kind": "p",
-            "text": "Choose one clear offer and conversion event. Essential: baseline visibility or lead testing; Momentum: audience/creative tests and retargeting where viable; Full: layered campaigns with frequent testing and strategy. Larger campaign structures are not mandatory if budget, audience size or demand do not justify them. Client provides approved assets, access, accurate claims, service area, offer and timely lead feedback."
+            "kind": "list",
+            "items": [
+              "Campaign structure, creative/audience testing and optimization within tier scope.",
+              "Retargeting where viable, with eligible audiences and appropriate consent.",
+              "Conversion measurement and recurring reporting."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "What the client provides"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Account access, offer, service area, approved assets and accurate claims.",
+              "Operating capacity and timely feedback on actual lead quality."
+            ]
+          },
+          {
+            "kind": "note",
+            "text": "Other platforms and organic social management are separately scoped."
           }
         ]
       },
       {
-        "title": "Measurement and economics",
+        "title": "Build a realistic budget",
         "blocks": [
           {
-            "kind": "p",
-            "text": "Separate media spend, management fees, setup and creative costs. Monitor qualified leads, booking/completion rates and all-in acquisition costs; calculate break-even CPL or purchase CPA from contribution margin. Validate results with actual data. Healthcare, finance, housing, employment and other regulated sectors require applicable platform and legal review. No guaranteed results; client-owned advertising accounts."
+            "kind": "sub",
+            "text": "Budget planning"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Choose industry, advertising channel and target event in the Boomer planner.",
+              "Use a focused pilot for smaller budgets; avoid unnecessary campaign fragmentation.",
+              "Validate local demand, seasonality and actual campaign data."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "Understand what the numbers mean"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Inquiry",
+                "A raw lead; not necessarily qualified."
+              ],
+              [
+                "Qualified lead",
+                "An inquiry that meets the business's criteria."
+              ],
+              [
+                "Completed sale",
+                "A booked and completed customer transaction."
+              ],
+              [
+                "Purchase CPA",
+                "Cost per measured e-commerce purchase; not equivalent to lead CPL."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "note",
+            "text": "Media spend divided by modeled cost per event is a scenario, not a forecast. No guaranteed results."
           }
         ]
       },
       {
-        "title": "Research basis",
+        "title": "Measure profitability & manage risk",
         "blocks": [
           {
-            "kind": "p",
-            "text": "WordStream: 2026 Facebook Ads benchmarks | https://www.wordstream.com/blog/facebook-ads-benchmarks-2026 | Lead-objective CPL, USD, broad proxy."
+            "kind": "sub",
+            "text": "Acquisition economics"
+          },
+          {
+            "kind": "table",
+            "headers": [
+              "Topic",
+              "Details"
+            ],
+            "rows": [
+              [
+                "Break-even media CPL",
+                "Contribution profit per completed job x lead-to-customer close rate."
+              ],
+              [
+                "Media cost per customer",
+                "Cost per inquiry divided by close rate."
+              ],
+              [
+                "All-in acquisition cost",
+                "Include management, creative, landing pages and other acquisition costs."
+              ]
+            ],
+            "widths": [
+              163,
+              361
+            ],
+            "priceCols": []
+          },
+          {
+            "kind": "sub",
+            "text": "Before increasing spend"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Check qualified lead quality, booking/completion rates, contribution margins and operating capacity.",
+              "Validate assumptions using measured results; a lower raw CPL is not necessarily better."
+            ]
+          },
+          {
+            "kind": "sub",
+            "text": "Account ownership and policy"
+          },
+          {
+            "kind": "list",
+            "items": [
+              "Client owns the advertising accounts and pays media directly.",
+              "Healthcare, housing, employment, finance and other regulated sectors require applicable advertising and legal review.",
+              "Complex tracking and integrations require a separate quote."
+            ]
+          },
+          {
+            "kind": "note",
+            "text": "No guarantee of leads, sales or profitability."
+          }
+        ]
+      },
+      {
+        "title": "Research & methodology",
+        "blocks": [
+          {
+            "kind": "sub",
+            "text": "WordStream: 2026 Facebook Ads benchmarks"
           },
           {
             "kind": "p",
-            "text": "Ontario Lead Gen: 2026 Meta Ads cost in Ontario | https://ontarioleadgen.com/facebook-meta-ads-cost-ontario/ | CAD trade-level estimates from benchmarks and agency experience."
+            "text": "https://www.wordstream.com/blog/facebook-ads-benchmarks-2026"
           },
           {
             "kind": "p",
-            "text": "Triple Whale: 2026 Meta Ads benchmarks | https://www.triplewhale.com/blog/facebook-ads-benchmarks?lang=en-US | E-commerce purchase CPA, not raw lead costs."
+            "text": "Lead-objective CPL, USD, broad proxy."
+          },
+          {
+            "kind": "sub",
+            "text": "Ontario Lead Gen: 2026 Meta Ads cost in Ontario"
           },
           {
             "kind": "p",
-            "text": "Reviewed December 4, 2026. Boomer industry planning ranges are estimates, not national observed averages or a live forecast. Illustrative USD-to-CAD factor 1.40."
+            "text": "https://ontarioleadgen.com/facebook-meta-ads-cost-ontario/"
+          },
+          {
+            "kind": "p",
+            "text": "CAD trade-level estimates from benchmarks and agency experience."
+          },
+          {
+            "kind": "sub",
+            "text": "Triple Whale: 2026 Meta Ads benchmarks"
+          },
+          {
+            "kind": "p",
+            "text": "https://www.triplewhale.com/blog/facebook-ads-benchmarks?lang=en-US"
+          },
+          {
+            "kind": "p",
+            "text": "E-commerce purchase CPA, not raw lead costs."
+          },
+          {
+            "kind": "note",
+            "text": "Reviewed December 4, 2026. Boomer's industry estimates are planning assumptions, not observed national subcategory averages or live forecasts. Illustrative USD-to-CAD factor: 1.40, not a live rate."
           }
         ]
       }

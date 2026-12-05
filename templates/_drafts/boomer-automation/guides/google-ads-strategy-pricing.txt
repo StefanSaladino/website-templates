@@ -6,92 +6,171 @@ December 2026 | Draft for review | CAD
 
 Search strategy, campaign scope, measurement and the cost of acquisition.
 
-Management & media investment
+Compare the investment
 
-Google Search campaigns. Management prices are provisional for review. Media is separate; all prices are CAD before tax.
+Google Search management. Management rates are provisional for review.
 
-Monthly scope: Monthly management
+Investment (CAD): Monthly management
 Essential Visibility: $450
 Campaign Momentum: $850
 Full Campaign Strategy: $1,500+
 
-Monthly scope: Suggested monthly media
+Investment (CAD): Suggested monthly media
 Essential Visibility: $500-$1,500
 Campaign Momentum: $1,500-$4,000
 Full Campaign Strategy: $4,000+
 
-Monthly scope: Indicative setup
+Investment (CAD): Indicative setup
 Essential Visibility: From $350
 Campaign Momentum: From $500
 Full Campaign Strategy: From $750
 
-Monthly scope: Campaigns
+What each cost means
+
+Topic: Management
+Details: Boomer's monthly service fee.
+
+Topic: Media spend
+Details: Paid directly to the advertising platform.
+
+Topic: Setup
+Details: One-time charge; depends on account and tracking readiness.
+
+Topic: Other production
+Details: Additional creative, landing pages and complex tracking separately quoted.
+
+CAD before tax. Full Strategy is a starting price. Management scope depends on complexity, not spend alone.
+
+Compare campaign scope
+
+Campaign scope: Campaigns
 Essential Visibility: 1
 Campaign Momentum: 2-3 where viable
 Full Campaign Strategy: 3-5 where viable
 
-Monthly scope: Keyword / search-term review
+Campaign scope: Keyword / search-term review
 Essential Visibility: Focused
 Campaign Momentum: Recurring testing
 Full Campaign Strategy: Extensive testing
 
-Monthly scope: Tracking
+Campaign scope: Tracking
 Essential Visibility: Basic conversion checks
 Campaign Momentum: Conversion measurement
 Full Campaign Strategy: Expanded tracking
 
-Monthly scope: Reporting
+Campaign scope: Reporting
 Essential Visibility: Monthly summary
 Campaign Momentum: Monthly with notes
 Full Campaign Strategy: Detailed strategy
 
-Monthly scope: Optimization
+Campaign scope: Optimization
 Essential Visibility: Monthly
 Campaign Momentum: Twice monthly
 Full Campaign Strategy: Weekly
 
-Media is paid directly to the platform. The management tier depends on actual campaign complexity, not budget alone. Setup varies with account readiness. Full Strategy is a starting price; additional creative, landing pages, complex tracking and applicable taxes are excluded.
+How to choose
 
-Choose your management scope
+- Essential: focused testing or a simple offer.
+- Momentum: recurring optimization, testing and growing lead generation.
+- Full: broader testing, higher complexity and strategic support.
 
-Essential Visibility  |  $450/month
+Campaign counts are scope allowances, not a requirement to split a limited budget.
 
-One focused Search campaign; tightly grouped keywords and responsive search ads; monthly optimization and reporting.
+Plan your Google Search campaign
 
-Campaign Momentum  |  $850/month
+When Search makes sense
 
-2-3 campaigns where demand supports them; search-term reviews, conversion measurement, testing and twice-monthly optimization.
+- Reach people actively searching for relevant products or services.
+- Choose a focused offer, geography, landing page and conversion action.
+- For e-commerce, Google may include Shopping or other campaign types; blended purchase CPA is not Search-only.
 
-Full Campaign Strategy  |  $1,500+/month
+What Boomer handles
 
-3-5 campaigns where warranted; extensive testing, weekly optimization, tracking and strategic reporting; scope by quote.
+- Account audit, search intent and keyword research, location controls and negative keywords.
+- Ad copy and landing-page alignment; appropriate call/form tracking.
+- Consent-aware measurement, conversion checks and recurring reporting.
 
-Google management pricing is provisional for review before production. Final tier depends on complexity, not spend alone. Media, taxes, additional landing pages, creative and complex tracking excluded from management fees.
+What the client provides
 
-Start with intent
+- Account access, offer, service area, approved assets and accurate claims.
+- Operating capacity and timely feedback on actual lead quality.
 
-Google Search reaches people actively searching for your services. Start with the offer, geography, local search demand, landing page, conversion action and economics. E-commerce planning may include Shopping or other Google campaigns; purchase CPA is not Search-only. Budget is paid directly to Google; no guarantee of lead volume or sales.
-
-Campaign development and measurement
-
-Account audit/access, search intent and keyword research, location controls, negative keywords, relevant ad copy, landing-page alignment, call/form tracking where appropriate, consent-aware measurement, conversion checks and ongoing reporting. Client supplies offer, service areas, account access, capacity, approved claims and feedback on actual lead quality. Optimization cadence does not mean delivery monitoring is limited to that date.
+Optimization cadence does not mean delivery monitoring is limited to that date.
 
 Build a realistic budget
 
-Use the industry planner to estimate a range of raw inquiries or e-commerce purchases. Media budget divided by estimated cost per event is a scenario, not a forecast. Start narrow when budget is limited. Validate with local Keyword Planner, demand, seasonality and actual campaign data; do not split a small budget across many campaigns. Track qualified leads and completed sales separately.
+Budget planning
 
-Economics, boundaries and next steps
+- Choose industry, advertising channel and target event in the Boomer planner.
+- Use a focused pilot for smaller budgets; avoid unnecessary campaign fragmentation.
+- Validate local demand, seasonality and actual campaign data with Keyword Planner.
 
-Contribution per completed job times close rate = break-even media CPL before fees. Include management, creative, landing pages and other acquisition costs for all-in economics. A lower CPL is not always better if lead quality is poor. Campaign scale depends on capacity and margins. Regulated industries require policy and legal review. Setup $350-$750 indicative depending on readiness; complex work by quote. Client-owned accounts; no guaranteed results.
+Understand what the numbers mean
 
-Research basis
+Topic: Inquiry
+Details: A raw lead; not necessarily qualified.
 
-WordStream / LocaliQ: 2026 search advertising benchmarks | https://www.wordstream.com/blog/2026-google-ads-benchmarks | 23 industries; over 13,000 Google and Microsoft Search campaigns, April 2025-March 2026. USD, broad proxy.
+Topic: Qualified lead
+Details: An inquiry that meets the business's criteria.
 
-Ontario Lead Gen: 2026 Google Ads cost in Ontario | https://ontarioleadgen.com/google-ads-cost-ontario/ | CAD trade-level agency estimates, not representative national data.
+Topic: Completed sale
+Details: A booked and completed customer transaction.
 
-Kasvu: Canada/Quebec Google Ads benchmarks 2026 | https://kasvu.ca/guides/google-ads-benchmarks-canada/ | Keyword Planner data, October 16 2026; modeled CPL, not actual campaign outcomes.
+Topic: Purchase CPA
+Details: Cost per measured e-commerce purchase; not equivalent to lead CPL.
 
-Triple Whale: 2026 Google Ads benchmarks | https://www.triplewhale.com/blog/google-ads-benchmarks | E-commerce purchase CPA, blended Google Ads, not Search-only.
+Media spend divided by modeled cost per event is a scenario, not a forecast. No guaranteed results.
 
-Reviewed December 4, 2026. Boomer planning ranges are estimates informed by these sources; illustrative USD-to-CAD factor 1.40, not a live rate.
+Measure profitability & manage risk
+
+Acquisition economics
+
+Topic: Break-even media CPL
+Details: Contribution profit per completed job x lead-to-customer close rate.
+
+Topic: Media cost per customer
+Details: Cost per inquiry divided by close rate.
+
+Topic: All-in acquisition cost
+Details: Include management, creative, landing pages and other acquisition costs.
+
+Before increasing spend
+
+- Check qualified lead quality, booking/completion rates, contribution margins and operating capacity.
+- Validate assumptions using measured results; a lower raw CPL is not necessarily better.
+
+Account ownership and policy
+
+- Client owns the advertising accounts and pays media directly.
+- Healthcare, housing, employment, finance and other regulated sectors require applicable advertising and legal review.
+- Complex tracking and integrations require a separate quote.
+
+No guarantee of leads, sales or profitability.
+
+Research & methodology
+
+WordStream / LocaliQ: 2026 search advertising benchmarks
+
+https://www.wordstream.com/blog/2026-google-ads-benchmarks
+
+23 industries; over 13,000 Google and Microsoft Search campaigns, April 2025-March 2026. USD, broad proxy.
+
+Ontario Lead Gen: 2026 Google Ads cost in Ontario
+
+https://ontarioleadgen.com/google-ads-cost-ontario/
+
+CAD trade-level agency estimates, not representative national data.
+
+Kasvu: Canada/Quebec Google Ads benchmarks 2026
+
+https://kasvu.ca/guides/google-ads-benchmarks-canada/
+
+Keyword Planner data, October 16 2026; modeled CPL, not actual campaign outcomes.
+
+Triple Whale: 2026 Google Ads benchmarks
+
+https://www.triplewhale.com/blog/google-ads-benchmarks
+
+E-commerce purchase CPA, blended Google Ads, not Search-only.
+
+Reviewed December 4, 2026. Boomer's industry estimates are planning assumptions, not observed national subcategory averages or live forecasts. Illustrative USD-to-CAD factor: 1.40, not a live rate.

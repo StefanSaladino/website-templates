@@ -6,9 +6,9 @@ December 2026 | Draft for review | CAD
 
 Choose the right scope, platform and level of creative ambition.
 
-Find the right website package
+Choose your website package
 
-Five website packages, plus a separately scoped online store. All figures are CAD before tax. Pricing is indicative; a written proposal defines final scope and allowances.
+Indicative project investment in CAD, before tax. Final scope and allowances are confirmed in writing.
 
 Package: One-Page Starter
 Project investment: $650-$900
@@ -46,25 +46,113 @@ Typical scope: Separate quote
 Production: By proposal
 Support: By proposal
 
-Business Growth is the recommended starting point for established service businesses. Signature is scoped by creative and technical complexity rather than page count.
+Where to start
 
-Standard website scope
+- Business Growth: recommended for established service businesses.
+- Signature: scoped by creative and technical complexity, not page count.
+- E-commerce: separately quoted.
+
+Compare the four standard packages
+
+Read across each row to compare the same deliverable or allowance.
+
+Deliverable: Typical pages
+Starter: 1
+Professional: Up to 4
+Growth: 5-8
+Premium: 10-15
+
+Deliverable: Production allowance
+Starter: Up to 10 hrs
+Professional: Up to 22 hrs
+Growth: Up to 45 hrs
+Premium: Up to 80 hrs
+
+Deliverable: Revision rounds
+Starter: 1
+Professional: 2
+Growth: 3
+Premium: 4
+
+Deliverable: Post-launch support
+Starter: 14 days
+Professional: 30 days
+Growth: 60 days
+Premium: 90 days
+
+Deliverable: SEO
+Starter: No program
+Professional: Foundational
+Growth: Local and comprehensive
+Premium: Advanced
+
+Deliverable: Copy
+Starter: 750 supplied words
+Professional: 2,500 supplied words; minor corrections
+Growth: Editing and restructuring
+Premium: Up to 3,500 new words; up to 5 core pages
+
+Deliverable: Images
+Starter: 8 web-ready
+Professional: 15 web-ready
+Growth: Basic prep: 15
+Premium: Basic prep: 25; up to 5 moderate edits
+
+Deliverable: Forms & tracking
+Starter: Basic form
+Professional: Standard form; basic analytics
+Growth: Advanced inquiry; events
+Premium: Expanded tracking and events
+
+Each package has a defined scope. Additional work is separately approved. Hosting setup is included; provider fees are client-paid.
+
+Starter & Professional Launch
 
 One-Page Starter  |  $650-$900
 
-Up to 10 hours; 1 page; 1 revision; 14 days support. Up to five sections, 750 supplied words, eight web-ready images, basic form; no SEO program, copywriting or advanced integrations.
+Topic: Best fit
+Details: A focused one-page presence.
+
+Topic: Included
+Details: Up to 5 sections; supplied content and images; basic contact form; mobile-first layout; deployment, SSL and domain setup.
+
+Topic: Not included
+Details: SEO program, full copywriting, image manipulation, advanced forms, tracking or integrations.
 
 Professional Launch  |  $1,200-$1,800
 
-Up to 22 hours; up to 4 pages; 2 revisions; 30 days support. Up to 2,500 supplied words, 15 web-ready images, basic SEO, analytics, structured data and contact form. Copywriting and image manipulation separately quoted.
+Topic: Best fit
+Details: A credible multi-page business presence.
+
+Topic: Included
+Details: Custom design, content placement, standard contact or quote form, basic titles/meta descriptions, structured data, Open Graph and analytics.
+
+Topic: Separate scope
+Details: Full copywriting, image manipulation, advanced SEO research and e-commerce.
+
+Growth & Premium Digital Presence
 
 Business Growth  |  $2,200-$3,500
 
-Up to 45 hours; 5-8 pages; 3 revisions; 60 days support. Service pages, local SEO, copy editing, basic prep of 15 images, GA4, Search Console, events, advanced inquiry form and consent where required.
+Topic: Best fit
+Details: Established service businesses supporting organic and paid acquisition.
+
+Topic: Included
+Details: Service pages, conversion-focused structure, local SEO, GA4, Search Console, event tracking, inquiry form, sitemap, robots and consent where required.
+
+Topic: Separate scope
+Details: Full copywriting, advanced manipulation, custom tools and additional pages.
 
 Premium Digital Presence  |  $4,000-$6,500+
 
-Up to 80 hours; 10-15 pages; 4 revisions; 90 days support. Advanced design and scoped motion, SEO/migration planning, expanded tracking, up to 3,500 new words across up to five core pages, basic prep of 25 images and up to five moderate image edits.
+Topic: Best fit
+Details: Larger or more sophisticated business websites.
+
+Topic: Included
+Details: Advanced journey planning, service/location/campaign pages, scoped motion, SEO, migration planning, expanded analytics and defined content allowances.
+
+Topic: Separate scope
+Details: Research-heavy writing, large image libraries, complex composites and custom applications.
 
 Premium vs. Signature
 
@@ -100,11 +188,38 @@ Capability: Accessibility
 Premium Digital Presence: Responsive and accessible
 Signature Digital Experience: Advanced motion testing and alternatives
 
-Premium: sophisticated business website, advanced SEO, defined content allowance and scoped motion. Signature: a custom creative program where interaction complexity, not page count alone, determines scope. Bespoke cinematic scroll sequences, product choreography, 3D animation, WebGL and immersive environments can be included where appropriate; not every feature is automatically included. Accessible static or reduced-motion alternatives, cross-device testing and asset rights form part of planning. Original 3D modeling, footage, photography and complex integrations are separately scoped.
+Signature scope is bespoke
 
-See real original concepts: OLTRE (cinematic film), STICAZZI (product choreography), CALIBRE (luxury presentation). These are design concepts, not claimed client outcomes.
+- Cinematic scroll sequences, product choreography, 3D animation, WebGL or immersive environments where appropriate.
+- Responsive motion testing, accessible static or reduced-motion alternatives, and asset rights planning.
+- Original 3D models, filming, photography and complex integrations are separately scoped.
 
-Production add-ons
+The Signature price does not automatically include every capability. Production allowance, revisions and support are set in the proposal.
+
+Platforms & online stores
+
+Platform: Custom code
+Best fit: Marketing and lead generation; occasional edits
+Operating considerations: Fine control over performance, design and motion; fewer plugin dependencies; developer-assisted edits.
+
+Platform: WordPress
+Best fit: Frequent client publishing
+Operating considerations: Familiar editing; ongoing updates, backups, security and licences.
+
+Platform: E-commerce
+Best fit: Online stores; from $3,500, separately scoped
+Operating considerations: Shopify or WooCommerce; storefront, catalogue, checkout, shipping/tax, analytics and handoff.
+
+Store owner supplies
+
+- Catalogue, product details, prices, inventory and web-ready photography.
+- Shipping, tax, payment verification and store policies.
+
+Separately quoted
+
+- Large catalogue entry, subscriptions, wholesale and complex fulfilment.
+
+Content and image production
 
 Copywriting
 
@@ -140,9 +255,9 @@ Investment (CAD): From $100
 Service: Promotional graphic
 Investment (CAD): $100-$250
 
-Basic preparation covers cropping, resizing, compression, format conversion and minor corrections. Copy editing is not full copywriting.
+Basic image preparation: crop, resize, compress, convert and minor corrections. Copy editing is not full copywriting.
 
-Build add-ons & platforms
+Development add-ons
 
 Service: Standard page
 Investment (CAD): $200-$350
@@ -159,14 +274,69 @@ Investment (CAD): $15-$35 each
 Service: Rush delivery
 Investment (CAD): +20%-25%
 
-CRM, booking, multilingual implementation, applications and asset production are separately scoped.
+Separately scoped
 
-Choose the right platform
+- CRM and booking integrations.
+- Additional-language implementation.
+- Custom applications, complex asset production and work beyond agreed allowances.
 
-Custom code: recommended for marketing sites with occasional edits; fine control over performance, design and motion, fewer plugin dependencies, developer-assisted updates. WordPress: useful for frequent client publishing; requires updates, backups, security and licenses. E-commerce: Shopify or WooCommerce, from $3,500 separately scoped. Store owners provide catalogue, prices, inventory, photos, shipping, tax, payment verification and policies. Complex fulfilment, subscriptions, wholesale and catalogue entry separately priced.
+Explore real original concepts
 
-Ownership, support & terms
+Concept: OLTRE
+Creative direction: Cinematic film and scroll-led storytelling.
 
-Client-owned hosting and domain; client pays provider fees directly. We configure deployment, SSL, forms, initial settings, launch testing and handoff. Support covers launch-related defects within agreed scope and period, not ongoing content, maintenance or billing. Standard support windows 14/30/60/90 days; Signature by proposal.
+Concept: STICAZZI
+Creative direction: Product choreography and photographic transitions.
 
-Discovery, content, design, build, review, launch. Each revision round is one consolidated feedback set. Approved scope and allowance govern completion; written approval for extra work, typically $85/hour under existing framework or fixed quote. Unused hours do not roll over. Delays can affect schedule and time allowance. Typical payment schedule 50/25/25; proposal confirms terms.
+Concept: CALIBRE
+Creative direction: Luxury presentation and motion.
+
+Original design concepts, not claimed client outcomes.
+
+Ownership & ongoing responsibilities
+
+Topic: Client owns and pays
+Details: Hosting account, domain, provider fees and premium licences.
+
+Topic: Boomer handles
+Details: Deployment, SSL, forms, initial configuration, launch testing and handoff.
+
+Topic: Launch support
+Details: Launch-related defects within the agreed period and scope.
+
+Topic: Not included in support
+Details: Ongoing content changes, maintenance, provider billing or indefinite hosting administration.
+
+Topic: Signature
+Details: Support window and allowances defined in proposal.
+
+Project stages
+
+- Discovery and content collection.
+- Design approval, development and testing.
+- Consolidated feedback, launch and handoff.
+
+Project terms & approvals
+
+Topic: Production allowance
+Details: Approved deliverables and included hours govern completion.
+
+Topic: Revision round
+Details: One consolidated set of feedback for the applicable review stage.
+
+Topic: Additional work
+Details: Requires written approval; typically $85/hour under existing framework or fixed quote.
+
+Topic: Unused hours
+Details: No cash value or rollover into maintenance credit.
+
+Topic: Client delays
+Details: Missing content, access or approvals may affect schedule and production time.
+
+Topic: Payment structure
+Details: Typical 50% to begin, 25% after design approval, 25% before launch.
+
+Topic: Final proposal
+Details: Confirms scope, platform, readiness, add-ons, price and terms.
+
+All amounts are indicative CAD before tax. Final proposal governs the engagement.

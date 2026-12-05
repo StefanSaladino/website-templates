@@ -6,76 +6,82 @@ December 2026 | Draft for review | CAD
 
 Facebook and Instagram campaigns, creative testing and acquisition economics.
 
-Management & media investment
+Compare the investment
 
-Facebook and Instagram campaigns. Management fees are separate from media spend. All prices in CAD before tax.
+Meta advertising on Facebook and Instagram.
 
-Monthly scope: Monthly management
+Investment (CAD): Monthly management
 Essential Visibility: $450
 Campaign Momentum: $850
 Full Campaign Strategy: $1,500+
 
-Monthly scope: Suggested monthly media
+Investment (CAD): Suggested monthly media
 Essential Visibility: $500-$1,500
 Campaign Momentum: $1,500-$4,000
 Full Campaign Strategy: $4,000+
 
-Monthly scope: Indicative setup
+Investment (CAD): Indicative setup
 Essential Visibility: From $350
 Campaign Momentum: From $500
 Full Campaign Strategy: From $750
 
-Monthly scope: Campaigns
+What each cost means
+
+Topic: Management
+Details: Boomer's monthly service fee.
+
+Topic: Media spend
+Details: Paid directly to the advertising platform.
+
+Topic: Setup
+Details: One-time charge; depends on account and tracking readiness.
+
+Topic: Other production
+Details: Additional creative, landing pages and complex tracking separately quoted.
+
+CAD before tax. Full Strategy is a starting price. Management scope depends on complexity, not spend alone.
+
+Compare campaign scope
+
+Campaign scope: Campaigns
 Essential Visibility: 1
 Campaign Momentum: 2-3 where viable
 Full Campaign Strategy: 3-5 where viable
 
-Monthly scope: Ad sets
+Campaign scope: Ad sets
 Essential Visibility: 1
 Campaign Momentum: 2-4
 Full Campaign Strategy: 4-8
 
-Monthly scope: Active ads
+Campaign scope: Active ads
 Essential Visibility: 1-2
 Campaign Momentum: 4-8
 Full Campaign Strategy: 8-15
 
-Monthly scope: Creative refreshes
+Campaign scope: Creative refreshes
 Essential Visibility: Separately quoted
 Campaign Momentum: 1-2 per month
 Full Campaign Strategy: 3-4 per month
 
-Monthly scope: Retargeting
+Campaign scope: Retargeting
 Essential Visibility: No
 Campaign Momentum: Where viable
 Full Campaign Strategy: Layered, where viable
 
-Monthly scope: Optimization
+Campaign scope: Optimization
 Essential Visibility: Monthly
 Campaign Momentum: Twice monthly
 Full Campaign Strategy: Weekly
 
-Media is paid directly to the platform. The management tier depends on actual campaign complexity, not budget alone. Setup varies with account readiness. Full Strategy is a starting price; additional creative, landing pages, complex tracking and applicable taxes are excluded.
+How to choose
 
-Choose your management scope
+- Essential: focused testing or a simple offer.
+- Momentum: recurring optimization, testing and growing lead generation.
+- Full: broader testing, higher complexity and strategic support.
 
-Essential Visibility  |  $450/month
-
-One campaign, one ad set, 1-2 active ads; monthly review and reporting; creative refreshes separately quoted.
-
-Campaign Momentum  |  $850/month
-
-2-3 campaigns, 2-4 ad sets, 4-8 active ads; 1-2 in-scope creative refreshes, testing and retargeting where viable; twice-monthly optimization.
-
-Full Campaign Strategy  |  $1,500+/month
-
-3-5 campaigns, 4-8 ad sets, 8-15 active ads; 3-4 in-scope refreshes, layered retargeting where viable; weekly optimization and strategy; scope by quote.
-
-Media is separate and paid directly to the platform. Management tiers include defined scope and approved creative refreshes using supplied or separately commissioned assets; no unlimited content production. Final tier is based on scope. Setup $350-$750; complex integrations by quote; taxes excluded.
+Campaign counts are scope allowances, not a requirement to split a limited budget.
 
 Creative production rates
-
-Defined in-scope adaptations may be included in the higher management tiers. Additional original assets and production are separately approved.
 
 Creative service: Static ad creative
 Investment (CAD): $75-$150
@@ -98,26 +104,105 @@ Investment (CAD): $350-$600+
 Creative service: Photography / on-site filming
 Investment (CAD): By quote
 
-Refreshes mean in-scope adaptations; filming, extensive editing, licensing and additional variants are separately agreed.
+Included adaptations vs. original production
 
-A different kind of demand
+Topic: In-scope refreshes
+Details: Momentum: 1-2 per month. Full: 3-4 per month. Adapt existing or supplied assets.
 
-Facebook and Instagram can introduce offers, demonstrate results visually and reach audiences before they search. Meta lead ads and website conversions require distinct measurement. Raw inquiries are not qualified leads or completed sales; retargeting requires eligible audiences and appropriate consent. Organic social management, community management and other platforms are separately scoped.
+Topic: Separately quoted
+Details: Essential refreshes, additional variants, filming, extensive editing, licensing and original production.
 
-Campaign strategy and testing
+Creative production is not unlimited. Organic social and community management are separate.
 
-Choose one clear offer and conversion event. Essential: baseline visibility or lead testing; Momentum: audience/creative tests and retargeting where viable; Full: layered campaigns with frequent testing and strategy. Larger campaign structures are not mandatory if budget, audience size or demand do not justify them. Client provides approved assets, access, accurate claims, service area, offer and timely lead feedback.
+Plan your Meta campaign
 
-Measurement and economics
+When Meta makes sense
 
-Separate media spend, management fees, setup and creative costs. Monitor qualified leads, booking/completion rates and all-in acquisition costs; calculate break-even CPL or purchase CPA from contribution margin. Validate results with actual data. Healthcare, finance, housing, employment and other regulated sectors require applicable platform and legal review. No guaranteed results; client-owned advertising accounts.
+- Introduce offers and showcase real work visually.
+- Reach audiences before they actively search.
+- Choose a clear conversion action: a lead form or measured website conversion.
 
-Research basis
+What Boomer handles
 
-WordStream: 2026 Facebook Ads benchmarks | https://www.wordstream.com/blog/facebook-ads-benchmarks-2026 | Lead-objective CPL, USD, broad proxy.
+- Campaign structure, creative/audience testing and optimization within tier scope.
+- Retargeting where viable, with eligible audiences and appropriate consent.
+- Conversion measurement and recurring reporting.
 
-Ontario Lead Gen: 2026 Meta Ads cost in Ontario | https://ontarioleadgen.com/facebook-meta-ads-cost-ontario/ | CAD trade-level estimates from benchmarks and agency experience.
+What the client provides
 
-Triple Whale: 2026 Meta Ads benchmarks | https://www.triplewhale.com/blog/facebook-ads-benchmarks?lang=en-US | E-commerce purchase CPA, not raw lead costs.
+- Account access, offer, service area, approved assets and accurate claims.
+- Operating capacity and timely feedback on actual lead quality.
 
-Reviewed December 4, 2026. Boomer industry planning ranges are estimates, not national observed averages or a live forecast. Illustrative USD-to-CAD factor 1.40.
+Other platforms and organic social management are separately scoped.
+
+Build a realistic budget
+
+Budget planning
+
+- Choose industry, advertising channel and target event in the Boomer planner.
+- Use a focused pilot for smaller budgets; avoid unnecessary campaign fragmentation.
+- Validate local demand, seasonality and actual campaign data.
+
+Understand what the numbers mean
+
+Topic: Inquiry
+Details: A raw lead; not necessarily qualified.
+
+Topic: Qualified lead
+Details: An inquiry that meets the business's criteria.
+
+Topic: Completed sale
+Details: A booked and completed customer transaction.
+
+Topic: Purchase CPA
+Details: Cost per measured e-commerce purchase; not equivalent to lead CPL.
+
+Media spend divided by modeled cost per event is a scenario, not a forecast. No guaranteed results.
+
+Measure profitability & manage risk
+
+Acquisition economics
+
+Topic: Break-even media CPL
+Details: Contribution profit per completed job x lead-to-customer close rate.
+
+Topic: Media cost per customer
+Details: Cost per inquiry divided by close rate.
+
+Topic: All-in acquisition cost
+Details: Include management, creative, landing pages and other acquisition costs.
+
+Before increasing spend
+
+- Check qualified lead quality, booking/completion rates, contribution margins and operating capacity.
+- Validate assumptions using measured results; a lower raw CPL is not necessarily better.
+
+Account ownership and policy
+
+- Client owns the advertising accounts and pays media directly.
+- Healthcare, housing, employment, finance and other regulated sectors require applicable advertising and legal review.
+- Complex tracking and integrations require a separate quote.
+
+No guarantee of leads, sales or profitability.
+
+Research & methodology
+
+WordStream: 2026 Facebook Ads benchmarks
+
+https://www.wordstream.com/blog/facebook-ads-benchmarks-2026
+
+Lead-objective CPL, USD, broad proxy.
+
+Ontario Lead Gen: 2026 Meta Ads cost in Ontario
+
+https://ontarioleadgen.com/facebook-meta-ads-cost-ontario/
+
+CAD trade-level estimates from benchmarks and agency experience.
+
+Triple Whale: 2026 Meta Ads benchmarks
+
+https://www.triplewhale.com/blog/facebook-ads-benchmarks?lang=en-US
+
+E-commerce purchase CPA, not raw lead costs.
+
+Reviewed December 4, 2026. Boomer's industry estimates are planning assumptions, not observed national subcategory averages or live forecasts. Illustrative USD-to-CAD factor: 1.40, not a live rate.
