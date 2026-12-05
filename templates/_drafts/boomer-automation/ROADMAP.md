@@ -184,3 +184,19 @@ Stakeholder requested removal of financial terms and a process page modeled on o
 
 ## B19r.4 — visual editorial rhythm
 B19r.3 review 47446406582 passed all four browser jobs. Stakeholder asked for a more visually appealing Process without restoring graphics or excess content. Replace identical narrow rows with full-width alternating charcoal and warm neutral chapters, asymmetric headings, typographic scale, scroll-aware sticky chapter links and progress, and three short collaboration columns. Keep the five stages and copy; no pricing, extra protocol lists, artificial objects, SVG/canvas illustrations or decorative imagery. Include one existing verified real client website capture (media/longonot-clean.webp, 1440x900, provenance in media/sources.json) after the launch chapter, captioned and linked to its Portfolio exhibit; it illustrates a delivered website, not the actual historical client workflow. Considered editorial collaboration photography but chose not to use unrelated third-party office stock or imply it depicts our team. Native anchors, static content, mobile stacking, reduced motion. Tests retain concise text, absence of prohibited graphics/financial terms, five stages, anchor and responsive checks; add exact capture source/decode and launch link. No other pages or production changes. Hosted visual/browser verification pending.
+
+## B24a — site-wide editorial audit (approved 2026-12-04)
+Complete after the remaining About, Resources and Contact pages and navigation hierarchy are settled, before B25 production migration. This is a targeted editorial refinement, not a wholesale rewrite or visual redesign. Preserve consistent brand positioning across standalone entry pages: overlapping subject matter is intentional when it serves a distinct visitor question. Remove repetition that adds no value, rather than eliminating all shared messaging.
+
+| Page | Editorial purpose | Review direction |
+| --- | --- | --- |
+| Home | Why consider Boomer? | Minor refinement: positioning, repeated headings and message clarity. |
+| Services | What can Boomer do for my business? | Targeted refinement: demonstrations and explanations should complement one another; preserve actual service scope and published terms. |
+| Systems | How do the capabilities work together? | Retain the distinctive demonstration; remove only redundant explanation. |
+| Portfolio | Can Boomer demonstrate its capabilities? | Retain authentic work and accurate client/concept distinction; check case-study claims. |
+| Process | What is it like to work with Boomer? | Preserve the approved concise five-stage client journey; no commercial/payment detail. |
+| About | Who am I trusting and why? | Focus on company identity, genuine backgrounds and experience; avoid another service catalogue. |
+| Resources | How can I make an informed decision? | Prioritize the existing useful guides; omit unfinished placeholders. |
+| Contact | How do I get started? | Concise, low-friction inquiry and clear next steps. |
+
+Audit all headings, supporting copy, interactive labels, mobile reading order, calls to action and internal links. Check brand voice, plain-language clarity, repeated sentences, jargon, unnecessary sections, search intent, page-specific titles/descriptions and appropriate internal linking. Maintain discoverability for Systems and Resources if their primary-navigation prominence changes. Preserve truthful claims, genuine imagery only, approved content and existing SEO/canonical URLs; verify search/analytics evidence before removing indexed pages. Record a before/after section-level change log with rationale, retain material that earns its place, and flag uncertain claims or business policies for approval rather than inventing them. Coordinate with B24 technical/accessibility/conversion audit and obtain editorial approval before B25. No production changes during this pass.
