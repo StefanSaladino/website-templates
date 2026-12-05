@@ -8,6 +8,7 @@ on:
       - 'templates/_drafts/boomer-automation/systems*'
       - 'templates/_drafts/boomer-automation/portfolio*'
       - 'templates/_drafts/boomer-automation/process*'
+      - 'templates/_drafts/boomer-automation/about*'
       - 'templates/_drafts/boomer-automation/smoke-*.mjs'
       - '.github/workflows/boomer-interior-review.yml'
   workflow_dispatch:
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [services, systems, portfolio, process]
+        page: [services, systems, portfolio, process, about]
     name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
     timeout-minutes: 15
