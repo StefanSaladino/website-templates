@@ -34,6 +34,7 @@ jobs:
           node --check templates/_drafts/boomer-automation/systems-journey.js
           node --check templates/_drafts/boomer-automation/portfolio-exhibition.js
           node --check templates/_drafts/boomer-automation/process-build.js
+          node --check templates/_drafts/boomer-automation/about-documentary.js
           node --check templates/_drafts/boomer-automation/smoke-${{ matrix.page }}.mjs
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium webkit
