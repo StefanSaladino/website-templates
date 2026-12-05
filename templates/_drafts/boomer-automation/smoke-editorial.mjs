@@ -38,11 +38,11 @@ assert(progress[0]<progress[1]&&progress[1]<progress[2],'travelling light advanc
 await chapters.first().evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await settle(page);
 const reverse=await page.locator('.connected-experience').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--rail-progress')));assert(reverse<progress[2],'rail reverses with scroll');
 assert(await chapters.evaluateAll(es=>es.every(e=>Number(getComputedStyle(e).opacity)===1)),'no blank service panels on reverse');
-assert.equal(await page.locator('.connected-closing .cta').getAttribute('href'),'https://boomerautomation.com/contact');
+assert.equal(await page.locator('.connected-closing .cta').getAttribute('href'),'contact.html');
 const company=page.locator('#about');
 assert.equal(await company.count(),1);assert.equal(await company.locator('.company-principles>div').count(),3);
-assert.equal(await company.locator('a[href="https://boomerautomation.com/about"]').count(),1);
-assert.equal(await company.locator('a[href="https://boomerautomation.com/process"]').count(),1);
+assert.equal(await company.locator('a[href="about.html"]').count(),1);
+assert.equal(await company.locator('a[href="process.html"]').count(),1);
 await company.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await settle(page);
 await page.waitForFunction(()=>document.querySelector('#about').hasAttribute('data-current'),null,{timeout:3000});
 assert(await company.evaluate(e=>{const r=e.getBoundingClientRect(),rail=document.querySelector('.continuity-rail').getBoundingClientRect(),j=e.querySelector('.chapter-junction').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&Math.abs(j.left-(rail.left+rail.width/2))<2&&Number(getComputedStyle(e).opacity)===1&&document.documentElement.scrollWidth<=innerWidth+1}),'company chapter fits viewport and joins existing rail');

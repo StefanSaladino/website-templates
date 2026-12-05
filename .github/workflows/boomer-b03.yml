@@ -1,11 +1,10 @@
-name: Boomer B03 preview review
+name: Boomer B03 archived preview review
 on:
   push:
-    branches: [main, boomer-b03-connected-experience]
+    branches: [boomer-b03-connected-experience]
     paths:
       - 'templates/_drafts/boomer-automation/**'
       - '.github/workflows/boomer-b03.yml'
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:

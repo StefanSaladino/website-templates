@@ -1129,15 +1129,15 @@ export const data = {
     ]
   ]
 };
-export const dollars=n=>'$'+Math.round(n).toLocaleString('en-CA');
+export const dollars=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
 export const range=(a,b)=>dollars(a)+'–'+dollars(b);
-const clamp=(v,min,max,fallback)=>v!==''&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
+const clamp=(v,min,max,fallback)=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
 export function calculate({id,channel='google',budget=1500,target=20,overrideLow,overrideHigh,tier='auto',profit,closeRate=15,otherCosts=0}={}){
  const industry=data.industries.find(x=>x.id===id)||data.industries[0];channel=channel==='meta'?'meta':'google';budget=clamp(budget,0,100000,1500);target=Math.round(clamp(target,1,500,20));
- const override=overrideLow!==''&&overrideHigh!==''&&Number(overrideLow)>0&&Number(overrideHigh)>=Number(overrideLow)&&Number(overrideHigh)<=100000;const [lo,hi]=override?[Number(overrideLow),Number(overrideHigh)]:industry[channel];
+ const override=overrideLow!==null&&overrideHigh!==null&&overrideLow!==undefined&&overrideHigh!==undefined&&String(overrideLow).trim()!==''&&String(overrideHigh).trim()!==''&&Number(overrideLow)>=1&&Number(overrideHigh)>=Number(overrideLow)&&Number(overrideHigh)<=100000;const [lo,hi]=override?[Number(overrideLow),Number(overrideHigh)]:industry[channel];
  const mid=(lo+hi)/2,round=x=>Math.max(500,Math.ceil(x/250)*250),low=round(mid*target*.75),high=round(mid*target*1.25);
  const status=budget<low*.5?'limited':budget<low?'pilot':budget<=high?'aligned':'expanded';
  const feeTier=data.tiers.find(t=>t.id===tier)||data.tiers[budget<1500?0:budget<4000?1:2];const fee=feeTier.fee,total=budget+fee;
- const c=industry.event==='purchase'?1:clamp(closeRate,1,100,15)/100;const validProfit=profit!==undefined&&profit!==''&&Number.isFinite(Number(profit))&&Number(profit)>=0;const contribution=validProfit?Number(profit):null;const extra=clamp(otherCosts,0,100000,0),events=budget/mid,customers=events*c;
+ const c=industry.event==='purchase'?1:clamp(closeRate,1,100,15)/100;const validProfit=profit!==undefined&&profit!==null&&String(profit).trim()!==''&&Number.isFinite(Number(profit))&&Number(profit)>=0&&Number(profit)<=10000000;const contribution=validProfit?Number(profit):null;const extra=clamp(otherCosts,0,100000,0),events=budget/mid,customers=events*c;
  return {industry,channel,budget,target,lo,hi,mid,low,high,status,override,feeTier,fee,total,setup:feeTier.setup,lowEvents:Math.floor(budget/hi),highEvents:Math.floor(budget/lo),midEvents:events,daily:budget/30.4,close:c,profit:contribution,otherCosts:extra,breakEven:contribution===null?null:contribution*c,mediaCAC:mid/c,allInCAC:customers>0?(total+extra)/customers:null,margin:contribution===null||customers<=0?null:contribution-(total+extra)/customers};
 }

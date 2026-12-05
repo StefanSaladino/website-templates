@@ -1,9 +1,10 @@
-name: Boomer B08c editorial study
+name: Boomer current homepage review
 on:
   push:
     branches: [main]
     paths:
       - 'templates/_drafts/boomer-automation/editorial*'
+      - 'templates/_drafts/boomer-automation/site-chrome*'
       - 'templates/_drafts/boomer-automation/lion-experience.*'
       - 'templates/_drafts/boomer-automation/journey.css'
       - 'templates/_drafts/boomer-automation/exhibition.css'
