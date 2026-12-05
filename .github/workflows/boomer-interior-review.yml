@@ -11,7 +11,8 @@ on:
       - 'templates/_drafts/boomer-automation/about*'
       - 'templates/_drafts/boomer-automation/resources*'
       - 'templates/_drafts/boomer-automation/guides/**'
-      - 'templates/_drafts/boomer-automation/contact-brief.html'
+      - 'templates/_drafts/boomer-automation/contact*'
+      - 'templates/_drafts/boomer-automation/industry-benchmarks.html'
       - 'templates/_drafts/boomer-automation/smoke-*.mjs'
       - '.github/workflows/boomer-interior-review.yml'
   workflow_dispatch:
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [services, systems, portfolio, process, about, resources]
+        page: [services, systems, portfolio, process, about, resources, contact]
     name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -32,6 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node --check templates/_drafts/boomer-automation/contact-conversation.js
           node --check templates/_drafts/boomer-automation/interior.js
           node --check templates/_drafts/boomer-automation/services-study.js
           node --check templates/_drafts/boomer-automation/systems-journey.js
