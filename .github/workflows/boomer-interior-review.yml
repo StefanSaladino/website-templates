@@ -9,6 +9,9 @@ on:
       - 'templates/_drafts/boomer-automation/portfolio*'
       - 'templates/_drafts/boomer-automation/process*'
       - 'templates/_drafts/boomer-automation/about*'
+      - 'templates/_drafts/boomer-automation/resources*'
+      - 'templates/_drafts/boomer-automation/guides/**'
+      - 'templates/_drafts/boomer-automation/contact-brief.html'
       - 'templates/_drafts/boomer-automation/smoke-*.mjs'
       - '.github/workflows/boomer-interior-review.yml'
   workflow_dispatch:
@@ -19,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [services, systems, portfolio, process, about]
+        page: [services, systems, portfolio, process, about, resources]
     name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -43,6 +46,17 @@ jobs:
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 templates/_drafts/boomer-automation/about-media-import.py
+      - name: Validate and render resource PDFs
+        if: matrix.page == 'resources'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          mkdir -p boomer-resources-evidence
+          for pdf in templates/_drafts/boomer-automation/guides/*.pdf; do
+            pdfinfo "$pdf"
+            pdftotext "$pdf" - | grep -q 'BOOMER AUTOMATION'
+            pdftoppm -r 96 -png "$pdf" "boomer-resources-evidence/$(basename "$pdf" .pdf)"
+          done
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-interior.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
