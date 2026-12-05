@@ -6,37 +6,166 @@ December 2026 | Draft for review | CAD
 
 Choose the right scope, platform and level of creative ambition.
 
-A website built around the business
+Find the right website package
 
-Five starting points, from a focused one-page site to a bespoke immersive experience. Canadian dollars before tax; indicative ranges, not fixed quotes. A final proposal defines deliverables, production allowance, asset responsibilities, revision rounds and support.
+Five website packages, plus a separately scoped online store. All figures are CAD before tax. Pricing is indicative; a written proposal defines final scope and allowances.
 
-The five website packages
+Package: One-Page Starter
+Project investment: $650-$900
+Typical scope: 1 page
+Production: 10 hours
+Support: 14 days
 
-One-Page Starter | $650-$900 | Up to 10 hours; 1 page; 1 revision; 14 days support | Up to five sections, 750 supplied words, eight web-ready images, basic form; no SEO program, copywriting or advanced integrations.
+Package: Professional Launch
+Project investment: $1,200-$1,800
+Typical scope: up to 4 pages
+Production: 22 hours
+Support: 30 days
 
-Professional Launch | $1,200-$1,800 | Up to 22 hours; up to 4 pages; 2 revisions; 30 days support | Up to 2,500 supplied words, 15 web-ready images, basic SEO, analytics, structured data and contact form. Copywriting and image manipulation separately quoted.
+Package: Business Growth
+Project investment: $2,200-$3,500
+Typical scope: 5-8 pages
+Production: 45 hours
+Support: 60 days
 
-Business Growth | $2,200-$3,500 | Up to 45 hours; 5-8 pages; 3 revisions; 60 days support | Service pages, local SEO, copy editing, basic prep of 15 images, GA4, Search Console, events, advanced inquiry form and consent where required.
+Package: Premium Digital Presence
+Project investment: $4,000-$6,500+
+Typical scope: 10-15 pages
+Production: 80 hours
+Support: 90 days
 
-Premium Digital Presence | $4,000-$6,500+ | Up to 80 hours; 10-15 pages; 4 revisions; 90 days support | Advanced design and scoped motion, SEO/migration planning, expanded tracking, up to 3,500 new words across up to five core pages, basic prep of 25 images and up to five moderate image edits.
+Package: Signature Digital Experience
+Project investment: $7,500-$15,000+
+Typical scope: Bespoke scope
+Production: By proposal
+Support: By proposal
 
-Signature Digital Experience | $7,500-$15,000+ | Custom scope, production allowance, revisions and support defined in proposal | Bespoke creative direction, cinematic transitions, scroll choreography, interactive product experiences, 3D animation/WebGL where appropriate, responsive motion testing and accessible alternatives. Models, filming, asset licensing and extensive production separately scoped.
+Package: E-commerce
+Project investment: From $3,500
+Typical scope: Separate quote
+Production: By proposal
+Support: By proposal
 
-Premium versus Signature
+Business Growth is the recommended starting point for established service businesses. Signature is scoped by creative and technical complexity rather than page count.
+
+Standard website scope
+
+One-Page Starter  |  $650-$900
+
+Up to 10 hours; 1 page; 1 revision; 14 days support. Up to five sections, 750 supplied words, eight web-ready images, basic form; no SEO program, copywriting or advanced integrations.
+
+Professional Launch  |  $1,200-$1,800
+
+Up to 22 hours; up to 4 pages; 2 revisions; 30 days support. Up to 2,500 supplied words, 15 web-ready images, basic SEO, analytics, structured data and contact form. Copywriting and image manipulation separately quoted.
+
+Business Growth  |  $2,200-$3,500
+
+Up to 45 hours; 5-8 pages; 3 revisions; 60 days support. Service pages, local SEO, copy editing, basic prep of 15 images, GA4, Search Console, events, advanced inquiry form and consent where required.
+
+Premium Digital Presence  |  $4,000-$6,500+
+
+Up to 80 hours; 10-15 pages; 4 revisions; 90 days support. Advanced design and scoped motion, SEO/migration planning, expanded tracking, up to 3,500 new words across up to five core pages, basic prep of 25 images and up to five moderate image edits.
+
+Premium vs. Signature
+
+Capability: Investment
+Premium Digital Presence: $4,000-$6,500+
+Signature Digital Experience: $7,500-$15,000+
+
+Capability: Creative direction
+Premium Digital Presence: Advanced
+Signature Digital Experience: Bespoke
+
+Capability: Motion and interaction
+Premium Digital Presence: Defined allowance
+Signature Digital Experience: Custom choreography
+
+Capability: Cinematic transitions
+Premium Digital Presence: Scoped
+Signature Digital Experience: Bespoke
+
+Capability: Product experiences
+Premium Digital Presence: Separately scoped
+Signature Digital Experience: Available
+
+Capability: 3D / WebGL
+Premium Digital Presence: Separately scoped
+Signature Digital Experience: Available where appropriate
+
+Capability: Production & support
+Premium Digital Presence: Up to 80 hours; 90 days
+Signature Digital Experience: Defined in proposal
+
+Capability: Accessibility
+Premium Digital Presence: Responsive and accessible
+Signature Digital Experience: Advanced motion testing and alternatives
 
 Premium: sophisticated business website, advanced SEO, defined content allowance and scoped motion. Signature: a custom creative program where interaction complexity, not page count alone, determines scope. Bespoke cinematic scroll sequences, product choreography, 3D animation, WebGL and immersive environments can be included where appropriate; not every feature is automatically included. Accessible static or reduced-motion alternatives, cross-device testing and asset rights form part of planning. Original 3D modeling, footage, photography and complex integrations are separately scoped.
 
 See real original concepts: OLTRE (cinematic film), STICAZZI (product choreography), CALIBRE (luxury presentation). These are design concepts, not claimed client outcomes.
 
-Platforms and online stores
+Production add-ons
+
+Copywriting
+
+Service: Homepage
+Investment (CAD): $250-$400
+
+Service: Service page
+Investment (CAD): $150-$250
+
+Service: About page
+Investment (CAD): $175-$275
+
+Service: Location page
+Investment (CAD): $175-$300
+
+Service: Small website
+Investment (CAD): From $750
+
+Image services
+
+Service: Simple edit
+Investment (CAD): $20-$40
+
+Service: Background removal
+Investment (CAD): $25-$60
+
+Service: Detailed retouching
+Investment (CAD): $50-$125
+
+Service: Complex composite
+Investment (CAD): From $100
+
+Service: Promotional graphic
+Investment (CAD): $100-$250
+
+Basic preparation covers cropping, resizing, compression, format conversion and minor corrections. Copy editing is not full copywriting.
+
+Build add-ons & platforms
+
+Service: Standard page
+Investment (CAD): $200-$350
+
+Service: Campaign landing page
+Investment (CAD): $350-$600+
+
+Service: Custom calculator
+Investment (CAD): From $600
+
+Service: Product entry
+Investment (CAD): $15-$35 each
+
+Service: Rush delivery
+Investment (CAD): +20%-25%
+
+CRM, booking, multilingual implementation, applications and asset production are separately scoped.
+
+Choose the right platform
 
 Custom code: recommended for marketing sites with occasional edits; fine control over performance, design and motion, fewer plugin dependencies, developer-assisted updates. WordPress: useful for frequent client publishing; requires updates, backups, security and licenses. E-commerce: Shopify or WooCommerce, from $3,500 separately scoped. Store owners provide catalogue, prices, inventory, photos, shipping, tax, payment verification and policies. Complex fulfilment, subscriptions, wholesale and catalogue entry separately priced.
 
-Production add-ons
-
-Copywriting: homepage $250-$400; service $150-$250; About $175-$275; location $175-$300; small website from $750. Image services: simple edits $20-$40; background removal $25-$60; detailed retouching $50-$125; complex composite from $100; promotional graphic $100-$250. Build: standard page $200-$350; campaign landing page $350-$600+; custom calculator from $600; product entry $15-$35 each; rush +20%-25%. CRM, booking, multilingual implementation, applications and asset production separately scoped. Basic prep means resize, crop, compress, format conversion and minor corrections. Copy editing is not full copywriting.
-
-Ownership, support and project terms
+Ownership, support & terms
 
 Client-owned hosting and domain; client pays provider fees directly. We configure deployment, SSL, forms, initial settings, launch testing and handoff. Support covers launch-related defects within agreed scope and period, not ongoing content, maintenance or billing. Standard support windows 14/30/60/90 days; Signature by proposal.
 
