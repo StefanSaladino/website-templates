@@ -1,0 +1,40 @@
+name: Capture fresh OLTRE About example
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/_drafts/boomer-automation/about-capture-oltre.mjs'
+      - '.github/workflows/boomer-about-oltre.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m pip install Pillow==11.3.0
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-oltre.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/about-capture-oltre.mjs
+      - name: Commit only verified OLTRE capture and provenance
+        run: |
+          git add templates/_drafts/boomer-automation/media/about-oltre-opening-b20r2.webp templates/_drafts/boomer-automation/media/about-oltre-opening-b20r2.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Boomer: fresh verified OLTRE opening capture for About"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-oltre-opening
+          path: |
+            templates/_drafts/boomer-automation/media/about-oltre-opening-b20r2.webp
+            templates/_drafts/boomer-automation/media/about-oltre-opening-b20r2.json

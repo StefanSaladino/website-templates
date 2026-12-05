@@ -46,6 +46,7 @@ jobs:
       - run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-interior.log 2>&1 &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          if [ '${{ matrix.page }}' = 'about' ]; then node templates/_drafts/boomer-automation/about-capture-oltre.mjs; fi
           node templates/_drafts/boomer-automation/smoke-${{ matrix.page }}.mjs
       - uses: actions/upload-artifact@v4
         if: always()

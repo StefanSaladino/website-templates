@@ -49,6 +49,16 @@
     ],
     "description": "Original OLTRE functions for selecting a scene by viewport and presenting a prepared real film frame."
   },
-  "renderedCapture": "media/oltre.webp, actual existing desktop capture documented in media/sources.json",
+  "renderedCapture": {
+    "file": "media/about-oltre-opening-b20r2.webp",
+    "source": "templates/oltre-dolomiti/index.html",
+    "viewport": [
+      1440,
+      900
+    ],
+    "method": "Fresh reduced-motion Chromium capture; assert actual OLTRE title, heading, visible original still and decoded image; never reuse shared capture. Actual opening still displayed until fresh capture is available.",
+    "fallback": "../../oltre-dolomiti/assets/edit/apertura.jpg",
+    "evidence": "media/about-oltre-opening-b20r2.json"
+  },
   "logo": "media/brand-mark.png, existing provenance in media/sources.json"
 }
