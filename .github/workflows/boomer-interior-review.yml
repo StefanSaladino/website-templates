@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'templates/_drafts/boomer-automation/interior*'
+      - 'templates/_drafts/boomer-automation/site-chrome*'
+      - 'templates/_drafts/boomer-automation/editorial.html'
+      - 'templates/_drafts/boomer-automation/index.html'
       - 'templates/_drafts/boomer-automation/services*'
       - 'templates/_drafts/boomer-automation/systems*'
       - 'templates/_drafts/boomer-automation/portfolio*'
@@ -24,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [services, systems, portfolio, process, about, resources, contact, privacy]
+        page: [services, systems, portfolio, process, about, resources, contact, privacy, navigation]
     name: ${{ matrix.page }} review
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -34,6 +37,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node --check templates/_drafts/boomer-automation/site-chrome.js
           node --check templates/_drafts/boomer-automation/privacy-policy.js
           node --check templates/_drafts/boomer-automation/contact-conversation.js
           node --check templates/_drafts/boomer-automation/interior.js

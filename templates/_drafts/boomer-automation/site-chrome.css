@@ -41,3 +41,6 @@ html.documentary-motion .convergence-stage{padding-block:clamp(12px,2vw,25px)}
 html:not(.cinema-active) .work{scroll-margin-top:12px}
 footer .site-footer-links{display:flex;gap:5px 20px;flex-wrap:wrap}
 .support-footer{border-top:1px solid #ad8d5552;padding:22px var(--nav-gutter);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:#d0cdc5}.support-footer a{min-height:44px;display:inline-flex;align-items:center}
+
+@media(min-width:1001px){.site-chrome:not([data-nav-enhanced]){background:rgba(8,11,14,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
+@media(max-height:650px) and (max-width:700px){html.cinema-active .work{padding-top:calc(var(--site-header-h) + 5px);padding-bottom:12px}html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,1180px,calc((var(--stage-h) - var(--site-header-h) - 220px)*1.6))}}

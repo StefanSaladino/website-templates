@@ -120,6 +120,20 @@
       "derivedFrom": "editorial.html at b9b6903943e10267903042b079248dff0197728f",
       "kind": "Direct extraction of the existing approved procedural intro SVG; no generated artwork",
       "note": "SVG rendered as a self-contained image in B12r.4"
+    },
+    {
+      "file": "curbside-boyz-og.v1.jpg",
+      "kind": "Existing authentic client project Open Graph artwork, byte-identical Git blob copied into preview",
+      "repository": "StefanSaladino/BoomerAutomationWeb",
+      "sourcePath": "assets/images/projects/curbside-boyz-og.v1.jpg",
+      "gitBlob": "cdcd3bf3cf42234612aaf1242a31ec76e2f93bcc"
+    },
+    {
+      "file": "feds-n-shences-og.v1.jpg",
+      "kind": "Existing authentic client project Open Graph artwork, byte-identical Git blob copied into preview",
+      "repository": "StefanSaladino/BoomerAutomationWeb",
+      "sourcePath": "assets/images/projects/feds-n-shences-og.v1.jpg",
+      "gitBlob": "0920e7854b5e81bd1da7c6fb0c59cbb1a35abb23"
     }
   ]
 }
