@@ -44,3 +44,6 @@ footer .site-footer-links{display:flex;gap:5px 20px;flex-wrap:wrap}
 
 @media(min-width:1001px){.site-chrome:not([data-nav-enhanced]){background:rgba(8,11,14,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
 @media(max-height:650px) and (max-width:700px){html.cinema-active .work{padding-top:calc(var(--site-header-h) + 5px);padding-bottom:12px}html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,1180px,calc((var(--stage-h) - var(--site-header-h) - 220px)*1.6))}}
+
+/* B24: keyboard-visible skip links and direct email buttons */
+.site-skip{position:fixed;top:8px;left:12px;padding:12px 18px;min-height:44px;display:inline-flex;align-items:center;background:#f4f1e9;color:#080b0e;transform:translateY(-160%);z-index:300;text-decoration:underline;font-weight:600}.site-skip:focus,.site-skip:focus-visible{transform:translateY(0);outline:2px solid #cba568;outline-offset:3px}.contact-direct .email-link,.policy-contact .email-link{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:44px;border:1px solid #cba568;padding:10px 20px;color:#f4e1b9;text-decoration:none;font-weight:600}.contact-direct .email-link:hover,.policy-contact .email-link:hover{background:#cba568;color:#080b0e}.email-link:focus-visible{outline:2px solid #dfc495;outline-offset:4px}
