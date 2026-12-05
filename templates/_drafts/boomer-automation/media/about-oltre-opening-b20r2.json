@@ -1,0 +1,13 @@
+{
+  "file": "templates/_drafts/boomer-automation/media/about-oltre-opening-b20r2.webp",
+  "template": "oltre-dolomiti",
+  "heading": "OLTRE.",
+  "url": "templates/oltre-dolomiti/index.html",
+  "sourceStill": "templates/oltre-dolomiti/assets/edit/apertura.jpg",
+  "viewport": [
+    1440,
+    900
+  ],
+  "mode": "static original page, reduced motion",
+  "sha256": "4bd97e495645f814f1051efa3bcf40778ec2598dd2b3757759a2c57d806ba0eb"
+}
