@@ -89,3 +89,9 @@ html.optical-crossing .crossing-copy{align-items:flex-end;padding:10% 6%;backgro
 .crossing-copy h2,.crossing-fallback h2{font-size:clamp(76px,25vw,150px);margin:15px 0 10px}.crossing-sub{font-size:clamp(25px,7vw,40px);margin-bottom:20px}.crossing-kicker,.crossing-edition{font-size:9px}.crossing-edition{position:absolute;right:6%;top:7%}
 }
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){html.optical-crossing.js .campaign-runway{height:auto;min-height:0}}
+
+/* D03 — platinum installation arrival; independent editorial column, responsive sculpture framing. */
+html.optical-crossing .crossing-copy{padding:8% 4.6%;background:linear-gradient(90deg,#090b0ef5 0%,#090b0ec4 15%,#090b0e72 26%,transparent 49%)}
+.crossing-copy>div{max-width:29%}.crossing-copy h2{font-size:clamp(83px,10.2vw,168px);margin:26px 0 18px;letter-spacing:-.075em}.crossing-copy .crossing-sub{font-size:clamp(30px,3.6vw,58px);line-height:.94}.crossing-copy .campaign-link{letter-spacing:.16em;background:#10161b38}.crossing-copy .campaign-link:hover{background:#f0ede4}
+.crossing-copy .crossing-edition{margin:0;position:absolute;right:5%;bottom:5%}
+@media(max-width:700px){html.optical-crossing .crossing-copy{padding:10% 6% 12%;background:linear-gradient(0deg,#090c10f5 0%,#090c10e8 17%,#090c1070 34%,transparent 59%)}.crossing-copy>div{max-width:88%}.crossing-copy h2{font-size:clamp(66px,19vw,110px);margin:12px 0}.crossing-copy .crossing-sub{font-size:clamp(26px,8vw,43px);margin:0 0 18px}.crossing-copy .crossing-edition{top:auto;bottom:5%;right:6%}}
