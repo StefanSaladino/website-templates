@@ -1034,3 +1034,7 @@ M02b 47754402268 passed; actual artifact 16030704870 inspected. Package pinned l
 
 ### MECCANICA M03 — continuous manufacturing candidate
 M02c packaged 47754958235 and Pages 47755293576 passed. Preserve live main 275e2d6. M03 integrates native-scroll sticky cinematic manufacturing within the same world: one persistent housing, actual lathe profile evolution, deterministic cutting particles, analytic two-link/yaw transfer, coordinated camera and inspection endpoint. Pure and browser tests added; actual clips/creative gate pending, no M04 expansion or deployment.
+
+
+### MECCANICA M04 — persistent cinematic world
+M03a 47756859498 passed; actual artifact 16032536672 inspected, near-inspection camera occlusion corrected. Five routes, shared scene, new workcell overview/precision/quiet room, opaque physical 3D transition gates, native mechanical dialog and all-pair review candidate. Actual M04 visual evidence and creative approval pending; main/ARGILLA/gallery untouched.

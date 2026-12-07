@@ -25,8 +25,8 @@ export function productionPose(t,mobile=false){const end=samplePose(1,mobile);
  {p:mobile?[-1.5,2.83,-13.35]:[-1.1,2.76,-13.65],v:[-2.55,2.4,-15.3],fov:mobile?51:42},
  {p:[-1.2,3.0,-12.85],v:[-1.8,2.55,-15.1],fov:mobile?62:52},
  {p:mobile?[.75,3.25,-12.5]:[2.1,3.6,-12.6],v:[-.4,2.5,-14.3],fov:mobile?65:53},
- {p:[.65,3.15,-11.92],v:[0,2.4,-12.4],fov:mobile?59:51},
- {p:[0,2.8,-11.70],v:[0,2.4,-12.4],fov:mobile?55:49},end];
+ {p:[.38,2.95,-10.85],v:[0,2.4,-12.4],fov:mobile?59:51},
+ {p:[.14,2.76,-10.5],v:[0,2.4,-12.4],fov:mobile?55:49},end];
  t=clamp(t);return {p:[0,1,2].map(i=>curve(s.map(q=>q.p[i]),t)),v:[0,1,2].map(i=>curve(s.map(q=>q.v[i]),t)),fov:curve(s.map(q=>q.fov),t)};
 }
 export function scrollProgress(r){r=clamp(r);return r<=.28?mix(.24,1,r/.28):1+(r-.28)/.72;}

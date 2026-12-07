@@ -1,0 +1,56 @@
+name: MECCANICA M04 persistent world review
+on:
+  push:
+    branches: [meccanica-m00-roadmap]
+    paths:
+      - 'templates/_drafts/meccanica-robotics/cinema/**'
+      - '.github/workflows/meccanica-m04-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cinematic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check templates/_drafts/meccanica-robotics/cinema/scene.mjs
+          node templates/_drafts/meccanica-robotics/cinema/camera.test.mjs
+          node templates/_drafts/meccanica-robotics/cinema/production.test.mjs
+          node templates/_drafts/meccanica-robotics/cinema/routes.test.mjs
+      - name: Restore M01 exact source archive
+        uses: actions/download-artifact@v4
+        with:
+          name: meccanica-m01-moving-review
+          run-id: 47752071419
+          github-token: ${{ github.token }}
+          path: m01-archive/
+      - run: |
+          mkdir -p templates/_drafts/meccanica-robotics/media-review
+          cp m01-archive/templates/_drafts/meccanica-robotics/media-review/* templates/_drafts/meccanica-robotics/media-review/
+          node templates/_drafts/meccanica-robotics/verify-archive.mjs
+      - run: |
+          npm install --no-save --no-package-lock three@0.180.0 playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/meccanica-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/meccanica-robotics/cinema/browser.test.mjs
+          node templates/_drafts/meccanica-robotics/cinema/production-browser.test.mjs
+          node templates/_drafts/meccanica-robotics/cinema/routes-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meccanica-m04-cinematic-review
+          path: |
+            meccanica-m02-review/
+            meccanica-m03-review/
+            meccanica-m04-review/
+            templates/_drafts/meccanica-robotics/media-review/acquisition.json
+          retention-days: 14
+          if-no-files-found: warn
