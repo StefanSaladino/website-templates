@@ -1,0 +1,39 @@
+name: MECCANICA M01 cinematic blocking review
+on:
+  push:
+    branches: [meccanica-m00-roadmap]
+    paths:
+      - 'templates/_drafts/meccanica-robotics/**'
+      - '.github/workflows/meccanica-m01-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blocking:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check templates/_drafts/meccanica-robotics/study.mjs
+          node --check templates/_drafts/meccanica-robotics/study.test.mjs
+          node templates/_drafts/meccanica-robotics/fetch-media.mjs
+      - run: |
+          npm install --no-save --no-package-lock three@0.180.0 playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/meccanica-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/meccanica-robotics/study.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meccanica-m01-moving-review
+          path: |
+            meccanica-review/
+            templates/_drafts/meccanica-robotics/media-review/
+          retention-days: 14
+          if-no-files-found: warn

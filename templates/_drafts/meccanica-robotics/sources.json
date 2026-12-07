@@ -1,0 +1,58 @@
+{
+  "status": "publisher-verified candidates; original bytes, rights and composition review pending",
+  "photos": [
+    {
+      "id": "MC-P01",
+      "pexelsId": 34207359,
+      "author": "Freek Wolsink",
+      "width": 5717,
+      "height": 3811,
+      "role": "Arm silhouette, cable routing, industrial scale",
+      "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
+      "license": "https://www.pexels.com/license/",
+      "download": "https://images.pexels.com/photos/34207359/pexels-photo-34207359.jpeg",
+      "sha256": null
+    },
+    {
+      "id": "MC-P02",
+      "pexelsId": 11951215,
+      "author": "alex",
+      "width": 4365,
+      "height": 2782,
+      "role": "Actual welding light and spark reference (not milling footage)",
+      "source": "https://www.pexels.com/photo/a-robot-industrial-machine-grinding-a-steel-11951215/",
+      "license": "https://www.pexels.com/license/",
+      "download": "https://images.pexels.com/photos/11951215/pexels-photo-11951215.jpeg",
+      "sha256": null
+    },
+    {
+      "id": "MC-P03",
+      "pexelsId": 36522025,
+      "author": "Peter Xie",
+      "width": 3654,
+      "height": 6000,
+      "role": "Independent portrait industrial composition",
+      "source": "https://www.pexels.com/photo/robotic-welding-station-with-blue-industrial-robot-36522025/",
+      "license": "https://www.pexels.com/license/",
+      "download": "https://images.pexels.com/photos/36522025/pexels-photo-36522025.jpeg",
+      "sha256": null
+    }
+  ],
+  "environment": {
+    "id": "industrial_workshop_foundry",
+    "source": "https://polyhaven.com/a/industrial_workshop_foundry",
+    "license": "CC0",
+    "licensePage": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/industrial_workshop_foundry_1k.hdr",
+    "bytes": 1701301,
+    "md5": "d65e13e0b4aff7fd0a2fa32a7c0fd4e3",
+    "sha256": null,
+    "role": "Genuine photographic environment light, not a claim of actual fictional premises"
+  },
+  "model": {
+    "reference": "https://commons.wikimedia.org/wiki/File:Industrial_robot.jpg",
+    "license": "Public domain according to file page; Jo Teichmann/KUKA, derivative Tony Wills",
+    "candidate": "https://github.com/ros-industrial/abb",
+    "decision": "Reference only; specific manufacturer mesh redistribution rights not established. Original authored illustrative machinery in M01; no CAD import."
+  }
+}
