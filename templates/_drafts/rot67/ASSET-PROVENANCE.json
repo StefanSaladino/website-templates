@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D06.4",
+  "checkpoint": "D06.5",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -195,5 +195,16 @@
       }
     },
     "limits": "approximate 2D silhouette and localized reconstruction, no generated replacement"
+  },
+  "bombardiro_cutout": {
+    "source": "assets/bombardiro.webp, existing acquired artwork",
+    "method": "manual antialiased silhouette, cropped trailing edge feather, source accessory excluded",
+    "source_sha256": "4f9207339e5c7fffc459f5cecd6c851a56f223eead94cf89a36513ad5a551525",
+    "sha256": "5d5d97e481dc79bcf08e0b291d263294f7e960875be83543bf05ee7c22ba3598",
+    "size": [
+      493,
+      359
+    ],
+    "limits": "source aircraft is cropped on right; approximate 2D silhouette and CSS atmospheric effects"
   }
 }

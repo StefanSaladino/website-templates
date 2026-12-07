@@ -3,7 +3,7 @@
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const stage=document.getElementById('awakening-stage'),homeRunway=stage?.closest('.campaign-runway'),coast=document.getElementById('coast-layer'),dest=document.getElementById('coast-destination'),destRunway=document.getElementById('coast-encounter-runway'),fallback=document.querySelector('.coast-fallback');
 const all=[...document.querySelectorAll('[data-encounter]')];
-const config={tralalero:{name:'Tralalero Tralala',animation:'tralalero-arrival',duration:3200,fraction:0},patapim:{name:'Brr Brr Patapim',animation:'patapim-arrival',duration:3600,fraction:.48}};
+const config={tralalero:{name:'Tralalero Tralala',animation:'tralalero-arrival',duration:3200,fraction:0},patapim:{name:'Brr Brr Patapim',animation:'patapim-arrival',duration:3600,fraction:.33},bombardiro:{name:'Bombardiro Crocodilo',animation:'bombardiro-arrival',duration:4200,fraction:.67}};
 const staticMode=()=>reduce.matches||compact.matches;
 const yNow=()=>window.scrollY||document.documentElement.scrollTop;
 const absoluteTop=e=>e.getBoundingClientRect().top+yNow();
@@ -23,7 +23,7 @@ function resolve(target=null){
  return {e,scene,start:trigger,base:start,length,ready:ready&&prior&&(fraction===0||length===0||yNow()>=trigger-2)};
 }
 function showCard(e,show){if(show)for(const other of all)if(other!==e&&other.closest('.coast-scene')===e.closest('.coast-scene')&&other.dataset.card==='open')showCard(other,false);const b=e.querySelector('.encounter-character'),card=e.querySelector('.encounter-card');e.dataset.card=show?'open':'closed';b.setAttribute('aria-expanded',String(show));card.inert=!show;card.setAttribute('aria-hidden',String(!show))}
-function mark(e,state){e.dataset.state=state;e.querySelector('.encounter-character').disabled=state!=='settled';const play=e.querySelector('.encounter-replay');play.hidden=state==='entering'||state==='loading'||(state==='waiting'&&e.dataset.encounter!=='tralalero');play.textContent=state==='settled'?'Replay '+config[e.dataset.encounter].name:'Play entrance'}
+function mark(e,state){e.dataset.state=state;e.querySelector('.encounter-character').disabled=state!=='settled';const play=e.querySelector('.encounter-replay');play.hidden=state==='entering'||state==='loading'||(state==='waiting'&&e.dataset.encounter!=='tralalero');play.textContent=state==='settled'?'Replay '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter]):'Play '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter])}
 function settle(e,open=true){mark(e,'settled');showCard(e,open);e.querySelector('.encounter-skip').hidden=true}
 for(const e of all){
  const b=e.querySelector('.encounter-character');
@@ -56,7 +56,7 @@ async function enter(info,manual=false){
  const [loaded,rigged]=await Promise.all([e.imageReady,e.rigReady]);
  if(active!==e)return;
  if(!loaded){finish(e,'asset-failed');return}
- clearTimeout(watchdog);const actor=e.querySelector('.encounter-character');e.dataset.rig=rigged?'ready':'fallback';void actor.offsetWidth;
+ clearTimeout(watchdog);const actor=e.querySelector('.encounter-character');e.dataset.rig=e.dataset.encounter==='bombardiro'?'aircraft':rigged?'ready':'fallback';void actor.offsetWidth;
  // Leg animations bubble to the actor. Remove only on actual completion/skip.
  e.arrivalEnd=ev=>{if(ev.target===actor&&ev.animationName===config[e.dataset.encounter].animation)finish(e)};
  actor.addEventListener('animationend',e.arrivalEnd);
@@ -73,7 +73,7 @@ function draw(){
  if(locked!==null){if(Math.abs(y-locked)>1)window.scrollTo(0,locked);previous=locked;return}
  if(!info){disarm();previous=y;return}
  const {e,scene,start,ready}=info;
- if(info.length===0&&e.dataset.encounter==='patapim'&&e.dataset.state==='waiting'&&scene.querySelector('[data-encounter="tralalero"]').dataset.state==='settled'){e.querySelector('.encounter-replay').hidden=false;previous=y;return}
+ if(info.length===0&&e.dataset.encounter!=='tralalero'&&e.dataset.state==='waiting'&&ready){e.querySelector('.encounter-replay').hidden=false;previous=y;return}
  const onScreen=visible(scene),crossed=previous<start&&y>=start;
  if(!staticMode()&&e.dataset.state==='waiting'&&ready&&(onScreen||crossed)){
    // Fast flicks must not skip the scene. Slow arrival holds a short establishing shot.
