@@ -219,3 +219,45 @@ html.exhibition-arriving .exhibition-destination{--arrival-dark:1;--arrival-copy
 .performance-declaration h2{font-size:clamp(58px,10vw,150px)}
 @media(max-width:700px){.performance-motion .performance-runway{height:420svh;min-height:2400px}.performance-motion .performance-copy{left:6%;bottom:13%}.performance-motion .performance-copy>p:last-child{font-size:10px}.performance-motion .performance-progress{right:6%}.performance-declaration h2{font-size:clamp(46px,12vw,83px)}}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.performance-motion .performance-runway{height:auto;min-height:0}}
+
+/* D06.1 — same approved coastline at the end of 6/7 and on the cast route.
+   This pass establishes the environment only. Character entrances remain D06.2. */
+.coast-scene{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;background:#c6a883;color:#fff9eb}
+.coast-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none}
+.coast-editorial{position:absolute;z-index:2;left:5.5%;bottom:7%;max-width:88%;color:#fff9eb;text-shadow:0 2px 24px #211a14a6}
+.coast-kicker{font:600 10px/1.5 Arial,sans-serif;letter-spacing:.19em;margin:0 0 12px}
+.coast-editorial h1,.coast-editorial h2{font:italic 400 clamp(50px,7vw,110px)/.94 Georgia,'Times New Roman',serif;letter-spacing:-.055em;margin:0 0 19px}
+.coast-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:#241d1866;border:1px solid #fff9ebbd;color:#fff9eb;letter-spacing:.14em;text-transform:uppercase;font-size:10px}
+.coast-link:hover{background:#fff9eb;color:#241d18;text-shadow:none}
+.coast-link:focus-visible{outline:2px solid #fff9eb;outline-offset:4px}
+.coast-scene:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#18130e8c,transparent 38%)}
+.coast-anchor,.coast-in-stage,.coast-exposure{display:none}
+html.coast-motion.js .campaign-runway{height:calc(100svh + (365svh - 100svh)/.72 + var(--coast-run,0px));min-height:calc(600px + (2350px - 600px)/.72 + var(--coast-run,0px))}
+html.coast-motion .coast-anchor{display:block;position:absolute;left:0;width:1px;height:1px;pointer-events:none}
+html.coast-motion #cast-fallback{display:none}
+html.coast-motion .coast-in-stage{display:block;position:absolute;inset:0;min-height:0;z-index:12;opacity:var(--coast-reveal,0);pointer-events:none}
+html.coast-motion .coast-in-stage .coast-art{transform:scale(var(--coast-scale,1));transform-origin:28% 50%}
+html.coast-motion .coast-in-stage .coast-editorial,html.coast-motion .coast-in-stage:after{opacity:var(--coast-copy,0)}
+html.coast-motion .coast-in-stage:not([inert]) .coast-link{pointer-events:auto}
+html.coast-motion .coast-exposure{display:block;position:absolute;inset:0;z-index:13;background:radial-gradient(ellipse at 45% 20%,#f5ebd9,#efddc5 72%);opacity:var(--coast-warm,0);pointer-events:none}
+.coast-route-overlay{position:fixed;inset:0;z-index:60;overflow:hidden;isolation:isolate;background:#e8e3d8;pointer-events:auto}
+.coast-route-overlay[data-mode=ivory] .coast-art{opacity:0}
+.coast-route-overlay[data-mode=match] .coast-art{opacity:1}
+.coast-destination{height:100svh;min-height:560px}
+html.coast-arriving .coast-destination .coast-editorial,html.coast-arriving .coast-destination:after{opacity:0}
+.coast-destination.coast-arrived .coast-editorial,.coast-destination.coast-arrived:after{animation:coast-title-in 850ms 140ms both ease-out}
+@keyframes coast-title-in{from{opacity:0}to{opacity:1}}
+[data-route=cast] .header{color:#fff9eb;text-shadow:0 1px 7px #25221da8}
+[data-route=cast] .header .logo{font:400 clamp(25px,2.3vw,38px) Georgia,'Times New Roman',serif;letter-spacing:.08em}
+[data-route=cast] .header .logo span,[data-route=cast] .header nav a[aria-current=page]{color:currentColor}
+[data-route=cast] .header nav{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:700px){
+ html.coast-motion.js .campaign-runway{height:calc(100svh + (350svh - 100svh)/.72 + var(--coast-run,0px));min-height:calc(600px + (2300px - 600px)/.72 + var(--coast-run,0px))}
+ .coast-art{object-position:58% 50%}
+ .coast-editorial{left:6%;bottom:9%;max-width:88%}
+ .coast-editorial h1,.coast-editorial h2{font-size:clamp(42px,11.5vw,74px);margin-bottom:15px}
+ .coast-kicker{font-size:9px;letter-spacing:.14em}
+ [data-route=cast] .header .logo{font-size:22px}
+ [data-route=cast] .header nav{font-size:9px;letter-spacing:.035em;gap:clamp(7px,2.5vw,14px)}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){html.coast-motion.js .campaign-runway{height:auto;min-height:0}.coast-destination.coast-arrived .coast-editorial,.coast-destination.coast-arrived:after{animation:none}.coast-route-overlay{display:none}}
