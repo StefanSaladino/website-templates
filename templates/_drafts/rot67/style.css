@@ -45,3 +45,19 @@
 @media(max-width:700px){.js .hero-runway{height:330svh;min-height:1900px}[data-renderer="webgl"] .awakening-declaration{left:5%;right:5%;bottom:9%;font-size:clamp(44px,15vw,112px);line-height:.82;letter-spacing:-.07em;text-shadow:0 2px 18px #110b06,0 4px 50px #110b06}}
 @media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
+
+/* A01 — abstract luxury reveal. Night-watch runtime replaced; original art fallback is also abstract. */
+.hero-stage{background:#100a07}.js .hero-runway{height:290svh;min-height:1700px}
+.reveal-static{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 57% 44%,#70401f66 0%,#23120d 40%,#0b0706 79%)}
+.reveal-static-type{position:absolute;left:4%;top:18%;font-size:clamp(80px,19vw,330px);font-weight:900;letter-spacing:-.09em;line-height:.71;color:#bd7a3e;text-shadow:0 8px 25px #1a0b03}
+.reveal-static img{position:absolute;left:50%;top:48%;height:min(78svh,760px);width:auto;max-width:none;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 30px #09050388)}
+.reveal-static-copy{position:absolute;z-index:3;left:5%;bottom:8%;max-width:90%}.reveal-static-copy h1{font-size:clamp(21px,3.3vw,48px);line-height:1;margin:.3em 0 .55em;letter-spacing:-.05em}
+[data-renderer="webgl"] .reveal-static{position:absolute;inset:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[data-renderer="webgl"] .reveal-static:focus-within{clip-path:none;width:auto;height:auto;inset:auto 4% 4%;z-index:9;background:#150e09;padding:14px}
+[data-renderer="webgl"] .reveal-static:focus-within .reveal-static-copy{position:static}
+[data-renderer="webgl"] .reveal-static:focus-within img,[data-renderer="webgl"] .reveal-static:focus-within .reveal-static-type{display:none}
+[data-renderer="webgl"] .awakening-declaration{left:5%;bottom:8%;font-size:clamp(55px,10vw,155px);letter-spacing:-.08em;line-height:.80}
+[data-renderer="webgl"]:after{background:linear-gradient(0deg,#0a060591,transparent 18%),linear-gradient(180deg,#0a06054d,transparent 13%);z-index:2}
+@media(max-width:700px){.js .hero-runway{height:275svh;min-height:1550px}.reveal-static-type{top:23%;font-size:24vw}.reveal-static img{height:min(69svh,660px);top:49%}.reveal-static-copy{bottom:8%}[data-renderer="webgl"] .awakening-declaration{left:5%;bottom:8%;font-size:clamp(44px,15vw,100px)}}
+@media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}.reveal-static img{height:80%;top:46%}}
+@media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
