@@ -1,1 +1,9 @@
-var e=document.getElementById("mechanical-menu"),t=document.getElementById("menu-toggle"),d=document.getElementById("menu-close");if(e&&t&&typeof e.showModal=="function"){let c=function(){e.open&&e.close()};t.hidden=!1,t.addEventListener("click",()=>{e.open||(e.showModal(),t.setAttribute("aria-expanded","true"),document.documentElement.classList.add("menu-open"),d.focus())}),d.addEventListener("click",c),e.addEventListener("click",o=>{o.target===e&&c()}),e.addEventListener("close",()=>{t.setAttribute("aria-expanded","false"),document.documentElement.classList.remove("menu-open"),t.focus({preventScroll:!0})}),e.querySelectorAll("a").forEach(o=>o.addEventListener("click",n=>{!n.metaKey&&!n.ctrlKey&&!n.shiftKey&&!n.altKey&&c()}))}
+const dialog=document.getElementById('mechanical-menu'),button=document.getElementById('menu-toggle'),close=document.getElementById('menu-close');
+if(dialog&&button&&typeof dialog.showModal==='function'){
+ button.hidden=false;
+ function shut(){if(dialog.open)dialog.close();}
+ button.addEventListener('click',()=>{if(dialog.open)return;dialog.showModal();button.setAttribute('aria-expanded','true');document.documentElement.classList.add('menu-open');close.focus();});
+ close.addEventListener('click',shut);dialog.addEventListener('click',e=>{if(e.target===dialog)shut();});
+ dialog.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');document.documentElement.classList.remove('menu-open');button.focus({preventScroll:true});});
+ dialog.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)shut();}));
+}

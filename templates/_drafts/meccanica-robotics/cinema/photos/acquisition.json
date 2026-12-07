@@ -1,0 +1,91 @@
+[
+  {
+    "route": "home",
+    "id": 34207359,
+    "author": "Freek Wolsink",
+    "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
+    "archive": "MC-P01.jpg",
+    "sha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+    "alt": "Yellow industrial robot arm and tooling inside a manufacturing cell",
+    "position": "65% 50%",
+    "originalSha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+    "originalDimensions": [
+      5717,
+      3811
+    ],
+    "localSha256": "bb8990ec8b25aad3878cb5e0c13f215b13140c3aa0359536faa9e07332512c5f",
+    "localBytes": 375228,
+    "license": "https://www.pexels.com/license/",
+    "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+  },
+  {
+    "route": "technology",
+    "id": 10406128,
+    "author": "Daniel Smyth",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-metal-tool-10406128/",
+    "alt": "CNC milling tool working on metal",
+    "position": "58% 48%",
+    "originalSha256": "743d2ed52e5596d5a84d3a3c1bac8045cbd0deeb6c4e125e7021ae77eb5d226c",
+    "originalDimensions": [
+      4349,
+      4000
+    ],
+    "localSha256": "aec824c090d202a8568396230adc82b026fcf30dfd694c591cfaff05c1422b12",
+    "localBytes": 398428,
+    "license": "https://www.pexels.com/license/",
+    "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+  },
+  {
+    "route": "services",
+    "id": 11951215,
+    "author": "alex",
+    "source": "https://www.pexels.com/photo/a-robot-industrial-machine-grinding-a-steel-11951215/",
+    "archive": "MC-P02.jpg",
+    "sha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313",
+    "alt": "Orange industrial robot operating at a station with metalworking sparks",
+    "position": "69% 48%",
+    "originalSha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313",
+    "originalDimensions": [
+      4365,
+      2782
+    ],
+    "localSha256": "86928b91568765b045840a804bae593f0311d79d235089b2a1c117c39dd4e7bc",
+    "localBytes": 407824,
+    "license": "https://www.pexels.com/license/",
+    "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+  },
+  {
+    "route": "projects",
+    "id": 8956313,
+    "author": "Daniel Smyth",
+    "source": "https://www.pexels.com/photo/close-up-phot-of-a-cnc-milling-machine-with-metalworking-fluid-8956313/",
+    "alt": "Close-up of a CNC drill with metalworking fluid",
+    "position": "60% 52%",
+    "originalSha256": "4fb59106847548bc809b991d0f8b2acaa76b16e18b5605b5d1a5c1a921e01017",
+    "originalDimensions": [
+      4718,
+      3176
+    ],
+    "localSha256": "cd68066ea6287b9d15e1a505824b27499b0502d9187047262bb645006b0bdc48",
+    "localBytes": 185464,
+    "license": "https://www.pexels.com/license/",
+    "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+  },
+  {
+    "route": "contact",
+    "id": 36692505,
+    "author": "Hoang NC",
+    "source": "https://www.pexels.com/photo/engineer-supervises-robotic-machinery-in-factory-36692505/",
+    "alt": "Engineer with laptop beside industrial robotic equipment",
+    "position": "50% 42%",
+    "originalSha256": "5832020bd1b0ff6aee260f46ea18c8bc4e77b2233c3167ca3cdda309ffd9bd3f",
+    "originalDimensions": [
+      4082,
+      6123
+    ],
+    "localSha256": "f5d75ee843f3b17b3e33e74268af9e6f45296ae5268c65701d8a2c11f66d1287",
+    "localBytes": 323670,
+    "license": "https://www.pexels.com/license/",
+    "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+  }
+]

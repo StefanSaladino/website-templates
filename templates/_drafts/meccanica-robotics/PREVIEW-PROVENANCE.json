@@ -1,95 +1,178 @@
 {
-  "revision": "881fb97468b121fc1bb7108b23f8834f7b3b528a",
-  "checkpoint": "M05",
-  "buildRevision": "243e96edf7d3922015e4498818d144ad025d5943",
-  "sourceRun": 47752071419,
-  "sourceArtifact": 16030074666,
-  "three": "0.180.0",
-  "esbuild": "0.25.0",
-  "status": "Unlisted development checkpoint. Original illustrative geometry, not a real factory or finished template. Rights review pending.",
+  "checkpoint": "M06-photo",
+  "revision": "311d2649b51def04f9f7cf4fc5b91d63c31150b5",
+  "mode": "Photographic editorial montage; no synthetic factory, no generated imagery",
+  "photos": [
+    {
+      "route": "home",
+      "id": 34207359,
+      "author": "Freek Wolsink",
+      "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
+      "archive": "MC-P01.jpg",
+      "sha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+      "alt": "Yellow industrial robot arm and tooling inside a manufacturing cell",
+      "position": "65% 50%",
+      "originalSha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+      "originalDimensions": [
+        5717,
+        3811
+      ],
+      "localSha256": "bb8990ec8b25aad3878cb5e0c13f215b13140c3aa0359536faa9e07332512c5f",
+      "localBytes": 375228,
+      "license": "https://www.pexels.com/license/",
+      "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+    },
+    {
+      "route": "technology",
+      "id": 10406128,
+      "author": "Daniel Smyth",
+      "source": "https://www.pexels.com/photo/close-up-photo-of-metal-tool-10406128/",
+      "alt": "CNC milling tool working on metal",
+      "position": "58% 48%",
+      "originalSha256": "743d2ed52e5596d5a84d3a3c1bac8045cbd0deeb6c4e125e7021ae77eb5d226c",
+      "originalDimensions": [
+        4349,
+        4000
+      ],
+      "localSha256": "aec824c090d202a8568396230adc82b026fcf30dfd694c591cfaff05c1422b12",
+      "localBytes": 398428,
+      "license": "https://www.pexels.com/license/",
+      "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+    },
+    {
+      "route": "services",
+      "id": 11951215,
+      "author": "alex",
+      "source": "https://www.pexels.com/photo/a-robot-industrial-machine-grinding-a-steel-11951215/",
+      "archive": "MC-P02.jpg",
+      "sha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313",
+      "alt": "Orange industrial robot operating at a station with metalworking sparks",
+      "position": "69% 48%",
+      "originalSha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313",
+      "originalDimensions": [
+        4365,
+        2782
+      ],
+      "localSha256": "86928b91568765b045840a804bae593f0311d79d235089b2a1c117c39dd4e7bc",
+      "localBytes": 407824,
+      "license": "https://www.pexels.com/license/",
+      "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+    },
+    {
+      "route": "projects",
+      "id": 8956313,
+      "author": "Daniel Smyth",
+      "source": "https://www.pexels.com/photo/close-up-phot-of-a-cnc-milling-machine-with-metalworking-fluid-8956313/",
+      "alt": "Close-up of a CNC drill with metalworking fluid",
+      "position": "60% 52%",
+      "originalSha256": "4fb59106847548bc809b991d0f8b2acaa76b16e18b5605b5d1a5c1a921e01017",
+      "originalDimensions": [
+        4718,
+        3176
+      ],
+      "localSha256": "cd68066ea6287b9d15e1a505824b27499b0502d9187047262bb645006b0bdc48",
+      "localBytes": 185464,
+      "license": "https://www.pexels.com/license/",
+      "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+    },
+    {
+      "route": "contact",
+      "id": 36692505,
+      "author": "Hoang NC",
+      "source": "https://www.pexels.com/photo/engineer-supervises-robotic-machinery-in-factory-36692505/",
+      "alt": "Engineer with laptop beside industrial robotic equipment",
+      "position": "50% 42%",
+      "originalSha256": "5832020bd1b0ff6aee260f46ea18c8bc4e77b2233c3167ca3cdda309ffd9bd3f",
+      "originalDimensions": [
+        4082,
+        6123
+      ],
+      "localSha256": "f5d75ee843f3b17b3e33e74268af9e6f45296ae5268c65701d8a2c11f66d1287",
+      "localBytes": 323670,
+      "license": "https://www.pexels.com/license/",
+      "derivative": "EXIF orientation and proportional WebP resizing only; CSS framing and colour grading."
+    }
+  ],
   "assets": [
     {
-      "path": "index.html",
-      "bytes": 338,
-      "sha256": "fc39b1363fc6b97e022e7b8d428d90d26962eb0e1089e298e0d1cdc773e0e62f"
-    },
-    {
-      "path": "cinema/index.html",
-      "bytes": 11951,
-      "sha256": "bae3df28b9d5c32f5687fc29f042e65f347d3e940569a13a676a0656a77eeb86"
-    },
-    {
-      "path": "cinema/technology/index.html",
-      "bytes": 11973,
-      "sha256": "7c60fb63adfd3cc873a9e128cd49bbada63129186351e5a3db32391000aa865f"
-    },
-    {
-      "path": "cinema/services/index.html",
-      "bytes": 11969,
-      "sha256": "fb8acfd1444aa27a35a42df90cf95f8f9c54763027f187244c56740761dc1892"
-    },
-    {
-      "path": "cinema/projects/index.html",
-      "bytes": 11969,
-      "sha256": "c81e1f1a517f445f7df1509846f88f6071e94d2561852e8adb6749a0f9634f62"
-    },
-    {
-      "path": "cinema/contact/index.html",
-      "bytes": 11967,
-      "sha256": "2e2f2a52730b474826cd811d48fea78938d460f6c0d2382c3224dacc8fa84060"
-    },
-    {
       "path": "cinema/cinema.css",
-      "bytes": 12864,
-      "sha256": "e6363d2147acc242525fadcdc97bbbe11060274161d1c0284b8778feeb538ad9"
+      "bytes": 15670,
+      "sha256": "fde0545dbb6d684b24d535805d23f94818f3d38f2de66216c1b3fce36f1df2c0"
     },
     {
-      "path": "cinema/boot.mjs",
-      "bytes": 735091,
-      "sha256": "b5785d73d1b4ae27ea8cab0f6a9d6969b229140486de57110f8e3cc870957486"
-    },
-    {
-      "path": "cinema/menu.mjs",
-      "bytes": 738,
-      "sha256": "8ced0d858ad231781a2e92e594088e8f8ce5b26feca8b83161745aedec77bd9b"
+      "path": "cinema/photo.mjs",
+      "bytes": 5635,
+      "sha256": "8faac24908f43be06be7cf609cbbf6a8bf7e9aed2bc63ac8ed012a2f518f9170"
     },
     {
       "path": "cinema/brief.mjs",
-      "bytes": 1831,
-      "sha256": "242475920ea6f60929a3f4b1972fa6d6be43e023c6cda7ee3935c5b65907967d"
+      "bytes": 1420,
+      "sha256": "a6b278f6a8b8aa0b7178fa2fb5ebac508e7bd5a4d1e4d3ede7ea79ea968d2d94"
     },
     {
-      "path": "THREE-LICENSE.txt",
-      "bytes": 1081,
-      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+      "path": "cinema/brief-model.mjs",
+      "bytes": 922,
+      "sha256": "a9aeef9e0ee21758590ea6514651de7867ac46c38d97b60be8f90c6027146976"
     },
     {
-      "path": "media-review/foundry.hdr",
-      "bytes": 1701301,
-      "sha256": "3ee689931f2b1a661e1c8d101539cdd82a8546655813c1fdcd26ab6f248aa54f"
+      "path": "cinema/menu.mjs",
+      "bytes": 888,
+      "sha256": "dea01912e12e335d12ca38eb4dbbe9bb1071b75fec3b222ac7d17d03f7bb43d2"
     },
     {
-      "path": "media-review/MC-P01.webp",
-      "bytes": 201960,
-      "sha256": "14f3601bee4ef707a815519a1cf2a366d303c67bbc14aae70986ee85d761a367"
+      "path": "cinema/media.json",
+      "bytes": 1622,
+      "sha256": "4850e7404a1bf471ee270f4ea27c1dfa1744485759dc80cfa3b7f52a96546576"
+    },
+    {
+      "path": "cinema/index.html",
+      "bytes": 12767,
+      "sha256": "168104e1d4ff6745e3105f3503655914955803cf182827ca96f3bc695d90bdc2"
+    },
+    {
+      "path": "cinema/technology/index.html",
+      "bytes": 12761,
+      "sha256": "ee79e2d8feb84fe46a26b6759265b3b68796b8d9bf0e7c0b4a0c5535cc53f0e0"
+    },
+    {
+      "path": "cinema/services/index.html",
+      "bytes": 12793,
+      "sha256": "d435d128f05149aace59526d794a0d50675ec6d57ed1d11aecf0049b629a1a92"
+    },
+    {
+      "path": "cinema/projects/index.html",
+      "bytes": 12769,
+      "sha256": "5a34172e6c6a86dba8a95795ac018df4890cb233c92d8bd24b8bd4e58119b93f"
+    },
+    {
+      "path": "cinema/contact/index.html",
+      "bytes": 12775,
+      "sha256": "92b314cfb74d2af81b6e085be41a64ad459695c59c058ad6cebdf6ba63829ead"
+    },
+    {
+      "path": "cinema/photos/home.webp",
+      "bytes": 375228,
+      "sha256": "bb8990ec8b25aad3878cb5e0c13f215b13140c3aa0359536faa9e07332512c5f"
+    },
+    {
+      "path": "cinema/photos/technology.webp",
+      "bytes": 398428,
+      "sha256": "aec824c090d202a8568396230adc82b026fcf30dfd694c591cfaff05c1422b12"
+    },
+    {
+      "path": "cinema/photos/services.webp",
+      "bytes": 407824,
+      "sha256": "86928b91568765b045840a804bae593f0311d79d235089b2a1c117c39dd4e7bc"
+    },
+    {
+      "path": "cinema/photos/projects.webp",
+      "bytes": 185464,
+      "sha256": "cd68066ea6287b9d15e1a505824b27499b0502d9187047262bb645006b0bdc48"
+    },
+    {
+      "path": "cinema/photos/contact.webp",
+      "bytes": 323670,
+      "sha256": "f5d75ee843f3b17b3e33e74268af9e6f45296ae5268c65701d8a2c11f66d1287"
     }
-  ],
-  "photo": {
-    "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
-    "author": "Freek Wolsink",
-    "license": "https://www.pexels.com/license/",
-    "originalSha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
-    "derivative": "EXIF orientation, proportional resize to max 1800px, WebP quality 83. No generated edits."
-  },
-  "hdr": {
-    "id": "industrial_workshop_foundry",
-    "source": "https://polyhaven.com/a/industrial_workshop_foundry",
-    "license": "CC0",
-    "licensePage": "https://polyhaven.com/license",
-    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/industrial_workshop_foundry_1k.hdr",
-    "bytes": 1701301,
-    "md5": "d65e13e0b4aff7fd0a2fa32a7c0fd4e3",
-    "sha256": "3ee689931f2b1a661e1c8d101539cdd82a8546655813c1fdcd26ab6f248aa54f",
-    "role": "Genuine photographic environment light, not a claim of actual fictional premises"
-  }
+  ]
 }
