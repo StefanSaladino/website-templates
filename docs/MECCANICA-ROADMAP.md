@@ -1,6 +1,6 @@
 # MECCANICA — cinematic flagship roadmap
 NG02 · M00–M08 · 2026-12-06 (Toronto)
-Status: M02b cinematic refinement. M01 and M02a browser runs passed; actual endpoint captures inspected, visual benchmark not accepted. M02b camera composition, physical aperture and lighting refinements committed; exact rendered evidence pending. No public deployment.
+Status: M02c unlisted review packaging. M02b exact browser suite passed and endpoint screenshots inspected; two-route portable candidate workflow initiated. Live deployment and creative acceptance pending; no M03 expansion.
 
 ## Creative mandate
 The stakeholder explicitly wants cinematic visuals, visual immersion and extraordinary page transitions; no return to an ordinary site with an isolated advanced widget. Establish a compelling moving image first; engineering and commercial content must sustain it, not replace it. A passed test is not a creative acceptance. Reference: approved activation, machine interior, fabrication, system reveal, precision showcase and conversion sequence in conversation. Treat MECCANICA like a film with an interactive camera. Every milestone needs actual rendered moving evidence before creative approval.

@@ -1,0 +1,80 @@
+name: MECCANICA M02c verified unlisted preview
+on:
+  push:
+    branches: [meccanica-m00-roadmap]
+    paths: ['.github/workflows/meccanica-m02c-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: meccanica-m02c-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preserve M02b approved-for-review runtime
+        run: |
+          git diff --exit-code fcb9b5b5f70cdf82236d7ceae79d09bc30fb8f68 HEAD -- templates/_drafts/meccanica-robotics/cinema templates/_drafts/meccanica-robotics/sources.json templates/_drafts/meccanica-robotics/verify-archive.mjs
+          node templates/_drafts/meccanica-robotics/cinema/camera.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: meccanica-m01-moving-review
+          run-id: 47752071419
+          github-token: ${{ github.token }}
+          path: m01-archive/
+      - run: |
+          mkdir -p templates/_drafts/meccanica-robotics/media-review
+          cp m01-archive/templates/_drafts/meccanica-robotics/media-review/* templates/_drafts/meccanica-robotics/media-review/
+          node templates/_drafts/meccanica-robotics/verify-archive.mjs
+          python3 -m pip install Pillow==11.3.0
+          python3 - <<'PY'
+          from PIL import Image,ImageOps
+          from pathlib import Path
+          p=Path('templates/_drafts/meccanica-robotics/media-review')
+          with Image.open(p/'MC-P01.jpg') as im:
+              im=ImageOps.exif_transpose(im).convert('RGB')
+              im.thumbnail((1800,1800),Image.Resampling.LANCZOS)
+              im.save(p/'MC-P01.webp','WEBP',quality=83,method=6)
+          PY
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.0 playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Build exact unlisted candidate against pinned main
+        run: |
+          git worktree add --detach /tmp/meccanica-preview ed2823b007490bc82910545f3066023a92fa0f0f
+          test ! -e /tmp/meccanica-preview/templates/_drafts/meccanica-robotics/
+          node .github/scripts/meccanica-preview.mjs /tmp/meccanica-preview/templates/_drafts/meccanica-robotics/
+      - name: Verify packaged preview without node_modules or remote media
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/meccanica-preview >/tmp/meccanica-preview-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          MECCANICA_PREVIEW_BASE=http://127.0.0.1:8765/templates/_drafts/meccanica-robotics/cinema/ node .github/scripts/meccanica-preview.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meccanica-m02c-packaged-preview
+          path: |
+            /tmp/meccanica-preview/templates/_drafts/meccanica-robotics/
+            meccanica-m02-review/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Publish only verified unlisted preview files
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "ed2823b007490bc82910545f3066023a92fa0f0f"
+          test "$(git ls-remote origin refs/heads/meccanica-m00-roadmap | cut -f1)" = "$GITHUB_SHA"
+          cd /tmp/meccanica-preview
+          git add -f templates/_drafts/meccanica-robotics/
+          git diff --cached --name-status | python3 -c "import sys; rows=[x.split('\t',1) for x in sys.stdin.read().splitlines()]; assert rows and all(s=='A' and p.startswith('templates/_drafts/meccanica-robotics/') for s,p in rows),rows"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish verified MECCANICA two-route unlisted creative preview"
+          git push origin HEAD:refs/heads/meccanica-m02-preview-verified
+          git push origin HEAD:refs/heads/main

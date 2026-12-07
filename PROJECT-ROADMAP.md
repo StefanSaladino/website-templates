@@ -1026,3 +1026,7 @@ M01 acquisition and browser installation succeeded, rendered evidence pending at
 
 ### MECCANICA M02b — visual-first refinement
 M01 47752820820 and M02a 47752820893 passed. Actual artifact 16031116936 inspected; near-invisible opening copy and generic mechanical composition unacceptable. Refine side-angle robot staging, physically articulated aperture collar, tunnel light choreography, macro endpoint, stable readable copy. Exact renders and stakeholder acceptance pending. No M03 expansion or main/gallery changes.
+
+
+### MECCANICA M02c — unlisted review packaging
+M02b 47754402268 passed; actual artifact 16030704870 inspected. Package pinned local runtime, verified HDR and credited genuine fallback, portable two-route bundle, test in isolated main worktree, guarded unlisted-only publication after pass. No gallery changes or M03 expansion; creative acceptance remains open.
