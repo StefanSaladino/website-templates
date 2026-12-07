@@ -11,8 +11,8 @@ try{
    assert(await page.locator('main').isVisible(),'Missing main content: '+route);
   }
   const response=await page.goto(base+'cast/',{waitUntil:'load'});assert(response?.ok());
-  const actor=page.locator('[data-scope="cast"]');
-  await page.waitForFunction(()=>document.querySelector('[data-scope="cast"]')?.dataset.state==='settled',null,{timeout:20000});
+  const actor=page.locator('[data-scope="cast"][data-encounter="tralalero"]');
+  await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="tralalero"]')?.dataset.state==='settled',null,{timeout:20000});
   assert.equal(await actor.getAttribute('data-completion'),'complete','Entrance did not finish normally');
   assert(await actor.locator('.encounter-rest-art').isVisible(),'Missing settled character');
   assert(await actor.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0),'Character image failed');
@@ -21,6 +21,20 @@ try{
   await actor.locator('.encounter-close').click();
   await actor.locator('.encounter-character').click();
   assert.equal(await actor.getAttribute('data-card'),'open','Card cannot reopen');
+  // The second encounter begins only after onward scroll, and leaves the first visible.
+  const second=page.locator('[data-scope="cast"][data-encounter="patapim"]');
+  assert.equal(await second.getAttribute('data-state'),'waiting');
+  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.50))});
+  await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="patapim"]').dataset.state==='settled',null,{timeout:18000});
+  assert.equal(await second.getAttribute('data-completion'),'complete');
+  assert(await second.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0));
+  assert.equal(await actor.getAttribute('data-state'),'settled');
+  assert(await actor.locator('.encounter-rest-art').isVisible());
+  assert(await second.locator('.encounter-card').isVisible());
+  await second.locator('.encounter-close').click();await actor.locator('.encounter-character').click();
+  assert.equal(await actor.getAttribute('data-card'),'open');await second.locator('.encounter-character').click();
+  assert.equal(await second.getAttribute('data-card'),'open');assert.equal(await actor.getAttribute('data-card'),'closed');
+  assert(!(await page.locator('html').evaluate(el=>el.classList.contains('encounter-lock'))));
   assert.deepEqual(errors,[]);
   console.log('PASS essential preview checks',width,height);await page.close();
  }

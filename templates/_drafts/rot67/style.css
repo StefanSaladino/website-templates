@@ -411,3 +411,60 @@ html.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .
  html.encounter-opt-in.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-character{animation:tralalero-arrival 3200ms linear both!important}
  html.encounter-opt-in.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-shadow{animation:shore-contact 3200ms linear both!important}
 }
+
+/* D06.4: second discovery joins the same field; no new scene or camera cut. */
+.encounter-motion .encounter-runway{height:340svh;min-height:1700px}
+.encounter[data-card=open]{z-index:5}
+.encounter[data-state=entering]{z-index:4}
+.encounter[data-state=waiting] .encounter-card,.encounter[data-state=loading] .encounter-card{pointer-events:none}
+html.encounter-lock .encounter[data-state=settled] .encounter-replay{visibility:hidden}
+.encounter[data-slot=forest-right]{--forest-entry-x:35vw;--forest-entry-y:-11svh}
+.encounter[data-slot=forest-right] .encounter-character{filter:drop-shadow(-3px 5px 5px #30291d55) sepia(.15) saturate(.85);transform-origin:50% 100%}
+.patapim-rig{display:none;position:absolute;inset:0;pointer-events:none}
+.patapim-rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.patapim-rig .rig-far{transform-origin:49% 66%;z-index:0}.patapim-rig .rig-near{transform-origin:20% 68%;z-index:1}.patapim-rig .rig-body{z-index:2}
+.encounter[data-encounter=patapim][data-rig=ready][data-state=entering] .encounter-rest-art{opacity:0}
+.encounter[data-encounter=patapim][data-rig=ready][data-state=entering] .patapim-rig{display:block}
+.encounter[data-encounter=patapim][data-rig=ready][data-state=entering] .rig-near{animation:forest-step-near 850ms 300ms 3 both ease-in-out}
+.encounter[data-encounter=patapim][data-rig=ready][data-state=entering] .rig-far{animation:forest-step-far 850ms 300ms 3 both ease-in-out}
+@keyframes forest-step-near{0%,100%{transform:none}25%{transform:rotate(-6deg) translateY(-2%)}65%{transform:rotate(3deg)}}
+@keyframes forest-step-far{0%,100%{transform:none}25%{transform:rotate(3deg)}65%{transform:rotate(-6deg) translateY(-2%)}}
+html.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-character{animation:patapim-arrival 3600ms linear both}
+@keyframes patapim-arrival{
+ 0%{opacity:0;transform:translate3d(calc(-50% + var(--forest-entry-x)),var(--forest-entry-y),0) scale(.65)}
+ 12%{opacity:1;transform:translate3d(calc(-50% + var(--forest-entry-x)*.82),calc(var(--forest-entry-y)*.84),0) scale(.71)}
+ 24%{transform:translate3d(calc(-50% + var(--forest-entry-x)*.61),calc(var(--forest-entry-y)*.63 - .8svh),0) scale(.77) rotate(-2deg)}
+ 37%{transform:translate3d(calc(-50% + var(--forest-entry-x)*.48),calc(var(--forest-entry-y)*.52),0) scale(.82)}
+ 49%{transform:translate3d(calc(-50% + var(--forest-entry-x)*.34),calc(var(--forest-entry-y)*.37 - .8svh),0) scale(.88) rotate(1deg)}
+ 62%{transform:translate3d(calc(-50% + var(--forest-entry-x)*.22),calc(var(--forest-entry-y)*.25),0) scale(.93)}
+ 75%{transform:translate3d(calc(-50% + var(--forest-entry-x)*.08),-.8svh,0) scale(.98) rotate(-1deg)}
+ 88%,100%{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
+}
+.encounter[data-slot=forest-right] .encounter-shadow{height:3%;width:calc(var(--actor-width)*.8);background:radial-gradient(ellipse,#362d1f80,transparent 74%)}
+html.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-shadow{animation:forest-contact 3600ms linear both}
+@keyframes forest-contact{0%{opacity:0;transform:translate3d(calc(-50% + var(--forest-entry-x)),var(--forest-entry-y),0) scale(.6)}35%{opacity:.55;transform:translate3d(calc(-50% + var(--forest-entry-x)*.5),calc(var(--forest-entry-y)*.55),0) scale(.8)}70%{opacity:.8;transform:translate3d(calc(-50% + var(--forest-entry-x)*.14),calc(var(--forest-entry-y)*.14),0) scale(.95)}88%,100%{opacity:1;transform:translateX(-50%) skewX(-20deg)}}
+.patapim-dust{position:absolute;left:var(--landing-x);bottom:var(--landing-bottom);width:var(--actor-width);height:4%;transform:translateX(-50%);pointer-events:none}
+.patapim-dust i{position:absolute;inset:0;background:radial-gradient(ellipse,#d9c2a08c,transparent 70%);opacity:0}
+.encounter[data-encounter=patapim][data-state=entering] .patapim-dust i{animation:forest-dust 650ms 2200ms both ease-out}
+.encounter[data-encounter=patapim][data-state=entering] .patapim-dust i:nth-child(2){animation-delay:2700ms}
+.encounter[data-encounter=patapim][data-state=entering] .patapim-dust i:nth-child(3){animation-delay:3000ms}
+@keyframes forest-dust{0%{opacity:0;transform:scale(.4)}25%{opacity:.6}100%{opacity:0;transform:translateY(-8px) scale(1.5)}}
+.encounter[data-slot=forest-right] .encounter-card{right:auto;left:5%;bottom:37%;width:min(280px,28vw);padding:16px 18px;border-left-color:#a8b073}
+.encounter[data-slot=forest-right] .encounter-card h3{font-size:clamp(26px,2.8vw,38px)}
+.encounter[data-slot=forest-right] .encounter-label span{background:#a8b073;color:#182014}
+.encounter[data-slot=forest-right] .encounter-replay{left:auto;right:5%}
+html:not(.encounter-ready) .encounter[data-encounter=patapim] .encounter-card{visibility:visible}
+html:not(.encounter-ready) .coast-fallback .encounter{position:absolute;min-height:0}
+@media(max-width:700px){
+ .encounter-motion .encounter-runway{height:340svh;min-height:1700px}
+ .encounter[data-slot=forest-right]{--forest-entry-x:31vw;--forest-entry-y:-8svh}
+ .encounter[data-slot=forest-right] .encounter-card{left:5%;right:5%;top:17%;bottom:auto;width:auto;max-height:35%;padding:12px 15px}
+ .encounter[data-slot=forest-right] .encounter-card h3{font-size:28px}
+ html:not(.encounter-ready) .encounter[data-encounter=patapim] .encounter-card{top:53%;max-height:36%}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .encounter-motion .encounter-runway{height:auto;min-height:0}
+ html:not(.encounter-opt-in) .patapim-rig img,html:not(.encounter-opt-in) .patapim-dust i{animation:none!important}
+ html.encounter-opt-in.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-character{animation:patapim-arrival 3600ms linear both!important}
+ html.encounter-opt-in.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-shadow{animation:forest-contact 3600ms linear both!important}
+}
