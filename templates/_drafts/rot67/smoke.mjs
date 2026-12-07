@@ -18,4 +18,18 @@ for(const digit of ['6','7']){
  await p.screenshot({path:'rot67-d04b-review/'+width+'-motion-'+digit+'.png'});
 }
 await p.evaluate(()=>scrollTo(0,0));await p.waitForFunction(()=>Number(document.querySelector('#awakening-stage').dataset.shot)<.01);assert.equal(Number(await stage.getAttribute('data-types')),1);assert.equal(await stage.getAttribute('data-crossing'),'studio');assert.equal(await p.locator('#crossing-copy').getAttribute('aria-hidden'),'true');await p.locator('header nav a[href="./cast/"]').click();await p.waitForURL('**/cast/');assert(await p.locator('h1').isVisible());assert.deepEqual(errors,[]);await p.close();}
-for(const opts of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){const p=await browser.newPage(opts);await p.goto(base);assert(await p.locator('#campaign-title').isVisible());assert.equal(await p.locator('#awakening-stage').getAttribute('data-renderer'),'static');await p.locator('.campaign-poster-copy a.campaign-link').click();await p.waitForURL('**/cast/');await p.close();}console.log('PASS: one spatial scene, actual camera travel and optical floor reflection, selective shadow, two depth planes, 72 real captures including both opposing animation peaks, pupil alignment, black match and monumental exhibition arrival, reverse scroll, fallback and navigation.');}finally{await browser.close();}
+// D05.1: actual CTA and direct visit, desktop and mobile.
+for(const [width,height] of [[1440,900],[390,844]]){
+ const p=await browser.newPage({viewport:{width,height}});const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.goto(base);await p.waitForFunction(()=>document.querySelector('#awakening-stage').dataset.firstFrame==='true');
+ await p.evaluate(()=>{const e=document.querySelector('.campaign-runway');scrollTo(0,Math.round(.995*(e.offsetHeight-e.querySelector('.stage').clientHeight)))});
+ await p.waitForFunction(()=>document.querySelector('#crossing-copy').getAttribute('aria-hidden')==='false');
+ await p.locator('#crossing-copy a[data-exhibition-entry]').click();
+ await p.waitForURL('**/six-seven/');await p.waitForFunction(()=>document.querySelector('#exhibition-stage').dataset.arrival==='complete');
+ assert.equal(await p.locator('#exhibition-stage').getAttribute('data-renderer'),'webgl');assert.equal(await p.locator('#exhibition-stage').getAttribute('data-entry-push'),'0.000');
+ assert(await p.locator('#exhibition-title').isVisible());await p.screenshot({path:'rot67-d04b-review/'+width+'-d05-arrival.png'});
+ await p.locator('.exhibition-pause').click();assert.equal(await p.locator('.exhibition-pause').getAttribute('aria-pressed'),'true');
+ await p.goto(base+'six-seven/');await p.waitForFunction(()=>document.querySelector('#exhibition-stage').dataset.arrival==='direct');
+ assert.deepEqual(errors,[]);await p.close();
+}
+for(const opts of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){const p=await browser.newPage(opts);await p.goto(base);assert(await p.locator('#campaign-title').isVisible());assert.equal(await p.locator('#awakening-stage').getAttribute('data-renderer'),'static');await p.locator('.campaign-poster-copy a.campaign-link').click();await p.waitForURL('**/cast/');await p.goto(base+'six-seven/');assert(await p.locator('#exhibition-title').isVisible());assert.equal(await p.locator('#exhibition-stage').getAttribute('data-renderer'),'static');await p.close();}console.log('PASS: one spatial scene, actual camera travel and optical floor reflection, selective shadow, two depth planes, 72 real captures including both opposing animation peaks, pupil alignment, black match and monumental exhibition arrival, reverse scroll, fallback and navigation.');}finally{await browser.close();}

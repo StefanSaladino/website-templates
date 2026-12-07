@@ -1,0 +1,55 @@
+import * as THREE from './vendor/three.module.js';
+// Shared approved D04b photographic exhibition; D05.1 adds an optical zoom only.
+export async function createExhibition(renderer){
+ const loader=new THREE.TextureLoader();
+ const [art,weights]=await Promise.all([loader.loadAsync(new URL('./assets/exhibition-67.webp',import.meta.url).href),loader.loadAsync(new URL('./assets/exhibition-motion.png',import.meta.url).href)]);
+ art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ weights.colorSpace=THREE.NoColorSpace;weights.minFilter=THREE.LinearFilter;weights.magFilter=THREE.LinearFilter;weights.generateMipmaps=false;
+ const exhibitionScene=new THREE.Scene(),exhibitionCamera=new THREE.Camera();
+ const exhibitionMaterial=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
+   art:{value:art},weights:{value:weights},aspect:{value:1},mobile:{value:0},arrival:{value:0},lift6:{value:0},lift7:{value:0},push:{value:0}
+ },vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
+ varying vec2 vUv;uniform sampler2D art,weights;uniform float aspect,mobile,arrival,lift6,lift7,push;
+ void main(){
+   const float imageAR=1672./941.;
+   vec2 s=vec2(vUv.x,1.-vUv.y),q;
+   // Desktop preserves proportions and the approved asymmetric negative space.
+   // Portrait crops only the architectural margins, extends the floor below the figure,
+   // and keeps both sculptures in view rather than using a destructive full-screen cover.
+   if(mobile>.5){
+     float span=.665,cx=.631;float top=.103;float height=clamp(aspect/(imageAR*span)*1.25,.47,.62);float bottom=top+height*.86;
+     q.x=cx+(s.x-.5)*span;
+     if(s.y<top)q.y=mix(0.,.05,s.y/top);
+     else if(s.y<bottom)q.y=.05+(s.y-top)/height;
+     else q.y=mix(.91,1.,(s.y-bottom)/(1.-bottom));
+   }else{
+     float sx=min(1.,aspect/imageAR),sy=min(1.,imageAR/aspect);
+     float cx=clamp(.55,sx*.5,1.-sx*.5);
+     q=vec2(cx,.5)+(s-.5)*vec2(sx,sy);
+   }
+   // Continuous optical pullback after the pupil match cut; exact neutral crop when settled.
+   float zoom=mix(1.23,1.,arrival)*mix(1.,1.55,push);vec2 centre=vec2(.637,.49);
+   q=centre+(q-centre)/zoom;
+   q=clamp(q,vec2(.001),vec2(.999));
+   vec2 w=texture2D(weights,vec2(q.x,1.-q.y)).rg;
+   // Inverse displacement: positive lift samples farther down the source, moving the
+   // visible numeral upward. Feathered contours protect the surrounding architecture.
+   float shift=dot(w,vec2(lift6,lift7));
+   float floorMask=smoothstep(.77,.84,q.y)*(1.-smoothstep(.93,1.,q.y));
+   float reflected6=exp(-pow((q.x-.47)/.13,4.));
+   float reflected7=exp(-pow((q.x-.78)/.115,4.));
+   float protect=1.-exp(-pow((q.x-.62)/.055,4.));
+   shift-=floorMask*protect*(reflected6*lift6+reflected7*lift7)*.28;
+   vec2 warped=clamp(vec2(q.x,q.y+shift),vec2(.001),vec2(.999));
+   gl_FragColor=texture2D(art,vec2(warped.x,1.-warped.y));
+   #include <colorspace_fragment>
+ }`});
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),exhibitionMaterial);plane.frustumCulled=false;exhibitionScene.add(plane);
+ return {scene:exhibitionScene,camera:exhibitionCamera,material:exhibitionMaterial,dispose(){art.dispose();weights.dispose();plane.geometry.dispose();exhibitionMaterial.dispose();}};
+}
+
+export const clamp=x=>Math.max(0,Math.min(1,x));
+export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+export const ENTRY_KEY='rot67-exhibition-entry';
+export function drawExhibition(renderer,ex,{aspect,mobile,arrival=1,push=0,elapsed=0}){const u=ex.material.uniforms,beat=Math.sin(elapsed*Math.PI*2/2.15),ramp=smooth(0,.28,elapsed),six=Math.max(0,beat)*.046*ramp,seven=Math.max(0,-beat)*.046*ramp;u.aspect.value=aspect;u.mobile.value=mobile?1:0;u.arrival.value=arrival;u.push.value=push;u.lift6.value=six;u.lift7.value=seven;renderer.render(ex.scene,ex.camera);return [six,seven]}
+export function readEntry(){try{const v=JSON.parse(sessionStorage.getItem(ENTRY_KEY)||'null');sessionStorage.removeItem(ENTRY_KEY);if(v&&v.path===location.pathname&&Number.isFinite(v.elapsed)&&v.elapsed>=0&&Date.now()-v.time>=0&&Date.now()-v.time<15000)return v}catch{}return null}
