@@ -47,7 +47,7 @@ function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)retur
  const idx=t<.28?0:t<.53?1:t<.82?2:3;const words=[['01 / Activation','Built to move.','Industrial robotics and automation.'],['02 / Approach','Inside the machine.','The camera follows the machinery.'],['03 / Traversal','',''],['04 / Inspection','Precision, in view.','One component. One production journey.']][idx];$('shot').textContent=words[0];$('headline').textContent=words[1];$('subline').textContent=words[2];$('overlay').style.opacity=idx===2?'0':'1';
 }
 function request(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame);}
-function frame(now){raf=0;if(playing&&!motion.matches){if(last)t=clamp(t+Math.min(.05,(now-last)/1000)/duration);last=now;}else last=0;draw();if(t>=1){playing=false;$('play').textContent='Replay camera study';}if(playing)request();}
+function frame(now){raf=0;if(playing&&!motion.matches){if(last)t=clamp(t+Math.min(.5,(now-last)/1000)/duration);last=now;}else last=0;draw();if(t>=1){playing=false;$('play').textContent='Replay camera study';}if(playing)request();}
 function stop(){playing=false;last=0;$('play').textContent='Play camera study';}
 $('play').addEventListener('click',()=>{if(playing){stop();return;}if(motion.matches)return;if(t>=1)t=0;playing=true;last=0;$('play').textContent='Pause camera study';request();});
 $('seek').addEventListener('input',()=>{stop();t=Number($('seek').value);request();});

@@ -1,5 +1,5 @@
 {
-  "status": "publisher-verified candidates; original bytes, rights and composition review pending",
+  "status": "Acquired in M01 run 47752071419, artifact 16030074666; HDR MD5 and all SHA-256 logged. Rights and original photo crop approval pending.",
   "photos": [
     {
       "id": "MC-P01",
@@ -11,7 +11,7 @@
       "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
       "license": "https://www.pexels.com/license/",
       "download": "https://images.pexels.com/photos/34207359/pexels-photo-34207359.jpeg",
-      "sha256": null
+      "sha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4"
     },
     {
       "id": "MC-P02",
@@ -23,7 +23,7 @@
       "source": "https://www.pexels.com/photo/a-robot-industrial-machine-grinding-a-steel-11951215/",
       "license": "https://www.pexels.com/license/",
       "download": "https://images.pexels.com/photos/11951215/pexels-photo-11951215.jpeg",
-      "sha256": null
+      "sha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313"
     },
     {
       "id": "MC-P03",
@@ -35,7 +35,7 @@
       "source": "https://www.pexels.com/photo/robotic-welding-station-with-blue-industrial-robot-36522025/",
       "license": "https://www.pexels.com/license/",
       "download": "https://images.pexels.com/photos/36522025/pexels-photo-36522025.jpeg",
-      "sha256": null
+      "sha256": "fe76b353e93d6a7dd846479258fffa5d0f9459d17b95d11bc9438ebd5eec783c"
     }
   ],
   "environment": {
@@ -46,7 +46,7 @@
     "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/industrial_workshop_foundry_1k.hdr",
     "bytes": 1701301,
     "md5": "d65e13e0b4aff7fd0a2fa32a7c0fd4e3",
-    "sha256": null,
+    "sha256": "3ee689931f2b1a661e1c8d101539cdd82a8546655813c1fdcd26ab6f248aa54f",
     "role": "Genuine photographic environment light, not a claim of actual fictional premises"
   },
   "model": {

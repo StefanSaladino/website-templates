@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   cinematic:
     runs-on: ubuntu-24.04
@@ -20,7 +21,17 @@ jobs:
       - run: |
           node --check templates/_drafts/meccanica-robotics/cinema/scene.mjs
           node templates/_drafts/meccanica-robotics/cinema/camera.test.mjs
-          node templates/_drafts/meccanica-robotics/fetch-media.mjs
+      - name: Restore M01 exact source archive
+        uses: actions/download-artifact@v4
+        with:
+          name: meccanica-m01-moving-review
+          run-id: 47752071419
+          github-token: ${{ github.token }}
+          path: m01-archive/
+      - run: |
+          mkdir -p templates/_drafts/meccanica-robotics/media-review
+          cp m01-archive/templates/_drafts/meccanica-robotics/media-review/* templates/_drafts/meccanica-robotics/media-review/
+          node templates/_drafts/meccanica-robotics/verify-archive.mjs
       - run: |
           npm install --no-save --no-package-lock three@0.180.0 playwright@1.56.1
           npx playwright install --with-deps chromium

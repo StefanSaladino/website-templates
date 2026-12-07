@@ -8,7 +8,7 @@ const scene=new T.Scene();scene.background=new T.Color(0x15181a);scene.fog=new T
 const camera=new T.PerspectiveCamera(47,1,.055,100);
 let renderer;
 renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const mat=(color,metalness=.45,roughness=.4)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const steel=mat(0x8b9294,.82,.28),dark=mat(0x303537,.62,.39),black=mat(0x101417,.22,.55),orange=mat(0xc85d24,.28,.29),floor=mat(0x383e40,.28,.42),lightmat=new T.MeshStandardMaterial({color:0xe9e6df,emissive:0xe9e6df,emissiveIntensity:1});
 const box=(w,h,d,m,p,x=0,y=0,z=0)=>{const radius=Math.min(.065,w*.12,h*.12,d*.12);const a=new T.Mesh(m===orange||m===steel?new RoundedBoxGeometry(w,h,d,2,radius):new T.BoxGeometry(w,h,d),m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;p.add(a);return a;};
@@ -41,13 +41,20 @@ const left=box(1.48,2.9,.32,steel,enclosure,-.74,0,.16),right=box(1.48,2.9,.32,s
 for(const [d,s] of [[left,-1],[right,1]])for(let i=0;i<4;i++)box(.09,2.6,.055,dark,d,s*(.19+i*.26),0,.18);
 for(let z=-6.1;z>=-11.3;z-=1.3){ring(1.44,.11,dark,scene,0,2.4,z);for(const x of [-1.25,1.25])box(.16,.18,1.4,steel,scene,x,1.8,z);}
 for(const x of [-1.5,1.5])box(.17,.18,6,orange,scene,x,2.8,-8.8);
-const part=new T.Group();part.position.set(0,2.4,-12.4);scene.add(part);const prof=[[.38,-.5],[.78,-.5],[.84,-.43],[.84,-.24],[.59,-.16],[.59,.33],[.52,.5],[.38,.5],[.38,-.5]].map(v=>new T.Vector2(...v));const body=new T.Mesh(new T.LatheGeometry(prof,96),steel);body.rotation.x=Math.PI/2;part.add(body);for(let i=0;i<8;i++){const a=i*Math.PI/4;const b=cyl(.075,.075,.065,black,part,Math.cos(a)*.69,Math.sin(a)*.69,.43,12);b.rotation.x=Math.PI/2;}ring(.52,.025,steel,part,0,0,.49);
+const part=new T.Group();part.position.set(0,2.4,-12.4);scene.add(part);const prof=[[.38,-.5],[.78,-.5],[.84,-.43],[.84,-.24],[.59,-.16],[.59,.33],[.52,.5],[.38,.5],[.38,-.5]].map(v=>new T.Vector2(...v));const body=new T.Mesh(new T.LatheGeometry(prof,96),steel);body.rotation.x=-Math.PI/2;part.add(body);for(let i=0;i<8;i++){const a=i*Math.PI/4;const b=cyl(.075,.075,.065,black,part,Math.cos(a)*.69,Math.sin(a)*.69,.53,12);b.rotation.x=Math.PI/2;}ring(.405,.018,steel,part,0,0,.515);
 // Architectural layers provide actual occlusion and parallax along the traversal.
 for(let i=0;i<12;i++){const a=i*Math.PI/6;const bolt=cyl(.095,.095,.12,dark,enclosure,1.65*Math.cos(a),1.65*Math.sin(a),.45,6);bolt.rotation.x=Math.PI/2;}
 for(let z=-6.3;z>=-11.5;z-=1.3){for(const x of [-1.1,1.1])box(.08,.08,1.25,lightmat,scene,x,3.27,z);ring(1.51,.035,steel,scene,0,2.4,z+.12);}
 for(const x of [-2.9,2.9]){box(.13,3.5,.16,lane,enclosure,x,0,.39);box(.42,.65,.13,black,enclosure,x,.65,.42);}
+// Closed service tunnel: real inside surfaces, not disconnected floating hoops.
+const liner=new T.MeshStandardMaterial({color:0x293033,metalness:.68,roughness:.44,side:T.BackSide});
+const tube=new T.Mesh(new T.CylinderGeometry(1.58,1.58,6.45,64,1,true),liner);tube.rotation.x=Math.PI/2;tube.position.set(0,2.4,-8.35);scene.add(tube);
+for(let z=-5.55;z>-11.45;z-=.65){const r=ring(1.53,.025,steel,scene,0,2.4,z);r.material=steel;}
+const fixture=new T.Group();fixture.position.set(0,0,-12.4);scene.add(fixture);
+box(1.9,.25,1.8,dark,fixture,0,.125,0);box(.66,1.52,.82,dark,fixture,0,.98,.13);box(1.35,.18,.82,steel,fixture,0,1.58,.1);
+for(const side of [-1,1]){box(.16,.45,.35,dark,fixture,side*.62,1.85,.13);box(.21,.19,.32,steel,fixture,side*.54,2.02,.13);}
 const inspection=new T.PointLight(0xffedce,35,7,2);inspection.position.set(-1.6,4,-10.8);scene.add(inspection);
-let envReady=false;new RGBELoader().load(new URL('../media-review/foundry.hdr',import.meta.url).href,tex=>{tex.mapping=T.EquirectangularReflectionMapping;scene.environment=tex;scene.environmentIntensity=.55;envReady=true;canvas.dataset.environment='loaded';request();},undefined,()=>{canvas.dataset.environment='unavailable';request();});
+let envReady=false;new RGBELoader().load(new URL('../media-review/foundry.hdr',import.meta.url).href,tex=>{tex.mapping=T.EquirectangularReflectionMapping;scene.environment=tex;scene.environmentIntensity=.32;envReady=true;canvas.dataset.environment='loaded';request();},undefined,()=>{canvas.dataset.environment='unavailable';request();});
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const root=new URL('./',import.meta.url),dest={home:root.href,technology:new URL('technology/',root).href};
 const routeFor=()=>location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')===new URL(dest.technology).pathname.replace(/\/$/,'')?'technology':'home';
@@ -56,7 +63,7 @@ const ready=$('status'),mainContent=$('content'),nav=[...document.querySelectorA
 function content(r){route=r;document.documentElement.dataset.route=r;document.title=r==='home'?'MECCANICA — Industrial automation':'Technology — MECCANICA';$('home-copy').hidden=r!=='home';$('technology-copy').hidden=r!=='technology';$('home-detail').hidden=r!=='home';$('technology-detail').hidden=r!=='technology';nav.forEach(a=>{if(a.dataset.route===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 function draw(){if(failed)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1250000/(w*h)));if(w!==lastW||h!==lastH||dpr!==lastDpr){renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();lastW=w;lastH=h;lastDpr=dpr;}
  const q=samplePose(t,w<700);camera.fov=q.fov;camera.updateProjectionMatrix();camera.position.set(...q.p);camera.lookAt(...q.v);
- const on=smooth(t/.22);key.intensity=mix(102,205,on);ambient.intensity=mix(.68,1.15,on);rows.forEach(({strip,l,z})=>{const a=smooth((t*1.7-(10-z)*.012)/.18);if(l)l.intensity=mix(8,75,a);strip.material.emissiveIntensity=mix(.3,2.7,a);});
+ const on=smooth(t/.22);key.intensity=mix(70,215,on);ambient.intensity=mix(.26,.56,on);rows.forEach(({strip,l,z})=>{const a=smooth((t*1.7-(10-z)*.012)/.18);if(l)l.intensity=mix(8,75,a);strip.material.emissiveIntensity=mix(.12,2.7,a);});
  main.turn.rotation.y=-.48+smooth(t/.35)*.48;main.shoulder.rotation.x=-.36-smooth(t/.36)*.35;main.elbow.rotation.x=-1.33+smooth(t/.36)*.38;second.shoulder.rotation.x=-.7;second.elbow.rotation.x=-1.2;third.shoulder.rotation.x=.2;third.elbow.rotation.x=-1.2;
  const open=smooth((t-.29)/.22);left.position.x=-.74-open*1.53;right.position.x=.74+open*1.53;part.rotation.z=.35*smooth((t-.8)/.2);
  renderer.render(scene,camera);canvas.dataset.progress=t.toFixed(4);canvas.dataset.frames=String(Number(canvas.dataset.frames||0)+1);canvas.dataset.drawCalls=String(renderer.info.render.calls);canvas.dataset.triangles=String(renderer.info.render.triangles);canvas.dataset.camera=JSON.stringify(q.p);canvas.dataset.aperture=open.toFixed(4);
@@ -64,11 +71,11 @@ function draw(){if(failed)return;const w=canvas.clientWidth,h=canvas.clientHeigh
 function request(){if(!raf&&!document.hidden&&visible&&!failed)raf=requestAnimationFrame(frame);}
 function frame(now){raf=0;if(busy){if(!started)started=now;const p=clamp((now-started)/duration);t=routeProgress(from,target,p);if(p>=1){busy=false;document.documentElement.dataset.transition='idle';$('skip-motion').hidden=true;ready.textContent='';}}draw();if(busy)request();}
 function finish(){busy=false;t=target;document.documentElement.dataset.transition='idle';$('skip-motion').hidden=true;ready.textContent='';request();}
-function animate(to,ms){from=t;target=to;started=0;duration=ms;if(motion.matches||document.hidden||!visible){finish();return;}busy=true;document.documentElement.dataset.transition='moving';$('skip-motion').hidden=false;request();}
+function animate(to,ms,kind='route'){document.documentElement.dataset.motionKind=kind;from=t;target=to;started=0;duration=ms;if(motion.matches||document.hidden||!visible){finish();return;}busy=true;document.documentElement.dataset.transition='moving';$('skip-motion').hidden=false;request();}
 function navigate(r,push=true){if(failed){location.href=dest[r];return;}if(push&&location.href!==dest[r])history.pushState({route:r},'',dest[r]);content(r);window.scrollTo(0,0);$('content').focus({preventScroll:true});ready.textContent='';animate(r==='home'?.24:1,1900);}
-nav.forEach(a=>a.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;e.preventDefault();navigate(a.dataset.route);}));
+nav.forEach(a=>{a.href=dest[a.dataset.route];a.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;e.preventDefault();navigate(a.dataset.route);});});
 addEventListener('popstate',()=>navigate(routeFor(),false));$('skip-motion').addEventListener('click',finish);
-$('replay').addEventListener('click',()=>{if(route!=='home')navigate('home');t=0;animate(.24,2500);});
+$('replay').addEventListener('click',()=>{if(route!=='home')navigate('home');t=0;animate(.24,2500,'activation');});
 motion.addEventListener('change',()=>{if(motion.matches)finish();$('replay').disabled=motion.matches;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;if(busy)finish();}else request();});
 new ResizeObserver(request).observe(canvas);if('IntersectionObserver'in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible&&busy)finish();else request();}).observe(canvas);
