@@ -98,20 +98,24 @@ function resize(){if(!ready)return;const w=stage.clientWidth,h=stage.clientHeigh
 function request(){if(ready&&!frame&&!disposed)frame=requestAnimationFrame(t=>{frame=0;render(t);if(visible&&!reduced.matches&&!compact.matches)request();});}
 function render(t,force=false){if(!ready)return;const isStill=reduced.matches||compact.matches;const p=isStill?.40:clamp(-runway.getBoundingClientRect().top/Math.max(1,runway.offsetHeight-stage.clientHeight));if(!force&&t-last<32&&Math.abs(p-progress)<.0001)return;last=t;progress=p;const mobile=stage.clientWidth<701;
 // Tung covers almost all the closing distance. The lens stays on a restrained, separate dolly.
-const approach=smooth(.015,.82,p),turn=smooth(.79,.94,p),walkEnvelope=smooth(.015,.09,p)*(1-smooth(.72,.82,p)),travel=mobile?15.15:16.05,stepCycles=approach*8,phase=stepCycles*Math.PI*2;
+// Separate arrival, planted pause and turn against a locked camera.
+const approach=smooth(.015,.73,p),turn=smooth(.80,.92,p),walkEnvelope=smooth(.015,.09,p)*(1-smooth(.64,.73,p)),travel=mobile?15.15:16.05,stepCycles=approach*8,phase=stepCycles*Math.PI*2;
 const subjectZ=-5.8+travel*approach,subjectX=mix(.64,-.08,approach)+.046*Math.sin(phase)*walkEnvelope;
-const yaw=mix(-.26,0,turn),bob=.042*(1-Math.cos(phase*2))*walkEnvelope;
+const yaw=mix(-.43,.22,turn),bob=.042*(1-Math.cos(phase*2))*walkEnvelope;
 subject.position.set(subjectX,bob,subjectZ);subject.rotation.set(0,yaw,.017*Math.sin(phase)*walkEnvelope);const gait=subject.userData.stride(stepCycles,walkEnvelope,travel/8,bob);
 subjectShadow.position.set(subjectX+.20,.024,subjectZ+.07);subjectShadow.scale.set(1+.09*Math.sin(phase)*walkEnvelope,1+.08*Math.sin(phase)*walkEnvelope,1);
-subject.updateMatrixWorld(true);const eyes=subject.localToWorld(new THREE.Vector3(-.23+(414/793-.5)*3.85,1.925+(.5-159/800)*3.883,.115));
-const z=mix(mobile?14.7:16.1,mobile?12.0:12.75,smooth(0,.94,p)),y=mix(1.47,eyes.y-.12,smooth(.48,.94,p));
-const cx=mix(-.48,eyes.x,turn)+.06*Math.sin(p*Math.PI)*(1-turn);
-const aimX=mix(.12,eyes.x,smooth(.28,.94,p)),aimY=mix(1.65,eyes.y-.14,smooth(.47,.94,p));
-camera.position.set(cx,y,z);camera.lookAt(aimX,aimY,subjectZ);camera.updateMatrixWorld();
-const eyeNdc=eyes.clone().project(camera);stage.dataset.eyeX=eyeNdc.x.toFixed(3);stage.dataset.eyeY=eyeNdc.y.toFixed(3);stage.dataset.footA=gait.one.z.toFixed(3);stage.dataset.footB=gait.two.z.toFixed(3);
+// Final yaw compensates for the original three-quarter-view artwork, not a novel frontal texture.
+const localEye=new THREE.Vector3(-.23+(414/793-.5)*3.85,1.925+(.5-159/800)*3.883,.115);
+const finalEye=localEye.clone().applyAxisAngle(new THREE.Vector3(0,1,0),.22).add(new THREE.Vector3(-.08,0,-5.8+travel));
+const settle=smooth(.0,.76,p),raise=smooth(.43,.76,p),center=smooth(.28,.76,p);
+const z=mix(mobile?14.7:16.1,mobile?12.0:12.75,settle),y=mix(1.47,finalEye.y-.12,raise);
+const cx=mix(-.48,finalEye.x,center)+.06*Math.sin(p*Math.PI)*(1-center);
+camera.position.set(cx,y,z);camera.lookAt(mix(.12,finalEye.x,center),mix(1.65,finalEye.y-.16,raise),mix(subjectZ,finalEye.z,center));camera.updateMatrixWorld();
+subject.updateMatrixWorld(true);const eyes=subject.localToWorld(localEye.clone()),eyeNdc=eyes.clone().project(camera);
+const declaration=smooth(.925,.955,p);stage.style.setProperty('--declaration',declaration.toFixed(4));stage.dataset.declaration=declaration.toFixed(3);stage.dataset.turn=turn.toFixed(3);stage.dataset.eyeX=eyeNdc.x.toFixed(3);stage.dataset.eyeY=eyeNdc.y.toFixed(3);stage.dataset.footA=gait.one.z.toFixed(3);stage.dataset.footB=gait.two.z.toFixed(3);stage.dataset.cameraPose=[cx,y,z,...camera.quaternion.toArray()].map(v=>v.toFixed(4)).join(',');
 const light=smooth(.0,.34,p);subject.userData.skin.color.setRGB(mix(.22,.98,light),mix(.20,.92,light),mix(.16,.83,light));lights.forEach(({point,power})=>point.intensity=power*(.48+.52*light));scene.children.find(o=>o.material?.uniforms?.cameraWorld)?.material.uniforms.cameraWorld.value.copy(camera.position);
 stage.dataset.subjectZ=subjectZ.toFixed(3);stage.dataset.subjectYaw=yaw.toFixed(3);stage.dataset.gait=walkEnvelope.toFixed(3);stage.dataset.distance=(z-subjectZ).toFixed(3);
 words.forEach(({material,group},i)=>{const enter=smooth(.29+i*.045,.48+i*.055,p),leave=1-smooth(.69+i*.02,.94+i*.01,p);material.opacity=enter*leave*(i===2?.67:.96);material.emissiveIntensity=.22*enter;material.depthWrite=material.opacity>.97;group.visible=material.opacity>.005 && (i!==2||subjectZ<5.5);});
-fogs.forEach(({m,x,y,z,i})=>{m.position.x=x+Math.sin(t*.00022+i)*.42;m.material.opacity=.045+.055*Math.sin(i*1.67+1)**2;});stage.style.setProperty('--shot-progress',p.toFixed(4));stage.style.setProperty('--hud',String(1-smooth(.78,.97,p)));renderer.render(scene,camera);stage.dataset.cameraZ=z.toFixed(3);stage.dataset.shot=p.toFixed(3);stage.dataset.monuments=String(words.filter(x=>x.group.visible).length);stage.dataset.drawCalls=String(renderer.info.render.calls);
+fogs.forEach(({m,x,y,z,i})=>{m.position.x=x+Math.sin(t*.00022+i)*.42;m.material.opacity=.045+.055*Math.sin(i*1.67+1)**2;});stage.style.setProperty('--shot-progress',p.toFixed(4));stage.style.setProperty('--hud',String(1-smooth(.73,.81,p)));renderer.render(scene,camera);stage.dataset.cameraZ=z.toFixed(3);stage.dataset.shot=p.toFixed(3);stage.dataset.monuments=String(words.filter(x=>x.group.visible).length);stage.dataset.drawCalls=String(renderer.info.render.calls);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('WebGL context lost')});addEventListener('resize',resize,{passive:true});addEventListener('scroll',request,{passive:true});for(const media of [reduced,compact])media.addEventListener('change',()=>{if(media.matches&&ready){fallback('Static preference');}else if(!reduced.matches&&!compact.matches&&!ready)location.reload();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)request();});init().catch(fallback);
