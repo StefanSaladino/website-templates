@@ -71,3 +71,19 @@
 @media(max-width:700px){.js .hero-runway{height:310svh;min-height:1850px}[data-renderer="webgl"] .awakening-declaration{left:6%;right:6%;bottom:10%;font-size:clamp(52px,17vw,114px);line-height:.79}[data-renderer="webgl"] .awakening-declaration span:first-child{max-width:none}.hero-stage[data-renderer="webgl"]:before{background:linear-gradient(0deg,#0b0605ec 0%,#0b0605a6 25%,transparent 58%)}}
 @media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
+
+/* A03 — same sticky canvas across the confrontation and arrival. The legacy 6/7 chapter is the non-WebGL fallback. */
+.six-anchor,.six-arrival-copy{display:none}
+.rot67-journey .js .hero-runway{height:440svh;min-height:2700px}
+html.rot67-journey.js .hero-runway{height:440svh;min-height:2700px}
+.rot67-journey #six-fallback{display:none}
+.rot67-journey .six-anchor{display:block;position:absolute;top:calc((100% - 100svh)*.96);left:0;width:1px;height:1px;pointer-events:none}
+.rot67-journey .six-arrival-copy{display:flex;position:absolute;z-index:6;inset:0;padding:9svh 5vw 8svh;flex-direction:column;justify-content:space-between;color:#e4ff8a;opacity:var(--arrival,0);pointer-events:none;text-shadow:0 2px 16px #111908}
+.rot67-journey .six-arrival-copy:not([inert]){pointer-events:auto}
+.six-arrival-copy .index{margin:0;letter-spacing:.19em}.six-arrival-copy>div{display:flex;align-items:end;justify-content:space-between;gap:1rem}.six-arrival-copy h2{margin:0;font-size:clamp(37px,7vw,104px);line-height:.88;letter-spacing:-.08em}.six-arrival-copy .outline-link{border-color:#d8ff72;color:#e8ffac;background:#101708b0;white-space:nowrap}
+.rot67-journey .awakening-declaration b{display:inline-block;font-weight:inherit;transform:translate(calc(var(--rupture,0)*var(--dx)),calc(var(--rupture,0)*var(--dy))) rotate(calc(var(--rupture,0)*var(--dr)));transform-origin:center}
+.rot67-journey [data-renderer="webgl"] .awakening-declaration span:first-child{max-width:none;white-space:nowrap}
+.rot67-journey [data-renderer="webgl"] .awakening-declaration{font-size:clamp(62px,9.2vw,150px)}
+.rot67-journey [data-renderer="webgl"]:after{background:linear-gradient(0deg,#06090488,transparent 18%),linear-gradient(180deg,#0907054d,transparent 13%)}
+@media(max-width:700px){html.rot67-journey.js .hero-runway{height:420svh;min-height:2450px}.rot67-journey [data-renderer="webgl"] .awakening-declaration{font-size:clamp(43px,15vw,100px)}.rot67-journey .six-arrival-copy{padding:10svh 6vw 9svh}.six-arrival-copy>div{align-items:start;flex-direction:column;gap:.9rem}}
+@media(prefers-reduced-motion:reduce){html.rot67-journey.js .hero-runway{height:auto;min-height:0}}
