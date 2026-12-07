@@ -1038,3 +1038,7 @@ M02c packaged 47754958235 and Pages 47755293576 passed. Preserve live main 275e2
 
 ### MECCANICA M04 — persistent cinematic world
 M03a 47756859498 passed; actual artifact 16032536672 inspected, near-inspection camera occlusion corrected. Five routes, shared scene, new workcell overview/precision/quiet room, opaque physical 3D transition gates, native mechanical dialog and all-pair review candidate. Actual M04 visual evidence and creative approval pending; main/ARGILLA/gallery untouched.
+
+
+### MECCANICA M05 — commercial and mobile refinement
+M04 47804696182 passed, actual artifact 16054565242 inspected. Refine Services/Projects portrait composition and Contact room, five distinct commercial editorial layouts and local-only application brief with download. No fake clients or submission. Four viewport and local-network regression added; exact candidate evidence and creative acceptance pending. Main/gallery unchanged.

@@ -9,7 +9,7 @@ export function buildRouteWorld(T,scene,camera){
  const emit=new T.MeshBasicMaterial({color:0xffe3bc});for(const x of [-1.4,1.4])box(.16,.07,4.2,emit,room,x,4.04,-.45);
  const light=new T.PointLight(0xffe4c7,95,9,2);light.position.set(0,3.4,0);room.add(light);
  box(2.6,.13,1.1,steel,room,.35,1.13,-1.5);for(const x of [-.75,1.45])box(.16,1.05,.74,dark,room,x,.55,-1.5);
- const monitor=box(.94,.56,.08,dark,room,.45,1.64,-1.8);box(.83,.44,.015,standard(0x52646c,.2,.8),monitor,0,0,.048);
+ const monitor=box(.94,.56,.08,dark,room,.45,1.64,-1.8);for(const x of [-1.75,1.75]){box(.12,.12,3.4,steel,room,x,2.82,-1.1);box(.07,.06,3.3,emit,room,x,2.72,-1.1);}box(2.7,.075,.9,steel,room,.35,1.21,-1.5);box(.44,.65,.45,dark,room,.36,.55,-.45);box(.48,.08,.5,steel,room,.36,.91,-.45);box(1.6,1.1,.08,steel,room,1.15,2.25,-3.02);box(1.43,.93,.035,dark,room,1.15,2.25,-2.96);for(let i=0;i<4;i++)box(.82-i*.12,.018,.016,emit,room,1.0,2.51-i*.14,-2.925);box(.83,.44,.015,standard(0x52646c,.2,.8),monitor,0,0,.048);
  // A coordinated workcell rail and inspection structure inhabit the existing factory, not a second scene.
  for(const x of [4.5,6.25]){box(.13,.18,5.4,steel,scene,x,.14,-13.6);for(let z=-11;z>=-16;z-=.5)box(.33,.12,.12,amber,scene,x,.22,z);}
  for(const x of [3.7,7.4]){box(.2,4.6,.2,steel,scene,x,2.3,-16.8);box(.2,4.6,.2,steel,scene,x,2.3,-11.1);}box(3.9,.24,.23,steel,scene,5.55,4.45,-16.8);box(3.9,.24,.23,steel,scene,5.55,4.45,-11.1);
