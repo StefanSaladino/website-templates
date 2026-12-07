@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D05.3",
+  "checkpoint": "D06.1",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -138,5 +138,10 @@
       "exhibition-arm-mask.png": "423fecd6094f1eef1943667fc5fd2a021a73f0e9fd780142a79399855ae60c5b",
       "exhibition-clean.webp": "5f0b85e730cb9c450ae62a25eda85d8c8ebb21c9a49e8fbef3ae6a7b46bfaba4"
     }
+  },
+  "coast_asset": {
+    "path": "assets/rot67-coast.webp",
+    "sha256": "f185706efe7512967abb7ffe9a970ffa5a384fd2581d888bcf7ceea6c892b761",
+    "source": "Exact owner-approved generated golden-hour coastal artwork, 1672x941, native-resolution WebP re-encode"
   }
 }
