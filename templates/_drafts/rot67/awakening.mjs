@@ -1,11 +1,12 @@
 import * as THREE from './vendor/three.module.js';
+import {createExhibition,drawExhibition,ENTRY_KEY} from './exhibition.mjs?v=d05a';
 // C02 — final photographic studio polish. Preserve approved C01 art direction. The approved Tung and exhibition assets are the two explicit image exceptions.
 const stage=document.getElementById('awakening-stage'),runway=stage.closest('.campaign-runway'),canvas=document.getElementById('campaign-canvas'),root=document.documentElement,copy=document.querySelector('.campaign-poster-copy'),link=copy.querySelector('a');
 const crossingCopy=document.getElementById('crossing-copy'),crossingAnchor=document.getElementById('crossing-anchor'),legacySix=document.getElementById('six');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const points=[0,.18,.38,.57,.75,.86,1];function key(p,values){let i=0;while(i<points.length-2&&p>points[i+1])i++;return mix(values[i],values[i+1],smooth(points[i],points[i+1],p));}
-let renderer,scene,camera,hero,back,floor,typ,foreground,exhibitionScene,exhibitionCamera,exhibitionMaterial,hallStart=null,lastMotionFrame=0,ready=false,frame=0,observer,visible=true,dirty=true,prior=-1;
+let renderer,scene,camera,hero,back,floor,typ,foreground,exhibition,hallStart=null,lastMotionFrame=0,ready=false,frame=0,observer,visible=true,dirty=true,prior=-1;
 const H=4.0,W=H*1086/1448,BASE=-H/2+.023;
 // Measured pupil centre on the approved 1086×1448 asset (image origin top-left).
 const pupil=new THREE.Vector3((454/1086-.5)*W,(.5-230/1448)*H,0);
@@ -17,70 +18,12 @@ function makeType(lines,near=false){const c=document.createElement('canvas');c.w
 // D04b — exact approved text-free photographic exhibition, animated in image space.
  // Two independent contour-calibrated displacement fields maintain the original composition at rest.
  // 6/7 motion is alternating up/down; no reconstructed geometry or replacement imagery.
-async function makeExhibition(){
- const loader=new THREE.TextureLoader();
- const [art,weights]=await Promise.all([loader.loadAsync('./assets/exhibition-67.webp'),loader.loadAsync('./assets/exhibition-motion.png')]);
- art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
- weights.colorSpace=THREE.NoColorSpace;weights.minFilter=THREE.LinearFilter;weights.magFilter=THREE.LinearFilter;weights.generateMipmaps=false;
- exhibitionScene=new THREE.Scene();exhibitionCamera=new THREE.Camera();
- exhibitionMaterial=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-   art:{value:art},weights:{value:weights},aspect:{value:1},mobile:{value:0},arrival:{value:0},lift6:{value:0},lift7:{value:0}
- },vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
- varying vec2 vUv;uniform sampler2D art,weights;uniform float aspect,mobile,arrival,lift6,lift7;
- void main(){
-   const float imageAR=1672./941.;
-   vec2 s=vec2(vUv.x,1.-vUv.y),q;
-   // Desktop preserves proportions and the approved asymmetric negative space.
-   // Portrait crops only the architectural margins, extends the floor below the figure,
-   // and keeps both sculptures in view rather than using a destructive full-screen cover.
-   if(mobile>.5){
-     float span=.665,cx=.631;float top=.103;float height=clamp(aspect/(imageAR*span)*1.25,.47,.62);float bottom=top+height*.86;
-     q.x=cx+(s.x-.5)*span;
-     if(s.y<top)q.y=mix(0.,.05,s.y/top);
-     else if(s.y<bottom)q.y=.05+(s.y-top)/height;
-     else q.y=mix(.91,1.,(s.y-bottom)/(1.-bottom));
-   }else{
-     float sx=min(1.,aspect/imageAR),sy=min(1.,imageAR/aspect);
-     float cx=clamp(.55,sx*.5,1.-sx*.5);
-     q=vec2(cx,.5)+(s-.5)*vec2(sx,sy);
-   }
-   // Continuous optical pullback after the pupil match cut; exact neutral crop when settled.
-   float zoom=mix(1.23,1.,arrival);vec2 centre=vec2(.637,.49);
-   q=centre+(q-centre)/zoom;
-   q=clamp(q,vec2(.001),vec2(.999));
-   vec2 w=texture2D(weights,vec2(q.x,1.-q.y)).rg;
-   // Inverse displacement: positive lift samples farther down the source, moving the
-   // visible numeral upward. Feathered contours protect the surrounding architecture.
-   float shift=dot(w,vec2(lift6,lift7));
-   float floorMask=smoothstep(.77,.84,q.y)*(1.-smoothstep(.93,1.,q.y));
-   float reflected6=exp(-pow((q.x-.47)/.13,4.));
-   float reflected7=exp(-pow((q.x-.78)/.115,4.));
-   float protect=1.-exp(-pow((q.x-.62)/.055,4.));
-   shift-=floorMask*protect*(reflected6*lift6+reflected7*lift7)*.28;
-   vec2 warped=clamp(vec2(q.x,q.y+shift),vec2(.001),vec2(.999));
-   gl_FragColor=texture2D(art,vec2(warped.x,1.-warped.y));
-   #include <colorspace_fragment>
- }`});
- const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),exhibitionMaterial);plane.frustumCulled=false;exhibitionScene.add(plane);
-}
-function renderExhibition(t,mobile,now){
- const reveal=smooth(0,1,t);const u=exhibitionMaterial.uniforms;
- u.aspect.value=camera.aspect;u.mobile.value=mobile?1:0;u.arrival.value=reveal;
- let six=0,seven=0;
- if(t>.97){
-   if(hallStart===null)hallStart=now;
-   const elapsed=(now-hallStart)/1000,beat=Math.sin(elapsed*Math.PI*2/2.15),ramp=smooth(0,.28,elapsed);
-   // Alternating palm-up 6/7 rhythm: each sculpture rises and settles in opposition.
-   six=Math.max(0,beat)*.046*ramp;seven=Math.max(0,-beat)*.046*ramp;
- }else hallStart=null;
- u.lift6.value=six;u.lift7.value=seven;
- renderer.render(exhibitionScene,exhibitionCamera);
- stage.dataset.exhibitionQuality='D04b';
- stage.dataset.exhibitionSource='approved-image';
- stage.dataset.exhibitionMotion='alternating-6-7';
- stage.dataset.exhibitionNumerals='2';
- stage.dataset.exhibitionScale=reveal.toFixed(3);
- stage.dataset.lift6=six.toFixed(4);stage.dataset.lift7=seven.toFixed(4);
+async function makeExhibition(){exhibition=await createExhibition(renderer);}
+function renderExhibition(t,mobile,now,push=0){
+ const reveal=smooth(0,1,t);let elapsed=0;
+ if(t>.97){if(hallStart===null)hallStart=now;elapsed=(now-hallStart)/1000;}else hallStart=null;
+ const [six,seven]=drawExhibition(renderer,exhibition,{aspect:camera.aspect,mobile,arrival:reveal,push,elapsed});
+ stage.dataset.exhibitionQuality='D04b';stage.dataset.exhibitionSource='approved-image';stage.dataset.exhibitionMotion='alternating-6-7';stage.dataset.exhibitionNumerals='2';stage.dataset.exhibitionScale=reveal.toFixed(3);stage.dataset.lift6=six.toFixed(4);stage.dataset.lift7=seven.toFixed(4);return elapsed;
 }
 async function init(){if(reduced.matches||compact.matches)return;
 renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<701?1.55:1.85));renderer.outputColorSpace=THREE.SRGBColorSpace;scene=new THREE.Scene();scene.background=new THREE.Color(0x080d13);camera=new THREE.PerspectiveCamera(43,1,.012,65);
@@ -104,8 +47,9 @@ typ=makeType(['HE','SEES','YOU.']);foreground=makeType(['SEES'],true);foreground
 stage.dataset.renderer='webgl';stage.dataset.environment='photographic-studio';legacySix.id='six-fallback';crossingAnchor.id='six';root.classList.add('campaign-motion','optical-crossing');ready=true;resize();render(true);stage.dataset.firstFrame='true';observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)schedule();},{rootMargin:'100px'});observer.observe(runway);
 }
 function resize(){if(!ready)return;renderer.setSize(stage.clientWidth,stage.clientHeight,false);camera.aspect=stage.clientWidth/stage.clientHeight;camera.fov=stage.clientWidth<701?46:43;camera.updateProjectionMatrix();renderer.getDrawingBufferSize(back.material.uniforms.resolution.value);dirty=true;schedule();}
-function schedule(){if(ready&&!frame&&!document.hidden&&visible)frame=requestAnimationFrame(()=>{frame=0;render();});}
-function render(force=false){if(!ready)return;const journey=clamp(-runway.getBoundingClientRect().top/Math.max(1,runway.offsetHeight-stage.clientHeight));const p=clamp(journey/.72);const now=performance.now(),animating=journey>=.985&&visible&&!document.hidden;if(!force&&!dirty&&Math.abs(prior-journey)<.0001){if(!animating)return;if(now-lastMotionFrame<30){schedule();return;}}lastMotionFrame=now;dirty=false;prior=journey;const mobile=stage.clientWidth<701;
+let entryFrame=0,entering=false;
+function schedule(){if(ready&&!entering&&!frame&&!document.hidden&&visible)frame=requestAnimationFrame(()=>{frame=0;render();});}
+function render(force=false){if(!ready||entering)return;const journey=clamp(-runway.getBoundingClientRect().top/Math.max(1,runway.offsetHeight-stage.clientHeight));const p=clamp(journey/.72);const now=performance.now(),animating=journey>=.985&&visible&&!document.hidden;if(!force&&!dirty&&Math.abs(prior-journey)<.0001){if(!animating)return;if(now-lastMotionFrame<30){schedule();return;}}lastMotionFrame=now;dirty=false;prior=journey;const mobile=stage.clientWidth<701;
 const depth=key(p,mobile?[7.8,7.1,5.45,4.2,2.8,1.96,1.96]:[6.0,5.65,5.0,4.0,2.8,1.66,1.66]);
 const y=key(p,mobile?[-1.10,-.88,-.15,.42,.87,1.22,1.22]:[.02,.06,.26,.55,.93,1.33,1.33]);const x=key(p,mobile?[-.02,-.03,-.04,.20,.19,.08,.08]:[-.04,-.20,-.40,.10,-.23,-.49,-.49]);const drift=key(p,mobile?[0,-.14,.30,-.32,.13,0,0]:[0,-.25,.40,-.42,.17,0,0]);
 camera.position.set(x+drift,y+.24*(1-smooth(.45,.86,p)),depth);camera.lookAt(x,y,0);camera.updateMatrixWorld();hero.position.x=key(p,mobile?[.05,.04,.01,.02,.02,0,0]:[.24,.23,.12,.02,.02,0,0]);hero.rotation.y=key(p,[0,-.055,.055,-.045,.035,0,0]);floor.material.uniforms.subjectX.value=hero.position.x;floor.material.uniforms.stagePhase.value=p;back.material.uniforms.phase.value=p;
@@ -137,4 +81,21 @@ stage.dataset.journey=journey.toFixed(4);stage.dataset.crossing=inHall?'exhibiti
 if(inHall)renderExhibition(hallArrival,mobile,now);else{hallStart=null;renderer.render(scene,camera);}
 stage.dataset.shot=p.toFixed(4);stage.dataset.cameraZ=camera.position.z.toFixed(3);stage.dataset.keyEdge=lighting.keyEdge.value.toFixed(3);stage.dataset.shadowFill=lighting.fill.value.toFixed(3);stage.dataset.types=String(Number(typ.visible)+Number(foreground.visible));stage.dataset.statement=statement.toFixed(3);stage.dataset.drawCalls=String(renderer.info.render.calls);if(animating)schedule();
 }
+// D05.1: the exhibition CTA has its own optical handoff.
+const entryLink=crossingCopy.querySelector('[data-exhibition-entry]');
+function resetEntry(){cancelAnimationFrame(entryFrame);entryFrame=0;entering=false;stage.removeAttribute('data-exhibition-entry');stage.style.removeProperty('--entry-copy');stage.style.removeProperty('--entry-dark');dirty=true;schedule()}
+entryLink.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||entryLink.target||!ready||reduced.matches||compact.matches||crossingCopy.inert)return;
+ e.preventDefault();if(entering)return;entering=true;cancelAnimationFrame(frame);frame=0;
+ const dest=new URL(entryLink.href),started=performance.now();stage.dataset.exhibitionEntry='pushing';
+ function tick(now){if(!entering)return;if(!ready||reduced.matches||compact.matches){location.assign(dest.href);return}
+ const t=clamp((now-started)/950),elapsed=renderExhibition(1,stage.clientWidth<701,now,smooth(0,.91,t));
+ stage.style.setProperty('--entry-copy',String(1-smooth(0,.48,t)));stage.style.setProperty('--entry-dark',String(smooth(.66,1,t)));
+ if(t<1){entryFrame=requestAnimationFrame(tick);return}
+ stage.dataset.exhibitionEntry='matched';
+ try{sessionStorage.setItem(ENTRY_KEY,JSON.stringify({path:dest.pathname,time:Date.now(),elapsed}))}catch{}
+ location.assign(dest.href)}
+ entryFrame=requestAnimationFrame(tick);
+});
+addEventListener('pageshow',e=>{if(e.persisted)resetEntry()});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL context lost')});addEventListener('scroll',schedule,{passive:true});addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});for(const q of [reduced,compact])q.addEventListener('change',()=>{if(q.matches&&ready)fail('Static preference');else if(!reduced.matches&&!compact.matches&&!ready)location.reload()});init().catch(fail);

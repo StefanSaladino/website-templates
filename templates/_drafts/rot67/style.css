@@ -104,3 +104,25 @@ html.optical-crossing .crossing-copy{background:linear-gradient(90deg,#090b0ef2 
 .crossing-fallback{background-color:#090b0e;background-image:linear-gradient(90deg,#090b0ee8 0%,#090b0e90 18%,transparent 52%),url('./assets/exhibition-67.webp');background-size:cover,cover;background-position:center,55% center;background-repeat:no-repeat}
 html.optical-crossing .crossing-copy{background:linear-gradient(90deg,#090b0e9c 0%,#090b0e48 20%,transparent 47%)}
 @media(max-width:700px){html.optical-crossing .crossing-copy{background:linear-gradient(0deg,#090c10f5 0%,#090c10ce 18%,#090c1065 34%,transparent 58%)}.crossing-fallback{align-items:flex-end;padding:10% 6% 12%;background-image:linear-gradient(0deg,#090c10 0%,#090c10d0 28%,transparent 65%),url('./assets/exhibition-67.webp');background-size:cover,150% auto;background-position:center,94% 12%}}
+
+/* D05.1 — optical exhibition entry; no generic Tung portal. */
+#awakening-stage[data-exhibition-entry] .crossing-copy{opacity:var(--entry-copy,1);pointer-events:none}
+#awakening-stage[data-exhibition-entry] .crossing-copy .campaign-link{pointer-events:none}
+#awakening-stage[data-exhibition-entry] .crossing-black{opacity:var(--entry-dark,0);z-index:11}
+.exhibition-destination{position:relative;isolation:isolate;min-height:max(560px,100svh);overflow:hidden;background:#090b0e url('./assets/exhibition-67.webp') 55% center/cover no-repeat;color:#f0ede4;display:flex;align-items:center;padding:8% 4.6%}
+#exhibition-canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0}
+.exhibition-destination[data-renderer=webgl] #exhibition-canvas{display:block}
+.exhibition-editorial{position:relative;z-index:2;max-width:30%;opacity:var(--arrival-copy,1)}
+.exhibition-destination:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#090b0e9c 0%,#090b0e48 20%,transparent 47%);opacity:var(--arrival-copy,1)}
+.exhibition-editorial h1{font:italic 400 clamp(83px,10.2vw,168px)/.85 Georgia,'Times New Roman',serif;letter-spacing:-.075em;margin:26px 0 18px}
+.exhibition-editorial .crossing-sub{font-size:clamp(30px,3.6vw,58px);line-height:.94}
+.exhibition-arrival-veil{position:absolute;inset:0;z-index:4;background:#030405;opacity:var(--arrival-dark,0);pointer-events:none}
+html.exhibition-arriving .exhibition-destination{--arrival-dark:1;--arrival-copy:0}
+.exhibition-pause{position:absolute;z-index:3;bottom:4%;right:5%;min-height:44px;padding:8px 14px;border:1px solid #eeece880;background:#10161ba0;color:#f0ede4;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;opacity:var(--arrival-copy,1)}
+.exhibition-pause[hidden]{display:none}
+.exhibition-pause:focus-visible{outline:2px solid #f0ede4;outline-offset:4px}
+[data-route=six] .header{color:#eeece5}[data-route=six] .header .logo span,[data-route=six] .header nav a[aria-current=page]{color:currentColor}
+[data-route=six] .header .logo{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,2.3vw,38px);font-weight:400;letter-spacing:.08em}
+[data-route=six] .header nav{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:700px){.exhibition-destination{align-items:flex-end;padding:10% 6% max(44px,12%);background-size:150% auto;background-position:94% 12%}.exhibition-destination:before{background:linear-gradient(0deg,#090c10f5 0%,#090c10ce 18%,#090c1065 34%,transparent 58%)}.exhibition-editorial{max-width:88%}.exhibition-editorial h1{font-size:clamp(66px,19vw,110px);margin:12px 0}.exhibition-editorial .crossing-sub{font-size:clamp(26px,8vw,43px);margin:0 0 20px}.exhibition-pause{bottom:auto;top:84px;right:6%;font-size:9px}[data-route=six] .header .logo{font-size:22px}[data-route=six] .header nav{font-size:9px;letter-spacing:.035em;gap:clamp(7px,2.5vw,14px)}}
+@media(prefers-reduced-motion:reduce){html.exhibition-arriving .exhibition-destination{--arrival-dark:0;--arrival-copy:1}.exhibition-arrival-veil{display:none}}
