@@ -1,6 +1,6 @@
 {
-  "revision": "26e5d4a94d73d3a4bdd1c789b54c1e274ce7d255",
-  "checkpoint": "F01",
+  "revision": "4c69e254df60063774f6c2698654e689a4933b8f",
+  "checkpoint": "F02",
   "photos": [
     {
       "id": 10273400,
@@ -45,5 +45,5 @@
       "localFile": "assets/duet.webp"
     }
   ],
-  "note": "Independent real photographs; CSS layer traces original subject. No generated image."
+  "note": "Exact previously acquired real photographs, verified local derivatives. No generated image."
 }
