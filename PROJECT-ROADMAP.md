@@ -1046,3 +1046,7 @@ M04 47804696182 passed, actual artifact 16054565242 inspected. Refine Services/P
 
 ### Locked collection-wide development preview policy
 Owner confirmed 2026-12-07: publish every implemented checkpoint after relevant verification to its stable unlisted preview, before advancing. Keep final gallery registration separate and explicit. See UI-DESIGN-RULES.md. MECCANICA M05 checkpoint publisher now initiated; no claim of live status until verified.
+
+
+## Fast preview gate (2026-12-07)
+Owner clarified: do not impose final-release QA on routine development previews. Build, essential assets, core route navigation, manufacturing and consultation smoke at desktop/mobile are the publication gate. Static entry documents remain checked. Visual imperfections, asset budget and noncritical layout warnings do not block preview; report them. Existing comprehensive review workflows remain independent of publication; full regression, accessibility, cross-browser and performance work is required before final gallery registration. Keep current-main and source-revision guards. Superseding publication runs cancel old ones. M05 runtime remains identical; only publication policy/tools changed.

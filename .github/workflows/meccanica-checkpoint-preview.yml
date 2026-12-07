@@ -10,11 +10,11 @@ permissions:
   contents: write
 concurrency:
   group: meccanica-checkpoint-publication
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   checkpoint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,6 @@ jobs:
           REV=$(node -p "require('./templates/_drafts/meccanica-robotics/CHECKPOINT.json').revision")
           git diff --exit-code "$REV" HEAD -- templates/_drafts/meccanica-robotics/cinema templates/_drafts/meccanica-robotics/sources.json
           node --check templates/_drafts/meccanica-robotics/cinema/scene.mjs
-          for t in camera production routes brief; do node templates/_drafts/meccanica-robotics/cinema/$t.test.mjs; done
       - name: Install pinned build and browser tools
         run: |
           npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.0 playwright@1.56.1
@@ -39,24 +38,18 @@ jobs:
           echo "PREVIEW_MAIN_BASE=$BASE" >> "$GITHUB_ENV"
           git worktree add --detach /tmp/meccanica-checkpoint "$BASE"
           node .github/scripts/meccanica-checkpoint.mjs /tmp/meccanica-checkpoint/templates/_drafts/meccanica-robotics/
-      - name: Verify actual packaged runtime and relevant regressions
+      - name: Fast packaged preview smoke checks
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/meccanica-checkpoint >/tmp/meccanica-checkpoint.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node .github/scripts/meccanica-checkpoint.test.mjs
-          for t in browser.test production-browser.test routes-browser.test commercial-browser.test; do
-            node templates/_drafts/meccanica-robotics/cinema/$t.mjs
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: meccanica-checkpoint-review
           path: |
             /tmp/meccanica-checkpoint/templates/_drafts/meccanica-robotics/
-            meccanica-m02-review/
-            meccanica-m03-review/
-            meccanica-m04-review/
-            meccanica-m05-review/
+            meccanica-checkpoint-smoke/
           retention-days: 14
           if-no-files-found: warn
       - name: Publish only the verified checkpoint to its existing preview URL
