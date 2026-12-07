@@ -106,5 +106,14 @@
       ]
     }
   ],
-  "checkpoint": "R02"
+  "checkpoint": "R02S1",
+  "spatialDerivatives": [
+    {
+      "path": "assets/tung-cutout.webp",
+      "source": "assets/tung.webp",
+      "sourceSha256": "623bfb6ff8d66404bcceed83312be3c6a5a5b2eb3d3af676d592c7240c37d8f9",
+      "sha256": "0c9992b57a6445b1c1ec6b40e57112f0293ecae23520f7960cece4a2b984fa73",
+      "method": "Manual silhouette trace; original RGB pixels and alpha only, lossless WebP. No generated character."
+    }
+  ]
 }
