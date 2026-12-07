@@ -1,0 +1,2 @@
+// Static route content remains useful when WebGL or dependencies are unavailable.
+try{const {mount}=await import('./scene.mjs');mount();document.getElementById('replay').hidden=false;}catch(e){document.getElementById('status').textContent='3D unavailable; the page content and navigation remain available.';document.getElementById('stage').dataset.ready='fallback';console.warn('MECCANICA scene fallback:',e);}

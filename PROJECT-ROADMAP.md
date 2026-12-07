@@ -1018,3 +1018,7 @@ Eight approved concepts from the ARGILLA planning branch: ARGILLA (unlisted revi
 
 ### MECCANICA — NG02 / M00–M08
 Stakeholder approved a deliberate shift from isolated interactive features to cinematic immersion, persistent environments, extraordinary spatial page transitions and a manufacturing narrative. ARGILLA remains unchanged. [MECCANICA roadmap](docs/MECCANICA-ROADMAP.md): M00 cinematic contract; M01 art direction and animatic; M02 opening + mechanical traversal creative kill gate; M03 fabrication choreography/IK; M04 five-route persistent world; M05 commercial/mobile/accessibility; M06 performance and regression; M07 unlisted review; M08 gallery-only registration with explicit approval. Documentation only, no runtime or media acquisition. No generated imagery; real/credited media and original programmatic illustrative geometry permitted. Actual clips and owner creative approval required before feature expansion and gallery promotion. No changes to main, gallery or configurator.
+
+
+### MECCANICA M02 — first cinematic route candidate
+M01 acquisition and browser installation succeeded, rendered evidence pending at edit. Preserve original study. M02 isolated full-viewport opening and true Home/Technology transition on same canvas, continuous camera rail, detailed mechanical geometry and lighting, independent portrait framing, skip, history and fallback. Actual footage/creative acceptance pending; no M03 feature expansion, public deployment or catalogue changes.
