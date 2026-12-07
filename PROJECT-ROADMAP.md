@@ -1042,3 +1042,7 @@ M03a 47756859498 passed; actual artifact 16032536672 inspected, near-inspection 
 
 ### MECCANICA M05 — commercial and mobile refinement
 M04 47804696182 passed, actual artifact 16054565242 inspected. Refine Services/Projects portrait composition and Contact room, five distinct commercial editorial layouts and local-only application brief with download. No fake clients or submission. Four viewport and local-network regression added; exact candidate evidence and creative acceptance pending. Main/gallery unchanged.
+
+
+### Locked collection-wide development preview policy
+Owner confirmed 2026-12-07: publish every implemented checkpoint after relevant verification to its stable unlisted preview, before advancing. Keep final gallery registration separate and explicit. See UI-DESIGN-RULES.md. MECCANICA M05 checkpoint publisher now initiated; no claim of live status until verified.

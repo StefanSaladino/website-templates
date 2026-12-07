@@ -1,0 +1,73 @@
+name: MECCANICA verified checkpoint publication
+on:
+  push:
+    branches: [meccanica-m00-roadmap]
+    paths:
+      - 'templates/_drafts/meccanica-robotics/CHECKPOINT.json'
+      - '.github/workflows/meccanica-checkpoint-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: meccanica-checkpoint-publication
+  cancel-in-progress: false
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact checkpoint source
+        run: |
+          REV=$(node -p "require('./templates/_drafts/meccanica-robotics/CHECKPOINT.json').revision")
+          git diff --exit-code "$REV" HEAD -- templates/_drafts/meccanica-robotics/cinema templates/_drafts/meccanica-robotics/sources.json
+          node --check templates/_drafts/meccanica-robotics/cinema/scene.mjs
+          for t in camera production routes brief; do node templates/_drafts/meccanica-robotics/cinema/$t.test.mjs; done
+      - name: Install pinned build and browser tools
+        run: |
+          npm install --no-save --no-package-lock three@0.180.0 esbuild@0.25.0 playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Assemble checkpoint in isolated current-main worktree
+        run: |
+          git fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "PREVIEW_MAIN_BASE=$BASE" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/meccanica-checkpoint "$BASE"
+          node .github/scripts/meccanica-checkpoint.mjs /tmp/meccanica-checkpoint/templates/_drafts/meccanica-robotics/
+      - name: Verify actual packaged runtime and relevant regressions
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/meccanica-checkpoint >/tmp/meccanica-checkpoint.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node .github/scripts/meccanica-checkpoint.test.mjs
+          for t in browser.test production-browser.test routes-browser.test commercial-browser.test; do
+            node templates/_drafts/meccanica-robotics/cinema/$t.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meccanica-checkpoint-review
+          path: |
+            /tmp/meccanica-checkpoint/templates/_drafts/meccanica-robotics/
+            meccanica-m02-review/
+            meccanica-m03-review/
+            meccanica-m04-review/
+            meccanica-m05-review/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Publish only the verified checkpoint to its existing preview URL
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$PREVIEW_MAIN_BASE"
+          test "$(git ls-remote origin refs/heads/meccanica-m00-roadmap | cut -f1)" = "$GITHUB_SHA"
+          CHECKPOINT=$(node -p "require('./templates/_drafts/meccanica-robotics/CHECKPOINT.json').id")
+          cd /tmp/meccanica-checkpoint
+          git add -f templates/_drafts/meccanica-robotics/
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/meccanica-robotics/') for x in p),p"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish verified MECCANICA $CHECKPOINT development checkpoint"
+          git push origin HEAD:refs/heads/main

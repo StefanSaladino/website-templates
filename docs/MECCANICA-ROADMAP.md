@@ -68,3 +68,7 @@ A technically working scene is insufficient. Review real uninterrupted screen re
 
 ## Boundaries
 Implementation target templates/_drafts/meccanica-robotics/ on isolated branch. Main, ARGILLA, production sites, root gallery and configurator untouched in M00. All names, shots, colours, effects and budgets are working proposals unless specifically approved. No source acquisition, generated images, runtime or QA claim in this documentation commit.
+
+
+## Locked checkpoint publication policy (2026-12-07)
+The owner requires publishing every implemented milestone as an evolving unlisted development preview before moving on. Relevant packaged-runtime regressions must pass; retain the last working preview on failure and correct the blocker. Creative acceptance/final gallery registration are separate from preview publication. Keep the same URL. Update CHECKPOINT.json to name the completed milestone and exact source revision; the checkpoint workflow packages and verifies all five routes using existing hash-verified local media, then updates only the isolated preview directory on current main with concurrency guards. Report exact live revision and link, not merely a commit or queued deployment. M05 is the immediate publication target; M06 waits for its verified preview.

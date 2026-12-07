@@ -229,3 +229,8 @@ Every template and the main gallery are designed mobile-first, not merely made t
 - Background scroll must be locked while a full mobile navigation surface is open.
 - Sticky/fixed UI must not cover anchored section headings or primary content.
 - Every template is reviewed at 320px, 375–430px, tablet, laptop and wide desktop before completion.
+
+
+# Live Preview Checkpoints — Locked for This Library
+
+Every implemented milestone/checkpoint of every template must be published to its own stable, unlisted live development preview URL after the checkpoint's relevant regression and packaged-runtime checks pass. This is the default publication authorization for template development; do not wait for final creative approval, final QA, or gallery registration to share a working checkpoint. Report the exact deployed revision and preview link at each checkpoint. A source commit or queued deployment is not a verified live preview: confirm publication and hosted availability when possible, and identify any blocker rather than claiming success. If checks fail, retain the last working preview, fix the failure, and publish the corrected checkpoint before advancing. Documentation-only planning before any runnable implementation does not require a new website deployment. Preserve isolation from other templates, the public gallery, configurator and unrelated production sites. Final gallery registration and production promotion remain separate, explicit approval gates. Use guarded, narrowly scoped updates; never overwrite unrelated main changes. For cinematic experiences, the visitor's real browser interaction is the creative review surface, not just screenshots or technical test reports.
