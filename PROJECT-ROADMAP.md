@@ -1011,3 +1011,23 @@ B06a rejected creatively despite browser passes. Stakeholder approved a new road
 
 ## Boomer B08c — luxury editorial direction approved
 Supersedes the B08a/B08b starfield and room-photo approach. Sculptural material hero, distinct persistent cinematic exhibition stage (actual five project captures in fixed order), silent lion intro, no decorative arrows, no generated scene imagery. [B08c implementation blueprint](templates/_drafts/boomer-automation/B08C-IMPLEMENTATION-BLUEPRINT.md) records scene composition, motion, mobile, accessibility, asset provenance, smoke tests and acceptance gates. Documentation only; no runtime changes or deployment. Genuine roar footage remains unresolved. Next isolated editorial study, creative review before promotion. No production or gallery changes.
+
+
+## Next-generation experiential collection — approved 2026-12-06
+
+Stakeholder approved all eight new concepts following an inventory audit of the 46 non-draft template directories on main. Begin with ARGILLA. The earlier FONDERIA/STRATUM/ABISSO/VETTA/OTTICA/ACCORDO/OFFICINA/ORBITA proposals are discarded because they overlap existing CALIBRE, STRATA, ABYSS, ATLAS/OLTRE, PRISM, ÆTHER/RESONANCE, APEX/GARAGE and ORBIT/EVENT HORIZON. Names below are working names, not trademark clearance. Scope is eight additional full website concepts, not approval to publish or to alter current templates. Remaining sequence is proposed, not locked.
+
+| Order | Concept | Sector | Signature interaction | Status |
+|---|---|---|---|---|
+| 1 | ARGILLA | Ceramics / pottery | Shape a rotating clay vessel, choose glaze, discover firing | A01 planning initiated |
+| 2 | MECCANICA | Industrial robotics | Articulated arm makes an object; joint and process exploration | Approved concept, queued |
+| 3 | SEMOLA | Artisan pasta | Dough transformation and continuous die-driven extrusion | Approved concept, queued |
+| 4 | SARTORIA | Bespoke tailoring | Flat patterns assemble into a garment; fabric and fit exploration | Approved concept, queued |
+| 5 | CARATO | Fine jewellery / gemstones | Progressive cutting and polished facet lighting | Approved concept, queued |
+| 6 | GERMOGLIO | Botanical science / horticulture | Roots, shoots and branching develop under illustrative conditions | Approved concept, queued |
+| 7 | TASTO | Piano manufacturing | Playable original-note keyboard, linked hammers and strings | Approved concept, queued |
+| 8 | VITALIS | Medical technology / anatomical education | Interactive sectional anatomy and illustrative physiological motion | Approved concept, queued |
+
+Authoritative collection plan: [NEXT-GENERATION-EXPERIENCES-ROADMAP.md](docs/NEXT-GENERATION-EXPERIENCES-ROADMAP.md). First build: [ARGILLA-ROADMAP.md](docs/ARGILLA-ROADMAP.md).
+
+Keep each implementation isolated until creative review and exact-revision QA; no automatic main merge, gallery/configurator registration or shared component changes. Use real source-attributed photography/video for documentary imagery; no AI-generated imagery, fabricated product photographs or synthetic representations presented as real. Original programmatic interactive geometry is permitted as an explicitly illustrative tool; it must earn its place in the business story. Real media rights and actual device acceptance are separate gates. Reuse engineering, not aesthetics. No card walls, decorative arrow emojis, stock marketing copy or gratuitous scroll hijacking. Define a clear commercial CTA and accessible mobile composition. Eight additional concepts would make 54 non-draft template directories if all are implemented and promoted without removals; this is a planning target, not a current gallery count.
