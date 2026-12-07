@@ -1011,3 +1011,10 @@ B06a rejected creatively despite browser passes. Stakeholder approved a new road
 
 ## Boomer B08c — luxury editorial direction approved
 Supersedes the B08a/B08b starfield and room-photo approach. Sculptural material hero, distinct persistent cinematic exhibition stage (actual five project captures in fixed order), silent lion intro, no decorative arrows, no generated scene imagery. [B08c implementation blueprint](templates/_drafts/boomer-automation/B08C-IMPLEMENTATION-BLUEPRINT.md) records scene composition, motion, mobile, accessibility, asset provenance, smoke tests and acceptance gates. Documentation only; no runtime changes or deployment. Genuine roar footage remains unresolved. Next isolated editorial study, creative review before promotion. No production or gallery changes.
+
+
+## Next-generation experiential collection — 2026-12-06
+Eight approved concepts from the ARGILLA planning branch: ARGILLA (unlisted review candidate; gallery registration separate), MECCANICA (active cinematic flagship roadmap), SEMOLA, SARTORIA, CARATO, GERMOGLIO, TASTO, VITALIS (queued; remaining order provisional). [Collection roadmap](docs/NEXT-GENERATION-EXPERIENCES-ROADMAP.md).
+
+### MECCANICA — NG02 / M00–M08
+Stakeholder approved a deliberate shift from isolated interactive features to cinematic immersion, persistent environments, extraordinary spatial page transitions and a manufacturing narrative. ARGILLA remains unchanged. [MECCANICA roadmap](docs/MECCANICA-ROADMAP.md): M00 cinematic contract; M01 art direction and animatic; M02 opening + mechanical traversal creative kill gate; M03 fabrication choreography/IK; M04 five-route persistent world; M05 commercial/mobile/accessibility; M06 performance and regression; M07 unlisted review; M08 gallery-only registration with explicit approval. Documentation only, no runtime or media acquisition. No generated imagery; real/credited media and original programmatic illustrative geometry permitted. Actual clips and owner creative approval required before feature expansion and gallery promotion. No changes to main, gallery or configurator.
