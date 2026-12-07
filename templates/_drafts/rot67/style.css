@@ -321,3 +321,32 @@ html:not(.js) .encounter-character{pointer-events:none;cursor:default}
 html:not(.js) .coast-destination .coast-editorial,html:not(.encounter-motion) .coast-destination .coast-editorial{top:16%;bottom:auto}
 html:not(.coast-motion) .coast-fallback .coast-editorial{top:8%;bottom:auto}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.encounter[data-card=open] .encounter-card{animation:none!important}}
+
+/* D06.2a: a visible, finite entrance on first beach arrival; replay is independent of scroll. */
+@supports(overflow:clip){html[data-route=home] body,html[data-route=cast] body{overflow-x:clip;overflow-y:visible}}
+html.encounter-lock,html.encounter-lock body{overscroll-behavior:none;scroll-behavior:auto!important;touch-action:none}
+html.encounter-ready .coast-fallback .encounter{position:absolute;inset:0;min-height:0}
+html.encounter-ready .encounter:is([data-state=waiting],[data-state=loading]) .encounter-character,html.encounter-ready .encounter:is([data-state=waiting],[data-state=loading]) .encounter-shadow{visibility:hidden}
+html.encounter-ready .encounter[data-state=entering] .encounter-character{visibility:visible;animation-duration:3000ms;animation-timing-function:linear}
+html.encounter-ready .encounter[data-state=entering] .encounter-shadow{animation-duration:3000ms}
+html.encounter-ready .encounter[data-state=entering] .encounter-spray i{animation-delay:calc(1800ms + var(--i)*24ms)}
+@keyframes tralalero-arrival{
+ 0%{opacity:0;transform:translate3d(21vw,-23vh,0) scale(.23) rotate(-4deg)}
+ 12%{opacity:1;transform:translate3d(17vw,-22vh,0) scale(.28) rotate(-3deg)}
+ 30%{opacity:1;transform:translate3d(7vw,-18vh,0) scale(.45) rotate(3deg)}
+ 45%{transform:translate3d(-2vw,-16vh,0) scale(.65) rotate(-7deg)}
+ 62%{transform:translate3d(-43%,-10vh,0) scale(.91) rotate(-5deg)}
+ 73%{transform:translate3d(-50%,1vh,0) scale(1.03,.95) rotate(2deg)}
+ 85%{transform:translate3d(-50%,-1vh,0) scale(.98,1.02) rotate(-1deg)}
+ 100%{opacity:1;transform:translate3d(-50%,0,0) scale(1) rotate(0)}
+}
+.encounter-replay{position:absolute;z-index:6;left:5%;top:14%;min-height:44px;padding:8px 14px;background:#17232bc9;border:1px solid #fff6e7a0;color:#fff6e7;font-size:10px;letter-spacing:.12em;pointer-events:auto;cursor:pointer}
+.encounter-replay[hidden],.encounter-skip[hidden]{display:none!important}
+.encounter-replay:focus-visible,.encounter-skip:focus-visible,.encounter-close:focus-visible{outline:2px solid #fff6e7;outline-offset:3px}
+html.encounter-ready .coast-fallback:has(.encounter:is([data-state=entering],[data-state=settled])) .coast-editorial{visibility:hidden}
+@media(max-width:700px){.encounter-replay{left:5%;top:76px}.encounter-skip{top:76px}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ html.encounter-opt-in .encounter[data-state=entering] .encounter-character{animation:tralalero-arrival 3000ms linear both!important}
+ html.encounter-opt-in .encounter[data-state=entering] .encounter-shadow{animation:tralalero-shadow 3000ms ease-out both!important}
+ html.encounter-opt-in .encounter[data-state=entering] .encounter-skip:not([hidden]){display:block!important}
+}
