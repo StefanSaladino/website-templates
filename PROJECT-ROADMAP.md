@@ -1055,3 +1055,7 @@ A03 browser retry passed (47743757127). A04 failed before browser execution on A
 
 ### ARGILLA A06 — evidence-led refinement candidate
 Exact f410b68 all three workflows passed (47745541510/47745541613/47745541519). Actual artifact 16027638741 inspected, including genuine source contact sheet. Correct duplicate SVG fallback beneath WebGL using reflected hidden attribute; mobile opening CTA fit, buff clay material and bounded smooth profile interpolation. Add explicit regression for fallback visibility, mobile CTA, keyboard, DPR budget, WebGL loss/restore, offscreen spin and missing images. A06 exact verification/visual approval pending; local durable asset derivatives, source rights and physical mobile review open. No registration or main merge.
+
+
+### ARGILLA A07 — release preparation
+A06 exact 2a03326 integrated suite passed (47749575219); actual revised visual evidence artifact 16029835973 inspected. Unlisted preview published on main ed2823b, Pages deployment 47749831474 passed. Dedicated release-prep branch prepares verified local WebP photo derivatives, provenance, genuine opening capture and draft gallery card; no gallery registration or configurator changes before explicit approval. Native device, rights and final local-asset browser checks open.

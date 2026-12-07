@@ -1,0 +1,63 @@
+name: ARGILLA A07 local media and gallery candidate
+on:
+  push:
+    branches: [argilla-a07-release-prep]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: argilla-a01-candidate-media
+          run-id: 47739871162
+          github-token: ${{ github.token }}
+          path: templates/_drafts/argilla-ceramics/media-review/
+      - run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 templates/_drafts/argilla-ceramics/review-media.py
+          python3 templates/_drafts/argilla-ceramics/package-media.py
+          python3 templates/_drafts/argilla-ceramics/verify-local-media.py
+          node templates/_drafts/argilla-ceramics/geometry/profile.test.mjs
+          node templates/_drafts/argilla-ceramics/wheel/math.test.mjs
+          node templates/_drafts/argilla-ceramics/materials.test.mjs
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/argilla-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/argilla-ceramics/journey.test.mjs
+          node templates/_drafts/argilla-ceramics/commission.test.mjs
+          node templates/_drafts/argilla-ceramics/refinement.test.mjs
+          python3 templates/_drafts/argilla-ceramics/capture-gallery.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: argilla-a07-local-media-review
+          path: |
+            argilla-a04-review/
+            templates/_drafts/argilla-ceramics/photos/
+            templates/_drafts/argilla-ceramics/gallery-opening.webp
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Preserve tested local assets on release-review branch only
+        run: |
+          test "$GITHUB_REF" = "refs/heads/argilla-a07-release-prep"
+          test "$(git ls-remote origin refs/heads/argilla-a07-release-prep | cut -f1)" = "$GITHUB_SHA"
+          git add templates/_drafts/argilla-ceramics/index.html templates/_drafts/argilla-ceramics/photos/ templates/_drafts/argilla-ceramics/gallery-opening.webp
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/argilla-ceramics/') for x in p)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "ARGILLA A07 verified local photo derivatives and actual opening capture"
+          git push origin HEAD:refs/heads/argilla-a07-release-prep
