@@ -11,7 +11,7 @@ await page.waitForFunction(()=>{const a=document.querySelector('[data-scope="cas
 const a=e.locator('.encounter-character');const first=await a.evaluate(el=>getComputedStyle(el).transform);await page.waitForTimeout(200);assert.notEqual(await a.evaluate(el=>getComputedStyle(el).transform),first);
 await page.screenshot({path:'rot67-d04b-review/webkit-iphone-entrance.png'});
 await page.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='settled',null,{timeout:5000});
-assert.equal(await e.getAttribute('data-completion'),'complete');assert.equal(await e.getAttribute('data-card'),'open');
+assert.equal(await e.getAttribute('data-completion'),'complete');assert.equal(await e.getAttribute('data-card'),'open');assert.equal(await e.getAttribute('data-rig'),'ready');const b=await a.boundingBox();const width=await page.evaluate(()=>innerWidth);assert(b.width<=width*.35+2&&b.x+b.width/2<width*.32);
 await page.screenshot({path:'rot67-d04b-review/webkit-iphone-settled.png'});
 await page.evaluate(()=>scrollBy(0,160));await page.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.card==='closed');
 await a.tap();assert.equal(await e.getAttribute('data-card'),'open');assert.deepEqual(errors,[]);

@@ -70,13 +70,14 @@ for(const [width,height] of [[1440,900],[390,844],[320,740]]){
  // D06.2a: arrival from 6/7 itself must start the entrance; no extra scroll.
 
  const e=p.locator('[data-scope="cast"]');await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering',null,{timeout:8000});
- assert.equal(await e.getAttribute('data-card'),'closed');assert(await p.locator('.encounter-skip').isVisible());await p.waitForFunction(()=>{const el=document.querySelector('[data-scope="cast"] .encounter-character');return el.querySelector('img').naturalWidth>0&&getComputedStyle(el).visibility==='visible'&&Number(getComputedStyle(el).opacity)>.6},null,{timeout:2200});await p.screenshot({path:'rot67-d04b-review/'+width+'-d062a-mid-entrance.png'});
+ assert.equal(await e.getAttribute('data-card'),'closed');assert(await p.locator('.encounter-skip').isVisible());await p.waitForFunction(()=>{const el=document.querySelector('[data-scope="cast"] .encounter-character');return el.querySelector('img').naturalWidth>0&&getComputedStyle(el).visibility==='visible'&&Number(getComputedStyle(el).opacity)>.6},null,{timeout:2200});assert.equal(await e.getAttribute('data-rig'),'ready');assert(await e.locator('.tralalero-rig').isVisible());await p.screenshot({path:'rot67-d04b-review/'+width+'-d063-shoreline-emergence.png'});
  const locked=await p.evaluate(()=>scrollY);await p.mouse.wheel(0,1200);await p.waitForTimeout(150);assert(Math.abs(await p.evaluate(()=>scrollY)-locked)<3);
  await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='settled',{},{timeout:5000});
  assert.equal(await e.getAttribute('data-card'),'open');assert.equal(await e.getAttribute('data-completion'),'complete');assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('encounter-lock')),false);
- await p.screenshot({path:'rot67-d04b-review/'+width+'-d062-tralalero.png'});
+ const bounds=await e.locator('.encounter-character').boundingBox();assert(bounds.width<=Math.min(width*(width<701?.35:.25),width<701?166:331)+2);assert(bounds.x+bounds.width/2<width*.32);assert(bounds.x>=0&&bounds.y>=0&&bounds.y+bounds.height<=height+2);assert.equal(await e.getAttribute('data-slot'),'shoreline-left');assert.equal(await e.getAttribute('data-rig'),'ready');
+ await p.screenshot({path:'rot67-d04b-review/'+width+'-d063-shoreline-settled.png'});
  await p.evaluate(()=>scrollBy(0,Math.round(innerHeight*.16)));await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.card==='closed');
- await e.locator('.encounter-character').click();assert.equal(await e.getAttribute('data-card'),'open');await e.locator('.encounter-close').click();assert.equal(await e.getAttribute('data-card'),'closed');
+ const resting=await e.locator('.encounter-character').boundingBox();assert(Math.abs(resting.x-bounds.x)<3&&Math.abs(resting.width-bounds.width)<3);await e.locator('.encounter-character').click();assert.equal(await e.getAttribute('data-card'),'open');await e.locator('.encounter-close').click();assert.equal(await e.getAttribute('data-card'),'closed');
  await p.evaluate(()=>scrollTo(0,0));assert.equal(await e.getAttribute('data-state'),'settled');await e.locator('.encounter-replay').click();await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering');await p.keyboard.press('Escape');assert.equal(await e.getAttribute('data-state'),'settled');assert.equal(await e.getAttribute('data-play-count'),'2');
  assert.deepEqual(errors,[]);await p.close();
 }
