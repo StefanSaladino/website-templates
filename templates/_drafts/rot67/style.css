@@ -126,3 +126,53 @@ html.exhibition-arriving .exhibition-destination{--arrival-dark:1;--arrival-copy
 [data-route=six] .header nav{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:700px){.exhibition-destination{align-items:flex-end;padding:10% 6% max(44px,12%);background-size:150% auto;background-position:94% 12%}.exhibition-destination:before{background:linear-gradient(0deg,#090c10f5 0%,#090c10ce 18%,#090c1065 34%,transparent 58%)}.exhibition-editorial{max-width:88%}.exhibition-editorial h1{font-size:clamp(66px,19vw,110px);margin:12px 0}.exhibition-editorial .crossing-sub{font-size:clamp(26px,8vw,43px);margin:0 0 20px}.exhibition-pause{bottom:auto;top:84px;right:6%;font-size:9px}[data-route=six] .header .logo{font-size:22px}[data-route=six] .header nav{font-size:9px;letter-spacing:.035em;gap:clamp(7px,2.5vw,14px)}}
 @media(prefers-reduced-motion:reduce){html.exhibition-arriving .exhibition-destination{--arrival-dark:0;--arrival-copy:1}.exhibition-arrival-veil{display:none}}
+
+/* D05.2: four-act photographic campaign, dedicated route only. */
+.performance-runway{position:relative;background:#090b0e}
+.study-anchor{display:block;position:absolute;top:100%;left:0;width:1px;height:1px;pointer-events:none}
+.performance-stage{position:relative;--intro-act:1;--study-act:0;--duet-act:0;--ivory-act:0}
+.performance-motion .performance-runway{height:420svh;min-height:2360px}
+.performance-motion .study-anchor{top:calc((100% - 100svh)*.26)}
+.performance-motion .performance-stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+.performance-motion .exhibition-destination{height:100%;min-height:0}
+.performance-motion .exhibition-editorial{opacity:calc(var(--intro-act)*var(--arrival-copy,1));transform:translateY(calc((1 - var(--intro-act))*-16px))}
+.performance-motion .exhibition-destination:before{opacity:calc(var(--intro-act)*var(--arrival-copy,1))}
+.study-copy,.performance-copy,.performance-progress{display:none}
+.performance-motion .study-copy,.performance-motion .performance-copy{display:block;position:absolute;z-index:2;pointer-events:none;color:#f0ede4}
+.performance-motion .study-copy{left:5%;bottom:14%;max-width:85%;opacity:var(--study-act);transform:translateY(var(--study-shift,0px));text-shadow:0 2px 26px #080b0eab}
+.performance-motion .performance-stage[data-study="7"] .study-copy{left:auto;right:5%;text-align:right}
+.study-index{font-size:10px;letter-spacing:.19em;font-weight:600;line-height:1.5}
+.study-word{font:italic 400 clamp(88px,18vw,260px)/.76 Georgia,'Times New Roman',serif;letter-spacing:-.08em;margin:22px 0}
+.study-description{font-size:clamp(15px,1.7vw,24px);letter-spacing:.02em}
+.performance-copy{left:5%;bottom:15%;opacity:var(--duet-act);max-width:80%;text-shadow:0 2px 26px #080b0ebb}
+.performance-copy>p:last-child{font:italic 400 clamp(50px,8vw,122px)/.94 Georgia,'Times New Roman',serif;letter-spacing:-.065em;margin:22px 0 0}
+.performance-declaration{min-height:76svh;display:grid;place-items:center;position:relative;padding:80px 6%;background:#e8e3d8;color:#1c2025;text-align:center}
+.performance-declaration h2{font:italic 400 clamp(54px,9.2vw,140px)/.94 Georgia,'Times New Roman',serif;letter-spacing:-.066em;margin:25px 0 32px}
+.declaration-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border:1px solid #26282c;letter-spacing:.13em;text-transform:uppercase;font-size:10px}
+.declaration-link:hover{background:#1c2025;color:#f0ede4}
+.declaration-edition{position:absolute;right:5%;bottom:5%;font-size:11px;letter-spacing:.18em}
+.performance-motion .performance-declaration{position:absolute;inset:0;z-index:5;min-height:0;opacity:var(--ivory-act);transform:translateY(calc((1 - var(--ivory-act))*28px));pointer-events:none}
+.performance-motion .performance-declaration:not([inert]){pointer-events:auto}
+.performance-motion .performance-progress{display:flex;position:absolute;z-index:6;left:5%;right:23%;bottom:4.5%;align-items:center;gap:16px;pointer-events:none;color:#f0ede4;font-size:10px;letter-spacing:.12em;mix-blend-mode:difference}
+.performance-progress i{height:1px;flex:1;background:#b4b4b485}
+.performance-progress i:before{content:'';display:block;height:2px;width:var(--performance-progress,0%);background:#f0ede4}
+.performance-stage .exhibition-pause{z-index:7}
+.performance-stage[data-act=declaration] .exhibition-pause{color:#1c2025;background:#e8e3d8;border-color:#1c2025}
+.performance-reference{padding:30px 6% 40px;background:#e8e3d8;color:#252a2d;border-top:1px solid #aaa49a}
+.performance-reference details{max-width:650px;font-size:14px;line-height:1.6}
+.performance-reference summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item}
+.performance-reference a{text-decoration:underline}
+[data-route=six] .header a:focus-visible,.performance-runway a:focus-visible,.performance-reference a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(max-width:700px){
+ .performance-motion .performance-runway{height:390svh;min-height:2150px}
+ .performance-motion .study-copy{left:6%;bottom:17%;max-width:88%}
+ .performance-motion .performance-stage[data-study="7"] .study-copy{right:6%}
+ .study-word{font-size:clamp(86px,24vw,130px);margin:15px 0}
+ .study-description{font-size:15px}
+ .performance-copy{left:6%;bottom:18%;max-width:88%}
+ .performance-copy>p:last-child{font-size:clamp(43px,12.5vw,72px)}
+ .performance-declaration h2{font-size:clamp(45px,13vw,80px)}
+ .performance-motion .performance-progress{left:6%;right:6%;bottom:4%;font-size:9px;gap:10px}
+ .declaration-edition{bottom:9%}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.performance-motion .performance-runway{height:auto;min-height:0}.performance-motion .performance-stage{position:relative;height:auto;min-height:0;overflow:visible}.performance-motion .performance-declaration{position:relative;opacity:1;transform:none;min-height:70svh;pointer-events:auto}.performance-motion .study-copy,.performance-motion .performance-copy,.performance-motion .performance-progress{display:none}}
