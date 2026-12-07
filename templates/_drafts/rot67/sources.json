@@ -1,0 +1,45 @@
+{
+  "reviewed": "2026-12-07",
+  "policy": "Use the existing meme imagery as an explicit subject-specific exception to real-photography rules. No new image-generation, invented character models, copyrighted meme soundtracks or downloaded social video. Commons labels these images public-domain for insufficient human authorship, with jurisdiction and derivative-work caveats. Tung's character rights are disputed; do not claim legal clearance, endorsement, or commercial availability. Unlisted fan-design study only; further rights review before gallery or commercial reuse.",
+  "art": [
+    {
+      "name": "tung",
+      "creator": "@noxaasht",
+      "page": "https://commons.wikimedia.org/wiki/File:Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "width": 1170,
+      "height": 1180
+    },
+    {
+      "name": "cast",
+      "creator": "Various meme creators; compilation on Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Italian_brainrot_characters.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Italian_brainrot_characters.png",
+      "width": 1000,
+      "height": 1000
+    }
+  ],
+  "news": [
+    {
+      "name": "Huss Huss Huss / In This Town",
+      "date": "November 2026 resurgence",
+      "source": "https://knowyourmeme.com/memes/huss-slang"
+    },
+    {
+      "name": "What Was General Grant Doing on the Thermostat?",
+      "date": "2026-11-18",
+      "source": "https://knowyourmeme.com/newsfeed/trending"
+    },
+    {
+      "name": "Frutiger Aero Yams",
+      "date": "Late October–November 2026; trending Dec 7",
+      "source": "https://memestand.com/trending-memes-this-week/"
+    },
+    {
+      "name": "6–7",
+      "date": "2024–2025 origin; requested evergreen",
+      "source": "https://knowyourmeme.com/memes/67-meme-six-seven"
+    }
+  ],
+  "rightsContext": "https://www.theguardian.com/technology/2026/oct/06/brain-rot-tung-tung-tung-sahur-noxa-openai-video"
+}
