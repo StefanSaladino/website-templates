@@ -1,0 +1,69 @@
+name: MECCANICA M06 photographic checkpoint
+on:
+  push:
+    branches: [meccanica-m00-roadmap]
+    paths:
+      - 'templates/_drafts/meccanica-robotics/photo/**'
+      - '.github/workflows/meccanica-m06-photo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: meccanica-photo-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: meccanica-m01-moving-review
+          run-id: 47752071419
+          github-token: ${{ github.token }}
+          path: m01-archive/
+      - name: Acquire real photos and build isolated preview
+        run: |
+          git fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "PREVIEW_MAIN_BASE=$BASE" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/meccanica-photo "$BASE"
+          python3 -m pip install Pillow==11.3.0
+          python3 templates/_drafts/meccanica-robotics/photo/acquire.py m01-archive/templates/_drafts/meccanica-robotics/media-review /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/cinema/photos
+          node templates/_drafts/meccanica-robotics/photo/build.mjs /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/
+          rm -f /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/cinema/boot.mjs /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/media-review/foundry.hdr /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/media-review/MC-P01.webp /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/THREE-LICENSE.txt
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Fast desktop and mobile preview checks
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/meccanica-photo >/tmp/meccanica-photo.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/meccanica-robotics/photo/smoke.mjs
+      - name: Publish verified photographic preview
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$PREVIEW_MAIN_BASE"
+          test "$(git ls-remote origin refs/heads/meccanica-m00-roadmap | cut -f1)" = "$GITHUB_SHA"
+          cd /tmp/meccanica-photo
+          git add -A -f templates/_drafts/meccanica-robotics/
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/meccanica-robotics/') for x in p),p"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish MECCANICA M06 photographic development preview"
+          git push origin HEAD:refs/heads/main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meccanica-m06-photographic-review
+          path: |
+            meccanica-m06-photo-review.jpg
+            meccanica-m06-render/
+            /tmp/meccanica-photo/templates/_drafts/meccanica-robotics/cinema/photos/acquisition.json
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,46 @@
+[
+  {
+    "route": "home",
+    "id": 34207359,
+    "author": "Freek Wolsink",
+    "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
+    "archive": "MC-P01.jpg",
+    "sha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+    "alt": "Yellow industrial robot arm and tooling inside a manufacturing cell",
+    "position": "65% 50%"
+  },
+  {
+    "route": "technology",
+    "id": 10406128,
+    "author": "Daniel Smyth",
+    "source": "https://www.pexels.com/photo/close-up-photo-of-metal-tool-10406128/",
+    "alt": "CNC milling tool working on metal",
+    "position": "58% 48%"
+  },
+  {
+    "route": "services",
+    "id": 11951215,
+    "author": "alex",
+    "source": "https://www.pexels.com/photo/a-robot-industrial-machine-grinding-a-steel-11951215/",
+    "archive": "MC-P02.jpg",
+    "sha256": "741dae80143c3b742fe7e37b297b53cf75aef82f36eeff746a078d6664be8313",
+    "alt": "Orange industrial robot operating at a station with metalworking sparks",
+    "position": "69% 48%"
+  },
+  {
+    "route": "projects",
+    "id": 8956313,
+    "author": "Daniel Smyth",
+    "source": "https://www.pexels.com/photo/close-up-phot-of-a-cnc-milling-machine-with-metalworking-fluid-8956313/",
+    "alt": "Close-up of a CNC drill with metalworking fluid",
+    "position": "60% 52%"
+  },
+  {
+    "route": "contact",
+    "id": 36692505,
+    "author": "Hoang NC",
+    "source": "https://www.pexels.com/photo/engineer-supervises-robotic-machinery-in-factory-36692505/",
+    "alt": "Engineer with laptop beside industrial robotic equipment",
+    "position": "50% 42%"
+  }
+]
