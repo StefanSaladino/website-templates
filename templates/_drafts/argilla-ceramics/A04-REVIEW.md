@@ -1,0 +1,4 @@
+# A04 — integrated photographic journey
+A03 run 47740495128 passed unit/syntax checks but browser install failed: Ubuntu 26.04 unsupported by Playwright 1.51.1. Pin Ubuntu 24.04 and Playwright 1.56.1. No A03 browser pass yet.
+A04 integrates original native WebGL wheel in the photographic document: actual full-bleed craft photo, reversible restrained desktop scale, editorial bridge, visitor's own working model. No iframe, generated photography, simulated match to a real vessel, scroll capture or forced loader. Mobile uses static photo and native touch edit mode. Reduced motion disables scale. A05 glaze/brief not implemented.
+Five original photographs acquired and hashed in earlier CI. Need actual image/crop inspection, rights review, integrated browser tests and screenshots before acceptance. No public deployment or catalogue/shared changes.

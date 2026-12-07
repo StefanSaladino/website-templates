@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ARGILLA — Ceramics studio | A01 design study</title>
+<title>ARGILLA — Ceramics studio | A04 integrated design study</title>
 <meta name="description" content="A photographic design study for a fictional ceramics studio.">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,7 +13,7 @@
 <header class="masthead">
   <a class="brand" href="#main" aria-label="Argilla home">argilla<span>.</span></a>
   <span class="descriptor">Ceramics studio</span>
-  <nav aria-label="Main"><a href="#craft">The craft</a><a href="#commission">Commission a piece</a></nav>
+  <nav aria-label="Main"><a href="#craft">The craft</a><a href="#wheel-studio">The wheel</a><a href="#commission">Commission a piece</a></nav>
 </header>
 <main id="main">
   <section class="opening" aria-labelledby="opening-title">
@@ -35,19 +35,28 @@
     <figure><img src="https://images.pexels.com/photos/6611463/pexels-photo-6611463.jpeg?auto=compress&amp;w=1200" width="5000" height="3333" loading="lazy" alt="A lump of clay on a pottery wheel"><figcaption>Clay before shaping · <a href="https://www.pexels.com/photo/close-up-of-clay-on-a-pottery-kiln-6611463/">Photo credit</a></figcaption></figure>
     <div><p class="eyebrow">The material</p><h2 id="material-title">Before it becomes anything.</h2><p>Clay is centered, opened and drawn upward at the wheel. The shape develops through repeated, small adjustments rather than a single gesture.</p></div>
   </section>
-  <section class="wheel" id="wheel" aria-labelledby="wheel-title">
-    <div class="wheel-copy"><p class="eyebrow">The wheel</p><h2 id="wheel-title">Find a shape that feels like yours.</h2><p>Bring the rim inward, widen the body or keep the profile simple. A shape can begin with the smallest change.</p><p class="review-note">A01 study: the live shaping interaction is not implemented in this preview.</p></div>
-    <figure><img src="https://images.pexels.com/photos/6611407/pexels-photo-6611407.jpeg?auto=compress&amp;w=1500" width="5000" height="3338" loading="lazy" alt="A potter shaping a clay vase on a wheel"><figcaption>Wheel-throwing reference · <a href="https://www.pexels.com/photo/hands-of-a-potter-making-a-clay-vase-6611407/">Photo credit</a></figcaption></figure>
+  <section class="handoff" id="wheel-studio" aria-labelledby="wheel-title">
+    <div class="handoff-heading"><p class="eyebrow">From the maker to you</p><h2 id="wheel-title">Find a shape that feels like yours.</h2><p>At the wheel, the smallest movement can change the entire silhouette. Watch how the clay is held, then try shaping a vessel of your own.</p></div>
+    <figure class="artisan-plate"><div class="artisan-frame"><img src="https://images.pexels.com/photos/6611407/pexels-photo-6611407.jpeg?auto=compress&amp;w=1800" width="5000" height="3338" alt="A potter's hands working on a clay vessel at the wheel" loading="lazy"></div><figcaption>Wheel throwing · Independent photograph by <a href="https://www.pexels.com/photo/hands-of-a-potter-making-a-clay-vase-6611407/">Yan Krukau</a></figcaption></figure>
+    <div class="handoff-bridge"><span aria-hidden="true" class="bridge-rule"></span><p>Now it is your turn.</p><a href="#shape">Start shaping</a></div>
+    <section class="live-studio" id="shape" aria-label="Shape your own vessel">
+      <div class="studio-heading"><p class="eyebrow">The digital wheel</p><h3>Make it yours.</h3><p>Push or pull the surface to change its form. This illustrative model is separate from the documentary photography above.</p></div>
+      <div class="workbench"><div class="stage"><canvas id="wheel" aria-label="Interactive three-dimensional illustrative clay vessel" hidden></canvas><svg id="fallback" viewBox="0 0 340 370" role="img" aria-label="Illustrative vessel section showing the walls and cavity"><path id="shell" d="M225 322 L240 245 Q275 180 225 45 L212 45 Q260 180 225 245 L214 304 L126 304 L115 245 Q80 180 128 45 L115 45 Q65 180 100 245 L115 322 Z" fill="#a75c42" stroke="#714532" stroke-width="1.5"/><line x1="170" x2="170" y1="25" y2="330" stroke="#77695c" stroke-dasharray="4 5"/></svg></div>
+<div class="tools" hidden id="tools"><div class="actions"><button id="edit" aria-pressed="false" type="button">Enable touch shaping</button><button id="spin" aria-pressed="false" type="button">Turn wheel</button><button id="reset" type="button">Reset</button></div><p id="hint">Drag the vessel horizontally with a mouse. On touch screens, enable shaping first; turn it off to scroll normally.</p><p id="status" role="status">Preparing model.</p><details id="alternatives"><summary>Precise shape controls</summary><fieldset><legend>Vessel radius (relative units)</legend><div id="controls"></div></fieldset></details><p class="note">An illustrative design model, not a simulation of clay or a manufacturing specification. Your design is retained in this browser tab.</p></div>
+<noscript><p>The live wheel requires JavaScript. The sectional illustration and <a href="#craft">photographic craft study</a> remain available.</p></noscript></div>
+    </section>
   </section>
   <section class="finish" aria-labelledby="finish-title">
-    <div><p class="eyebrow">After the wheel</p><h2 id="finish-title">Time is part of the process.</h2><p>Drying, firing and finishing give a ceramic piece its final character. The live design will let you explore the shape and an illustrative glaze palette before a maker reviews the commission.</p></div>
+    <div><p class="eyebrow">After the wheel</p><h2 id="finish-title">Time is part of the process.</h2><p>Drying, firing and finishing give a ceramic piece its final character. The next stage is the finish: a choice of surface and glaze, considered alongside the shape you have made.</p></div>
     <figure><img src="https://images.pexels.com/photos/6611350/pexels-photo-6611350.jpeg?auto=compress&amp;w=1200" width="5000" height="3338" loading="lazy" alt="Handmade pottery pieces in progress on a work surface"><figcaption>Work in progress · <a href="https://www.pexels.com/photo/close-up-of-handmade-pottery-on-table-6611350/">Photo credit</a></figcaption></figure>
   </section>
   <section class="commission" id="commission" aria-labelledby="commission-title">
     <p class="eyebrow">Made to order</p><h2 id="commission-title">What would you like to make?</h2><p>Start with a shape and an idea for where it belongs. A ceramicist would review the design, dimensions and finish with you before making it.</p><p class="review-note">Independent design preview. Commission submission is not yet available.</p>
-    <a href="#wheel" class="text-link">Explore the wheel study</a>
+    <a href="#shape" class="text-link">Return to your vessel</a>
   </section>
 </main>
 <footer><span class="brand">argilla<span>.</span></span><p>Fictional studio design study. Independent reference photographs by Yan Krukau via <a href="https://www.pexels.com/license/">Pexels</a>; no affiliation or endorsement.</p><a href="#main">Back to top</a></footer>
+<script type="module" src="wheel/wheel.mjs"></script>
+<script type="module" src="journey.mjs"></script>
 </body>
 </html>

@@ -1043,3 +1043,7 @@ A01 source CDN still unresolved in local environment; creative/media review rema
 
 ### ARGILLA A03 — live wheel candidate
 A02 independent geometry and media jobs passed (47739871162); all five source JPEG hashes/dimensions recorded, visual review pending. Isolated WebGL2 wheel with ray-based direct localized mesh deformation, optional spin, explicit touch mode, accessible alternative controls, session persistence, fallback and idle lifecycle. Dedicated exact-revision browser review configured; acceptance pending. No catalogue, production or existing template changes.
+
+
+### ARGILLA A04 — integrated photographic journey candidate
+A03 run 47740495128 passed unit/syntax checks but browser install failed on Ubuntu 26.04; pin Ubuntu 24.04 / Playwright 1.56.1. A04 integrated original live wheel, real full-bleed craft photograph and native-scroll editorial handoff. Mobile and reduced-motion alternatives. Browser/visual acceptance pending, A05 glaze/commission not started. No main, public deployment, gallery or configurator changes.
