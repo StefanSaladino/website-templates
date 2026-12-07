@@ -468,3 +468,7 @@ html:not(.encounter-ready) .coast-fallback .encounter{position:absolute;min-heig
  html.encounter-opt-in.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-character{animation:patapim-arrival 3600ms linear both!important}
  html.encounter-opt-in.encounter-ready .encounter[data-slot=forest-right][data-state=entering] .encounter-shadow{animation:forest-contact 3600ms linear both!important}
 }
+
+/* D06.4a: face inward from the right without reversing the entrance trajectory. */
+.encounter[data-encounter=patapim] .encounter-rest-art,
+.encounter[data-encounter=patapim] .patapim-rig{transform:scaleX(-1);transform-origin:50% 50%}
