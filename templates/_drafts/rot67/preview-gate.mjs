@@ -24,7 +24,7 @@ try{
   // The second encounter begins only after onward scroll, and leaves the first visible.
   const second=page.locator('[data-scope="cast"][data-encounter="patapim"]');
   assert.equal(await second.getAttribute('data-state'),'waiting');
-  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.35))});
+  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.26))});
   await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="patapim"]').dataset.state==='settled',null,{timeout:18000});
   assert.equal(await second.getAttribute('data-completion'),'complete');
   assert(await second.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0));
@@ -38,7 +38,9 @@ try{
   // Last discovery adds the aircraft without replacing the ground characters.
   const third=page.locator('[data-scope="cast"][data-encounter="bombardiro"]');
   assert.equal(await third.getAttribute('data-state'),'waiting');
-  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.70))});
+  assert(await third.locator('.encounter-replay').isVisible(),'Next discovery cue unavailable');
+  // Exercise a large swipe beyond the intended threshold rather than an idealized small scroll.
+  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*1.15))});
   await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="bombardiro"]').dataset.state==='settled',null,{timeout:18000});
   assert.equal(await third.getAttribute('data-completion'),'complete');
   assert(await third.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0));

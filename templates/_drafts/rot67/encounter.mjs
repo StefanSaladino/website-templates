@@ -1,9 +1,9 @@
 // D06.2a: visible-scene entry, never require scrolling an extra hidden threshold.
 // Each entrance has a single wall-clock score, a bounded lock and an explicit replay.
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
-const stage=document.getElementById('awakening-stage'),homeRunway=stage?.closest('.campaign-runway'),coast=document.getElementById('coast-layer'),dest=document.getElementById('coast-destination'),destRunway=document.getElementById('coast-encounter-runway'),fallback=document.querySelector('.coast-fallback');
+const stage=document.getElementById('awakening-stage'),homeRunway=stage?.closest('.campaign-runway'),coast=document.getElementById('coast-layer'),dest=document.getElementById('coast-destination'),destRunway=document.getElementById('coast-encounter-runway'),fallback=document.querySelector('.coast-fallback'),fallbackRunway=document.getElementById('coast-fallback-runway');
 const all=[...document.querySelectorAll('[data-encounter]')];
-const config={tralalero:{name:'Tralalero Tralala',animation:'tralalero-arrival',duration:3200,fraction:0},patapim:{name:'Brr Brr Patapim',animation:'patapim-arrival',duration:3600,fraction:.33},bombardiro:{name:'Bombardiro Crocodilo',animation:'bombardiro-arrival',duration:4200,fraction:.67}};
+const config={tralalero:{name:'Tralalero Tralala',animation:'tralalero-arrival',duration:3200,fraction:0},patapim:{name:'Brr Brr Patapim',animation:'patapim-arrival',duration:3600,fraction:.25},bombardiro:{name:'Bombardiro Crocodilo',animation:'bombardiro-arrival',duration:4200,fraction:.50}};
 const staticMode=()=>reduce.matches||compact.matches;
 const yNow=()=>window.scrollY||document.documentElement.scrollTop;
 const absoluteTop=e=>e.getBoundingClientRect().top+yNow();
@@ -14,7 +14,7 @@ function resolve(target=null){
  if(stage&&root.classList.contains('coast-motion')&&Number(stage.dataset.storyDistance)>0){
   scene=coast;start=absoluteTop(homeRunway)+Number(stage.dataset.storyDistance)+Number(stage.dataset.coastDistance);length=Number(stage.dataset.encounterDistance);ready=stage.dataset.coastState==='settled'||yNow()>=start-2;
  }else if(dest&&destRunway){scene=dest;start=absoluteTop(destRunway);length=Math.max(1,destRunway.offsetHeight-dest.clientHeight);ready=!root.classList.contains('coast-arriving')&&!root.classList.contains('arrival')}
- else if(fallback&&(!stage||stage.dataset.renderer==='static')&&!root.classList.contains('coast-motion')){scene=fallback;start=absoluteTop(fallback);length=0;ready=true}
+ else if(fallback&&(!stage||stage.dataset.renderer==='static')&&!root.classList.contains('coast-motion')){scene=fallback;start=absoluteTop(fallbackRunway||fallback);length=Math.max(0,(fallbackRunway?.offsetHeight||fallback.offsetHeight)-fallback.clientHeight);ready=true}
  else return null;
  const actors=[...scene.querySelectorAll('[data-encounter]')],e=target||actors.find(e=>e.dataset.state==='waiting')||actors.at(-1);
  if(!e||!actors.includes(e))return null;
@@ -23,7 +23,7 @@ function resolve(target=null){
  return {e,scene,start:trigger,base:start,length,ready:ready&&prior&&(fraction===0||length===0||yNow()>=trigger-2)};
 }
 function showCard(e,show){if(show)for(const other of all)if(other!==e&&other.closest('.coast-scene')===e.closest('.coast-scene')&&other.dataset.card==='open')showCard(other,false);const b=e.querySelector('.encounter-character'),card=e.querySelector('.encounter-card');e.dataset.card=show?'open':'closed';b.setAttribute('aria-expanded',String(show));card.inert=!show;card.setAttribute('aria-hidden',String(!show))}
-function mark(e,state){e.dataset.state=state;e.querySelector('.encounter-character').disabled=state!=='settled';const play=e.querySelector('.encounter-replay');play.hidden=state==='entering'||state==='loading'||(state==='waiting'&&e.dataset.encounter!=='tralalero');play.textContent=state==='settled'?'Replay '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter]):'Play '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter])}
+function mark(e,state){e.dataset.state=state;e.querySelector('.encounter-character').disabled=state!=='settled';const play=e.querySelector('.encounter-replay');play.dataset.discovery='false';play.hidden=state==='entering'||state==='loading'||(state==='waiting'&&e.dataset.encounter!=='tralalero');play.textContent=state==='settled'?'Replay '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter]):'Play '+({tralalero:'Tralalero',patapim:'Patapim',bombardiro:'Bombardiro'}[e.dataset.encounter])}
 function settle(e,open=true){mark(e,'settled');showCard(e,open);e.querySelector('.encounter-skip').hidden=true}
 for(const e of all){
  const b=e.querySelector('.encounter-character');
@@ -31,7 +31,7 @@ for(const e of all){
  e.querySelector('.encounter-close').addEventListener('click',()=>{showCard(e,false);b.focus({preventScroll:true})});
  e.addEventListener('keydown',event=>{if(event.key==='Escape'&&e.dataset.card==='open'&&active!==e){showCard(e,false);b.focus({preventScroll:true})}});
  e.querySelector('.encounter-skip').addEventListener('click',()=>finish(e,'skipped'));
- e.querySelector('.encounter-replay').addEventListener('click',()=>{const info=resolve(e);if(info?.e===e)enter(info,true)});
+ e.querySelector('.encounter-replay').addEventListener('click',()=>{const info=resolve(e);if(info?.e===e&&(!active))enter(info,true)});
  e.imageReady=e.querySelector('.encounter-rest-art').decode().then(()=>true,()=>false);
  e.rigReady=Promise.all([...e.querySelectorAll('.tralalero-rig img,.patapim-rig img')].map(img=>img.decode().then(()=>true,()=>false))).then(results=>results.every(Boolean));
  if(staticMode()){settle(e,e.dataset.encounter==='tralalero');e.dataset.trigger='reduced-motion'}else{mark(e,'waiting');showCard(e,false)}
@@ -43,12 +43,13 @@ function prevent(ev){if(locked!==null&&ev.cancelable)ev.preventDefault()}
 function key(ev){if(locked===null)return;if(ev.key==='Escape'&&active){ev.preventDefault();finish(active,'skipped');return}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(ev.key)&&!(ev.target instanceof HTMLElement&&ev.target.closest('button,a,input,textarea,select,[contenteditable]')))prevent(ev)}
 function lock(y){locked=Math.max(0,Math.round(y));root.classList.add('encounter-lock');window.scrollTo(0,locked);window.addEventListener('wheel',prevent,{capture:true,passive:false});window.addEventListener('touchmove',prevent,{capture:true,passive:false});window.addEventListener('keydown',key,true)}
 function unlock(){clearTimeout(watchdog);watchdog=0;locked=null;root.classList.remove('encounter-lock');window.removeEventListener('wheel',prevent,true);window.removeEventListener('touchmove',prevent,true);window.removeEventListener('keydown',key,true)}
-function finish(e,reason='complete'){if(active!==e)return;active=null;if(e.arrivalEnd){e.querySelector('.encounter-character').removeEventListener('animationend',e.arrivalEnd);e.arrivalEnd=null}settle(e);e.dataset.completion=reason;e.dataset.elapsed=String(Math.round(performance.now()-(e.started??performance.now())));e.dismissAt=yNow();e.querySelector('.encounter-announcement').textContent=config[e.dataset.encounter].name+' discovered. Character information available.';root.classList.remove('encounter-opt-in');unlock();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}))}
+function finish(e,reason='complete'){if(active!==e)return;active=null;if(e.arrivalEnd){e.querySelector('.encounter-character').removeEventListener('animationend',e.arrivalEnd);e.arrivalEnd=null}settle(e);e.dataset.completion=reason;e.dataset.elapsed=String(Math.round(performance.now()-(e.started??performance.now())));e.dismissAt=yNow();e.querySelector('.encounter-announcement').textContent=config[e.dataset.encounter].name+' discovered. Character information available.';root.classList.remove('encounter-opt-in');unlock();schedule();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}))}
 async function enter(info,manual=false){
  const e=info.e;if(!e||active||(!manual&&e.dataset.state!=='waiting'))return;
  disarm();active=e;
  // Secure the frame first, and wait for decoded source pixels before the animation clock starts.
- lock(manual?Math.max(info.base,Math.min(yNow(),info.base+info.length)):info.start);
+ const wasWaiting=e.dataset.state==='waiting';
+ lock(manual&&!wasWaiting?Math.max(info.base,Math.min(yNow(),info.base+info.length)):info.start);
  if(manual&&staticMode())root.classList.add('encounter-opt-in');
  for(const other of info.scene.querySelectorAll('[data-encounter]'))showCard(other,false);mark(e,'loading');e.dataset.trigger=manual?'manual':'scene-arrival';
  const skip=e.querySelector('.encounter-skip');skip.hidden=false;
@@ -73,12 +74,28 @@ function draw(){
  if(locked!==null){if(Math.abs(y-locked)>1)window.scrollTo(0,locked);previous=locked;return}
  if(!info){disarm();previous=y;return}
  const {e,scene,start,ready}=info;
- if(info.length===0&&e.dataset.encounter!=='tralalero'&&e.dataset.state==='waiting'&&ready){e.querySelector('.encounter-replay').hidden=false;previous=y;return}
- const onScreen=visible(scene),crossed=previous<start&&y>=start;
- if(!staticMode()&&e.dataset.state==='waiting'&&ready&&(onScreen||crossed)){
-   // Fast flicks must not skip the scene. Slow arrival holds a short establishing shot.
-   if(crossed&&!onScreen)enter(info);else arm(info,direction>0?420:850);
- }else if(armed&&(!onScreen||!ready))disarm();
+ const actors=[...scene.querySelectorAll('[data-encounter]')],onScreen=visible(scene),crossed=previous<start&&y>=start;
+ const waiting=e.dataset.state==='waiting',first=e.dataset.encounter==='tralalero';
+ // The next discovery is visible immediately after the preceding entrance;
+ // the cue is optional: ordinary onward scrolling remains the primary trigger.
+ for(const actor of actors){
+   if(actor.dataset.state!=='waiting')continue;
+   const next=actor===e&&actors.slice(0,actors.indexOf(actor)).every(a=>a.dataset.state==='settled');
+   const play=actor.querySelector('.encounter-replay');
+   play.hidden=!next;
+   play.textContent=next&&!first?'Discover '+(actor.dataset.encounter==='patapim'?'Patapim':'Bombardiro')+' ↓':'Play entrance';
+   play.dataset.discovery=next&&!first?'true':'false';
+ }
+ if(!staticMode()&&waiting){
+   if(!first&&ready&&y>=start-2&&(onScreen||crossed||armed===e)){
+     // Do not debounce later discoveries: a fast swipe must not cancel them.
+     enter(info);
+   }else if(first&&ready&&(onScreen||crossed)){
+     if(crossed&&!onScreen)enter(info);else arm(info,420);
+   }else if(armed===e&&ready&&y>=start){enter(info)}
+   else if(armed&&(!onScreen||!ready))disarm();
+ }
+
  for(const actor of scene.querySelectorAll('[data-encounter]')){if(actor.dataset.state==='settled'&&actor.dataset.card==='open'&&!staticMode()&&actor.dismissAt!==undefined&&y>actor.dismissAt+Math.max(55,innerHeight*.08))showCard(actor,false);if(actor.dataset.state==='settled'&&actor.dataset.card==='open'&&y<info.base-innerHeight*.35)showCard(actor,false)}
  previous=y;direction=0;
 }
