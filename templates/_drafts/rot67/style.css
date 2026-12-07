@@ -99,3 +99,8 @@ html.optical-crossing .crossing-copy{padding:8% 4.6%;background:linear-gradient(
 /* D04a — keep the approved text hierarchy; reduce the opaque lower overlay to reveal the floor. */
 html.optical-crossing .crossing-copy{background:linear-gradient(90deg,#090b0ef2 0%,#090b0ebc 16%,#090b0e68 27%,transparent 50%)}
 @media(max-width:700px){html.optical-crossing .crossing-copy{background:linear-gradient(0deg,#090c10f5 0%,#090c10d5 13%,#090c1064 32%,transparent 57%)}.crossing-copy .crossing-sub{margin-bottom:20px}}
+
+/* D04b — approved artwork only. All typography and buttons remain functional DOM. */
+.crossing-fallback{background-color:#090b0e;background-image:linear-gradient(90deg,#090b0ee8 0%,#090b0e90 18%,transparent 52%),url('./assets/exhibition-67.webp');background-size:cover,cover;background-position:center,55% center;background-repeat:no-repeat}
+html.optical-crossing .crossing-copy{background:linear-gradient(90deg,#090b0e9c 0%,#090b0e48 20%,transparent 47%)}
+@media(max-width:700px){html.optical-crossing .crossing-copy{background:linear-gradient(0deg,#090c10f5 0%,#090c10ce 18%,#090c1065 34%,transparent 58%)}.crossing-fallback{align-items:flex-end;padding:10% 6% 12%;background-image:linear-gradient(0deg,#090c10 0%,#090c10d0 28%,transparent 65%),url('./assets/exhibition-67.webp');background-size:cover,150% auto;background-position:center,94% 12%}}

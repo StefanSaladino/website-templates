@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D04a",
+  "checkpoint": "D04b",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -121,5 +121,12 @@
     "sha256": "d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3",
     "source": "OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP",
     "rights": "Unofficial fan study; generation does not establish underlying character commercial clearance"
+  },
+  "exhibition_asset": {
+    "path": "assets/exhibition-67.webp",
+    "sha256": "cbe2c70889afe1312fe3a6d98ff94b73ac3ed48e1ca00015d49778c61f58f32f",
+    "source": "Owner-approved text-free generated platinum exhibition scene, expressly authorized one-time exception; 1672x941 optimized WebP",
+    "motion_map": "assets/exhibition-motion.png",
+    "motion_map_sha256": "129e9fc735b639c8447f0489e1367c3c9e5502adc50765eb8ca6b7af4b570975"
   }
 }
