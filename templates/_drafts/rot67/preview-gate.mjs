@@ -24,7 +24,7 @@ try{
   // The second encounter begins only after onward scroll, and leaves the first visible.
   const second=page.locator('[data-scope="cast"][data-encounter="patapim"]');
   assert.equal(await second.getAttribute('data-state'),'waiting');
-  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.50))});
+  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.35))});
   await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="patapim"]').dataset.state==='settled',null,{timeout:18000});
   assert.equal(await second.getAttribute('data-completion'),'complete');
   assert(await second.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0));
@@ -34,6 +34,23 @@ try{
   await second.locator('.encounter-close').click();await actor.locator('.encounter-character').click();
   assert.equal(await actor.getAttribute('data-card'),'open');await second.locator('.encounter-character').click();
   assert.equal(await second.getAttribute('data-card'),'open');assert.equal(await actor.getAttribute('data-card'),'closed');
+  assert(!(await page.locator('html').evaluate(el=>el.classList.contains('encounter-lock'))));
+  // Last discovery adds the aircraft without replacing the ground characters.
+  const third=page.locator('[data-scope="cast"][data-encounter="bombardiro"]');
+  assert.equal(await third.getAttribute('data-state'),'waiting');
+  await page.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.70))});
+  await page.waitForFunction(()=>document.querySelector('[data-scope="cast"][data-encounter="bombardiro"]').dataset.state==='settled',null,{timeout:18000});
+  assert.equal(await third.getAttribute('data-completion'),'complete');
+  assert(await third.locator('.encounter-rest-art').evaluate(el=>el.complete&&el.naturalWidth>0));
+  assert(await third.locator('.encounter-card').isVisible());
+  await third.locator('.encounter-close').click();
+  for(const e of [actor,second,third]){
+   assert.equal(await e.getAttribute('data-state'),'settled');
+   assert(await e.locator('.encounter-rest-art').isVisible());
+   await e.locator('.encounter-character').click();
+   assert.equal(await e.getAttribute('data-card'),'open');
+   await e.locator('.encounter-close').click();
+  }
   assert(!(await page.locator('html').evaluate(el=>el.classList.contains('encounter-lock'))));
   assert.deepEqual(errors,[]);
   console.log('PASS essential preview checks',width,height);await page.close();
