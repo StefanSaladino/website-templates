@@ -1,6 +1,6 @@
 {
-  "revision": "4c69e254df60063774f6c2698654e689a4933b8f",
-  "checkpoint": "F02",
+  "revision": "/tmp/figure-preview/templates/_drafts/figure-dance/",
+  "checkpoint": "F03",
   "photos": [
     {
       "id": 10273400,
@@ -43,7 +43,93 @@
       "derivativeBytes": 182386,
       "derivative": "EXIF orientation and proportional resizing only",
       "localFile": "assets/duet.webp"
+    },
+    {
+      "id": 10273377,
+      "slug": "woman-in-black-clothing-dancing-with-a-man",
+      "width": 4945,
+      "height": 7413,
+      "role": "bend",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/woman-in-black-clothing-dancing-with-a-man-10273377/",
+      "download": "https://images.pexels.com/photos/10273377/pexels-photo-10273377.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        4945,
+        7413
+      ],
+      "originalSha256": "3ecdaa2b7897fc45832a95851e523ee46ae3a9aa840440daf4871cbf5801614e",
+      "originalBytes": 2726479,
+      "derivativeSha256": "3aa65eff849456c18b053b790d7d7e92ae6d09f61565c008ad1dfb1ad3f83110",
+      "derivativeBytes": 267984,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/bend.webp"
+    },
+    {
+      "id": 10273408,
+      "slug": "couple-dancing-on-a-parquet",
+      "width": 4769,
+      "height": 7150,
+      "role": "rise",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-on-a-parquet-10273408/",
+      "download": "https://images.pexels.com/photos/10273408/pexels-photo-10273408.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        4769,
+        7150
+      ],
+      "originalSha256": "6009140295cbbdf83f76ce76a3ba24a7dab8cf9f41728fa064a70e5bee68f755",
+      "originalBytes": 2134264,
+      "derivativeSha256": "49627626270479ff8e7025bdb3665e149fd20b12ff52997c318c7de20a0d5b03",
+      "derivativeBytes": 226552,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/rise.webp"
+    },
+    {
+      "id": 10273402,
+      "slug": "a-pair-of-dancers-dancing-barefooted",
+      "width": 4417,
+      "height": 6623,
+      "role": "hold",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/a-pair-of-dancers-dancing-barefooted-10273402/",
+      "download": "https://images.pexels.com/photos/10273402/pexels-photo-10273402.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        4417,
+        6623
+      ],
+      "originalSha256": "30031f2f5477aabf76344526bd5220c679e21a3302aad9b2cab0f812481747b0",
+      "originalBytes": 1897014,
+      "derivativeSha256": "a438fb80caf0225aa3719013f2f8ffbb0a7b9333f696f00b46177ad111d715b3",
+      "derivativeBytes": 219676,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/hold.webp"
+    },
+    {
+      "id": 10273336,
+      "slug": "man-and-woman-performing",
+      "role": "overhead",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/man-and-woman-performing-10273336/",
+      "download": "https://images.pexels.com/photos/10273336/pexels-photo-10273336.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        4000,
+        6000
+      ],
+      "originalSha256": "eb144eb045dab0c623c8c87cdda03d988715d00bd188bc1be4c469f2e1122fb7",
+      "originalBytes": 2474894,
+      "derivativeSha256": "d140785e50b3d461e795ba75c709b346279747523a9e245eb778399fc547ef40",
+      "derivativeBytes": 403636,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/overhead.webp"
     }
   ],
-  "note": "Exact previously acquired real photographs, verified local derivatives. No generated image."
+  "note": "Six real photographs from verified acquisition; no generated imagery."
 }
