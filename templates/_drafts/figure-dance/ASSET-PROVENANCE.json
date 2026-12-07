@@ -1,0 +1,49 @@
+{
+  "revision": "26e5d4a94d73d3a4bdd1c789b54c1e274ce7d255",
+  "checkpoint": "F01",
+  "photos": [
+    {
+      "id": 10273400,
+      "slug": "couple-dancing-in-a-hall",
+      "role": "lift",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-in-a-hall-10273400/",
+      "download": "https://images.pexels.com/photos/10273400/pexels-photo-10273400.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        4722,
+        7080
+      ],
+      "originalSha256": "6b54d9d4556d3c192ec668618927bd067356b9124b56e57e1398d0dc9987d033",
+      "originalBytes": 1761458,
+      "derivativeSha256": "dad67057506f4540d1e8bd93caf2b0398240c63ab7ac88cee8c13fcfdd6247cb",
+      "derivativeBytes": 179684,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/lift.webp"
+    },
+    {
+      "id": 10273381,
+      "slug": "couple-dancing-on-a-parquet",
+      "width": 7217,
+      "height": 4814,
+      "role": "duet",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-on-a-parquet-10273381/",
+      "download": "https://images.pexels.com/photos/10273381/pexels-photo-10273381.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "downloaded and decoded; visual inspection pending",
+      "actualDimensions": [
+        7217,
+        4814
+      ],
+      "originalSha256": "5a53d3d70c0b642f0c7921cc0fb72be0ab57008a722f567a88e020a561be3d2a",
+      "originalBytes": 1999128,
+      "derivativeSha256": "dfc96d49e56e94bc2e79e89f442a9fa4eb8a91974425c895a91d95dd1f365f19",
+      "derivativeBytes": 182386,
+      "derivative": "EXIF orientation and proportional resizing only",
+      "localFile": "assets/duet.webp"
+    }
+  ],
+  "note": "Independent real photographs; CSS layer traces original subject. No generated image."
+}
