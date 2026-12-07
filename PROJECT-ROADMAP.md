@@ -1011,3 +1011,7 @@ B06a rejected creatively despite browser passes. Stakeholder approved a new road
 
 ## Boomer B08c — luxury editorial direction approved
 Supersedes the B08a/B08b starfield and room-photo approach. Sculptural material hero, distinct persistent cinematic exhibition stage (actual five project captures in fixed order), silent lion intro, no decorative arrows, no generated scene imagery. [B08c implementation blueprint](templates/_drafts/boomer-automation/B08C-IMPLEMENTATION-BLUEPRINT.md) records scene composition, motion, mobile, accessibility, asset provenance, smoke tests and acceptance gates. Documentation only; no runtime changes or deployment. Genuine roar footage remains unresolved. Next isolated editorial study, creative review before promotion. No production or gallery changes.
+
+
+## Visual-first creative reset (2026-12-07)
+MECCANICA retired at owner's request; archive only, no further phases/gallery promotion. ARGILLA unchanged. [Reference analysis and reset](docs/VISUAL-FIRST-RESET.md). Apply locked visual-first rule before developing the next concept; publish opening checkpoint for feedback before expanding.
