@@ -1,0 +1,69 @@
+{
+  "revision": "fcb9b5b5f70cdf82236d7ceae79d09bc30fb8f68",
+  "sourceRun": 47752071419,
+  "sourceArtifact": 16030074666,
+  "reviewRun": 47754402268,
+  "three": "0.180.0",
+  "esbuild": "0.25.0",
+  "status": "Unlisted two-route cinematic review. Original illustrative geometry. Not a real factory or finished template. Rights review pending.",
+  "assets": [
+    {
+      "path": "index.html",
+      "bytes": 338,
+      "sha256": "fc39b1363fc6b97e022e7b8d428d90d26962eb0e1089e298e0d1cdc773e0e62f"
+    },
+    {
+      "path": "cinema/index.html",
+      "bytes": 3218,
+      "sha256": "2dc665230e32639064f95f6c121e5a2df0af62fe21f919e9bb550a1e280a9850"
+    },
+    {
+      "path": "cinema/technology/index.html",
+      "bytes": 3222,
+      "sha256": "85f9781cbaa2a113f567ec7d535bdc968dcbc1cdff0c97852b6fe5488d85b3df"
+    },
+    {
+      "path": "cinema/cinema.css",
+      "bytes": 4361,
+      "sha256": "a52440080389590b973630efbe5823ce2a51e430dc88375d60f0036b31ab6d11"
+    },
+    {
+      "path": "cinema/boot.mjs",
+      "bytes": 549215,
+      "sha256": "0c4e86352c7a6cfeaaefd65868941df33c412ac50455276796a82ef0500b5733"
+    },
+    {
+      "path": "THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "path": "media-review/foundry.hdr",
+      "bytes": 1701301,
+      "sha256": "3ee689931f2b1a661e1c8d101539cdd82a8546655813c1fdcd26ab6f248aa54f"
+    },
+    {
+      "path": "media-review/MC-P01.webp",
+      "bytes": 201960,
+      "sha256": "14f3601bee4ef707a815519a1cf2a366d303c67bbc14aae70986ee85d761a367"
+    }
+  ],
+  "photo": {
+    "source": "https://www.pexels.com/photo/industrial-robot-arm-in-a-manufacturing-facility-34207359/",
+    "author": "Freek Wolsink",
+    "license": "https://www.pexels.com/license/",
+    "originalSha256": "8edb382475c44f8c1d5a91413e1369a294e086005a6e19de14d819f8346b3bd4",
+    "derivative": "EXIF orientation, proportional resize to max 1800px, WebP quality 83. No generated edits."
+  },
+  "hdr": {
+    "id": "industrial_workshop_foundry",
+    "source": "https://polyhaven.com/a/industrial_workshop_foundry",
+    "license": "CC0",
+    "licensePage": "https://polyhaven.com/license",
+    "download": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/industrial_workshop_foundry_1k.hdr",
+    "bytes": 1701301,
+    "md5": "d65e13e0b4aff7fd0a2fa32a7c0fd4e3",
+    "sha256": "3ee689931f2b1a661e1c8d101539cdd82a8546655813c1fdcd26ab6f248aa54f",
+    "role": "Genuine photographic environment light, not a claim of actual fictional premises"
+  }
+}
