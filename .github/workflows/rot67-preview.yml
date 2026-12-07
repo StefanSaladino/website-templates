@@ -1,4 +1,4 @@
-name: ROT67 R02 definitive Tung opening
+name: ROT67 S1 spatial awakening
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -30,9 +30,13 @@ jobs:
           git worktree add --detach /tmp/rot67-preview "$BASE"
           mkdir -p /tmp/rot67-preview/templates/_drafts/rot67/
           python3 templates/_drafts/rot67/verify.py /tmp/rot67-preview/templates/_drafts/rot67/
-          for f in index.html style.css motion.mjs; do cp "templates/_drafts/rot67/$f" "/tmp/rot67-preview/templates/_drafts/rot67/$f"; done
+          for f in index.html style.css motion.mjs awakening.mjs; do cp "templates/_drafts/rot67/$f" "/tmp/rot67-preview/templates/_drafts/rot67/$f"; done
           for d in cast six-seven now; do mkdir -p "/tmp/rot67-preview/templates/_drafts/rot67/$d"; cp "templates/_drafts/rot67/$d/index.html" "/tmp/rot67-preview/templates/_drafts/rot67/$d/index.html"; done
-          npm install --no-save --no-package-lock playwright@1.56.1
+          python3 -m pip install Pillow==11.3.0
+          python3 templates/_drafts/rot67/isolate-tung.py /tmp/rot67-preview/templates/_drafts/rot67/
+          npm install --no-save --no-package-lock playwright@1.56.1 three@0.180.0
+          mkdir -p /tmp/rot67-preview/templates/_drafts/rot67/vendor
+          cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js node_modules/three/LICENSE /tmp/rot67-preview/templates/_drafts/rot67/vendor/
           npx playwright install --with-deps chromium
       - name: Fast desktop/mobile and full page transition review
         run: |
@@ -42,9 +46,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rot67-r02-actual-review
+          name: rot67-s1-actual-review
           path: |
-            rot67-r02-review/
+            rot67-s1-review/
             /tmp/rot67-preview/templates/_drafts/rot67/
           if-no-files-found: warn
           retention-days: 30
@@ -57,5 +61,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/rot67/') for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 R02 definitive Tung cinematic opening"
+          git commit -m "Publish ROT67 S1 spatial awakening checkpoint"
           git push origin HEAD:refs/heads/main
