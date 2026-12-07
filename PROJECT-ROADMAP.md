@@ -1022,3 +1022,7 @@ Stakeholder approved a deliberate shift from isolated interactive features to ci
 
 ### MECCANICA M02 — first cinematic route candidate
 M01 acquisition and browser installation succeeded, rendered evidence pending at edit. Preserve original study. M02 isolated full-viewport opening and true Home/Technology transition on same canvas, continuous camera rail, detailed mechanical geometry and lighting, independent portrait framing, skip, history and fallback. Actual footage/creative acceptance pending; no M03 feature expansion, public deployment or catalogue changes.
+
+
+### MECCANICA M02b — visual-first refinement
+M01 47752820820 and M02a 47752820893 passed. Actual artifact 16031116936 inspected; near-invisible opening copy and generic mechanical composition unacceptable. Refine side-angle robot staging, physically articulated aperture collar, tunnel light choreography, macro endpoint, stable readable copy. Exact renders and stakeholder acceptance pending. No M03 expansion or main/gallery changes.
