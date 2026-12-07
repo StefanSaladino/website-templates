@@ -1,0 +1,119 @@
+{
+  "photos": [
+    {
+      "id": 10273381,
+      "slug": "couple-dancing-on-a-parquet",
+      "width": 7217,
+      "height": 4814,
+      "role": "wide composition candidate",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-on-a-parquet-10273381/",
+      "download": "https://images.pexels.com/photos/10273381/pexels-photo-10273381.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273377,
+      "slug": "woman-in-black-clothing-dancing-with-a-man",
+      "width": 4945,
+      "height": 7413,
+      "role": "portrait/typography candidate",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/woman-in-black-clothing-dancing-with-a-man-10273377/",
+      "download": "https://images.pexels.com/photos/10273377/pexels-photo-10273377.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273408,
+      "slug": "couple-dancing-on-a-parquet",
+      "width": 4769,
+      "height": 7150,
+      "role": "lift/vertical composition",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-on-a-parquet-10273408/",
+      "download": "https://images.pexels.com/photos/10273408/pexels-photo-10273408.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273388,
+      "slug": "a-man-and-a-woman-dancing",
+      "width": 4980,
+      "height": 7466,
+      "role": "alternative expressive pose",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/a-man-and-a-woman-dancing-10273388/",
+      "download": "https://images.pexels.com/photos/10273388/pexels-photo-10273388.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273402,
+      "slug": "a-pair-of-dancers-dancing-barefooted",
+      "width": 4417,
+      "height": 6623,
+      "role": "full figure pose",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/a-pair-of-dancers-dancing-barefooted-10273402/",
+      "download": "https://images.pexels.com/photos/10273402/pexels-photo-10273402.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10274729,
+      "slug": "photograph-of-a-man-in-a-white-shirt-dancing",
+      "width": 5097,
+      "height": 7641,
+      "role": "solo portrait candidate",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/photograph-of-a-man-in-a-white-shirt-dancing-10274729/",
+      "download": "https://images.pexels.com/photos/10274729/pexels-photo-10274729.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273336,
+      "slug": "man-and-woman-performing",
+      "role": "alternate overhead perspective",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/man-and-woman-performing-10273336/",
+      "download": "https://images.pexels.com/photos/10273336/pexels-photo-10273336.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    },
+    {
+      "id": 10273400,
+      "slug": "couple-dancing-in-a-hall",
+      "role": "lift alternative",
+      "author": "cottonbro studio",
+      "source": "https://www.pexels.com/photo/couple-dancing-in-a-hall-10273400/",
+      "download": "https://images.pexels.com/photos/10273400/pexels-photo-10273400.jpeg",
+      "license": "https://www.pexels.com/license/",
+      "status": "source listing verified; actual file review pending"
+    }
+  ],
+  "filmCandidates": [
+    {
+      "id": 10275145,
+      "source": "https://www.pexels.com/video/film-of-contemporary-dancers-10275145/",
+      "dimensions": [
+        2160,
+        4096
+      ],
+      "duration": 29,
+      "author": "cottonbro studio"
+    },
+    {
+      "id": 10275143,
+      "source": "https://www.pexels.com/video/close-up-view-of-contemporary-dancers-10275143/",
+      "dimensions": [
+        4096,
+        2160
+      ],
+      "duration": 35,
+      "author": "cottonbro studio"
+    }
+  ],
+  "note": "Film sources are separate material; do not assume exact same performance as stills. No video bytes acquired at F00."
+}
