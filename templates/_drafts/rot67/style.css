@@ -551,3 +551,8 @@ html.encounter-ready:not(.coast-motion) .encounter-fallback-runway .coast-fallba
 @media(max-width:700px){
  .coast-scene{--air-width:min(43vw,205px);--air-x:64%}
 }
+
+/* D06.6a — sourced full-body aircraft, no fabricated rear geometry.
+   Keep the approved larger aerial slot and align the blur to the source hubs. */
+.air-prop-left{left:10%;top:52%;width:13%}
+.air-prop-right{left:64%;top:25%;width:20%}
