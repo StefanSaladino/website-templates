@@ -298,7 +298,7 @@ html.coast-arriving .coast-destination .coast-editorial,html.coast-arriving .coa
 .encounter-skip{position:absolute;right:5%;top:12%;padding:8px 14px;font-size:10px;letter-spacing:.1em;z-index:6}
 .encounter-skip[hidden]{display:none}
 .encounter-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.coast-scene:has(.encounter[data-state=entering]) .coast-editorial,.coast-scene:has(.encounter[data-state=settled]) .coast-editorial{transform:translateY(5px);opacity:0!important;pointer-events:none;visibility:hidden;transition:opacity 250ms}
+html.coast-motion .coast-in-stage:has(.encounter:is([data-state=entering],[data-state=settled])) .coast-editorial,html.encounter-motion .coast-destination:has(.encounter:is([data-state=entering],[data-state=settled])) .coast-editorial{transform:translateY(5px);opacity:0!important;pointer-events:none;visibility:hidden;transition:opacity 250ms}
 .coast-fallback .encounter{position:relative;min-height:100svh}
 .coast-fallback .encounter-character{visibility:visible}
 @media(max-width:700px){
@@ -313,3 +313,11 @@ html.coast-arriving .coast-destination .coast-editorial,html.coast-arriving .coa
  .encounter-skip{top:75px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.encounter-motion .encounter-runway{height:auto;min-height:0}.encounter-motion .coast-destination{position:relative}.encounter-character,.encounter-shadow,.encounter-card{animation:none!important}.encounter[data-state=waiting] .encounter-character,.encounter[data-state=waiting] .encounter-shadow{visibility:visible}.encounter-card[aria-hidden=true]{visibility:visible;opacity:1}.encounter-skip{display:none!important}}
+
+/* D06.2 fallback: content stays visible when animation is not available. */
+html:not(.js) .encounter[data-state=waiting] .encounter-character,html:not(.js) .encounter[data-state=waiting] .encounter-shadow{visibility:visible}
+html:not(.js) .encounter-close{display:none}
+html:not(.js) .encounter-character{pointer-events:none;cursor:default}
+html:not(.js) .coast-destination .coast-editorial,html:not(.encounter-motion) .coast-destination .coast-editorial{top:16%;bottom:auto}
+html:not(.coast-motion) .coast-fallback .coast-editorial{top:8%;bottom:auto}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.encounter[data-card=open] .encounter-card{animation:none!important}}
