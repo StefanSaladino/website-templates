@@ -7,6 +7,7 @@ on:
       - 'templates/_drafts/figure-dance/style.css'
       - 'templates/_drafts/figure-dance/work/**'
       - 'templates/_drafts/figure-dance/motion.mjs'
+      - 'templates/_drafts/figure-dance/study.mjs'
       - 'templates/_drafts/figure-dance/package.py'
       - 'templates/_drafts/figure-dance/smoke.mjs'
       - '.github/workflows/figure-f01-preview.yml'
@@ -28,19 +29,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          name: figure-f00-originals-and-review
-          run-id: 47815062814
-          github-token: ${{ github.token }}
-          path: figure-f00-archive/
       - name: Assemble isolated preview with actual photos
         run: |
           git fetch origin main
           BASE=$(git rev-parse origin/main)
           echo "PREVIEW_MAIN_BASE=$BASE" >> "$GITHUB_ENV"
           git worktree add --detach /tmp/figure-preview "$BASE"
-          python3 templates/_drafts/figure-dance/package.py figure-f00-archive /tmp/figure-preview/templates/_drafts/figure-dance/ "$GITHUB_SHA"
+          python3 templates/_drafts/figure-dance/package.py /tmp/figure-preview/templates/_drafts/figure-dance/ "$GITHUB_SHA"
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Fast preview and visual evidence
@@ -51,9 +46,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: figure-f03-actual-review
+          name: figure-f04-actual-review
           path: |
-            figure-f03-review/
+            figure-f04-review/
             /tmp/figure-preview/templates/_drafts/figure-dance/
           retention-days: 30
           if-no-files-found: warn
@@ -66,5 +61,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/figure-dance/') for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish FIGURE F03 complete choreographed opening experience"
+          git commit -m "Publish FIGURE F04 cinematic continuity"
           git push origin HEAD:refs/heads/main
