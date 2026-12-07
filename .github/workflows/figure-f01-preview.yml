@@ -1,0 +1,69 @@
+name: FIGURE F01 opening preview
+on:
+  push:
+    branches: [figure-f00-art-direction]
+    paths:
+      - 'templates/_drafts/figure-dance/index.html'
+      - 'templates/_drafts/figure-dance/style.css'
+      - 'templates/_drafts/figure-dance/motion.mjs'
+      - 'templates/_drafts/figure-dance/package.py'
+      - 'templates/_drafts/figure-dance/smoke.mjs'
+      - '.github/workflows/figure-f01-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: figure-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: figure-f00-originals-and-review
+          run-id: 47815062814
+          github-token: ${{ github.token }}
+          path: figure-f00-archive/
+      - name: Assemble isolated preview with actual photos
+        run: |
+          git fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "PREVIEW_MAIN_BASE=$BASE" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/figure-preview "$BASE"
+          python3 templates/_drafts/figure-dance/package.py figure-f00-archive /tmp/figure-preview/templates/_drafts/figure-dance/ "$GITHUB_SHA"
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Fast preview and visual evidence
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/figure-preview >/tmp/figure-server.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/figure-dance/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: figure-f01-actual-review
+          path: |
+            figure-f01-review/
+            /tmp/figure-preview/templates/_drafts/figure-dance/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Publish isolated development preview
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$PREVIEW_MAIN_BASE"
+          test "$(git ls-remote origin refs/heads/figure-f00-art-direction | cut -f1)" = "$GITHUB_SHA"
+          cd /tmp/figure-preview
+          git add -f templates/_drafts/figure-dance/
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/figure-dance/') for x in p),p"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish FIGURE F01 photographic opening study"
+          git push origin HEAD:refs/heads/main
