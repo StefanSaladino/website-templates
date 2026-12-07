@@ -67,3 +67,31 @@
   html[data-route="home"] .header nav{font-size:10px;letter-spacing:.035em;gap:clamp(8px,2.5vw,14px)}
 }
 @media(max-width:360px){html[data-route="home"] .header nav{font-size:9px;gap:7px}.campaign-kicker{font-size:9px}}
+
+/* D01/D02: optical fixation and match-cut. C02 is unchanged during the first 72%. */
+.crossing-anchor,.crossing-copy,.crossing-black{display:none}
+html.optical-crossing.js .campaign-runway{height:calc(100svh + (365svh - 100svh)/.72);min-height:calc(600px + (2350px - 600px)/.72)}
+html.optical-crossing .crossing-anchor{display:block;position:absolute;top:calc((100% - 100svh)*.995);left:0;width:1px;height:1px;pointer-events:none}
+html.optical-crossing #six-fallback{display:none}
+html.optical-crossing .campaign-progress{opacity:var(--cross-progress,1)}
+html.optical-crossing .crossing-black{display:block;position:absolute;inset:0;background:#030405;opacity:var(--cross-dark,0);pointer-events:none;z-index:8}
+html.optical-crossing .crossing-copy{display:flex;position:absolute;inset:0;align-items:center;justify-content:space-between;padding:8% 6%;z-index:9;opacity:var(--cross-arrival,0);pointer-events:none;color:#f0ede4;background:linear-gradient(90deg,#07090dcc 0%,#07090d60 36%,transparent 69%)}
+.crossing-copy:not([inert]) .campaign-link{pointer-events:auto}
+.crossing-copy[inert] .campaign-link{pointer-events:none}
+.crossing-copy h2,.crossing-fallback h2{font:italic 400 clamp(92px,15vw,235px)/.85 Georgia,'Times New Roman',serif;letter-spacing:-.085em;margin:25px 0 15px}
+.crossing-kicker,.crossing-edition{font-size:11px;letter-spacing:.20em;font-weight:600;text-transform:uppercase}
+.crossing-sub{font:italic 400 clamp(24px,3vw,52px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.035em;margin:0 0 30px}
+.crossing-edition{align-self:flex-end}
+.crossing-fallback{display:flex;align-items:center;min-height:100svh;padding:8% 6%;color:#f0ede4;background:radial-gradient(ellipse at 70% 42%,#687482 0%,#202832 36%,#080b0f 78%)}
+@media(max-width:700px){
+html.optical-crossing.js .campaign-runway{height:calc(100svh + (350svh - 100svh)/.72);min-height:calc(600px + (2300px - 600px)/.72)}
+html.optical-crossing .crossing-copy{align-items:flex-end;padding:10% 6%;background:linear-gradient(0deg,#080b0fe8 0%,#080b0f70 35%,transparent 66%)}
+.crossing-copy h2,.crossing-fallback h2{font-size:clamp(76px,25vw,150px);margin:15px 0 10px}.crossing-sub{font-size:clamp(25px,7vw,40px);margin-bottom:20px}.crossing-kicker,.crossing-edition{font-size:9px}.crossing-edition{position:absolute;right:6%;top:7%}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){html.optical-crossing.js .campaign-runway{height:auto;min-height:0}}
+
+/* D03 — platinum installation arrival; independent editorial column, responsive sculpture framing. */
+html.optical-crossing .crossing-copy{padding:8% 4.6%;background:linear-gradient(90deg,#090b0ef5 0%,#090b0ec4 15%,#090b0e72 26%,transparent 49%)}
+.crossing-copy>div{max-width:29%}.crossing-copy h2{font-size:clamp(83px,10.2vw,168px);margin:26px 0 18px;letter-spacing:-.075em}.crossing-copy .crossing-sub{font-size:clamp(30px,3.6vw,58px);line-height:.94}.crossing-copy .campaign-link{letter-spacing:.16em;background:#10161b38}.crossing-copy .campaign-link:hover{background:#f0ede4}
+.crossing-copy .crossing-edition{margin:0;position:absolute;right:5%;bottom:5%}
+@media(max-width:700px){html.optical-crossing .crossing-copy{padding:10% 6% 12%;background:linear-gradient(0deg,#090c10f5 0%,#090c10e8 17%,#090c1070 34%,transparent 59%)}.crossing-copy>div{max-width:88%}.crossing-copy h2{font-size:clamp(66px,19vw,110px);margin:12px 0}.crossing-copy .crossing-sub{font-size:clamp(26px,8vw,43px);margin:0 0 18px}.crossing-copy .crossing-edition{top:auto;bottom:5%;right:6%}}
