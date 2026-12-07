@@ -205,3 +205,17 @@ html.exhibition-arriving .exhibition-destination{--arrival-dark:1;--arrival-copy
  .performance-motion .performance-progress{bottom:4%;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.performance-motion .performance-declaration>div,.performance-motion .declaration-edition{opacity:1;transform:none}}
+
+/* D05.3 — one conducted performance, no redundant numeral close-up chapters. */
+.performance-motion .performance-runway{height:460svh;min-height:2500px}
+.performance-motion .study-anchor{top:calc((100% - 100svh)*.19)}
+.performance-motion .study-copy{display:none}
+.performance-motion .performance-copy{left:5%;bottom:13%;max-width:90%;text-shadow:0 2px 16px #000}
+.performance-motion .performance-copy>p:last-child{font:500 11px/1.5 Arial,sans-serif;letter-spacing:.25em;margin:0}
+.performance-motion .exhibition-destination:after{background:linear-gradient(0deg,#080b0ed9,transparent 38%)}
+.performance-motion .performance-progress{font-size:9px;opacity:.58;right:23%}
+.performance-stage .exhibition-pause{opacity:.68;transition:opacity .2s}
+.performance-stage .exhibition-pause:hover,.performance-stage .exhibition-pause:focus-visible{opacity:1}
+.performance-declaration h2{font-size:clamp(58px,10vw,150px)}
+@media(max-width:700px){.performance-motion .performance-runway{height:420svh;min-height:2400px}.performance-motion .performance-copy{left:6%;bottom:13%}.performance-motion .performance-copy>p:last-child{font-size:10px}.performance-motion .performance-progress{right:6%}.performance-declaration h2{font-size:clamp(46px,12vw,83px)}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.performance-motion .performance-runway{height:auto;min-height:0}}

@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D05.2a",
+  "checkpoint": "D05.3",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -128,5 +128,15 @@
     "source": "Owner-approved text-free generated platinum exhibition scene, expressly authorized one-time exception; 1672x941 optimized WebP",
     "motion_map": "assets/exhibition-motion.png",
     "motion_map_sha256": "129e9fc735b639c8447f0489e1367c3c9e5502adc50765eb8ca6b7af4b570975"
+  },
+  "exhibition_layers": {
+    "source": "exact approved exhibition-67.webp",
+    "method": "hand-traced contour and arm masks; deterministic OpenCV Telea inpaint of occluded pixels; no new generated artwork",
+    "limitations": "approximate silhouettes, reconstructed occluded background and rigid 2D arm segments; not articulated 3D",
+    "files": {
+      "exhibition-layer-mask.png": "790fb731710cb9334d493581c725eeb0ef7a42f3fc9aca75a72ae81ed51cf09c",
+      "exhibition-arm-mask.png": "423fecd6094f1eef1943667fc5fd2a021a73f0e9fd780142a79399855ae60c5b",
+      "exhibition-clean.webp": "5f0b85e730cb9c450ae62a25eda85d8c8ebb21c9a49e8fbef3ae6a7b46bfaba4"
+    }
   }
 }
