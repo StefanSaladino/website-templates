@@ -7,9 +7,9 @@ export async function createExhibition(renderer){
  weights.colorSpace=THREE.NoColorSpace;weights.minFilter=THREE.LinearFilter;weights.magFilter=THREE.LinearFilter;weights.generateMipmaps=false;
  const exhibitionScene=new THREE.Scene(),exhibitionCamera=new THREE.Camera();
  const exhibitionMaterial=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{
-   art:{value:art},weights:{value:weights},aspect:{value:1},mobile:{value:0},arrival:{value:0},lift6:{value:0},lift7:{value:0},push:{value:0},studyZoom:{value:1},studyFocus:{value:new THREE.Vector2(.637,.49)},studyLight:{value:0},studySweep:{value:0}
+   art:{value:art},weights:{value:weights},aspect:{value:1},mobile:{value:0},arrival:{value:0},lift6:{value:0},lift7:{value:0},push:{value:0},studyZoom:{value:1},studyFocus:{value:new THREE.Vector2(.637,.49)},studyLight:{value:0},studySweep:{value:0},portraitFit:{value:0}
  },vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
- varying vec2 vUv;uniform sampler2D art,weights;uniform float aspect,mobile,arrival,lift6,lift7,push,studyZoom,studyLight,studySweep;uniform vec2 studyFocus;
+ varying vec2 vUv;uniform sampler2D art,weights;uniform float aspect,mobile,arrival,lift6,lift7,push,studyZoom,studyLight,studySweep,portraitFit;uniform vec2 studyFocus;
  void main(){
    const float imageAR=1672./941.;
    vec2 s=vec2(vUv.x,1.-vUv.y),q;
@@ -31,7 +31,19 @@ export async function createExhibition(renderer){
    float zoom=mix(1.23,1.,arrival)*mix(1.,1.55,push);vec2 centre=vec2(.637,.49);
    q=centre+(q-centre)/zoom;
    q=mix(studyFocus,q,1./max(1.,studyZoom));
-   q=clamp(q,vec2(.001),vec2(.999));
+   // Dedicated portrait studies use a single aspect-correct optical projection.
+   // Source pixels have identical horizontal/vertical scale; empty margins are matte,
+   // not stretched architectural pixels. Original D04b home framing remains unchanged.
+   vec2 studyQ=q;float matte=1.;
+   if(mobile>.5 && portraitFit>0.){
+     float span=.64/max(1.,studyZoom);
+     vec2 frameCentre=vec2(.5,mix(.375,.44,smoothstep(1.,1.8,studyZoom)));
+     vec2 optical=studyFocus+(s-frameCentre)*vec2(span,span*imageAR/max(aspect,.1));
+     studyQ=mix(q,optical,portraitFit);
+     float edge=min(min(optical.x,1.-optical.x),min(optical.y,1.-optical.y));
+     matte=mix(1.,smoothstep(-.015,.035,edge),portraitFit);
+   }
+   q=clamp(studyQ,vec2(.001),vec2(.999));
    vec2 w=texture2D(weights,vec2(q.x,1.-q.y)).rg;
    // Inverse displacement: positive lift samples farther down the source, moving the
    // visible numeral upward. Feathered contours protect the surrounding architecture.
@@ -47,6 +59,7 @@ export async function createExhibition(renderer){
    float beam=exp(-pow((s.x+.27*s.y-studySweep)/.23,2.));
    float edge=1.-smoothstep(.2,.82,length((s-.5)*vec2(.9,1.)));
    gl_FragColor.rgb*=mix(1.,.69+.39*beam+.13*edge,studyLight);
+   gl_FragColor.rgb=mix(vec3(.006,.009,.013),gl_FragColor.rgb,matte);
    #include <colorspace_fragment>
  }`});
  const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),exhibitionMaterial);plane.frustumCulled=false;exhibitionScene.add(plane);
@@ -56,5 +69,5 @@ export async function createExhibition(renderer){
 export const clamp=x=>Math.max(0,Math.min(1,x));
 export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const ENTRY_KEY='rot67-exhibition-entry';
-export function drawExhibition(renderer,ex,{aspect,mobile,arrival=1,push=0,elapsed=0,studyZoom=1,studyFocus=[.637,.49],studyLight=0,studySweep=0,motionScale=1}){const u=ex.material.uniforms,beat=Math.sin(elapsed*Math.PI*2/2.15),ramp=smooth(0,.28,elapsed),six=Math.max(0,beat)*.046*ramp*motionScale,seven=Math.max(0,-beat)*.046*ramp*motionScale;u.aspect.value=aspect;u.mobile.value=mobile?1:0;u.arrival.value=arrival;u.push.value=push;u.lift6.value=six;u.lift7.value=seven;u.studyZoom.value=studyZoom;u.studyFocus.value.set(...studyFocus);u.studyLight.value=studyLight;u.studySweep.value=studySweep;renderer.render(ex.scene,ex.camera);return [six,seven]}
+export function drawExhibition(renderer,ex,{aspect,mobile,arrival=1,push=0,elapsed=0,studyZoom=1,studyFocus=[.637,.49],studyLight=0,studySweep=0,motionScale=1,portraitFit=0}){const u=ex.material.uniforms,beat=Math.sin(elapsed*Math.PI*2/2.15),ramp=smooth(0,.28,elapsed),six=Math.max(0,beat)*.046*ramp*motionScale,seven=Math.max(0,-beat)*.046*ramp*motionScale;u.aspect.value=aspect;u.mobile.value=mobile?1:0;u.arrival.value=arrival;u.push.value=push;u.lift6.value=six;u.lift7.value=seven;u.studyZoom.value=studyZoom;u.studyFocus.value.set(...studyFocus);u.studyLight.value=studyLight;u.studySweep.value=studySweep;u.portraitFit.value=portraitFit;renderer.render(ex.scene,ex.camera);return [six,seven]}
 export function readEntry(){try{const v=JSON.parse(sessionStorage.getItem(ENTRY_KEY)||'null');sessionStorage.removeItem(ENTRY_KEY);if(v&&v.path===location.pathname&&Number.isFinite(v.elapsed)&&v.elapsed>=0&&Date.now()-v.time>=0&&Date.now()-v.time<15000)return v}catch{}return null}
