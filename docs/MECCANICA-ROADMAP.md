@@ -1,6 +1,6 @@
 # MECCANICA — cinematic flagship roadmap
 NG02 · M00–M08 · 2026-12-06 (Toronto)
-Status: M05 commercial and mobile refinement candidate. Exact M04 five-route suite passed and captures inspected; distinct editorial pages, local-only consultation brief and camera composition corrections committed. M05 browser evidence pending; live M02 unchanged.
+Status: RETIRED at owner request 2026-12-07. Historical record only; no further milestones or promotion.
 
 ## Creative mandate
 The stakeholder explicitly wants cinematic visuals, visual immersion and extraordinary page transitions; no return to an ordinary site with an isolated advanced widget. Establish a compelling moving image first; engineering and commercial content must sustain it, not replace it. A passed test is not a creative acceptance. Reference: approved activation, machine interior, fabrication, system reveal, precision showcase and conversion sequence in conversation. Treat MECCANICA like a film with an interactive camera. Every milestone needs actual rendered moving evidence before creative approval.
@@ -80,3 +80,12 @@ Owner clarified: do not impose final-release QA on routine development previews.
 
 ## M06 — photographic reset (owner correction, 2026-12-07)
 Supersedes synthetic-factory creative direction. Actual relevant industrial photography is the visual foundation, not fallback decoration. No synthetic factory, generated imagery, fictional facility continuity, or fabricated machinery motion. Five independent Pexels images, two recovered and visually inspected from exact M01 archive, three new source pages confirmed; acquisition, original/derivative hashes and actual desktop/mobile renders in checkpoint workflow. Local photo montage with route-specific optical wipes, native scroll-driven photographic sequence, persistent content, native no-JS fallback, reduced motion and real page URLs. Existing M05 source preserved as historical reference; M06 preview replaces renderer only in isolated deployment. Known Clear control explicitly fixed. This is a photographic redesign checkpoint, not final creative acceptance or completed M06 performance QA. Publish after lightweight smoke only; no gallery registration.
+
+
+# Creative reset — December 7, 2026
+
+The owner retired MECCANICA after M05 synthetic factory and M06 photo-wipe implementations drifted from the collection's established direction. ARGILLA is retained unchanged, not a model for the next design. MECCANICA is not an active build, not a gallery candidate, and no M07/M08 or further redesign is authorized. Preserve source and the unlisted historical preview for reference; no destructive deletion. Do not register it or reuse its name. Remaining concepts are provisional until the next art direction is selected.
+
+Source examined: owner recording ScreenRecording_12-06-2026 21-29-22_1.mp4, 9.1 seconds, sampled every 0.3 seconds. 0–3.3: architecture, exterior approach to an apartment floor, cutaway and interior closeup. 3.6–4.8: overhead vehicle stays central as black/white environment and outline change. 5.1–6.3: layered red display typography, portrait and graphic details. 6.6–7.2: contrasting coffee wordmarks, small cup visual, then espresso macro. 7.5–9.1: edited montage of other website compositions. These are observations of the edited showcase, not claims about scroll triggers, rendering technology, or asset provenance.
+
+Design lesson: visual composition and transformation precede functionality. Source actual relevant photography/footage, make the still exceptional, design one subject-specific visual transformation, publish the opening checkpoint and seek creative feedback before expanding. Do not prioritize widgets, simulated environments, or photo wipes. See UI-DESIGN-RULES.md. Lightweight publishing remains the default for each runnable checkpoint. No gallery or other template changes.

@@ -16,7 +16,7 @@ Main inventory at approval review: 46 non-draft template directories, 39 distinc
 | NG07 | TASTO | Piano manufacturing | Articulated key/hammer/string response, user-activated original synthesized notes | Arrange a showroom visit |
 | NG08 | VITALIS | Medical technology / anatomy education | Sectional rendering, synchronized illustrative biological animation; not diagnosis or clinical simulation | Request an educational demo |
 
-NG01 ARGILLA remains an unlisted review/release candidate; stakeholder explicitly reprioritized NG02 MECCANICA as the next active cinematic flagship. NG03–NG08 remain approved concepts, not implemented. Order after ARGILLA is a recommendation; reassess after every build. Names are fictional working names; no commercial availability check.
+NG01 ARGILLA remains an unlisted review/release candidate, unchanged. NG02 MECCANICA retired by owner on 2026-12-07; NG03–NG08 remain provisional unimplemented concepts. Order after ARGILLA is a recommendation; reassess after every build. Names are fictional working names; no commercial availability check.
 
 ## Per-site gates
 1. Audit existing catalogue, drafts and actual render evidence; identify a genuinely new interaction and sector. Define customer, narrative, primary CTA and one-sentence visual idea.
@@ -28,4 +28,4 @@ NG01 ARGILLA remains an unlisted review/release candidate; stakeholder explicitl
 
 ## Active builds
 ARGILLA: [existing release-preparation roadmap](https://github.com/StefanSaladino/website-templates/blob/argilla-a07-release-prep/docs/ARGILLA-ROADMAP.md), retain unchanged; registration remains separate.
-MECCANICA: [cinematic flagship roadmap](MECCANICA-ROADMAP.md). Visual impact and moving evidence before isolated engineering features. Stakeholder approved this reprioritization on 2026-12-06.
+MECCANICA: retired; [historical roadmap](MECCANICA-ROADMAP.md). No active successor selected. See [visual-first creative reset](VISUAL-FIRST-RESET.md).
