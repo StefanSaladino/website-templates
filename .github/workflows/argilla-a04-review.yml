@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   integrated:
     runs-on: ubuntu-24.04
@@ -22,8 +23,17 @@ jobs:
           node templates/_drafts/argilla-ceramics/wheel/math.test.mjs
           node --check templates/_drafts/argilla-ceramics/journey.mjs
           node --check templates/_drafts/argilla-ceramics/journey.test.mjs
+          node templates/_drafts/argilla-ceramics/materials.test.mjs
+          node --check templates/_drafts/argilla-ceramics/wheel/wheel.mjs
+          node --check templates/_drafts/argilla-ceramics/wheel/renderer.mjs
+      - name: Restore exact original source archive
+        uses: actions/download-artifact@v4
+        with:
+          name: argilla-a01-candidate-media
+          run-id: 47739871162
+          github-token: ${{ github.token }}
+          path: templates/_drafts/argilla-ceramics/media-review/
       - run: |
-          node templates/_drafts/argilla-ceramics/fetch-media.mjs
           python3 -m pip install Pillow==11.3.0
           python3 templates/_drafts/argilla-ceramics/review-media.py
       - run: |
@@ -33,6 +43,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/argilla-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node templates/_drafts/argilla-ceramics/journey.test.mjs
+          node templates/_drafts/argilla-ceramics/commission.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

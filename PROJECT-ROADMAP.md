@@ -1047,3 +1047,7 @@ A02 independent geometry and media jobs passed (47739871162); all five source JP
 
 ### ARGILLA A04 — integrated photographic journey candidate
 A03 run 47740495128 passed unit/syntax checks but browser install failed on Ubuntu 26.04; pin Ubuntu 24.04 / Playwright 1.56.1. A04 integrated original live wheel, real full-bleed craft photograph and native-scroll editorial handoff. Mobile and reduced-motion alternatives. Browser/visual acceptance pending, A05 glaze/commission not started. No main, public deployment, gallery or configurator changes.
+
+
+### ARGILLA A05 — glaze and commission candidate
+A03 browser retry passed (47743757127). A04 failed before browser execution on AG-P03 source byte drift; restore pinned original artifact from 47739871162 and retain exact checksums. A05 integrates four illustrative material finishes on the unchanged vessel mesh, native controls, session state and downloadable local-only commission brief. No actual submission, generated imagery or gallery/production changes. Exact integrated verification and visual acceptance pending.
