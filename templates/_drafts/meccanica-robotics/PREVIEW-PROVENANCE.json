@@ -1,11 +1,12 @@
 {
-  "revision": "fcb9b5b5f70cdf82236d7ceae79d09bc30fb8f68",
+  "revision": "881fb97468b121fc1bb7108b23f8834f7b3b528a",
+  "checkpoint": "M05",
+  "buildRevision": "243e96edf7d3922015e4498818d144ad025d5943",
   "sourceRun": 47752071419,
   "sourceArtifact": 16030074666,
-  "reviewRun": 47754402268,
   "three": "0.180.0",
   "esbuild": "0.25.0",
-  "status": "Unlisted two-route cinematic review. Original illustrative geometry. Not a real factory or finished template. Rights review pending.",
+  "status": "Unlisted development checkpoint. Original illustrative geometry, not a real factory or finished template. Rights review pending.",
   "assets": [
     {
       "path": "index.html",
@@ -14,23 +15,48 @@
     },
     {
       "path": "cinema/index.html",
-      "bytes": 3218,
-      "sha256": "2dc665230e32639064f95f6c121e5a2df0af62fe21f919e9bb550a1e280a9850"
+      "bytes": 11951,
+      "sha256": "bae3df28b9d5c32f5687fc29f042e65f347d3e940569a13a676a0656a77eeb86"
     },
     {
       "path": "cinema/technology/index.html",
-      "bytes": 3222,
-      "sha256": "85f9781cbaa2a113f567ec7d535bdc968dcbc1cdff0c97852b6fe5488d85b3df"
+      "bytes": 11973,
+      "sha256": "7c60fb63adfd3cc873a9e128cd49bbada63129186351e5a3db32391000aa865f"
+    },
+    {
+      "path": "cinema/services/index.html",
+      "bytes": 11969,
+      "sha256": "fb8acfd1444aa27a35a42df90cf95f8f9c54763027f187244c56740761dc1892"
+    },
+    {
+      "path": "cinema/projects/index.html",
+      "bytes": 11969,
+      "sha256": "c81e1f1a517f445f7df1509846f88f6071e94d2561852e8adb6749a0f9634f62"
+    },
+    {
+      "path": "cinema/contact/index.html",
+      "bytes": 11967,
+      "sha256": "2e2f2a52730b474826cd811d48fea78938d460f6c0d2382c3224dacc8fa84060"
     },
     {
       "path": "cinema/cinema.css",
-      "bytes": 4361,
-      "sha256": "a52440080389590b973630efbe5823ce2a51e430dc88375d60f0036b31ab6d11"
+      "bytes": 12864,
+      "sha256": "e6363d2147acc242525fadcdc97bbbe11060274161d1c0284b8778feeb538ad9"
     },
     {
       "path": "cinema/boot.mjs",
-      "bytes": 549215,
-      "sha256": "0c4e86352c7a6cfeaaefd65868941df33c412ac50455276796a82ef0500b5733"
+      "bytes": 735091,
+      "sha256": "b5785d73d1b4ae27ea8cab0f6a9d6969b229140486de57110f8e3cc870957486"
+    },
+    {
+      "path": "cinema/menu.mjs",
+      "bytes": 738,
+      "sha256": "8ced0d858ad231781a2e92e594088e8f8ce5b26feca8b83161745aedec77bd9b"
+    },
+    {
+      "path": "cinema/brief.mjs",
+      "bytes": 1831,
+      "sha256": "242475920ea6f60929a3f4b1972fa6d6be43e023c6cda7ee3935c5b65907967d"
     },
     {
       "path": "THREE-LICENSE.txt",
