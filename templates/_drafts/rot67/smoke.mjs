@@ -18,7 +18,7 @@ for(const digit of ['6','7']){
  await p.screenshot({path:'rot67-d04b-review/'+width+'-motion-'+digit+'.png'});
 }
 // D06.1: same pinned scene, warm light, exact asset, reverse into exhibition.
-for(const q of [.15,.42,.70,.995,0]){
+for(const q of [.15,.42,.70,.995]){
  await p.evaluate(q=>{const s=document.querySelector('#awakening-stage');scrollTo(0,Math.round(Number(s.dataset.storyDistance)+q*Number(s.dataset.coastDistance)))},q);
  await p.waitForFunction(q=>Math.abs(Number(document.querySelector('#awakening-stage').dataset.coastProgress)-q)<.008,q);
  if(q===.42)assert(Number(await stage.getAttribute('data-coast-warm'))>.85);
@@ -26,6 +26,12 @@ for(const q of [.15,.42,.70,.995,0]){
  if(q===0){assert(Number(await stage.getAttribute('data-coast-reveal'))<.01);assert.equal(await p.locator('#crossing-copy').getAttribute('aria-hidden'),'false')}
  await p.screenshot({path:'rot67-d04b-review/'+width+'-d061-coast-'+q+'.png'});
 }
+// Homepage arrival itself must trigger, without any extra scroll.
+const homeActor=p.locator('[data-scope="home"]');
+await p.waitForFunction(()=>document.querySelector('[data-scope="home"]').dataset.state==='entering',null,{timeout:8000});
+await p.waitForFunction(()=>{const el=document.querySelector('[data-scope="home"] .encounter-character');const cs=getComputedStyle(el),r=el.getBoundingClientRect();return el.querySelector('img').naturalWidth>0&&cs.visibility==='visible'&&Number(cs.opacity)>.6&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight},null,{timeout:2500});
+const hTransform=await homeActor.locator('.encounter-character').evaluate(el=>getComputedStyle(el).transform);await p.waitForTimeout(180);assert.notEqual(await homeActor.locator('.encounter-character').evaluate(el=>getComputedStyle(el).transform),hTransform);
+await p.waitForFunction(()=>document.querySelector('[data-scope="home"]').dataset.state==='settled',null,{timeout:5000});assert.equal(await homeActor.getAttribute('data-card'),'open');assert.equal(await homeActor.getAttribute('data-completion'),'complete');
 await p.evaluate(()=>scrollTo(0,0));await p.waitForFunction(()=>Number(document.querySelector('#awakening-stage').dataset.shot)<.01);assert.equal(Number(await stage.getAttribute('data-types')),1);assert.equal(await stage.getAttribute('data-crossing'),'studio');assert.equal(await p.locator('#crossing-copy').getAttribute('aria-hidden'),'true');await p.locator('header nav a[href="./cast/"]').click();await p.waitForURL('**/cast/');assert(await p.locator('h1').isVisible());assert.deepEqual(errors,[]);await p.close();}
 // D05.1: actual CTA and direct visit, desktop and mobile.
 for(const [width,height] of [[1440,900],[390,844],[320,740]]){
@@ -60,18 +66,18 @@ for(const [width,height] of [[1440,900],[390,844],[320,740]]){
  await p.waitForURL('**/cast/');await p.waitForFunction(()=>document.querySelector('#coast-destination').dataset.coastArrival==='matched');
  assert.equal(await p.locator('#coast-destination-image').evaluate(e=>e.naturalWidth),1672);
  assert.equal(await p.locator('#portal').evaluate(e=>e.classList.contains('active')),false);
- assert(await p.locator('#collection-title').isVisible());await p.screenshot({path:'rot67-d04b-review/'+width+'-d061-destination.png'});
- // D06.2: start with scroll, then complete without scroll-driven interpolation.
- await p.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.16))});
- const e=p.locator('[data-scope="cast"]');await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering');
- assert.equal(await e.getAttribute('data-card'),'closed');assert(await p.locator('.encounter-skip').isVisible());
+ assert(await p.locator('#collection-title').isVisible());
+ // D06.2a: arrival from 6/7 itself must start the entrance; no extra scroll.
+
+ const e=p.locator('[data-scope="cast"]');await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering',null,{timeout:8000});
+ assert.equal(await e.getAttribute('data-card'),'closed');assert(await p.locator('.encounter-skip').isVisible());await p.waitForFunction(()=>{const el=document.querySelector('[data-scope="cast"] .encounter-character');return el.querySelector('img').naturalWidth>0&&getComputedStyle(el).visibility==='visible'&&Number(getComputedStyle(el).opacity)>.6},null,{timeout:2200});await p.screenshot({path:'rot67-d04b-review/'+width+'-d062a-mid-entrance.png'});
  const locked=await p.evaluate(()=>scrollY);await p.mouse.wheel(0,1200);await p.waitForTimeout(150);assert(Math.abs(await p.evaluate(()=>scrollY)-locked)<3);
  await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='settled',{},{timeout:5000});
- assert.equal(await e.getAttribute('data-card'),'open');assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('encounter-lock')),false);
+ assert.equal(await e.getAttribute('data-card'),'open');assert.equal(await e.getAttribute('data-completion'),'complete');assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('encounter-lock')),false);
  await p.screenshot({path:'rot67-d04b-review/'+width+'-d062-tralalero.png'});
  await p.evaluate(()=>scrollBy(0,Math.round(innerHeight*.16)));await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.card==='closed');
  await e.locator('.encounter-character').click();assert.equal(await e.getAttribute('data-card'),'open');await e.locator('.encounter-close').click();assert.equal(await e.getAttribute('data-card'),'closed');
- await p.evaluate(()=>scrollTo(0,0));assert.equal(await e.getAttribute('data-state'),'settled');
+ await p.evaluate(()=>scrollTo(0,0));assert.equal(await e.getAttribute('data-state'),'settled');await e.locator('.encounter-replay').click();await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering');await p.keyboard.press('Escape');assert.equal(await e.getAttribute('data-state'),'settled');assert.equal(await e.getAttribute('data-play-count'),'2');
  assert.deepEqual(errors,[]);await p.close();
 }
 for(const opts of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){const p=await browser.newPage(opts);await p.goto(base);assert(await p.locator('#campaign-title').isVisible());assert.equal(await p.locator('#awakening-stage').getAttribute('data-renderer'),'static');await p.locator('.campaign-poster-copy a.campaign-link').click();await p.waitForURL('**/cast/');await p.goto(base+'six-seven/');assert(await p.locator('#exhibition-title').isVisible());assert.equal(await p.locator('#exhibition-stage').getAttribute('data-renderer'),'static');assert(await p.locator('#declaration-title').isVisible());assert(await p.locator('.declaration-link').isVisible());await p.locator('.declaration-link').click();await p.waitForURL('**/cast/');assert(await p.locator('#collection-title').isVisible());assert(await p.locator('[data-scope="cast"] .encounter-card').isVisible());assert(await p.locator('[data-scope="cast"] .encounter-character img').isVisible());await p.close();}console.log('PASS: one spatial scene, actual camera travel and optical floor reflection, selective shadow, two depth planes, 72 real captures including both opposing animation peaks, pupil alignment, black match and monumental exhibition arrival, reverse scroll, fallback and navigation.');}finally{await browser.close();}

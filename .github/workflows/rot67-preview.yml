@@ -1,4 +1,4 @@
-name: ROT67 D06.2 first Tralalero encounter
+name: ROT67 D06.2a reliable coastal entrance
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -35,7 +35,7 @@ jobs:
           cp templates/_drafts/rot67/six-seven/arrival.mjs /tmp/rot67-preview/templates/_drafts/rot67/six-seven/arrival.mjs
           python3 -m pip install Pillow==11.3.0 opencv-python-headless==4.11.0.86 numpy==2.2.6
           python3 templates/_drafts/rot67/isolate-tung.py /tmp/rot67-preview/templates/_drafts/rot67/
-          python3 -c "import json,pathlib; p=pathlib.Path('/tmp/rot67-preview/templates/_drafts/rot67/ASSET-PROVENANCE.json'); d=json.loads(p.read_text()); d['checkpoint']='D06.2'; d['coast_asset']={'path':'assets/rot67-coast.webp','sha256':'f185706efe7512967abb7ffe9a970ffa5a384fd2581d888bcf7ceea6c892b761','source':'Exact owner-approved generated golden-hour coastal artwork, 1672x941, native-resolution WebP re-encode'}; d['exhibition_asset']={'path':'assets/exhibition-67.webp','sha256':'cbe2c70889afe1312fe3a6d98ff94b73ac3ed48e1ca00015d49778c61f58f32f','source':'Owner-approved text-free generated platinum exhibition scene, expressly authorized one-time exception; 1672x941 optimized WebP','motion_map':'assets/exhibition-motion.png','motion_map_sha256':'129e9fc735b639c8447f0489e1367c3c9e5502adc50765eb8ca6b7af4b570975'}; d['studio_asset']={'path':'assets/tung-studio.webp','sha256':'d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3','source':'OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP','rights':'Unofficial fan study; generation does not establish underlying character commercial clearance'}; p.write_text(json.dumps(d,indent=2))"
+          python3 -c "import json,pathlib; p=pathlib.Path('/tmp/rot67-preview/templates/_drafts/rot67/ASSET-PROVENANCE.json'); d=json.loads(p.read_text()); d['checkpoint']='D06.2a'; d['coast_asset']={'path':'assets/rot67-coast.webp','sha256':'f185706efe7512967abb7ffe9a970ffa5a384fd2581d888bcf7ceea6c892b761','source':'Exact owner-approved generated golden-hour coastal artwork, 1672x941, native-resolution WebP re-encode'}; d['exhibition_asset']={'path':'assets/exhibition-67.webp','sha256':'cbe2c70889afe1312fe3a6d98ff94b73ac3ed48e1ca00015d49778c61f58f32f','source':'Owner-approved text-free generated platinum exhibition scene, expressly authorized one-time exception; 1672x941 optimized WebP','motion_map':'assets/exhibition-motion.png','motion_map_sha256':'129e9fc735b639c8447f0489e1367c3c9e5502adc50765eb8ca6b7af4b570975'}; d['studio_asset']={'path':'assets/tung-studio.webp','sha256':'d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3','source':'OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP','rights':'Unofficial fan study; generation does not establish underlying character commercial clearance'}; p.write_text(json.dumps(d,indent=2))"
           cp templates/_drafts/rot67/assets/tung-studio.webp /tmp/rot67-preview/templates/_drafts/rot67/assets/
           echo 'd6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3  /tmp/rot67-preview/templates/_drafts/rot67/assets/tung-studio.webp' | sha256sum -c -
           cp templates/_drafts/rot67/assets/exhibition-67.webp templates/_drafts/rot67/assets/exhibition-motion.png /tmp/rot67-preview/templates/_drafts/rot67/assets/
@@ -56,16 +56,17 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1 three@0.180.0
           mkdir -p /tmp/rot67-preview/templates/_drafts/rot67/vendor
           cp node_modules/three/build/three.module.js node_modules/three/build/three.core.js node_modules/three/LICENSE /tmp/rot67-preview/templates/_drafts/rot67/vendor/
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Fast desktop/mobile and full page transition review
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node templates/_drafts/rot67/smoke.mjs
+          node templates/_drafts/rot67/encounter-webkit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rot67-d062-actual-review
+          name: rot67-d062a-actual-review
           path: |
             rot67-d04b-review/
             /tmp/rot67-preview/templates/_drafts/rot67/
@@ -80,5 +81,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/rot67/') for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D06.2 first Tralalero encounter"
+          git commit -m "Publish ROT67 D06.2a reliable coastal entrance"
           git push origin HEAD:refs/heads/main

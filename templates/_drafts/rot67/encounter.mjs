@@ -1,51 +1,87 @@
-// D06.2: scroll only triggers the encounter. The entrance is a finite wall-clock animation.
+// D06.2a: visible-scene entry, never require scrolling an extra hidden threshold.
+// Each entrance has a single wall-clock score, a bounded lock and an explicit replay.
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
-const coast=document.getElementById('coast-layer'),homeStage=document.getElementById('awakening-stage'),homeRunway=homeStage?.closest('.campaign-runway'),dest=document.getElementById('coast-destination'),destRunway=document.getElementById('coast-encounter-runway');
+const stage=document.getElementById('awakening-stage'),homeRunway=stage?.closest('.campaign-runway'),coast=document.getElementById('coast-layer'),dest=document.getElementById('coast-destination'),destRunway=document.getElementById('coast-encounter-runway'),fallback=document.querySelector('.coast-fallback');
 const all=[...document.querySelectorAll('[data-encounter="tralalero"]')];
 const staticMode=()=>reduce.matches||compact.matches;
-const scrollYNow=()=>window.scrollY||document.documentElement.scrollTop;
-let active=null,raf=0,locked=null,unlockTimer=0,previous=scrollYNow(),intent=0;
-function showCard(e,show){const b=e.querySelector('.encounter-character'),card=e.querySelector('.encounter-card');e.dataset.card=show?'open':'closed';b.setAttribute('aria-expanded',String(show));card.inert=!show;card.setAttribute('aria-hidden',String(!show));}
-function mark(e,state){e.dataset.state=state;const b=e.querySelector('.encounter-character');b.disabled=state==='waiting'||state==='entering';}
-function staticEncounter(e){mark(e,'settled');showCard(e,true);e.querySelector('.encounter-skip').hidden=true;}
-for(const e of all){
- const b=e.querySelector('.encounter-character'),card=e.querySelector('.encounter-card');
- b.addEventListener('click',()=>{if(e.dataset.state==='settled'){showCard(e,e.dataset.card!=='open');e.dismissAt=scrollYNow()}});
- e.querySelector('.encounter-close').addEventListener('click',()=>{showCard(e,false);b.focus({preventScroll:true})});
- e.addEventListener('keydown',event=>{if(event.key==='Escape'){if(active===e)finish(e);else if(e.dataset.card==='open'){showCard(e,false);b.focus({preventScroll:true})}}});
- e.querySelector('.encounter-skip').addEventListener('click',()=>finish(e));
- if(staticMode()||e.dataset.scope==='fallback')staticEncounter(e);else{mark(e,'waiting');showCard(e,false)}
-}
-if(dest&&!staticMode())root.classList.add('encounter-motion');
+const yNow=()=>window.scrollY||document.documentElement.scrollTop;
+const absoluteTop=e=>e.getBoundingClientRect().top+yNow();
+let active=null,raf=0,locked=null,watchdog=0,armed=null,armTimer=0,previous=yNow(),direction=0;
+function visible(el){if(!el||!el.getClientRects().length)return false;const r=el.getBoundingClientRect(),v=window.visualViewport?.height||innerHeight;return r.height>0&&Math.min(r.bottom,v)-Math.max(0,r.top)>=Math.min(v,r.height)*.65}
 function resolve(){
- if(staticMode())return null;
- if(homeStage&&root.classList.contains('coast-motion')&&Number(homeStage.dataset.encounterDistance)>0){
-  const start=homeRunway.getBoundingClientRect().top+scrollYNow()+Number(homeStage.dataset.storyDistance)+Number(homeStage.dataset.coastDistance),length=Number(homeStage.dataset.encounterDistance);
-  return {e:coast.querySelector('[data-encounter]'),start,trigger:start+length*.12,end:start+length};
+ if(stage&&root.classList.contains('coast-motion')&&Number(stage.dataset.storyDistance)>0){
+  const start=absoluteTop(homeRunway)+Number(stage.dataset.storyDistance)+Number(stage.dataset.coastDistance);
+  return {e:coast.querySelector('[data-encounter]'),scene:coast,start,ready:stage.dataset.coastState==='settled'||yNow()>=start-2};
  }
- if(dest&&destRunway){const start=destRunway.getBoundingClientRect().top+scrollYNow(),length=Math.max(1,destRunway.offsetHeight-dest.clientHeight);return {e:dest.querySelector('[data-encounter]'),start,trigger:start+length*.12,end:start+length}}
+ if(dest&&destRunway)return {e:dest.querySelector('[data-encounter]'),scene:dest,start:absoluteTop(destRunway),ready:!root.classList.contains('coast-arriving')&&!root.classList.contains('arrival')};
+ if(fallback&&(!stage||stage.dataset.renderer==='static')&&!root.classList.contains('coast-motion'))return {e:fallback.querySelector('[data-encounter]'),scene:fallback,start:absoluteTop(fallback),ready:true};
  return null;
 }
-function prevent(e){if(locked!==null&&e.cancelable){e.preventDefault();}}
-function key(e){if(locked!==null&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)&&!(e.target instanceof HTMLElement&&e.target.closest('button,a,input,textarea,select,[contenteditable]')))prevent(e);if(locked!==null&&e.key==='Escape'&&active){e.preventDefault();finish(active)}}
-function lock(y){locked=Math.round(y);root.classList.add('encounter-lock');window.scrollTo(0,locked);addEventListener('wheel',prevent,{passive:false});addEventListener('touchmove',prevent,{passive:false});addEventListener('keydown',key,{capture:true});}
-function unlock(){clearTimeout(unlockTimer);locked=null;root.classList.remove('encounter-lock');removeEventListener('wheel',prevent);removeEventListener('touchmove',prevent);removeEventListener('keydown',key,{capture:true});}
-function finish(e){if(active!==e)return;active=null;mark(e,'settled');e.querySelector('.encounter-skip').hidden=true;showCard(e,true);e.dismissAt=scrollYNow();e.querySelector('.encounter-announcement').textContent='Tralalero Tralala discovered. Character information available.';unlock();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}));}
-function enter(e,y){if(active||e.dataset.state!=='waiting')return;active=e;mark(e,'entering');showCard(e,false);lock(y);e.querySelector('.encounter-skip').hidden=false;e.querySelector('.encounter-announcement').textContent='Tralalero is arriving. Press Escape or Skip entrance to continue immediately.';const actor=e.querySelector('.encounter-character');actor.addEventListener('animationend',event=>{if(event.target===actor&&event.animationName==='tralalero-arrival')finish(e)},{once:true});unlockTimer=setTimeout(()=>finish(e),2700);}
-function draw(){raf=0;const info=resolve(),y=scrollYNow();if(locked!==null){if(Math.abs(y-locked)>1)window.scrollTo(0,locked);previous=locked;return}
- if(!info){if(homeStage&&!root.classList.contains('coast-motion')){const e=document.querySelector('[data-scope="fallback"]');if(e)staticEncounter(e)}previous=y;return}
- const {e,start,trigger,end}=info;
- if(e.dataset.state==='waiting'&&y>=trigger&&((previous<trigger&&y>previous)||(y<=end+2&&intent>0)))enter(e,trigger);
- else if(e.dataset.state==='settled'&&e.dataset.card==='open'&&y>(e.dismissAt??trigger)+Math.max(60,innerHeight*.09))showCard(e,false);
- if(e.dataset.state==='settled'&&y<start-2&&e.dataset.card==='open')showCard(e,false);
- previous=scrollYNow();intent=0;
+function showCard(e,show){const b=e.querySelector('.encounter-character'),card=e.querySelector('.encounter-card');e.dataset.card=show?'open':'closed';b.setAttribute('aria-expanded',String(show));card.inert=!show;card.setAttribute('aria-hidden',String(!show))}
+function mark(e,state){e.dataset.state=state;e.querySelector('.encounter-character').disabled=state!=='settled';const play=e.querySelector('.encounter-replay');play.hidden=state==='entering';play.textContent=state==='settled'?'Replay entrance':'Play entrance'}
+function settle(e,open=true){mark(e,'settled');showCard(e,open);e.querySelector('.encounter-skip').hidden=true}
+for(const e of all){
+ const b=e.querySelector('.encounter-character');
+ b.addEventListener('click',()=>{if(e.dataset.state==='settled'){showCard(e,e.dataset.card!=='open');e.dismissAt=yNow()}});
+ e.querySelector('.encounter-close').addEventListener('click',()=>{showCard(e,false);b.focus({preventScroll:true})});
+ e.addEventListener('keydown',event=>{if(event.key==='Escape'&&e.dataset.card==='open'&&active!==e){showCard(e,false);b.focus({preventScroll:true})}});
+ e.querySelector('.encounter-skip').addEventListener('click',()=>finish(e,'skipped'));
+ e.querySelector('.encounter-replay').addEventListener('click',()=>{const info=resolve();if(info?.e===e)enter(info,true)});
+ e.imageReady=e.querySelector('img').decode().then(()=>true,()=>false);
+ if(staticMode()){settle(e);e.dataset.trigger='reduced-motion'}else{mark(e,'waiting');showCard(e,false)}
+}
+root.classList.add('encounter-ready');
+if(dest&&!staticMode())root.classList.add('encounter-motion');
+function disarm(){clearTimeout(armTimer);armTimer=0;armed=null}
+function prevent(ev){if(locked!==null&&ev.cancelable)ev.preventDefault()}
+function key(ev){if(locked===null)return;if(ev.key==='Escape'&&active){ev.preventDefault();finish(active,'skipped');return}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(ev.key)&&!(ev.target instanceof HTMLElement&&ev.target.closest('button,a,input,textarea,select,[contenteditable]')))prevent(ev)}
+function lock(y){locked=Math.max(0,Math.round(y));root.classList.add('encounter-lock');window.scrollTo(0,locked);window.addEventListener('wheel',prevent,{capture:true,passive:false});window.addEventListener('touchmove',prevent,{capture:true,passive:false});window.addEventListener('keydown',key,true)}
+function unlock(){clearTimeout(watchdog);watchdog=0;locked=null;root.classList.remove('encounter-lock');window.removeEventListener('wheel',prevent,true);window.removeEventListener('touchmove',prevent,true);window.removeEventListener('keydown',key,true)}
+function finish(e,reason='complete'){if(active!==e)return;active=null;settle(e);e.dataset.completion=reason;e.dataset.elapsed=String(Math.round(performance.now()-e.started));e.dismissAt=yNow();e.querySelector('.encounter-announcement').textContent='Tralalero Tralala discovered. Character information available.';root.classList.remove('encounter-opt-in');unlock();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}))}
+async function enter(info,manual=false){
+ const e=info.e;if(!e||active||(!manual&&e.dataset.state!=='waiting'))return;
+ disarm();active=e;
+ // Secure the frame first, and wait for decoded source pixels before the animation clock starts.
+ lock(info.start);
+ if(manual&&staticMode())root.classList.add('encounter-opt-in');
+ showCard(e,false);mark(e,'loading');e.dataset.trigger=manual?'manual':'scene-arrival';
+ const skip=e.querySelector('.encounter-skip');skip.hidden=false;
+ watchdog=setTimeout(()=>finish(e,'asset-timeout'),3800);
+ const loaded=await e.imageReady;
+ if(active!==e)return;
+ if(!loaded){finish(e,'asset-failed');return}
+ clearTimeout(watchdog);const actor=e.querySelector('.encounter-character');void actor.offsetWidth;
+ e.started=performance.now();mark(e,'entering');skip.hidden=false;e.dataset.playCount=String(Number(e.dataset.playCount||0)+1);
+ e.querySelector('.encounter-announcement').textContent='Tralalero is arriving. Press Escape or Skip entrance to continue immediately.';
+ actor.addEventListener('animationend',ev=>{if(ev.target===actor&&ev.animationName==='tralalero-arrival')finish(e)},{once:true});
+ watchdog=setTimeout(()=>finish(e,'watchdog'),3550);
+}
+function arm(info,delay){
+ if(armed===info.e)return;disarm();armed=info.e;
+ armTimer=setTimeout(()=>{const latest=resolve();disarm();if(latest?.e===info.e&&latest.ready&&(visible(latest.scene)||yNow()>=latest.start)&&!staticMode()&&latest.e.dataset.state==='waiting')enter(latest)},delay);
+}
+function draw(){
+ raf=0;const y=yNow(),info=resolve();
+ if(locked!==null){if(Math.abs(y-locked)>1)window.scrollTo(0,locked);previous=locked;return}
+ if(!info){disarm();previous=y;return}
+ const {e,scene,start,ready}=info;
+ const onScreen=visible(scene),crossed=previous<start&&y>=start;
+ if(!staticMode()&&e.dataset.state==='waiting'&&ready&&(onScreen||crossed)){
+   // Fast flicks must not skip the scene. Slow arrival holds a short establishing shot.
+   if(crossed&&!onScreen)enter(info);else arm(info,direction>0?420:850);
+ }else if(armed&&(!onScreen||!ready))disarm();
+ if(e.dataset.state==='settled'&&e.dataset.card==='open'&&!staticMode()&&e.dismissAt!==undefined&&y>e.dismissAt+Math.max(55,innerHeight*.08))showCard(e,false);
+ if(e.dataset.state==='settled'&&e.dataset.card==='open'&&y<start-innerHeight*.35)showCard(e,false);
+ previous=y;direction=0;
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
-addEventListener('scroll',()=>{if(locked!==null&&Math.abs(scrollYNow()-locked)>1)window.scrollTo(0,locked);schedule()},{passive:true});
-addEventListener('wheel',e=>{if(e.deltaY>0)intent=1;schedule()},{passive:true});
-addEventListener('touchstart',()=>{intent=1},{passive:true});
-addEventListener('resize',()=>{if(active){const i=resolve();if(i)locked=Math.round(i.trigger)}schedule()},{passive:true});
-function preference(){if(staticMode()){if(active)finish(active);root.classList.remove('encounter-motion');all.forEach(staticEncounter)}else{if(dest)root.classList.add('encounter-motion');schedule()}}
+window.addEventListener('scroll',()=>{if(locked!==null&&Math.abs(yNow()-locked)>1)window.scrollTo(0,locked);else direction=Math.sign(yNow()-previous);schedule()},{passive:true});
+window.addEventListener('resize',()=>{if(active){const i=resolve();if(i)locked=Math.round(i.start)}schedule()},{passive:true});
+window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+const observer=new IntersectionObserver(schedule,{threshold:[0,.25,.65,.9]});
+for(const el of [coast,dest,fallback].filter(Boolean))observer.observe(el);
+const mutations=new MutationObserver(schedule);mutations.observe(root,{attributes:true,attributeFilter:['class']});if(stage)mutations.observe(stage,{attributes:true,attributeFilter:['data-coast-state','data-renderer','data-story-distance','data-coast-distance']});
+function preference(){disarm();if(staticMode()){if(active)finish(active,'preference');root.classList.remove('encounter-motion');all.forEach(e=>{settle(e);e.dataset.trigger='reduced-motion'})}else{if(dest)root.classList.add('encounter-motion');schedule()}}
 for(const q of [reduce,compact])q.addEventListener('change',preference);
-addEventListener('pagehide',()=>{if(active)finish(active);unlock()});
-addEventListener('pageshow',()=>{unlock();schedule()});schedule();
+window.addEventListener('pagehide',()=>{disarm();if(active)finish(active,'pagehide');unlock()});
+window.addEventListener('pageshow',()=>{unlock();schedule()});schedule();
