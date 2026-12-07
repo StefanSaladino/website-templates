@@ -1,6 +1,6 @@
 {
-  "revision": "/tmp/figure-preview/templates/_drafts/figure-dance/",
-  "checkpoint": "F03",
+  "revision": "c8ddb60892973a26f88b43d85f2272a098964728",
+  "checkpoint": "F04",
   "photos": [
     {
       "id": 10273400,
@@ -131,5 +131,5 @@
       "localFile": "assets/overhead.webp"
     }
   ],
-  "note": "Six real photographs from verified acquisition; no generated imagery."
+  "note": "Six verified local photographs, no generated imagery; restored manually traced foreground mask."
 }
