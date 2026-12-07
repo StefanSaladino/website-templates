@@ -91,6 +91,7 @@ function navigate(r,push=true){if(failed){location.href=dest[r];return;}if(push&
 function scrollScene(){scrollQueued=false;if(route!=='home'||motion.matches||failed||returning||busy&&document.documentElement.dataset.motionKind==='route')return;const travel=runway.offsetHeight-runway.querySelector('.cinema').offsetHeight;if(travel<1)return;const p=clamp(-runway.getBoundingClientRect().top/travel);if(p>.002||fabricating){busy=false;document.documentElement.dataset.transition='idle';$('skip-motion').hidden=true;fabricating=p>.002;t=target=scrollProgress(p);request();}}
 addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(scrollScene);}},{passive:true});
 nav.forEach(a=>{a.href=dest[a.dataset.route];a.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;e.preventDefault();navigate(a.dataset.route);});});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('popstate',()=>navigate(routeFor(),false));$('skip-motion').addEventListener('click',finish);
 $('replay').addEventListener('click',()=>{if(route!=='home')navigate('home');returning=false;fabricating=false;window.scrollTo(0,0);t=0;animate(.24,2500,'activation');});
 motion.addEventListener('change',()=>{if(motion.matches){fabricating=false;returning=false;target=route==='home'?.24:1;finish();}layout();$('replay').disabled=motion.matches;});
