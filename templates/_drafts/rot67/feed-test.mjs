@@ -11,8 +11,16 @@ try{
   await scroll(.26);const high=Number(await feed.getAttribute('data-huss-push'));assert(high>low+.6,'Pushup zoom must increase');
   await scroll(.38);assert(Number(await feed.getAttribute('data-huss-push'))<.2,'Pushup must return');
   await scroll(.89);assert.equal(await feed.getAttribute('data-huss-rep'),'3');
+  const thermo=p.locator('[data-thermostat]');
+  const tune=async q=>{await p.evaluate(q=>{const e=document.querySelector('[data-thermostat]');scrollTo(0,e.getBoundingClientRect().top+scrollY+q*(e.offsetHeight-e.querySelector('.feed-thermo-stage').offsetHeight))},q);await p.waitForFunction(q=>Math.abs(Number(document.querySelector('[data-thermostat]').dataset.thermoProgress)-q)<.025,q)};
+  await tune(.1);const before=Number(await thermo.getAttribute('data-thermo-focus'));
+  await tune(.44);assert(Number(await thermo.getAttribute('data-thermo-focus'))>before+.7);
+  assert((await thermo.locator('[data-thermo-question]').textContent()).includes('TRALALERO'));
+  await tune(.85);assert.equal(await thermo.getAttribute('data-thermo-evidence'),'2');assert((await thermo.locator('[data-thermo-question]').textContent()).includes('PATAPIM'));
+  for(const img of await thermo.locator('.thermo-figurine img').all())assert(await img.evaluate(e=>e.complete&&e.naturalWidth>0));
+  await tune(.40);assert.equal(await thermo.getAttribute('data-thermo-evidence'),'1');
   assert.deepEqual(errors,[]);
-  for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-feed]').count(),1);assert(await p.locator('[data-feed] .feed-coast-bridge img').evaluate(e=>e.complete&&e.naturalWidth>0))}
+  for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-feed]').count(),1);assert.equal(await p.locator('[data-thermostat]').count(),1);assert(await p.locator('[data-feed] .feed-coast-bridge img').evaluate(e=>e.complete&&e.naturalWidth>0))}
   console.log('PASS feed',width);await p.close();
  }
  const p=await browser.newPage({reducedMotion:'reduce'});await p.goto(base+'now/');assert(await p.locator('.feed-monitor-glass').isVisible());assert(!await p.locator('html').evaluate(e=>e.classList.contains('feed-active')));await p.close();

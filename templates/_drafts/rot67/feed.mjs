@@ -1,10 +1,11 @@
 // D07.1: scroll controls three reversible pushup reps, not a perpetual zoom.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const feeds=[...document.querySelectorAll('[data-feed]')],clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+const thermostats=[...document.querySelectorAll('[data-thermostat]')];
 let raf=0;
 function draw(){
  raf=0;const still=reduce.matches||compact.matches;
- document.documentElement.classList.toggle('feed-active',!still&&feeds.length>0);
+ document.documentElement.classList.toggle('feed-active',!still&&(feeds.length+thermostats.length)>0);
  for(const e of feeds){
   const stage=e.querySelector('.feed-stage'),r=e.getBoundingClientRect(),length=Math.max(1,e.offsetHeight-stage.offsetHeight);
   const p=still?1:clamp(-r.top/length),hasBridge=e.dataset.feedScope!=='now';
@@ -21,6 +22,23 @@ function draw(){
   const text=still||exercise>=.995?'While they were out partying btw.':p<(hasBridge?.26:.14)?'Everybody goes out partying.':exercise<.06?'Except me.':'Except me.';
   if(caption.textContent!==text)caption.textContent=text;
   for(const badge of e.querySelectorAll('[data-rep]')){const n=Number(badge.dataset.rep);badge.dataset.done=String(n<=rep);badge.dataset.current=String(exercise>0&&exercise<1&&n===rep+1)}
+ }
+ for(const e of thermostats){
+  const stage=e.querySelector('.feed-thermo-stage'),p=still?0.42:clamp(-e.getBoundingClientRect().top/Math.max(1,e.offsetHeight-stage.offsetHeight));
+  const approach=smooth((p-.06)/.30),retune=smooth((p-.54)/.08),second=smooth((p-.62)/.19);
+  const focus=approach*(1-.62*retune)+.62*second;
+  const noise=still?0:Math.max(Math.sin(Math.PI*smooth(p/.08)),Math.sin(Math.PI*retune))*.72;
+  const swap=p>=.58;
+  const scale=still?1:1+focus*1.17;
+  const vars={'--thermo-scale':scale,'--thermo-x':0+'px','--thermo-y':(still?0:focus*stage.clientHeight*.025)+'px','--thermo-noise':noise,'--trala-alpha':swap?0:1,'--pat-alpha':swap?1:0};
+  for(const [key,value] of Object.entries(vars))e.style.setProperty(key,String(value));
+  e.dataset.thermoProgress=p.toFixed(3);e.dataset.thermoFocus=focus.toFixed(3);e.dataset.thermoEvidence=swap?'2':'1';
+  const set=(sel,value)=>{const el=e.querySelector(sel);if(el.textContent!==value)el.textContent=value};
+  set('[data-thermo-temp]',swap?'17':'21');
+  set('[data-thermo-label]',p<.22?'CASE 02 / UNEXPLAINED OBJECT':swap?'EVIDENCE 02 / PATAPIM':'EVIDENCE 01 / TRALALERO');
+  set('[data-thermo-question]',p<.22?'What was General Grant doing on the thermostat?':swap?'WHAT WAS PATAPIM DOING ON THE THERMOSTAT?':'WHAT WAS TRALALERO DOING ON THE THERMOSTAT?');
+  set('[data-thermo-status]',p<.22?'Investigate the thermostat.':swap?'The temperature has dropped. No explanation.':'An unauthorized shark has been located.');
+  for(const badge of e.querySelectorAll('[data-evidence]'))badge.dataset.found=String(Number(badge.dataset.evidence)<=(p<.22?0:swap?2:1));
  }
 }
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(draw)};
