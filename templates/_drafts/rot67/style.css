@@ -61,3 +61,13 @@
 @media(max-width:700px){.js .hero-runway{height:275svh;min-height:1550px}.reveal-static-type{top:23%;font-size:24vw}.reveal-static img{height:min(69svh,660px);top:49%}.reveal-static-copy{bottom:8%}[data-renderer="webgl"] .awakening-declaration{left:5%;bottom:8%;font-size:clamp(44px,15vw,100px)}}
 @media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}.reveal-static img{height:80%;top:46%}}
 @media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
+
+/* A02 — editorial climax. Full-height photographic close, no text over the eyes. */
+[data-renderer="webgl"] .awakening-declaration{left:4.5%;bottom:12%;font-size:clamp(64px,11.5vw,190px);line-height:.76;letter-spacing:-.085em;transform:translateY(calc((1 - var(--declaration,0))*18px));text-shadow:0 4px 45px #110805b3}
+[data-renderer="webgl"] .awakening-declaration span:first-child{max-width:3.9ch}
+[data-renderer="webgl"] .awakening-declaration span:last-child{margin-top:.08em;color:#eeb775}
+.hero-stage[data-renderer="webgl"]:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--declaration,0);background:linear-gradient(90deg,#0d0705e0 0%,#0d07054d 39%,transparent 66%),linear-gradient(0deg,#0b0605c9,transparent 31%)}
+.js .hero-runway{height:325svh;min-height:2050px}
+@media(max-width:700px){.js .hero-runway{height:310svh;min-height:1850px}[data-renderer="webgl"] .awakening-declaration{left:6%;right:6%;bottom:10%;font-size:clamp(52px,17vw,114px);line-height:.79}[data-renderer="webgl"] .awakening-declaration span:first-child{max-width:none}.hero-stage[data-renderer="webgl"]:before{background:linear-gradient(0deg,#0b0605ec 0%,#0b0605a6 25%,transparent 58%)}}
+@media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}

@@ -1,5 +1,5 @@
 # ROT / 67 — Triple T / Section 1: The Reveal
-Status: A01 implementation / first creative review pending. Owner explicitly requested overwrite and return to the original luxury beverage/product campaign reference. S1d night-watch checkpoint remains in Git at 3ea193f9df018799848371d7441b8071faa4d695. No separate live route required. Other sections and transitions are frozen until approval.
+Status: A02 implementation / A01 and A02 visual review pending. Owner explicitly requested overwrite and return to the original luxury beverage/product campaign reference. S1d night-watch checkpoint remains in Git at 3ea193f9df018799848371d7441b8071faa4d695. No separate live route required. Other sections and transitions are frozen until approval.
 ## Creative contract
 Tung is an icon, not a simulated actor. No village, road, ground plane, walking, anatomical rig or literal character turn. The subject is the joke; the craftsmanship is not. Preserve original existing artwork, no new generated character images. Use actual world-space geometry to create depth, not flat picture cards. One continuous abstract amber/black composition.
 ## Five anchors
@@ -19,3 +19,6 @@ A01 — Foundation + recognition + monumentality; provisional later anchors pres
 A02 — Refine composition/materials, choreograph crescendo and final HE SEES YOU. No return to environment simulation.
 A03 — Resolve final held frame and cinematic handoff to next scene; approve desktop/mobile, static fallback and performance. Only then begin Section 2.
 Checks: real WebGL rendering and shader errors, 1440/390/320 widths, monotonic camera distance, original asset provenance, anchor state and reverse scroll, navigation and reduced/no-JS fallback. Automated checks are not a substitute for actual visual approval. Keep public Pages draft unlisted; no gallery registration until approval. No commercial character-rights clearance implied.
+
+## A02 production revision
+A01 source is preserved at 129a8c08ca217bca9a11079f5f757d53ec2b073b. At start of this pass A01 CI was still running, so the revisions are based on the production spec and source rather than an inspected A01 screenshot. Owner requested next pass. Baked procedural softbox reflection environment, improved metallic material response, fixed world-scale glyphs, bolder foreground ribbon sweep, original alpha cutout with opaque depth-test. Final camera pushes into an editorial close portrait, settles at 94%, then HE SEES YOU appears. Desktop subject offset right / text left; mobile portrait with lower text and bottom gradient. No new art or character turn. Added technical assertions for final framing, text timing, and typography clearing. Final handoff and actual artistic review remain A03.
