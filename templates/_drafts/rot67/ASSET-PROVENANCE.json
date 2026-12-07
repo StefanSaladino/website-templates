@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "B02",
+  "checkpoint": "C01",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -115,5 +115,11 @@
       "sha256": "0c9992b57a6445b1c1ec6b40e57112f0293ecae23520f7960cece4a2b984fa73",
       "method": "Manual silhouette trace; original RGB pixels and alpha only, lossless WebP. No generated character."
     }
-  ]
+  ],
+  "studio_asset": {
+    "path": "assets/tung-studio.webp",
+    "sha256": "d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3",
+    "source": "OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP",
+    "rights": "Unofficial fan study; generation does not establish underlying character commercial clearance"
+  }
 }
