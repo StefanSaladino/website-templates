@@ -61,6 +61,17 @@ for(const [width,height] of [[1440,900],[390,844],[320,740]]){
  assert.equal(await p.locator('#coast-destination-image').evaluate(e=>e.naturalWidth),1672);
  assert.equal(await p.locator('#portal').evaluate(e=>e.classList.contains('active')),false);
  assert(await p.locator('#collection-title').isVisible());await p.screenshot({path:'rot67-d04b-review/'+width+'-d061-destination.png'});
+ // D06.2: start with scroll, then complete without scroll-driven interpolation.
+ await p.evaluate(()=>{const run=document.querySelector('#coast-encounter-runway'),scene=document.querySelector('#coast-destination');scrollTo(0,Math.round((run.offsetHeight-scene.clientHeight)*.16))});
+ const e=p.locator('[data-scope="cast"]');await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='entering');
+ assert.equal(await e.getAttribute('data-card'),'closed');assert(await p.locator('.encounter-skip').isVisible());
+ const locked=await p.evaluate(()=>scrollY);await p.mouse.wheel(0,1200);await p.waitForTimeout(150);assert(Math.abs(await p.evaluate(()=>scrollY)-locked)<3);
+ await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.state==='settled',{},{timeout:5000});
+ assert.equal(await e.getAttribute('data-card'),'open');assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('encounter-lock')),false);
+ await p.screenshot({path:'rot67-d04b-review/'+width+'-d062-tralalero.png'});
+ await p.evaluate(()=>scrollBy(0,Math.round(innerHeight*.16)));await p.waitForFunction(()=>document.querySelector('[data-scope="cast"]').dataset.card==='closed');
+ await e.locator('.encounter-character').click();assert.equal(await e.getAttribute('data-card'),'open');await e.locator('.encounter-close').click();assert.equal(await e.getAttribute('data-card'),'closed');
+ await p.evaluate(()=>scrollTo(0,0));assert.equal(await e.getAttribute('data-state'),'settled');
  assert.deepEqual(errors,[]);await p.close();
 }
 for(const opts of [{javaScriptEnabled:false},{reducedMotion:'reduce'}]){const p=await browser.newPage(opts);await p.goto(base);assert(await p.locator('#campaign-title').isVisible());assert.equal(await p.locator('#awakening-stage').getAttribute('data-renderer'),'static');await p.locator('.campaign-poster-copy a.campaign-link').click();await p.waitForURL('**/cast/');await p.goto(base+'six-seven/');assert(await p.locator('#exhibition-title').isVisible());assert.equal(await p.locator('#exhibition-stage').getAttribute('data-renderer'),'static');assert(await p.locator('#declaration-title').isVisible());assert(await p.locator('.declaration-link').isVisible());await p.locator('.declaration-link').click();await p.waitForURL('**/cast/');assert(await p.locator('#collection-title').isVisible());await p.close();}console.log('PASS: one spatial scene, actual camera travel and optical floor reflection, selective shadow, two depth planes, 72 real captures including both opposing animation peaks, pupil alignment, black match and monumental exhibition arrival, reverse scroll, fallback and navigation.');}finally{await browser.close();}
