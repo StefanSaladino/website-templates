@@ -1039,3 +1039,7 @@ Source-based overlap audit, five exact Pexels candidate records by Yan Krukau, a
 
 ### ARGILLA A02 — isolated geometry proof (2026-12-06)
 A01 source CDN still unresolved in local environment; creative/media review remains open. A02 candidate: editable nine-anchor radial profile, localized bounded brush, closed indexed outer/rim/interior/floor mesh, serialization, sectional browser proof. 20/20 pure tests passed in authoring runtime; independent Node CI and media acquisition artifact requested by dedicated review workflow; actual browser screenshots pending. No A03/WebGL integration, public deployment, gallery/configurator or production changes.
+
+
+### ARGILLA A03 — live wheel candidate
+A02 independent geometry and media jobs passed (47739871162); all five source JPEG hashes/dimensions recorded, visual review pending. Isolated WebGL2 wheel with ray-based direct localized mesh deformation, optional spin, explicit touch mode, accessible alternative controls, session persistence, fallback and idle lifecycle. Dedicated exact-revision browser review configured; acceptance pending. No catalogue, production or existing template changes.

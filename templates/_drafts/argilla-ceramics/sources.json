@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "status": "candidate-only",
-  "notes": "Same photographer and publication date do not prove same shoot or same vessel. No implied studio authorship, employment or endorsement. No AI imagery. Source records verified; actual CDN retrieval failed in authoring environment. Remote URLs are candidate delivery locations; do not register until bytes, visual suitability, provenance and rights reviewed. Glaze/kiln/finished product sources still open.",
+  "notes": "All five original JPEGs acquired and dimension-checked by GitHub Actions run 47739871162, artifact 16025127408. Visual crop and rights review remain pending. Same photographer/date do not establish same shoot or vessel. No implied endorsement. No original bytes committed. Glaze/kiln/finished product sources open.",
   "photos": [
     {
       "id": "AG-P01",
@@ -17,8 +17,9 @@
       "sourcePage": "https://www.pexels.com/photo/hands-of-a-potter-working-with-a-pottery-wheel-6611300/",
       "candidateOriginal": "https://images.pexels.com/photos/6611300/pexels-photo-6611300.jpeg",
       "license": "https://www.pexels.com/license/",
-      "status": "publisher-record-verified; CDN bytes, visual crop and third-party rights unverified",
-      "sha256": null
+      "status": "CI-acquired and dimension-checked; visual crop and rights review pending",
+      "sha256": "362ea978e0be17091aaa84195bdbb3f314af6488df7cf831d7fbb790c06d9cbe",
+      "bytes": 1813782
     },
     {
       "id": "AG-P02",
@@ -34,8 +35,9 @@
       "sourcePage": "https://www.pexels.com/photo/man-using-pottery-wheel-6611271/",
       "candidateOriginal": "https://images.pexels.com/photos/6611271/pexels-photo-6611271.jpeg",
       "license": "https://www.pexels.com/license/",
-      "status": "publisher-record-verified; CDN bytes, visual crop and third-party rights unverified",
-      "sha256": null
+      "status": "CI-acquired and dimension-checked; visual crop and rights review pending",
+      "sha256": "6c91756db777df8dc910393964ad6896e3eb5fb57b3014ea14303646795c2381",
+      "bytes": 1832696
     },
     {
       "id": "AG-P03",
@@ -51,8 +53,9 @@
       "sourcePage": "https://www.pexels.com/photo/close-up-of-clay-on-a-pottery-kiln-6611463/",
       "candidateOriginal": "https://images.pexels.com/photos/6611463/pexels-photo-6611463.jpeg",
       "license": "https://www.pexels.com/license/",
-      "status": "publisher-record-verified; CDN bytes, visual crop and third-party rights unverified",
-      "sha256": null
+      "status": "CI-acquired and dimension-checked; visual crop and rights review pending",
+      "sha256": "cb59728f29179ecaad3fae252821e0e472fdacf64065a02a7e31568a1178e20b",
+      "bytes": 1925273
     },
     {
       "id": "AG-P04",
@@ -68,8 +71,9 @@
       "sourcePage": "https://www.pexels.com/photo/hands-of-a-potter-making-a-clay-vase-6611407/",
       "candidateOriginal": "https://images.pexels.com/photos/6611407/pexels-photo-6611407.jpeg",
       "license": "https://www.pexels.com/license/",
-      "status": "publisher-record-verified; CDN bytes, visual crop and third-party rights unverified",
-      "sha256": null
+      "status": "CI-acquired and dimension-checked; visual crop and rights review pending",
+      "sha256": "17f72b18a6d0f46a8932b3c54dce17848510456389cba3045f3a8cc8f6e147cd",
+      "bytes": 1998298
     },
     {
       "id": "AG-P05",
@@ -85,8 +89,9 @@
       "sourcePage": "https://www.pexels.com/photo/close-up-of-handmade-pottery-on-table-6611350/",
       "candidateOriginal": "https://images.pexels.com/photos/6611350/pexels-photo-6611350.jpeg",
       "license": "https://www.pexels.com/license/",
-      "status": "publisher-record-verified; CDN bytes, visual crop and third-party rights unverified",
-      "sha256": null
+      "status": "CI-acquired and dimension-checked; visual crop and rights review pending",
+      "sha256": "b7c2a7472cfa4464d6389895ecad7cedd8b9b959e016fec70d7bbb31fb943ca6",
+      "bytes": 1674822
     }
   ]
 }
