@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 const stage=document.getElementById('awakening-stage'),runway=stage.closest('.hero-runway'),canvas=document.getElementById('awakening-canvas'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
-let renderer,scene,camera,subject,frame=0,last=0,visible=true,ready=false,disposed=false,progress=0;const fogs=[],words=[],lights=[];
+let renderer,scene,camera,subject,subjectShadow,rig,rigBase,frame=0,last=0,visible=true,ready=false,disposed=false,progress=0;const fogs=[],words=[],lights=[];
 function fallback(reason){stage.dataset.renderer='fallback';stage.dataset.sceneError=String(reason);ready=false;cancelAnimationFrame(frame);frame=0;renderer?.dispose();}
 function mat(color,roughness=.9,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
 function box(w,h,d,x,y,z,material,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;}
@@ -12,7 +12,7 @@ function puddle(tex,x,z,w,h,color,opacity){const m=new THREE.Mesh(new THREE.Plan
 function glyph(letter){const s=new THREE.Shape();const poly=p=>{s.moveTo(...p[0]);for(let i=1;i<p.length;i++)s.lineTo(...p[i]);s.closePath();};if(letter==='T')poly([[0,1],[.88,1],[.88,.79],[.55,.79],[.55,0],[.32,0],[.32,.79],[0,.79]]);else if(letter==='U'){s.moveTo(0,1);s.lineTo(.23,1);s.lineTo(.23,.34);s.quadraticCurveTo(.23,.18,.44,.18);s.quadraticCurveTo(.65,.18,.65,.34);s.lineTo(.65,1);s.lineTo(.88,1);s.lineTo(.88,.33);s.quadraticCurveTo(.88,-.02,.44,-.02);s.quadraticCurveTo(0,-.02,0,.33);s.closePath();}else if(letter==='N')poly([[0,0],[0,1],[.22,1],[.65,.37],[.65,1],[.88,1],[.88,0],[.66,0],[.23,.64],[.23,0]]);else {s.moveTo(.87,.76);s.lineTo(.65,.76);s.quadraticCurveTo(.59,.86,.43,.83);s.quadraticCurveTo(.23,.8,.23,.50);s.quadraticCurveTo(.23,.17,.45,.17);s.quadraticCurveTo(.60,.17,.65,.27);s.lineTo(.65,.4);s.lineTo(.44,.4);s.lineTo(.44,.59);s.lineTo(.88,.59);s.lineTo(.88,.22);s.quadraticCurveTo(.79,-.02,.45,-.02);s.quadraticCurveTo(0,-.02,0,.5);s.quadraticCurveTo(0,1.02,.45,1.02);s.quadraticCurveTo(.78,1.02,.87,.76);s.closePath();}return s;}
 function monument(x,y,z,size,angle){const group=new THREE.Group(),material=new THREE.MeshStandardMaterial({color:0xa85d22,roughness:.55,metalness:.55,emissive:0xc56a21,emissiveIntensity:.04,transparent:true,opacity:0,depthWrite:false});for(const [i,ch] of [...'TUNG'].entries()){const geometry=new THREE.ExtrudeGeometry(glyph(ch),{depth:.075,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:2,steps:1,curveSegments:12});const mesh=new THREE.Mesh(geometry,material);mesh.position.x=i*.96-1.88;group.add(mesh);}group.position.set(x,y,z);group.scale.setScalar(size);group.rotation.y=angle;scene.add(group);words.push({group,material});}
 async function init(){if(reduced.matches||compact.matches)return;
-renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;scene=new THREE.Scene();scene.background=new THREE.Color(0x100c09);scene.fog=new THREE.FogExp2(0x21170f,.041);camera=new THREE.PerspectiveCamera(43,1,.045,90);
+renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<701?1.25:1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;scene=new THREE.Scene();scene.background=new THREE.Color(0x100c09);scene.fog=new THREE.FogExp2(0x21170f,.041);camera=new THREE.PerspectiveCamera(43,1,.045,90);
 const stone=mat(0x312821,.97),wall=mat(0x312219),wood=mat(0x3c2617,.86),beam=mat(0x211913),roof=mat(0x35231c,.91),metal=mat(0x453a2a,.68,.6);
 scene.add(new THREE.HemisphereLight(0xb8c0c7,0x342014,.24));scene.add(new THREE.AmbientLight(0xa58968,.11));
 const tex=radialTexture();
@@ -31,19 +31,43 @@ for(let i=0;i<15;i++){const z=-24+i*2.85,x=Math.sin(i*2.63)*3.6,y=.25+(i%4)*.19;
 const particlePositions=[];for(let i=0;i<90;i++){particlePositions.push(Math.sin(i*53.71)*5, .25+((i*79)%100)/100*4.8,-21+((i*137)%100)/100*36);}const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(particlePositions,3));const particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0xe5b477,size:.023,map:tex,transparent:true,opacity:.32,depthWrite:false,alphaTest:.015}));scene.add(particles);
 // Real original cutout in a fixed world plane. Do not bill-board toward camera or invent side angles.
 const image=await new THREE.TextureLoader().loadAsync('./assets/tung-cutout.webp');image.colorSpace=THREE.SRGBColorSpace;image.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-const sm=new THREE.MeshBasicMaterial({map:image,transparent:true,alphaTest:.45,depthWrite:true,color:0xffffff,toneMapped:false});subject=new THREE.Mesh(new THREE.PlaneGeometry(3.85,3.883),sm);subject.position.set(-.16,1.925,0);scene.add(subject);
-const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.65,1.05),new THREE.MeshBasicMaterial({map:tex,color:0x030201,opacity:.86,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(.02,.024,.12);scene.add(shadow);
+const sm=new THREE.MeshBasicMaterial({map:image,transparent:true,alphaTest:.45,depthWrite:true,color:0xffffff,toneMapped:false});
+const geom=new THREE.PlaneGeometry(3.85,3.883,92,96);rig=geom.attributes.position;rigBase=Float32Array.from(rig.array);
+subject=new THREE.Group();const figure=new THREE.Mesh(geom,sm);figure.position.set(-.23,1.925,0);subject.add(figure);subject.userData.skin=sm;scene.add(subject);
+subjectShadow=new THREE.Mesh(new THREE.PlaneGeometry(2.45,1.18),new THREE.MeshBasicMaterial({map:tex,color:0x030201,opacity:.78,transparent:true,depthWrite:false}));subjectShadow.rotation.x=-Math.PI/2;scene.add(subjectShadow);
+// A limited 2.5D rig: move existing texels, never generate a second view. Source coordinates are normalized to the original 793x800 review.
+// The stride uses alternating depth swings and lifts, with a weight transfer in the torso and a restrained bat drag.
+function rigStride(phase,amount,turn){const a=rig.array;for(let j=0;j<a.length;j+=3){const x=rigBase[j],y=rigBase[j+1],px=(x/3.85+.5)*793,py=(.5-y/3.883)*800;
+const lower=smooth(505,755,py),legA=smooth(379,395,px)*(1-smooth(438,448,px)),legB=smooth(443,455,px)*(1-smooth(515,530,px)),bat=(1-smooth(362,388,px))*smooth(465,740,py);
+const left=Math.sin(phase),right=-left;
+const legLift=(legA*Math.max(0,left)+legB*Math.max(0,right))*.12*lower*amount;
+const legDepth=(legA*left+legB*right)*.29*lower*amount;
+const torso=smooth(795,515,py);const sway=.024*Math.sin(phase)*amount*torso;
+a[j]=x+sway+(.023*legA*left-.023*legB*left)*lower*amount+.022*bat*Math.sin(phase-.45)*amount;
+a[j+1]=y+legLift+.018*bat*(1+Math.sin(phase-.65))*amount;
+a[j+2]=legDepth+bat*.085*Math.sin(phase-.55)*amount;
+// Shallow curved torso gives the planar artwork a little volume under the small final turn.
+const body=smooth(345,375,px)*(1-smooth(505,525,px))*(1-smooth(480,515,py));const arc=Math.max(0,1-Math.pow((px-433)/88,2));a[j+2]+=.085*arc*body;
+}rig.needsUpdate=true;}
+subject.userData.stride=rigStride;
 // Huge solid extruded lettering exists at separate z coordinates. Off-centre near monument passes the lens, not through the subject.
-monument(.05,2.0,-8,3.1,0);monument(-.5,1.15,-4.1,2.32,-.045);monument(-3.2,1.25,3.2,1.55,.16);
+monument(.05,2.0,-10.5,3.1,0);monument(-.5,1.15,-6.8,2.32,-.045);monument(-4.0,1.25,1.0,1.55,.16);
 stage.dataset.renderer='webgl';ready=true;resize();render(performance.now(),true);stage.dataset.firstFrame='true';stage.dataset.geometry=String(scene.children.filter(x=>x.isMesh||x.isGroup).length);const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)request();},{rootMargin:'80px'});observer.observe(runway);request();
 }
 function resize(){if(!ready)return;const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<701?49:43;camera.updateProjectionMatrix();request();}
 function request(){if(ready&&!frame&&!disposed)frame=requestAnimationFrame(t=>{frame=0;render(t);if(visible&&!reduced.matches&&!compact.matches)request();});}
 function render(t,force=false){if(!ready)return;const isStill=reduced.matches||compact.matches;const p=isStill?.40:clamp(-runway.getBoundingClientRect().top/Math.max(1,runway.offsetHeight-stage.clientHeight));if(!force&&t-last<32&&Math.abs(p-progress)<.0001)return;last=t;progress=p;const mobile=stage.clientWidth<701;
-const keys=mobile?[[0,13.8,1.36,1.64],[.25,9.1,1.52,1.94],[.5,6.7,1.63,2.08],[.75,4.45,2.0,2.55],[1,2.6,2.55,2.86]]:[[0,16.7,1.40,1.75],[.25,10.1,1.55,1.95],[.5,6.7,1.76,2.11],[.75,4.4,2.1,2.48],[1,2.45,2.58,2.89]];
-let i=Math.min(3,Math.floor(p*4)),a=keys[i],b=keys[i+1],u=(p-a[0])/(b[0]-a[0]);const z=mix(a[1],b[1],u),y=mix(a[2],b[2],u),target=mix(a[3],b[3],u),cx=-(mobile?.14:.29)*Math.sin(p*Math.PI)+.20*smooth(.65,1,p);
-camera.position.set(cx,y,z);camera.lookAt(.16*smooth(.48,1,p),target,0);const light=smooth(0,.29,p);subject.material.color.setRGB(mix(.22,1,light),mix(.20,.97,light),mix(.16,.91,light));lights.forEach(({point,power})=>point.intensity=power*(.48+.52*light));scene.children.find(o=>o.material?.uniforms?.cameraWorld)?.material.uniforms.cameraWorld.value.copy(camera.position);
-words.forEach(({material,group},i)=>{const enter=smooth(.29+i*.045,.48+i*.055,p),leave=1-smooth(.69+i*.02,.94+i*.01,p);material.opacity=enter*leave*(i===2?.67:.96);material.emissiveIntensity=.22*enter;material.depthWrite=material.opacity>.97;group.visible=material.opacity>.005 && (i!==2||z>3.55);});
+// Tung covers almost all the closing distance. The lens stays on a restrained, separate dolly.
+const approach=smooth(0,.85,p),turn=smooth(.80,.97,p),walkEnvelope=smooth(.025,.13,p)*(1-smooth(.72,.86,p)),phase=approach*Math.PI*12;
+const subjectZ=mix(-5.8,mobile?9.35:10.25,approach),subjectX=mix(.72,-.23,approach)+.028*Math.sin(phase)*walkEnvelope;
+const yaw=mix(-.22,0,turn),bob=.026*(1-Math.cos(phase*2))*walkEnvelope;
+subject.position.set(subjectX,bob,subjectZ);subject.rotation.set(0,yaw,.012*Math.sin(phase)*walkEnvelope);subject.userData.stride(phase,walkEnvelope,turn);
+subjectShadow.position.set(subjectX+.25,.024,subjectZ+.07);subjectShadow.scale.set(1+.05*Math.sin(phase)*walkEnvelope,1+.05*Math.sin(phase)*walkEnvelope,1);
+const z=mix(mobile?14.7:16.1,mobile?12.0:12.75,smooth(0,.94,p)),y=mix(1.47,2.52,smooth(.48,1,p)),target=mix(1.65,2.89,smooth(.47,1,p)),cx=mix(-.48,subjectX+.25,turn)+.08*Math.sin(p*Math.PI);
+camera.position.set(cx,y,z);camera.lookAt(mix(.2,subjectX+.25,smooth(.3,.98,p)),target,subjectZ);
+const light=smooth(.0,.34,p);subject.userData.skin.color.setRGB(mix(.22,1,light),mix(.20,.97,light),mix(.16,.91,light));lights.forEach(({point,power})=>point.intensity=power*(.48+.52*light));scene.children.find(o=>o.material?.uniforms?.cameraWorld)?.material.uniforms.cameraWorld.value.copy(camera.position);
+stage.dataset.subjectZ=subjectZ.toFixed(3);stage.dataset.subjectYaw=yaw.toFixed(3);stage.dataset.gait=walkEnvelope.toFixed(3);stage.dataset.distance=(z-subjectZ).toFixed(3);
+words.forEach(({material,group},i)=>{const enter=smooth(.29+i*.045,.48+i*.055,p),leave=1-smooth(.69+i*.02,.94+i*.01,p);material.opacity=enter*leave*(i===2?.67:.96);material.emissiveIntensity=.22*enter;material.depthWrite=material.opacity>.97;group.visible=material.opacity>.005 && (i!==2||subjectZ<5.5);});
 fogs.forEach(({m,x,y,z,i})=>{m.position.x=x+Math.sin(t*.00022+i)*.42;m.material.opacity=.045+.055*Math.sin(i*1.67+1)**2;});stage.style.setProperty('--shot-progress',p.toFixed(4));stage.style.setProperty('--hud',String(1-smooth(.78,.97,p)));renderer.render(scene,camera);stage.dataset.cameraZ=z.toFixed(3);stage.dataset.shot=p.toFixed(3);stage.dataset.monuments=String(words.filter(x=>x.group.visible).length);stage.dataset.drawCalls=String(renderer.info.render.calls);
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('WebGL context lost')});addEventListener('resize',resize,{passive:true});addEventListener('scroll',request,{passive:true});for(const media of [reduced,compact])media.addEventListener('change',()=>{if(media.matches&&ready){fallback('Static preference');}else if(!reduced.matches&&!compact.matches&&!ready)location.reload();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)request();});init().catch(fallback);
