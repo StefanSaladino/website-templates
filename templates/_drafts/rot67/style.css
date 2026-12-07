@@ -539,3 +539,15 @@ html.encounter-ready:not(.coast-motion) .encounter-fallback-runway .coast-fallba
  .encounter-motion .encounter-runway,html.encounter-ready:not(.coast-motion) .encounter-fallback-runway{height:auto;min-height:0}
  html.encounter-ready:not(.coast-motion) .encounter-fallback-runway .coast-fallback{position:relative;height:100svh}
 }
+
+/* D06.6: keep the fully visible nose-to-tail aircraft at readable scale.
+   Ground actors keep their established sizes and final slots. */
+.coast-scene{--air-width:min(27vw,390px)}
+.encounter[data-slot=sky-upper] .encounter-character{filter:drop-shadow(0 3px 4px #293b4a30) sepia(.08) saturate(.9)}
+/* New wider source coordinate frame: place propeller blur over engine hubs. */
+.air-prop-left{left:6.5%;top:64%;width:13%}
+.air-prop-right{left:51%;top:26%;width:20%}
+.encounter[data-state=settled] .air-prop{opacity:.2}
+@media(max-width:700px){
+ .coast-scene{--air-width:min(43vw,205px);--air-x:64%}
+}
