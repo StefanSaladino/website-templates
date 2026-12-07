@@ -1,6 +1,6 @@
 # ARGILLA — ceramics studio
 NG01 / A01 — creative and engineering foundation, 2026-12-06
-Status: approved concept; planning initiated. No runtime, media acquisition, screenshots, tests, deployment or registration yet. Working name subject to commercial clearance.
+Status: approved concept; planning initiated. A01 responsive source study committed; A02 isolated geometry candidate and pure tests implemented. No approved photo acquisition, rendered acceptance, WebGL integration, deployment or registration yet. Working name subject to commercial clearance.
 
 ## Creative premise
 A ceramics studio website that lets visitors shape a vessel on a digital potter's wheel, understand the craft through real photography, and carry their design into a commission inquiry. The interaction is the actual act of making, not a rotating product showcase.
@@ -21,7 +21,7 @@ Mobile: touch-native layout with explicit editing mode or dedicated controls so 
 
 ## Milestones
 - [ ] A01 Creative foundation: audit WOBBLEWORKS, MATTER, FOLD, FULCRUM, VANTA and craft/product templates; source and inspect genuine pottery reference media; document license, attribution and exact source bytes where used. Establish photo-led desktop and portrait storyboard, distinguish live wheel from existing product viewers, obtain creative review. Current step: candidate photographic opening study and source ledger implemented; see [A01 creative study](../templates/_drafts/argilla-ceramics/A01-CREATIVE-STUDY.md). CDN retrieval unavailable; exact bytes, visual crop, rights and creative review remain open.
-- [ ] A02 Geometry proof: isolated deterministic radial profile engine; validate vertex topology, normals, radius/thickness, base/rim, bounded edits, reset and serialization. Static labelled SVG/profile proof before elaborate rendering.
+- [ ] A02 Geometry proof: isolated deterministic radial profile engine; validate vertex topology, normals, radius/thickness, base/rim, bounded edits, reset and serialization. Static labelled SVG/profile proof before elaborate rendering. Candidate implemented in geometry/; 20/20 pure tests passed in authoring JS runtime. Browser and independent CI verification pending. See [A02 proof notes](../templates/_drafts/argilla-ceramics/geometry/A02-PROOF.md). A01 photo review remains open.
 - [ ] A03 Interactive wheel: accessible live renderer with direct shaping, touch/keyboard equivalent, optional spin, reset, context-loss fallback; stable edit state through resize, pause and reversible changes.
 - [ ] A04 Photographic journey: integrate verified craft images and continuous transitions with native scroll; distinct mobile scene composition; no synthetic product photographs, no arbitrary rotating object sections.
 - [ ] A05 Glaze and commission: finish preview retains mesh and shape; local-only brief, clear demo boundaries, meaningful conversion. No fake submitted state.

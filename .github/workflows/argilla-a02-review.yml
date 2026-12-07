@@ -1,0 +1,36 @@
+name: ARGILLA A02 geometry and media review
+on:
+  push:
+    branches: [argilla-a01-roadmap]
+    paths:
+      - 'templates/_drafts/argilla-ceramics/**'
+      - '.github/workflows/argilla-a02-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node templates/_drafts/argilla-ceramics/geometry/profile.test.mjs
+  media-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Acquire candidate originals
+        run: node templates/_drafts/argilla-ceramics/fetch-media.mjs
+      - name: Preserve acquisition report and originals for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: argilla-a01-candidate-media
+          path: templates/_drafts/argilla-ceramics/media-review/
+          retention-days: 7
+          if-no-files-found: warn

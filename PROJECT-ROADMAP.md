@@ -1035,3 +1035,7 @@ Keep each implementation isolated until creative review and exact-revision QA; n
 
 ### ARGILLA A01 — photographic opening study (2026-12-06)
 Source-based overlap audit, five exact Pexels candidate records by Yan Krukau, and isolated responsive editorial opening/craft-story HTML/CSS at templates/_drafts/argilla-ceramics. Desktop landscape / independent portrait photo composition; no AI imagery or simulated photograph. Source CDN inaccessible in authoring environment: no photo bytes, rendered screenshots or visual approval. Acquisition helper and provenance ledger included; A01 still open. No renderer, gallery/configurator, deployment or shared runtime changes. See [A01 creative study](templates/_drafts/argilla-ceramics/A01-CREATIVE-STUDY.md).
+
+
+### ARGILLA A02 — isolated geometry proof (2026-12-06)
+A01 source CDN still unresolved in local environment; creative/media review remains open. A02 candidate: editable nine-anchor radial profile, localized bounded brush, closed indexed outer/rim/interior/floor mesh, serialization, sectional browser proof. 20/20 pure tests passed in authoring runtime; independent Node CI and media acquisition artifact requested by dedicated review workflow; actual browser screenshots pending. No A03/WebGL integration, public deployment, gallery/configurator or production changes.
