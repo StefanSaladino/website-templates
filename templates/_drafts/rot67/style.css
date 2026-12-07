@@ -522,3 +522,20 @@ html:not(.encounter-ready) .encounter[data-encounter=bombardiro] .encounter-card
  html.encounter-opt-in.encounter-ready .encounter[data-slot=sky-upper][data-state=entering] .encounter-character{animation:bombardiro-arrival 4200ms ease-out both!important}
  .encounter[data-slot=sky-upper][data-card=open] .encounter-card{animation:none!important}
 }
+
+/* D06.5a — closer sequential triggers, explicit next-discovery cue and a
+   sticky CSS-only runway when the cinematic WebGL scene is unavailable. */
+.encounter-motion .encounter-runway{height:360svh;min-height:1700px}
+html.coast-motion .encounter-fallback-runway{display:none}
+html.encounter-ready:not(.coast-motion) .encounter-fallback-runway{position:relative;height:360svh;min-height:1700px}
+html.encounter-ready:not(.coast-motion) .encounter-fallback-runway .coast-fallback{position:sticky;top:0;height:100svh;min-height:0}
+.encounter .encounter-replay[data-discovery=true]{z-index:7;background:#192a33e8;border-color:#e5f1ef;color:#fff7e7;font-weight:600}
+.encounter[data-slot=sky-upper] .encounter-replay[data-discovery=true]{left:50%;top:13%;transform:translateX(-50%)}
+@media(max-width:700px){
+ .encounter-motion .encounter-runway{height:360svh;min-height:1700px}
+ .encounter[data-slot=sky-upper] .encounter-replay[data-discovery=true]{top:74px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .encounter-motion .encounter-runway,html.encounter-ready:not(.coast-motion) .encounter-fallback-runway{height:auto;min-height:0}
+ html.encounter-ready:not(.coast-motion) .encounter-fallback-runway .coast-fallback{position:relative;height:100svh}
+}
