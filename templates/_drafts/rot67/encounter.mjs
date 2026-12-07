@@ -27,7 +27,8 @@ for(const e of all){
  e.addEventListener('keydown',event=>{if(event.key==='Escape'&&e.dataset.card==='open'&&active!==e){showCard(e,false);b.focus({preventScroll:true})}});
  e.querySelector('.encounter-skip').addEventListener('click',()=>finish(e,'skipped'));
  e.querySelector('.encounter-replay').addEventListener('click',()=>{const info=resolve();if(info?.e===e)enter(info,true)});
- e.imageReady=e.querySelector('img').decode().then(()=>true,()=>false);
+ e.imageReady=e.querySelector('.encounter-rest-art').decode().then(()=>true,()=>false);
+ e.rigReady=Promise.all([...e.querySelectorAll('.tralalero-rig img')].map(img=>img.decode().then(()=>true,()=>false))).then(results=>results.every(Boolean));
  if(staticMode()){settle(e);e.dataset.trigger='reduced-motion'}else{mark(e,'waiting');showCard(e,false)}
 }
 root.classList.add('encounter-ready');
@@ -37,7 +38,7 @@ function prevent(ev){if(locked!==null&&ev.cancelable)ev.preventDefault()}
 function key(ev){if(locked===null)return;if(ev.key==='Escape'&&active){ev.preventDefault();finish(active,'skipped');return}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(ev.key)&&!(ev.target instanceof HTMLElement&&ev.target.closest('button,a,input,textarea,select,[contenteditable]')))prevent(ev)}
 function lock(y){locked=Math.max(0,Math.round(y));root.classList.add('encounter-lock');window.scrollTo(0,locked);window.addEventListener('wheel',prevent,{capture:true,passive:false});window.addEventListener('touchmove',prevent,{capture:true,passive:false});window.addEventListener('keydown',key,true)}
 function unlock(){clearTimeout(watchdog);watchdog=0;locked=null;root.classList.remove('encounter-lock');window.removeEventListener('wheel',prevent,true);window.removeEventListener('touchmove',prevent,true);window.removeEventListener('keydown',key,true)}
-function finish(e,reason='complete'){if(active!==e)return;active=null;settle(e);e.dataset.completion=reason;e.dataset.elapsed=String(Math.round(performance.now()-e.started));e.dismissAt=yNow();e.querySelector('.encounter-announcement').textContent='Tralalero Tralala discovered. Character information available.';root.classList.remove('encounter-opt-in');unlock();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}))}
+function finish(e,reason='complete'){if(active!==e)return;active=null;if(e.arrivalEnd){e.querySelector('.encounter-character').removeEventListener('animationend',e.arrivalEnd);e.arrivalEnd=null}settle(e);e.dataset.completion=reason;e.dataset.elapsed=String(Math.round(performance.now()-(e.started??performance.now())));e.dismissAt=yNow();e.querySelector('.encounter-announcement').textContent='Tralalero Tralala discovered. Character information available.';root.classList.remove('encounter-opt-in');unlock();e.dispatchEvent(new CustomEvent('rot67:encounter-complete',{bubbles:true}))}
 async function enter(info,manual=false){
  const e=info.e;if(!e||active||(!manual&&e.dataset.state!=='waiting'))return;
  disarm();active=e;
@@ -47,14 +48,16 @@ async function enter(info,manual=false){
  showCard(e,false);mark(e,'loading');e.dataset.trigger=manual?'manual':'scene-arrival';
  const skip=e.querySelector('.encounter-skip');skip.hidden=false;
  watchdog=setTimeout(()=>finish(e,'asset-timeout'),3800);
- const loaded=await e.imageReady;
+ const [loaded,rigged]=await Promise.all([e.imageReady,e.rigReady]);
  if(active!==e)return;
  if(!loaded){finish(e,'asset-failed');return}
- clearTimeout(watchdog);const actor=e.querySelector('.encounter-character');void actor.offsetWidth;
- e.started=performance.now();mark(e,'entering');skip.hidden=false;e.dataset.playCount=String(Number(e.dataset.playCount||0)+1);
+ clearTimeout(watchdog);const actor=e.querySelector('.encounter-character');e.dataset.rig=rigged?'ready':'fallback';void actor.offsetWidth;
+ // Leg animations bubble to the actor. Remove only on actual completion/skip.
+ e.arrivalEnd=ev=>{if(ev.target===actor&&ev.animationName==='tralalero-arrival')finish(e)};
+ actor.addEventListener('animationend',e.arrivalEnd);
+ e.started=performance.now();e.dataset.playCount=String(Number(e.dataset.playCount||0)+1);mark(e,'entering');skip.hidden=false;
  e.querySelector('.encounter-announcement').textContent='Tralalero is arriving. Press Escape or Skip entrance to continue immediately.';
- actor.addEventListener('animationend',ev=>{if(ev.target===actor&&ev.animationName==='tralalero-arrival')finish(e)},{once:true});
- watchdog=setTimeout(()=>finish(e,'watchdog'),3550);
+ watchdog=setTimeout(()=>finish(e,'watchdog'),3850);
 }
 function arm(info,delay){
  if(armed===info.e)return;disarm();armed=info.e;

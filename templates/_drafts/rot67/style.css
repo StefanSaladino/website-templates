@@ -350,3 +350,64 @@ html.encounter-ready .coast-fallback:has(.encounter:is([data-state=entering],[da
  html.encounter-opt-in .encounter[data-state=entering] .encounter-shadow{animation:tralalero-shadow 3000ms ease-out both!important}
  html.encounter-opt-in .encounter[data-state=entering] .encounter-skip:not([hidden]){display:block!important}
 }
+
+/* D06.3a/b — locked shared field. Every character has a permanent slot,
+   not a full-screen hero. Future slots do not render until introduced. */
+.coast-scene{--shore-x:28%;--shore-bottom:13%;--shore-width:min(24vw,330px);--forest-x:76%;--forest-bottom:22%;--forest-width:min(21vw,300px);--air-x:63%;--air-top:17%;--air-width:min(19vw,270px)}
+.encounter[data-slot=shoreline-left]{--landing-x:var(--shore-x);--landing-bottom:var(--shore-bottom);--actor-width:var(--shore-width);--water-x:-13vw;--water-y:-14svh;--mid-x:-6vw;--mid-y:-6svh}
+.encounter[data-slot=forest-right]{--landing-x:var(--forest-x);--landing-bottom:var(--forest-bottom);--actor-width:var(--forest-width)}
+.encounter[data-slot=sky-upper]{--landing-x:var(--air-x);--landing-bottom:auto;--actor-width:var(--air-width)}
+.encounter[data-slot=sky-upper] .encounter-character{top:var(--air-top);bottom:auto}
+.encounter[data-slot=shoreline-left] .encounter-character{filter:drop-shadow(3px 5px 5px #30291d4a) sepia(.14) saturate(.86);transform-origin:50% 100%}
+.encounter[data-slot=shoreline-left] .encounter-rest-art{transform:scaleX(-1)}
+.encounter[data-slot=shoreline-left] .encounter-shadow{height:3.4%;width:calc(var(--actor-width)*.83);background:radial-gradient(ellipse,#32261a7d,transparent 73%)}
+.tralalero-rig{display:none;position:absolute;inset:0;transform:scaleX(-1);pointer-events:none}
+.tralalero-rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform:none}
+.tralalero-rig .rig-far{transform-origin:77% 49%;z-index:0}
+.tralalero-rig .rig-front{transform-origin:33% 49%;z-index:1}
+.tralalero-rig .rig-near{transform-origin:49% 39%;z-index:2}
+.tralalero-rig .rig-body{z-index:3}
+.encounter[data-rig=ready][data-state=entering] .encounter-rest-art{opacity:0}
+.encounter[data-rig=ready][data-state=entering] .tralalero-rig{display:block}
+.encounter[data-rig=ready][data-state=entering] .rig-front{animation:shore-step-front 540ms 850ms 4 both ease-in-out}
+.encounter[data-rig=ready][data-state=entering] .rig-near{animation:shore-step-near 540ms 850ms 4 both ease-in-out}
+.encounter[data-rig=ready][data-state=entering] .rig-far{animation:shore-step-far 540ms 850ms 4 both ease-in-out}
+@keyframes shore-step-front{0%,100%{transform:rotate(0deg)}25%{transform:rotate(7deg) translateY(-2%)}65%{transform:rotate(-4deg)}}
+@keyframes shore-step-near{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-4deg)}65%{transform:rotate(6deg) translateY(-2%)}}
+@keyframes shore-step-far{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-6deg) translateY(-2%)}75%{transform:rotate(4deg)}}
+.shoreline-ripples{position:absolute;left:calc(var(--landing-x) + var(--water-x));bottom:calc(var(--landing-bottom) - var(--water-y));width:calc(var(--actor-width)*.95);height:5%;transform:translateX(-50%);pointer-events:none;z-index:1}
+.shoreline-ripples i{position:absolute;inset:0;border:1.5px solid #fff4deaa;border-radius:50%;opacity:0}
+.shoreline-ripples i:nth-child(2){animation-delay:180ms!important}.shoreline-ripples i:nth-child(3){animation-delay:360ms!important}
+.encounter[data-state=entering] .shoreline-ripples i{animation:shore-ripple 1250ms both ease-out}
+@keyframes shore-ripple{0%{opacity:0;transform:scale(.26)}30%{opacity:.72}100%{opacity:0;transform:scale(1.5)}}
+/* Clocked emergence, then several short ground-following steps. No sky leap,
+   no near-camera enlargement. clip-path represents the initial waterline. */
+html.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-character{animation:tralalero-arrival 3200ms linear both}
+@keyframes tralalero-arrival{
+ 0%{opacity:0;clip-path:inset(0 0 65%);transform:translate3d(calc(-50% + var(--water-x)),var(--water-y),0) scale(.57)}
+ 10%{opacity:1;clip-path:inset(0 0 48%);transform:translate3d(calc(-50% + var(--water-x)),var(--water-y),0) scale(.60)}
+ 26%{opacity:1;clip-path:inset(0 0 0);transform:translate3d(calc(-50% + var(--water-x)*.75),calc(var(--water-y)*.75),0) scale(.70)}
+ 37%{opacity:1;clip-path:inset(0);transform:translate3d(calc(-50% + var(--mid-x)),calc(var(--mid-y) - 1svh),0) scale(.78)}
+ 48%{transform:translate3d(calc(-50% + var(--mid-x)*.82),calc(var(--mid-y)*.82),0) scale(.82)}
+ 59%{transform:translate3d(calc(-50% + var(--mid-x)*.60),calc(var(--mid-y)*.60 - .8svh),0) scale(.88)}
+ 70%{transform:translate3d(calc(-50% + var(--mid-x)*.38),calc(var(--mid-y)*.38),0) scale(.93)}
+ 81%{transform:translate3d(calc(-50% + var(--mid-x)*.16),calc(var(--mid-y)*.16 - .45svh),0) scale(.97)}
+ 92%,100%{opacity:1;clip-path:inset(0);transform:translate3d(-50%,0,0) scale(1)}
+}
+html.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-shadow{animation:shore-contact 3200ms linear both}
+@keyframes shore-contact{0%,20%{opacity:0;transform:translate3d(calc(-50% + var(--water-x)),var(--water-y),0) scale(.45)}37%{opacity:.6;transform:translate3d(calc(-50% + var(--mid-x)),var(--mid-y),0) scale(.76)}70%{opacity:.85;transform:translate3d(calc(-50% + var(--mid-x)*.38),calc(var(--mid-y)*.38),0) scale(.93)}92%,100%{opacity:1;transform:translateX(-50%) skewX(-20deg)}}
+.encounter[data-slot=shoreline-left] .encounter-spray{left:calc(var(--landing-x) + var(--water-x)*.8);bottom:calc(var(--landing-bottom) - var(--water-y)*.8);width:calc(var(--actor-width)*.65)}
+html.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-spray i{animation-delay:calc(430ms + var(--i)*24ms)}
+.encounter[data-slot=shoreline-left] .encounter-card{right:5%;bottom:10%;width:min(280px,28vw);padding:16px 18px}
+.encounter[data-slot=shoreline-left] .encounter-card h3{font-size:clamp(26px,2.8vw,38px)}
+@media(max-width:700px){
+ .coast-scene{--shore-x:24%;--shore-bottom:23%;--shore-width:min(34vw,165px);--forest-x:76%;--forest-bottom:30%;--forest-width:min(30vw,150px);--air-x:66%;--air-top:24%;--air-width:min(32vw,155px)}
+ .encounter[data-slot=shoreline-left]{--water-x:-11vw;--water-y:-10svh;--mid-x:-5vw;--mid-y:-5svh}
+ .encounter[data-slot=shoreline-left] .encounter-card{left:5%;right:5%;top:17%;bottom:auto;width:auto;max-height:35%;padding:12px 15px}
+ .encounter[data-slot=shoreline-left] .encounter-card h3{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ html:not(.encounter-opt-in) .encounter[data-state=entering] .tralalero-rig img,html:not(.encounter-opt-in) .shoreline-ripples i{animation:none!important}
+ html.encounter-opt-in.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-character{animation:tralalero-arrival 3200ms linear both!important}
+ html.encounter-opt-in.encounter-ready .encounter[data-slot=shoreline-left][data-state=entering] .encounter-shadow{animation:shore-contact 3200ms linear both!important}
+}

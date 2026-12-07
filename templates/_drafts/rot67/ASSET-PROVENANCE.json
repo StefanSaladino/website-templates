@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D06.2a",
+  "checkpoint": "D06.3b",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -153,6 +153,27 @@
       421,
       334
     ],
-    "limits": "approximate source silhouette; rigid photographic cutout, not an articulated 3D model"
+    "limits": "approximate source silhouette; rigid photographic cutout, not an articulated 3D model",
+    "rig": {
+      "method": "four source-derived transparent layers; modest timed leg rotations, original complete silhouette at rest",
+      "layers": {
+        "far": {
+          "path": "assets/tralalero-rig-far.webp",
+          "sha256": "93cea52ec771febd0738db38a394fadc73fdfa310f320a9573af1edecdb9d686"
+        },
+        "near": {
+          "path": "assets/tralalero-rig-near.webp",
+          "sha256": "154f8e666e6c4cca10c7249d818445021999c515fb9bd65f1ad93466aa8f4f42"
+        },
+        "front": {
+          "path": "assets/tralalero-rig-front.webp",
+          "sha256": "50433f07955f26c993e7b40e38cd58fb19b9037cc34175a76ca0e3b15e97ba2e"
+        },
+        "body": {
+          "path": "assets/tralalero-rig-body.webp",
+          "sha256": "644b26555fb4f785f9f20a8bcb7d61c01374d02068248eafd9f933ba2075bea0"
+        }
+      }
+    }
   }
 }
