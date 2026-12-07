@@ -1,0 +1,109 @@
+{
+  "reviewed": "2026-12-07",
+  "policy": "Use the existing meme imagery as an explicit subject-specific exception to real-photography rules. No new image-generation, invented character models, copyrighted meme soundtracks or downloaded social video. Commons labels these images public-domain for insufficient human authorship, with jurisdiction and derivative-work caveats. Tung's character rights are disputed; do not claim legal clearance, endorsement, or commercial availability. Unlisted fan-design study only; further rights review before gallery or commercial reuse.",
+  "art": [
+    {
+      "name": "tung",
+      "creator": "@noxaasht",
+      "page": "https://commons.wikimedia.org/wiki/File:Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "width": 1170,
+      "height": 1180
+    },
+    {
+      "name": "cast",
+      "creator": "Various meme creators; compilation on Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Italian_brainrot_characters.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Italian_brainrot_characters.png",
+      "width": 1000,
+      "height": 1000
+    }
+  ],
+  "news": [
+    {
+      "name": "Huss Huss Huss / In This Town",
+      "date": "November 2026 resurgence",
+      "source": "https://knowyourmeme.com/memes/huss-slang"
+    },
+    {
+      "name": "What Was General Grant Doing on the Thermostat?",
+      "date": "2026-11-18",
+      "source": "https://knowyourmeme.com/newsfeed/trending"
+    },
+    {
+      "name": "Frutiger Aero Yams",
+      "date": "Late October\u2013November 2026; trending Dec 7",
+      "source": "https://memestand.com/trending-memes-this-week/"
+    },
+    {
+      "name": "6\u20137",
+      "date": "2024\u20132025 origin; requested evergreen",
+      "source": "https://knowyourmeme.com/memes/67-meme-six-seven"
+    }
+  ],
+  "rightsContext": "https://www.theguardian.com/technology/2026/oct/06/brain-rot-tung-tung-tung-sahur-noxa-openai-video",
+  "acquired": [
+    {
+      "name": "tung",
+      "creator": "@noxaasht",
+      "page": "https://commons.wikimedia.org/wiki/File:Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "width": 1170,
+      "height": 1180,
+      "originalSha256": "ab93ec7f0f79888b70487a562139879546dbdaa99b61feaa6da7fabce3fa932a",
+      "derivatives": [
+        {
+          "path": "assets/tung.webp",
+          "sha256": "623bfb6ff8d66404bcceed83312be3c6a5a5b2eb3d3af676d592c7240c37d8f9",
+          "bytes": 123862,
+          "dimensions": [
+            1170,
+            1180
+          ],
+          "method": "Original pixels; WebP conversion"
+        }
+      ]
+    },
+    {
+      "name": "cast",
+      "creator": "Various meme creators; compilation on Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Italian_brainrot_characters.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Italian_brainrot_characters.png",
+      "width": 1000,
+      "height": 1000,
+      "originalSha256": "878ecb9df69b8b6f31f2c8be0f1e7023838f0e14e2e7accf8e2d117bc1a83dc3",
+      "derivatives": [
+        {
+          "path": "assets/tralalero.webp",
+          "sha256": "8611636dfb95c4370ccd46d2856ba62138202b569c2c077ad52fde097f528a7e",
+          "bytes": 24896,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        },
+        {
+          "path": "assets/patapim.webp",
+          "sha256": "1992f3eae8eb1309047fbd0023fff17ae21ad73c57d11280cdc11499807d1f42",
+          "bytes": 82690,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        },
+        {
+          "path": "assets/bombardiro.webp",
+          "sha256": "4f9207339e5c7fffc459f5cecd6c851a56f223eead94cf89a36513ad5a551525",
+          "bytes": 47578,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        }
+      ]
+    }
+  ]
+}
