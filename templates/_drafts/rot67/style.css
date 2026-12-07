@@ -95,3 +95,7 @@ html.optical-crossing .crossing-copy{padding:8% 4.6%;background:linear-gradient(
 .crossing-copy>div{max-width:29%}.crossing-copy h2{font-size:clamp(83px,10.2vw,168px);margin:26px 0 18px;letter-spacing:-.075em}.crossing-copy .crossing-sub{font-size:clamp(30px,3.6vw,58px);line-height:.94}.crossing-copy .campaign-link{letter-spacing:.16em;background:#10161b38}.crossing-copy .campaign-link:hover{background:#f0ede4}
 .crossing-copy .crossing-edition{margin:0;position:absolute;right:5%;bottom:5%}
 @media(max-width:700px){html.optical-crossing .crossing-copy{padding:10% 6% 12%;background:linear-gradient(0deg,#090c10f5 0%,#090c10e8 17%,#090c1070 34%,transparent 59%)}.crossing-copy>div{max-width:88%}.crossing-copy h2{font-size:clamp(66px,19vw,110px);margin:12px 0}.crossing-copy .crossing-sub{font-size:clamp(26px,8vw,43px);margin:0 0 18px}.crossing-copy .crossing-edition{top:auto;bottom:5%;right:6%}}
+
+/* D04a — keep the approved text hierarchy; reduce the opaque lower overlay to reveal the floor. */
+html.optical-crossing .crossing-copy{background:linear-gradient(90deg,#090b0ef2 0%,#090b0ebc 16%,#090b0e68 27%,transparent 50%)}
+@media(max-width:700px){html.optical-crossing .crossing-copy{background:linear-gradient(0deg,#090c10f5 0%,#090c10d5 13%,#090c1064 32%,transparent 57%)}.crossing-copy .crossing-sub{margin-bottom:20px}}

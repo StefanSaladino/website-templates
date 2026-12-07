@@ -1,4 +1,4 @@
-name: ROT67 D03 platinum exhibition
+name: ROT67 D04a photographic exhibition polish
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -34,7 +34,7 @@ jobs:
           for d in cast six-seven now; do mkdir -p "/tmp/rot67-preview/templates/_drafts/rot67/$d"; cp "templates/_drafts/rot67/$d/index.html" "/tmp/rot67-preview/templates/_drafts/rot67/$d/index.html"; done
           python3 -m pip install Pillow==11.3.0
           python3 templates/_drafts/rot67/isolate-tung.py /tmp/rot67-preview/templates/_drafts/rot67/
-          python3 -c "import json,pathlib; p=pathlib.Path('/tmp/rot67-preview/templates/_drafts/rot67/ASSET-PROVENANCE.json'); d=json.loads(p.read_text()); d['checkpoint']='D03'; d['studio_asset']={'path':'assets/tung-studio.webp','sha256':'d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3','source':'OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP','rights':'Unofficial fan study; generation does not establish underlying character commercial clearance'}; p.write_text(json.dumps(d,indent=2))"
+          python3 -c "import json,pathlib; p=pathlib.Path('/tmp/rot67-preview/templates/_drafts/rot67/ASSET-PROVENANCE.json'); d=json.loads(p.read_text()); d['checkpoint']='D04a'; d['studio_asset']={'path':'assets/tung-studio.webp','sha256':'d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3','source':'OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP','rights':'Unofficial fan study; generation does not establish underlying character commercial clearance'}; p.write_text(json.dumps(d,indent=2))"
           cp templates/_drafts/rot67/assets/tung-studio.webp /tmp/rot67-preview/templates/_drafts/rot67/assets/
           echo 'd6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3  /tmp/rot67-preview/templates/_drafts/rot67/assets/tung-studio.webp' | sha256sum -c -
           node --check templates/_drafts/rot67/awakening.mjs
@@ -51,9 +51,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rot67-d03-actual-review
+          name: rot67-d04a-actual-review
           path: |
-            rot67-d03-review/
+            rot67-d04a-review/
             /tmp/rot67-preview/templates/_drafts/rot67/
           if-no-files-found: warn
           retention-days: 30
@@ -66,5 +66,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/rot67/') for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D03 platinum exhibition"
+          git commit -m "Publish ROT67 D04a photographic exhibition polish"
           git push origin HEAD:refs/heads/main

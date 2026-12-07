@@ -14,8 +14,8 @@ function fail(e){console.error('Studio initialization failed:',e);stage.dataset.
 const noise=`float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(.8,-.6,.6,.8)*p*2.13+7.;a*=.5;}return s;}`;
 const lightGLSL=`float keyAt(vec2 uv){float edge=keyEdge+.16*(uv.y-.80)+side*.035;float k=1.-smoothstep(edge-softness,edge+softness,uv.x);return fill+power*k;}`;
 function makeType(lines,near=false){const c=document.createElement('canvas');c.width=1800;c.height=near?680:1900;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.font='italic 400 570px Georgia, "Times New Roman", serif';ctx.textBaseline='middle';ctx.textAlign='center';lines.forEach((line,i)=>{const w=ctx.measureText(line).width,scale=Math.min(1,1710/w);ctx.save();ctx.translate(900,near?340:390+i*550);ctx.scale(scale,1);const grad=ctx.createLinearGradient(-w/2,0,w/2,0);grad.addColorStop(0,'#677685');grad.addColorStop(.46,'#ebe7da');grad.addColorStop(1,'#86929b');ctx.fillStyle=grad;ctx.fillText(line,0,0);ctx.restore()});const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});const plane=new THREE.Mesh(new THREE.PlaneGeometry(3.15,near?1.19:3.325),mat);plane.renderOrder=near?4:1;scene.add(plane);return plane;}
-// D03 is an independently constructed architectural installation, not a raster of the concept.
-let hallFloor,hallMirror,hallTarget,hallMatrix,hallReflection,hallAim,hallNumerals,hallShafts;
+// D04a — photographic material, lighting and architecture refinement of D03. No new image assets.
+let hallFloor,hallMirror,hallTarget,hallMatrix,hallReflection,hallAim,hallNumerals,hallShafts,hallHaze,hallFill,hallPool;
 function sculptureOutline(n){
  const s=new THREE.Shape();
  if(n===6){
@@ -27,73 +27,105 @@ function sculptureOutline(n){
  return s;
 }
 function makeThreshold(){
- threshold=new THREE.Scene();threshold.background=new THREE.Color(0x252a30);threshold.fog=new THREE.FogExp2(0x535c64,.018);
+ threshold=new THREE.Scene();threshold.background=new THREE.Color(0x15191e);threshold.fog=new THREE.FogExp2(0x4b5158,.014);
  thresholdCamera=new THREE.PerspectiveCamera(43,camera.aspect,.045,160);thresholdCamera.fov=stage.clientWidth<701?49:43;thresholdCamera.updateProjectionMatrix();
  // A procedural studio radiance map: multiple bright architectural windows with dark negative fill.
- const studio=new THREE.Scene();studio.background=new THREE.Color(0x242a31);
+ const studio=new THREE.Scene();studio.background=new THREE.Color(0x111418);
  const window=(w,h,x,y,z,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(0xeaf0fa).multiplyScalar(k),side:THREE.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);studio.add(m)};
- window(7,13,-8,5,3,3.7);window(4,16,8,5,-4,2.5);window(10,10,0,10,0,4.2);window(9,3,0,1,-10,2.8);window(2,9,4,2,10,1.3);
- const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(studio,.04,.1,40);threshold.environment=env.texture;threshold.environmentIntensity=.85;pmrem.dispose();studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
- const stone=new THREE.MeshStandardMaterial({color:0xaeb3b7,metalness:.11,roughness:.53});
- const charcoal=new THREE.MeshStandardMaterial({color:0x424950,metalness:.33,roughness:.43});
- const trim=new THREE.MeshPhysicalMaterial({color:0xc1c8ce,metalness:.96,roughness:.17,clearcoat:.35});
- const porcelain=new THREE.MeshPhysicalMaterial({color:0xe2e1dd,metalness:.48,roughness:.23,clearcoat:.52,clearcoatRoughness:.17});
- // Subtle procedural mineral striations on the broad sculpture faces; polished chrome sides.
- porcelain.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vMineral;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMineral=position;');sh.fragmentShader='varying vec3 vMineral;\n'+noise+'\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float grain=fbm(vMineral.xy*vec2(20.,37.));float vein=pow(.5+.5*sin(vMineral.x*24.+vMineral.y*12.+grain*8.),21.);diffuseColor.rgb*=1.-.105*vein-.035*grain;`);};
+ window(3,16,-7,6,7,5.5);window(1.2,15,-3.6,4,9,3.7);window(4.5,15,9,7,-1,4.8);window(7,6,0,12,1,5.2);window(8,1.5,0,1,-10,2.1);window(1.0,10,6,5,10,2.7);window(1.0,10,-10,4,-4,1.5);
+ const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(studio,.04,.1,40);threshold.environment=env.texture;threshold.environmentIntensity=1.08;pmrem.dispose();studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+ const stone=new THREE.MeshPhysicalMaterial({color:0x959391,metalness:.13,roughness:.47,clearcoat:.12});
+ const charcoal=new THREE.MeshPhysicalMaterial({color:0x292d31,metalness:.40,roughness:.38,clearcoat:.13});
+ const trim=new THREE.MeshPhysicalMaterial({color:0xd5d2cc,metalness:1,roughness:.115,clearcoat:.65,clearcoatRoughness:.11});
+ const porcelain=new THREE.MeshPhysicalMaterial({color:0xf2eee4,metalness:.21,roughness:.26,clearcoat:.62,clearcoatRoughness:.15});
+ // Procedural domain-warped marble and brushed platinum. Color, roughness and micro-normal
+ // share object-space coordinates so the grain remains attached during camera motion.
+ function mineralSurface(material,mode){
+  material.customProgramCacheKey=()=>('rot67-d04a-'+mode);
+  material.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vMineral;\n'+sh.vertexShader;
+    sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMineral=position;');
+    sh.fragmentShader='varying vec3 vMineral;\n'+noise+'\n'+sh.fragmentShader;
+    const body=mode==='porcelain'?`
+       vec2 mp=vMineral.xy;float swirl=fbm(mp*2.9);float warp=fbm(mp*5.5+swirl*3.8);
+       float vein=pow(.5+.5*sin(mp.x*15.+mp.y*8.+swirl*14.+warp*3.),26.);
+       float fine=pow(.5+.5*sin(mp.x*30.+mp.y*15.+swirl*23.),48.);
+       float grain=noise(mp*vec2(170.,320.));float cloud=fbm(mp*9.+2.);
+       diffuseColor.rgb*=.94+.10*cloud;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.27,.22),vein*.24+fine*.085);
+       float surfaceRough=.88+.24*cloud+.10*grain;`:
+       mode==='chrome'?`
+       vec2 mp=vMineral.xy;float grain=noise(vec2(mp.x*64.+vMineral.z*12.,mp.y*580.));float cloud=fbm(mp*17.);
+       diffuseColor.rgb*=.91+.09*cloud+.035*grain;float surfaceRough=.79+.27*grain;`:
+       `vec2 mp=vec2(vMineral.x+vMineral.z*.37,vMineral.y+vMineral.z*.11);
+       float cloud=fbm(mp*.65);float grain=noise(mp*22.);float seams=pow(abs(sin(mp.x*.72)),90.);
+       diffuseColor.rgb*=.76+.28*cloud+.08*grain-.08*seams;float surfaceRough=.90+.23*grain;`;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+body);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*surfaceRough,.065,1.);');
+  };
+ }
+ mineralSurface(porcelain,'porcelain');mineralSurface(trim,'chrome');mineralSurface(stone,'stone');mineralSurface(charcoal,'stone');
  const lum=new THREE.MeshBasicMaterial({color:0xe6edf4,toneMapped:false});
  function add(geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);threshold.add(m);return m;}
  function block(w,h,d,x,y,z,m){return add(new THREE.BoxGeometry(w,h,d),m,x,y,z);}
  // Deep architectural chamber: tall side walls, fluted pilasters, repeated vaults behind sculptures.
  for(const side of [-1,1]){
-  block(.65,20,79,side*15.8,10,-18,stone);
-  for(let i=0;i<9;i++){const z=10-i*7.4;block(1.4,19,1.8,side*14.9,9.5,z,charcoal);block(.20,18.5,.12,side*14.1,9.25,z+.96,trim);}
+  block(.65,20,79,side*15.8,10,-18,charcoal);
+  for(let i=0;i<9;i++){const z=10-i*7.4;block(.22,15.7,5.95,side*15.35,8.5,z-3.5,stone);const pillar=add(new THREE.CylinderGeometry(.58,.76,18.4,24),stone,side*14.85,9.2,z);pillar.castShadow=true;add(new THREE.CylinderGeometry(.82,.89,.24,24),trim,side*14.85,.24,z);block(.055,17.8,.07,side*14.28,9.1,z+.17,trim);block(.25,.12,6.1,side*15.25,1.05,z-3.5,trim);}
  }
  block(33,20,.6,0,10,-52,stone);
  // Monumental portal frames with genuine curved arches and architectural thickness.
- function arch(r,cy,z,mat,depth){const outer=r+1.05,s=new THREE.Shape();s.moveTo(-outer,0);s.lineTo(-outer,cy);s.absarc(0,cy,outer,Math.PI,0,true);s.lineTo(outer,0);s.lineTo(r,0);s.lineTo(r,cy);s.absarc(0,cy,r,0,Math.PI,false);s.lineTo(-r,0);s.closePath();return add(new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:3,curveSegments:48}),mat,0,0,z);}
+ function arch(r,cy,z,mat,depth){const outer=r+1.20,s=new THREE.Shape();s.moveTo(-outer,0);s.lineTo(-outer,cy);s.absarc(0,cy,outer,Math.PI,0,true);s.lineTo(outer,0);s.lineTo(r,0);s.lineTo(r,cy);s.absarc(0,cy,r,0,Math.PI,false);s.lineTo(-r,0);s.closePath();return add(new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.14,bevelThickness:.16,bevelSegments:5,curveSegments:64}),mat,0,0,z);}
  for(let i=0;i<4;i++)arch(4.3,7.4,-19-i*8.4,i===0?charcoal:stone,1.05);
  // Side vaults frame the central opening without blocking the installation.
  arch(14.2,4.8,-15.5,stone,1.8);arch(14.2,4.8,13.5,charcoal,1.6);
+ // Inset curved reveals catch grazing light on the structural arch, not on floating ornaments.
+ for(const [z,r,cy] of [[-15.5,14.15,4.8],[-19,4.26,7.4],[-27.4,4.26,7.4],[-35.8,4.26,7.4]]){const inset=add(new THREE.TorusGeometry(r,.055,8,80,Math.PI),trim,0,cy,z+1.85);inset.rotation.z=0;for(const side of [-1,1])block(.10,cy,.10,side*r,cy/2,z+1.85,trim);}
  // Circular skylight: an annular ceiling, polished inner reveal and luminous open aperture.
  const ceiling=add(new THREE.RingGeometry(6.7,24,96),stone,0,19.2,-8);ceiling.rotation.x=Math.PI/2;ceiling.material=stone.clone();ceiling.material.side=THREE.DoubleSide;
  const rim=add(new THREE.TorusGeometry(6.72,.31,12,96),trim,0,19.05,-8);rim.rotation.x=Math.PI/2;
- const sky=add(new THREE.CircleGeometry(6.62,96),lum,0,21.1,-8);sky.rotation.x=Math.PI/2;sky.material=lum.clone();sky.material.side=THREE.DoubleSide;
- for(let i=0;i<17;i++){const x=-6+i*.75,span=Math.sqrt(Math.max(0,6.55*6.55-x*x))*2;block(.095,1.6,span,x,20.1,-8,charcoal);}
+ const sky=add(new THREE.CircleGeometry(6.62,96),new THREE.MeshBasicMaterial({color:new THREE.Color(0xeaf1ff).multiplyScalar(2.2),toneMapped:true}),0,21.1,-8);sky.rotation.x=Math.PI/2;sky.material.side=THREE.DoubleSide;
+ for(let i=0;i<17;i++){const x=-6+i*.75,span=Math.sqrt(Math.max(0,6.55*6.55-x*x))*2;block(.075,.95,span,x,20.45,-8,stone);}
  // Sculptures are the only spectacle: custom serif-inspired curves, thick extrusions and beveled silver edges.
  hallNumerals=new THREE.Group();threshold.add(hallNumerals);
  for(const n of [6,7]){
-  const shape=sculptureOutline(n),geo=new THREE.ExtrudeGeometry(shape,{depth:.27,bevelEnabled:true,bevelThickness:.065,bevelSize:.045,bevelSegments:6,curveSegments:64,steps:1});geo.computeBoundingBox();
+  const shape=sculptureOutline(n),geo=new THREE.ExtrudeGeometry(shape,{depth:.36,bevelEnabled:true,bevelThickness:.095,bevelSize:.058,bevelSegments:10,curveSegments:88,steps:1});geo.computeBoundingBox();
   const center=(geo.boundingBox.min.x+geo.boundingBox.max.x)/2;
-  geo.translate(-center,-geo.boundingBox.min.y,-.135);
-  const digit=new THREE.Mesh(geo,[porcelain,trim]);digit.scale.setScalar(4.75);digit.position.set(n===6?-3.55:3.25,.58,-7.4+(n===6?0:.20));digit.rotation.y=n===6?-.20:.17;hallNumerals.add(digit);
+  geo.translate(-center,-geo.boundingBox.min.y,-.18);
+  const digit=new THREE.Mesh(geo,[porcelain,trim]);digit.scale.setScalar(4.75);digit.position.set(n===6?-3.55:3.25,.485,-7.4+(n===6?0:.20));digit.rotation.y=n===6?-.27:.23;digit.castShadow=true;digit.receiveShadow=true;hallNumerals.add(digit);
  }
  hallNumerals.position.x=1.45;
  // Low circular installation plinth, with a fine polished edge rather than ornamental effects.
- const plinth=add(new THREE.CylinderGeometry(10.2,10.25,.42,96),charcoal,1.45,.21,-7.7);
- add(new THREE.CylinderGeometry(10.16,10.16,.055,96),trim,1.45,.445,-7.7);
- add(new THREE.CylinderGeometry(10.10,10.10,.075,96),stone,1.45,.51,-7.7);
+ const plinth=add(new THREE.CylinderGeometry(10.2,10.25,.32,128),charcoal,1.45,.16,-7.7);plinth.receiveShadow=true;
+ add(new THREE.CylinderGeometry(10.16,10.16,.035,128),trim,1.45,.335,-7.7);
+ const deck=add(new THREE.CylinderGeometry(10.10,10.10,.13,128),charcoal,1.45,.42,-7.7);deck.receiveShadow=true;
+ const step=add(new THREE.CylinderGeometry(10.55,10.58,.12,128),charcoal,1.45,.06,-7.7);step.receiveShadow=true;
  // Distant aperture and subdued grazing light for a layered view through the sculpture.
  block(2.15,10,.09,0,5,-51.65,lum);block(.14,10.3,.22,-1.19,5.15,-51.45,trim);block(.14,10.3,.22,1.19,5.15,-51.45,trim);
- threshold.add(new THREE.HemisphereLight(0xe5edf7,0x555b65,1.45));
- thresholdLight=new THREE.DirectionalLight(0xfff8ed,2.7);thresholdLight.position.set(-4,15,3);threshold.add(thresholdLight);
- const fill=new THREE.DirectionalLight(0xc5d5ec,1.25);fill.position.set(12,6,-12);threshold.add(fill);
- const overhead=new THREE.PointLight(0xf4f7ff,260,50,2);overhead.position.set(0,17,-8);threshold.add(overhead);
- // Atmospheric light shafts: low-density tapered volumes with soft angular falloff, no hard cones.
+ threshold.add(new THREE.HemisphereLight(0xdce5ef,0x21232a,.62));
+ thresholdLight=new THREE.DirectionalLight(0xfff2df,4.0);thresholdLight.position.set(-5,18,1);thresholdLight.target.position.set(1.45,3,-8);threshold.add(thresholdLight,thresholdLight.target);thresholdLight.castShadow=true;thresholdLight.shadow.mapSize.set(1024,1024);Object.assign(thresholdLight.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.5,far:55});thresholdLight.shadow.camera.updateProjectionMatrix();thresholdLight.shadow.normalBias=.035;thresholdLight.shadow.bias=-.00012;thresholdLight.shadow.radius=3;thresholdLight.shadow.autoUpdate=false;thresholdLight.shadow.needsUpdate=true;
+ hallFill=new THREE.DirectionalLight(0xc6d4e4,.72);hallFill.position.set(13,7,-15);threshold.add(hallFill);
+ hallPool=new THREE.PointLight(0xf9f5ea,350,45,2);hallPool.position.set(0,17,-8);threshold.add(hallPool);
+ const bounce=new THREE.PointLight(0xdce6f4,36,18,2);bounce.position.set(-5,3,-4);threshold.add(bounce);
+ // Soft-edged skylight illumination: multiple broad, feathered light planes with
+ // irregular density. No visible cone surfaces or hard triangles.
  hallShafts=new THREE.Group();threshold.add(hallShafts);
- const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{strength:{value:.12}},vertexShader:`varying vec3 vLocal;varying vec3 vNormal;varying vec3 vEye;void main(){vLocal=position;vec4 view=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vEye=normalize(-view.xyz);gl_Position=projectionMatrix*view;}`,fragmentShader:`varying vec3 vLocal;varying vec3 vNormal;varying vec3 vEye;uniform float strength;void main(){float t=clamp((vLocal.y+8.5)/17.,0.,1.);float edge=pow(abs(dot(normalize(vNormal),normalize(vEye))),1.65);float fade=smoothstep(0.,.35,t)*(1.-smoothstep(.93,1.,t));gl_FragColor=vec4(.73,.80,.89,strength*edge*fade);}`});
- for(const [x,z,r] of [[-3.7,-7,2.0],[-.4,-9,1.4],[2.9,-8,2.2]]){const cone=new THREE.Mesh(new THREE.CylinderGeometry(.30,r,17,40,1,true),shaftMat);cone.position.set(x,10.4,z);cone.rotation.z=-.07;cone.renderOrder=6;hallShafts.add(cone);}
+ const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{strength:{value:.10},phase:{value:0}},vertexShader:`varying vec2 vBeam;void main(){vBeam=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vBeam;uniform float strength,phase;${noise}
+ void main(){float spread=mix(.92,.24,vBeam.y);float x=(vBeam.x-.5)/spread;float soft=exp(-x*x*13.)*smoothstep(0.,.12,vBeam.x)*(1.-smoothstep(.88,1.,vBeam.x));float density=fbm(vBeam*vec2(10.,4.)+vec2(phase*.12,0.));float stria=.57+.43*fbm(vBeam*vec2(28.,2.));float vertical=smoothstep(0.,.22,vBeam.y)*(1.-smoothstep(.89,1.,vBeam.y));gl_FragColor=vec4(.83,.87,.94,soft*vertical*(.38+.62*density)*stria*strength);}`});
+ for(let i=0;i<9;i++){const x=-5.2+i*1.28,z=-9.7+(i%3)*1.75;const beam=new THREE.Mesh(new THREE.PlaneGeometry(2.5+(i%3)*.48,18.5),shaftMat);beam.position.set(x,9.9,z);beam.rotation.z=(i-4)*.043;beam.renderOrder=6;hallShafts.add(beam);}
+ hallHaze=new THREE.Group();threshold.add(hallHaze);
+ const hazeMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{phase:{value:0}},vertexShader:`varying vec2 vMist;void main(){vMist=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec2 vMist;uniform float phase;${noise}
+ void main(){float n=fbm(vMist*vec2(8.,3.)+vec2(phase*.13,0.));float edge=smoothstep(0.,.14,vMist.x)*(1.-smoothstep(.86,1.,vMist.x));float height=pow(1.-vMist.y,1.75)*smoothstep(0.,.10,vMist.y);gl_FragColor=vec4(.70,.76,.84,edge*height*n*.10);}`});
+ for(const z of [-28,-17,-11,-5]){const mist=new THREE.Mesh(new THREE.PlaneGeometry(30,3.3),hazeMat);mist.position.set(1.4,1.65,z);mist.renderOrder=7;hallHaze.add(mist);}
  // Planar reflection: render the actual architecture and sculptures from the reflected camera
  // into a capped offscreen target. The floor blends the reflected view with its stone surface.
  hallTarget=new THREE.WebGLRenderTarget(512,512,{depthBuffer:true,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
  hallMirror=new THREE.PerspectiveCamera();hallMatrix=new THREE.Matrix4();hallAim=new THREE.Vector3();
- const floorMat=new THREE.MeshPhysicalMaterial({color:0x343b43,metalness:.33,roughness:.33,clearcoat:.28});
- floorMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{hallReflect:{value:hallTarget.texture},hallProject:{value:hallMatrix}});sh.vertexShader='uniform mat4 hallProject;varying vec4 vHallClip;varying vec3 vHallPos;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 hallWorld=modelMatrix*vec4(transformed,1.);vHallClip=hallProject*hallWorld;vHallPos=hallWorld.xyz;');sh.fragmentShader='uniform sampler2D hallReflect;varying vec4 vHallClip;varying vec3 vHallPos;\n'+noise+'\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`vec2 ruv=vHallClip.xy/vHallClip.w*.5+.5;float grain=fbm(vHallPos.xz*vec2(12.,18.));vec2 tap=vec2(.002,.006)*(1.+grain);vec3 reflected=texture2D(hallReflect,clamp(ruv,0.,1.)).rgb*.50+texture2D(hallReflect,clamp(ruv+tap,0.,1.)).rgb*.25+texture2D(hallReflect,clamp(ruv-tap,0.,1.)).rgb*.25;
+ const floorMat=new THREE.MeshPhysicalMaterial({color:0x20242a,metalness:.26,roughness:.29,clearcoat:.48,clearcoatRoughness:.21});
+ floorMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{hallReflect:{value:hallTarget.texture},hallProject:{value:hallMatrix}});sh.vertexShader='uniform mat4 hallProject;varying vec4 vHallClip;varying vec3 vHallPos;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 hallWorld=modelMatrix*vec4(transformed,1.);vHallClip=hallProject*hallWorld;vHallPos=hallWorld.xyz;');sh.fragmentShader='uniform sampler2D hallReflect;varying vec4 vHallClip;varying vec3 vHallPos;\n'+noise+'\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',`vec2 ruv=vHallClip.xy/vHallClip.w*.5+.5;float grain=fbm(vHallPos.xz*vec2(5.,8.));float ripple=noise(vHallPos.xz*vec2(31.,52.));float distanceFalloff=smoothstep(2.,23.,length(cameraPosition.xz-vHallPos.xz));vec2 tap=vec2(.0016,.0045)*(1.+grain+1.4*distanceFalloff);vec2 jitter=vec2(ripple-.5,noise(vHallPos.zx*20.)-.5)*tap*.38;vec3 reflected=texture2D(hallReflect,clamp(ruv+jitter,0.,1.)).rgb*.40+texture2D(hallReflect,clamp(ruv+tap,0.,1.)).rgb*.18+texture2D(hallReflect,clamp(ruv-tap,0.,1.)).rgb*.18+texture2D(hallReflect,clamp(ruv+vec2(-tap.x,tap.y)*2.,0.,1.)).rgb*.12+texture2D(hallReflect,clamp(ruv+vec2(tap.x,-tap.y)*2.,0.,1.)).rgb*.12;
  float fresnel=pow(1.-max(0.,dot(normalize(cameraPosition-vHallPos),vec3(0.,1.,0.))),1.7);float valid=step(0.,ruv.x)*step(ruv.x,1.)*step(0.,ruv.y)*step(ruv.y,1.)*step(0.,vHallClip.w);
- outgoingLight=mix(outgoingLight*(.83+.22*grain),reflected,valid*(.20+.56*fresnel)); 
+ float seamX=1.-smoothstep(.004,.018,abs(fract(vHallPos.x/3.6+.5)-.5));float seamZ=1.-smoothstep(.003,.014,abs(fract(vHallPos.z/5.6+.5)-.5));float seams=max(seamX,seamZ);float mineral=pow(.5+.5*sin(vHallPos.x*.73+vHallPos.z*.44+grain*9.),19.);float contact=exp(-pow((vHallPos.x-1.45)*.105,2.)-pow((vHallPos.z+7.7)*.107,2.));outgoingLight=mix(outgoingLight*(.76+.28*grain+.065*mineral),reflected,valid*(.19+.61*fresnel)*(1.-.13*distanceFalloff));outgoingLight*=1.-seams*.34;outgoingLight*=1.-contact*.19; 
  #include <opaque_fragment>`);};
- hallFloor=add(new THREE.PlaneGeometry(110,130),floorMat,0,0,-24);hallFloor.rotation.x=-Math.PI/2;
- for(let i=0;i<10;i++)block(31,.006,.014,0,.005,14-i*7.0,trim);
+ hallFloor=add(new THREE.PlaneGeometry(110,130),floorMat,0,0,-24);hallFloor.rotation.x=-Math.PI/2;hallFloor.receiveShadow=true;
  hallReflection=true;
 }
 function renderExhibition(t,mobile){
@@ -101,18 +133,20 @@ function renderExhibition(t,mobile){
  thresholdCamera.aspect=camera.aspect;thresholdCamera.fov=mobile?49:43;thresholdCamera.updateProjectionMatrix();
  // Pull out from a close, elevated glimpse into the complete low-angle exhibition composition.
  const reveal=smooth(0,1,t);
- const finalZ=mobile?29:17.8,finalX=mobile?1.15:-3.6;
- thresholdCamera.position.set(mix(.2,finalX,reveal),mix(7.1,mobile?4.4:3.9,reveal),mix(1.0,finalZ,reveal));
- hallAim.set(mix(1.45,mobile?1.45:-2.65,reveal),mix(7.2,mobile?2.0:4.6,reveal),-7.4);
+ const finalZ=mobile?27.4:17.4,finalX=mobile?.9:-3.6;
+ thresholdCamera.position.set(mix(.2,finalX,reveal),mix(7.1,mobile?3.65:3.25,reveal),mix(1.0,finalZ,reveal));
+ hallAim.set(mix(1.45,mobile?1.45:-2.65,reveal),mix(7.2,mobile?2.5:4.6,reveal),-7.4);
  thresholdCamera.lookAt(hallAim);thresholdCamera.updateMatrixWorld();
- thresholdLight.intensity=1.25+1.45*reveal;
- hallShafts.children[0].material.uniforms.strength.value=.085+.055*reveal;
+ thresholdLight.intensity=2.25+1.75*reveal;
+ hallShafts.children[0].material.uniforms.strength.value=.12+.045*reveal;hallShafts.children[0].material.uniforms.phase.value=t;hallHaze.children[0].material.uniforms.phase.value=t;
+ for(const beam of hallShafts.children)beam.rotation.y=Math.atan2(thresholdCamera.position.x-beam.position.x,thresholdCamera.position.z-beam.position.z)*.55;
  // Match the offscreen aspect to the actual camera; cap at 640 pixels on the longest side.
- const rw=Math.round(Math.min(640,640*thresholdCamera.aspect)),rh=Math.round(Math.min(640,640/thresholdCamera.aspect));
+ const cap=mobile?720:900;const rw=Math.round(Math.min(cap,cap*thresholdCamera.aspect)),rh=Math.round(Math.min(cap,cap/thresholdCamera.aspect));
  if(hallTarget.width!==rw||hallTarget.height!==rh)hallTarget.setSize(rw,rh);
  hallMirror.copy(thresholdCamera);hallMirror.position.y=-thresholdCamera.position.y;hallMirror.up.set(0,-1,0);hallMirror.lookAt(hallAim.x,-hallAim.y,hallAim.z);hallMirror.updateMatrixWorld();hallMatrix.multiplyMatrices(hallMirror.projectionMatrix,hallMirror.matrixWorldInverse);
- hallFloor.visible=false;renderer.setRenderTarget(hallTarget);renderer.render(threshold,hallMirror);renderer.setRenderTarget(null);hallFloor.visible=true;renderer.render(threshold,thresholdCamera);
- stage.dataset.exhibitionNumerals=String(hallNumerals.children.length);stage.dataset.exhibitionReflection=String(hallReflection);stage.dataset.exhibitionCameraZ=thresholdCamera.position.z.toFixed(3);stage.dataset.exhibitionScale=reveal.toFixed(3);
+ const savedTone=renderer.toneMapping,savedExposure=renderer.toneMappingExposure,savedShadows=renderer.shadowMap.enabled;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ hallFloor.visible=false;renderer.setRenderTarget(hallTarget);renderer.render(threshold,hallMirror);renderer.setRenderTarget(null);hallFloor.visible=true;renderer.render(threshold,thresholdCamera);renderer.toneMapping=savedTone;renderer.toneMappingExposure=savedExposure;renderer.shadowMap.enabled=savedShadows;
+ stage.dataset.exhibitionQuality='D04a';stage.dataset.exhibitionLightPlanes=String(hallShafts.children.length);stage.dataset.exhibitionHaze=String(hallHaze.children.length);stage.dataset.exhibitionNumerals=String(hallNumerals.children.length);stage.dataset.exhibitionReflection=String(hallReflection);stage.dataset.exhibitionCameraZ=thresholdCamera.position.z.toFixed(3);stage.dataset.exhibitionScale=reveal.toFixed(3);
 }
 
 async function init(){if(reduced.matches||compact.matches)return;
