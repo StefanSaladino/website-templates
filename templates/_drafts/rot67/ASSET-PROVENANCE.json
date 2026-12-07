@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D06.1",
+  "checkpoint": "D06.2",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -143,5 +143,16 @@
     "path": "assets/rot67-coast.webp",
     "sha256": "f185706efe7512967abb7ffe9a970ffa5a384fd2581d888bcf7ceea6c892b761",
     "source": "Exact owner-approved generated golden-hour coastal artwork, 1672x941, native-resolution WebP re-encode"
+  },
+  "tralalero_cutout": {
+    "source": "assets/tralalero.webp; existing acquired meme artwork",
+    "method": "manual traced contour and antialiased alpha; lossless WebP crop, no generative image",
+    "source_sha256": "8611636dfb95c4370ccd46d2856ba62138202b569c2c077ad52fde097f528a7e",
+    "sha256": "492da8754ca9081fbaa797d2f6a92ad5c1b87a319020a725b058596ba90cad08",
+    "size": [
+      421,
+      334
+    ],
+    "limits": "approximate source silhouette; rigid photographic cutout, not an articulated 3D model"
   }
 }
