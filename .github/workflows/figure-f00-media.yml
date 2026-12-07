@@ -3,7 +3,8 @@ on:
   push:
     branches: [figure-f00-art-direction]
     paths:
-      - 'templates/_drafts/figure-dance/**'
+      - 'templates/_drafts/figure-dance/sources.json'
+      - 'templates/_drafts/figure-dance/acquire.py'
       - '.github/workflows/figure-f00-media.yml'
   workflow_dispatch:
 permissions:
