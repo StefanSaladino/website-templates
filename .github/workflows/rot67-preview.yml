@@ -1,4 +1,4 @@
-name: ROT67 S1 original night-watch setting
+name: ROT67 S1 planted turn and declaration
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -46,9 +46,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: rot67-s1-post-actual-review
+          name: rot67-s1-gaze-actual-review
           path: |
-            rot67-s1-post-review/
+            rot67-s1-gaze-review/
             /tmp/rot67-preview/templates/_drafts/rot67/
           if-no-files-found: warn
           retention-days: 30
@@ -61,5 +61,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith('templates/_drafts/rot67/') for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 S1 night-watch scene and refined walk"
+          git commit -m "Publish ROT67 S1 planted turn and HE SEES YOU"
           git push origin HEAD:refs/heads/main

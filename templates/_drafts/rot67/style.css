@@ -36,3 +36,12 @@
 @media(max-width:700px){.js .hero-runway{height:280svh;min-height:1600px}.awakening-hud{font-size:8px!important;letter-spacing:.10em!important}.awakening-hud p span{font-size:8px}.awakening-instruction{max-width:15ch;text-align:right}}
 @media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
+
+/* S1d — planted turn, declaration and held final composition. */
+.awakening-declaration{display:none}
+[data-renderer="webgl"] .awakening-declaration{display:block;position:absolute;z-index:5;left:5vw;bottom:9%;font-size:clamp(58px,10vw,180px);font-weight:900;line-height:.79;letter-spacing:-.085em;color:#fff1db;pointer-events:none;opacity:var(--declaration,0);transform:translateY(calc((1 - var(--declaration,0))*22px));text-shadow:0 3px 35px #130a04cc}
+.awakening-declaration span{display:block}.awakening-declaration span:last-child{color:#f5a74b}
+.js .hero-runway{height:345svh;min-height:2150px}
+@media(max-width:700px){.js .hero-runway{height:330svh;min-height:1900px}[data-renderer="webgl"] .awakening-declaration{left:5%;right:5%;bottom:9%;font-size:clamp(44px,15vw,112px);line-height:.82;letter-spacing:-.07em;text-shadow:0 2px 18px #110b06,0 4px 50px #110b06}}
+@media(max-height:550px) and (orientation:landscape){.js .hero-runway{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){.js .hero-runway{height:auto;min-height:0}}
