@@ -31,14 +31,18 @@ for(const [width,height] of [[1440,900],[390,844],[320,740]]){
  await p.locator('.exhibition-pause').click();assert.equal(await p.locator('.exhibition-pause').getAttribute('aria-pressed'),'true');
  await p.goto(base+'six-seven/');await p.waitForFunction(()=>document.querySelector('#exhibition-stage').dataset.arrival==='direct');
  // D05.2 deterministic scroll score, including reverse and final text bounds.
- for(const [q,act,focus] of [[.30,'studies',6],[.55,'studies',7],[.76,'performance',0],[.92,'declaration',0],[.995,'declaration',0],[.30,'studies',6],[0,'installation',0]]){
+ for(const [q,act,focus] of [[.16,'anticipation',0],[.30,'activation',6],[.45,'response',7],[.62,'synchronization',0],[.74,'climax',0],[.92,'declaration',0],[.995,'declaration',0],[.30,'activation',6],[0,'installation',0]]){
   await p.evaluate(q=>{const e=document.querySelector('.performance-runway'),pin=e.querySelector('.performance-stage');scrollTo(0,Math.round(q*(e.offsetHeight-pin.clientHeight)))},q);
   await p.waitForFunction(q=>Math.abs(Number(document.querySelector('#exhibition-stage').dataset.performanceProgress)-q)<.008,q);
   const e=p.locator('#exhibition-stage');assert.equal(await e.getAttribute('data-act'),act);
-  if(focus){assert(Number(await e.getAttribute('data-study-zoom'))>1.7);assert(Number(await e.getAttribute('data-study-zoom'))<1.9);if(width<701)assert.equal(await e.getAttribute('data-portrait-fit'),'1.000');const x=Number(await e.getAttribute('data-study-focus'));assert(focus===6?x<.5:x>.75)}
+  assert.equal(await e.getAttribute('data-layered'),'true');
+  assert(Number(await e.getAttribute('data-study-zoom'))<1.2);
+  if(focus){assert(Number(await e.getAttribute('data-layer-mix'))>.95);if(width<701)assert.equal(await e.getAttribute('data-portrait-fit'),'1.000');const l6=Number(await e.getAttribute('data-light6')),l7=Number(await e.getAttribute('data-light7'));assert(focus===6?l6>l7+.3:l7>l6+.3);assert(Number(await e.getAttribute('data-arm'+focus))>.4)}
+  if(q===.62){assert(Number(await e.getAttribute('data-layer-mix'))>.95);assert(Number(await e.getAttribute('data-arm6'))+Number(await e.getAttribute('data-arm7'))>=0)}
+  if(q===0){assert.equal(await e.getAttribute('data-layer-mix'),'0.000')}
   if(q===.92){assert(Number(await e.getAttribute('data-declaration-words'))<.01);assert.equal(await p.locator('.performance-declaration').getAttribute('aria-hidden'),'true')}
   if(q===.995){assert(Number(await e.getAttribute('data-declaration-words'))>.99);assert.equal(await p.locator('.performance-stage').getAttribute('data-ending'),'');assert.equal(await p.locator('.performance-declaration').getAttribute('aria-hidden'),'false');const box=await p.locator('#declaration-title').boundingBox();assert(box.x>=0&&box.x+box.width<=width+1&&box.y>=0&&box.y+box.height<=height+1)}
-  await p.screenshot({path:'rot67-d04b-review/'+width+'-d05b-'+q+'.png'});
+  await p.screenshot({path:'rot67-d04b-review/'+width+'-d053-'+q+'.png'});
  }
  assert.deepEqual(errors,[]);await p.close();
 }
