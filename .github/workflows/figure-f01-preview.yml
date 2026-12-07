@@ -1,16 +1,5 @@
 name: FIGURE development preview
 on:
-  push:
-    branches: [figure-f00-art-direction]
-    paths:
-      - 'templates/_drafts/figure-dance/index.html'
-      - 'templates/_drafts/figure-dance/style.css'
-      - 'templates/_drafts/figure-dance/work/**'
-      - 'templates/_drafts/figure-dance/motion.mjs'
-      - 'templates/_drafts/figure-dance/study.mjs'
-      - 'templates/_drafts/figure-dance/package.py'
-      - 'templates/_drafts/figure-dance/smoke.mjs'
-      - '.github/workflows/figure-f01-preview.yml'
   workflow_dispatch:
 permissions:
   contents: write

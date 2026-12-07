@@ -20,3 +20,11 @@
 
 /* Keep the completed duet and its navigation exposed before the next chapter enters. */
 .js .after-runway{margin-top:-12svh}@media(max-width:700px){.js .after-runway{margin-top:-9svh}}@media(prefers-reduced-motion:reduce){.js .after-runway{margin-top:0}}
+
+/* Final visual polish: text separation and additional breathing space at the smallest sizes. */
+.contact-type h2,.study-opening h1,.study-sequence h2{ text-shadow:0 2px 7px rgba(36,24,27,.55),0 0 22px rgba(36,24,27,.22); }
+.contact-type p{display:table;padding:.45em .75em;background:#842d3b;color:#fff4e7;}
+.frames{bottom:17%}.frame figcaption{line-height:1.25}.phrase-foot{bottom:3%}.opening-caption,.final-caption{isolation:isolate}.study-opening .study-note{line-height:1.35}.study-page .study-note p{margin:.5rem 0}
+@media(max-width:700px){.frames{bottom:21%}.phrase-foot{bottom:4.5%}.contact-info p{font-size:clamp(15px,4.3vw,18px);max-width:16ch}.contact-info{gap:.7rem}.contact-info .work-link{white-space:normal;max-width:46%;flex-shrink:0}.after-foot{gap:.75rem}.after-foot p{font-size:clamp(16px,5vw,22px)}.study-sequence .study-end p{font-size:clamp(15px,4.3vw,18px)}.study-sequence .study-end a{max-width:43%}.contact-type h2,.study-opening h1,.study-sequence h2{text-shadow:0 2px 5px rgba(36,24,27,.6),0 0 15px rgba(36,24,27,.25)}}
+@media(max-width:360px){.header nav{gap:.45rem;font-size:8px}.header{padding-inline:5vw}.edition{font-size:8px}.title-wrap h1{font-size:21vw}.study-note{gap:.7rem}.phrase-foot p{font-size:19px}.study-sequence h2 span:last-child{margin-top:34vh}}
+@media(max-height:550px) and (orientation:landscape){.js .runway,.js .chapter,.js .study-sequence{height:auto;min-height:0;margin-top:0}.js .poster,.js .chapter-stage,.js .study-sequence-stage{position:relative;clip-path:none;min-height:560px}.js .chapter-stage::after{display:none}.study-sequence figure{clip-path:none}.study-opening{min-height:640px}.study-hero{min-height:390px}.header-note{font-size:9px}.title-wrap h1{font-size:19vw}}

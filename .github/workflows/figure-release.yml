@@ -1,0 +1,64 @@
+name: FIGURE final visual audit and gallery publication
+on:
+  push:
+    branches: [figure-f00-art-direction]
+    paths:
+      - '.github/workflows/figure-release.yml'
+      - '.github/scripts/figure-stage-release.mjs'
+      - 'components/scripts/figure-release-audit.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: figure-gallery-release
+  cancel-in-progress: true
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage gallery-only candidate from current main and verified preview
+        run: |
+          git fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "MAIN_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "FIGURE_SOURCE=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "FIGURE_EVIDENCE=$GITHUB_WORKSPACE/figure-release-review" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/figure-release "$BASE"
+          node .github/scripts/figure-stage-release.mjs "$GITHUB_WORKSPACE" /tmp/figure-release "$GITHUB_SHA"
+      - name: Install repository and browser dependencies
+        working-directory: /tmp/figure-release/components
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Full FIGURE browser audit and real opening capture
+        working-directory: /tmp/figure-release/components
+        run: node scripts/figure-release-audit.mjs
+      - name: Full showroom validation and build
+        working-directory: /tmp/figure-release/components
+        run: npm run build
+      - name: Preserve release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: figure-final-release-audit
+          path: figure-release-review/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Guard and publish approved gallery registration
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$MAIN_BASE"
+          test "$(git ls-remote origin refs/heads/figure-f00-art-direction | cut -f1)" = "$GITHUB_SHA"
+          cd /tmp/figure-release
+          git add -f templates/figure-dance templates/_drafts/figure-dance index.html components/data/gallery-opening-captures.json components/scripts/capture-gallery-openings.mjs components/scripts/figure-release-audit.mjs PROJECT-ROADMAP.md
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith(('templates/figure-dance/','templates/_drafts/figure-dance/')) or x in {'index.html','PROJECT-ROADMAP.md','components/data/gallery-opening-captures.json','components/scripts/capture-gallery-openings.mjs','components/scripts/figure-release-audit.mjs'} for x in p),p"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Register FIGURE photographic performance template after final release audit"
+          git push origin HEAD:refs/heads/main
