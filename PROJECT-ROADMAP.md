@@ -1051,3 +1051,7 @@ A03 run 47740495128 passed unit/syntax checks but browser install failed on Ubun
 
 ### ARGILLA A05 — glaze and commission candidate
 A03 browser retry passed (47743757127). A04 failed before browser execution on AG-P03 source byte drift; restore pinned original artifact from 47739871162 and retain exact checksums. A05 integrates four illustrative material finishes on the unchanged vessel mesh, native controls, session state and downloadable local-only commission brief. No actual submission, generated imagery or gallery/production changes. Exact integrated verification and visual acceptance pending.
+
+
+### ARGILLA A06 — evidence-led refinement candidate
+Exact f410b68 all three workflows passed (47745541510/47745541613/47745541519). Actual artifact 16027638741 inspected, including genuine source contact sheet. Correct duplicate SVG fallback beneath WebGL using reflected hidden attribute; mobile opening CTA fit, buff clay material and bounded smooth profile interpolation. Add explicit regression for fallback visibility, mobile CTA, keyboard, DPR budget, WebGL loss/restore, offscreen spin and missing images. A06 exact verification/visual approval pending; local durable asset derivatives, source rights and physical mobile review open. No registration or main merge.

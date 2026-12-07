@@ -5,7 +5,16 @@ export function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
 export function validate(p){if(!Array.isArray(p)||p.length!==DEFAULT.length||p.some(v=>!Number.isFinite(v)||v<LIMITS.min||v>LIMITS.max))throw new RangeError("Invalid vessel profile");return p.slice();}
 
-export function radiusAt(p,t){const u=clamp(t,0,1)*(p.length-1),i=Math.min(p.length-2,Math.floor(u)),x=u-i,s=x*x*(3-2*x);return p[i]*(1-s)+p[i+1]*s;}
+// Shape-preserving cubic Hermite interpolation. Adjacent slopes share a tangent;
+// unlike per-segment smoothstep, ordinary monotone anchors do not force a ridge.
+export function radiusAt(p,t){
+ const u=clamp(t,0,1)*(p.length-1),i=Math.min(p.length-2,Math.floor(u)),x=u-i;
+ const d=p[i+1]-p[i];
+ const tangent=(j)=>{if(j===0)return p[1]-p[0];if(j===p.length-1)return p[j]-p[j-1];const a=p[j]-p[j-1],b=p[j+1]-p[j];return a*b<=0?0:2*a*b/(a+b);};
+ const m0=tangent(i),m1=tangent(i+1),x2=x*x,x3=x2*x;
+ const r=(2*x3-3*x2+1)*p[i]+(x3-2*x2+x)*m0+(-2*x3+3*x2)*p[i+1]+(x3-x2)*m1;
+ return clamp(r,Math.min(p[i],p[i+1]),Math.max(p[i],p[i+1]));
+}
 
 export function brush(p,t,delta,width=.23){const v=validate(p);if(![t,delta,width].every(Number.isFinite)||width<=0||width>1)throw new RangeError("Invalid brush");t=clamp(t,0,1);delta=clamp(delta,-.5,.5);return v.map((r,i)=>{const d=Math.abs(i/(v.length-1)-t)/width;const w=d>=1?0:(1-d*d)**2;return clamp(r+delta*w,LIMITS.min,LIMITS.max);});}
 

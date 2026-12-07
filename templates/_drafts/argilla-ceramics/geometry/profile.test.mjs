@@ -22,6 +22,8 @@ function runTests(){
  check("Single control is bounded and immutable",()=>setRadius(p,4,2)[4]===LIMITS.max&&p[4]===DEFAULT[4]);
  check("Reset baseline unaffected by edited copy",()=>{const q=brush(p,.5,.1);q[4]=.4;return DEFAULT[4]===.86;});
  check("Malformed serialized version rejected",()=>{try{deserialize('{"version":2,"radii":[]}');return false;}catch{return true;}});
+ check("Interpolation remains within neighbouring anchors",()=>{for(const q of [p,p.map((_,i)=>i%2?LIMITS.min:LIMITS.max),p.map((_,i)=>LIMITS.min+(LIMITS.max-LIMITS.min)*i/8)])for(let i=0;i<8;i++)for(let j=0;j<=32;j++){const r=radiusAt(q,(i+j/32)/8);if(r<Math.min(q[i],q[i+1])-1e-12||r>Math.max(q[i],q[i+1])+1e-12)return false;}return true;});
+ check("Monotone anchors retain nonzero smooth tangents",()=>{const q=p.map((_,i)=>.4+i*.075);const t=.5,e=1e-6;const left=(radiusAt(q,t)-radiusAt(q,t-e))/e,right=(radiusAt(q,t+e)-radiusAt(q,t))/e;return left>.1&&Math.abs(left-right)<1e-5;});
  return {report,mesh:a};
 }
 const result=runTests();console.log(JSON.stringify(result,null,2));if(result.report.some(x=>!x.pass))process.exitCode=1;

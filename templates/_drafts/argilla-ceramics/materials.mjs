@@ -1,6 +1,6 @@
 import {validate} from './geometry/profile.mjs';
 export const GLAZES=Object.freeze({
- clay:Object.freeze({name:'Natural clay',finish:'Unglazed',rgb:Object.freeze([.64,.35,.23]),hex:'#a35b3d',gloss:.08,texture:1}),
+ clay:Object.freeze({name:'Natural clay',finish:'Unglazed',rgb:Object.freeze([.72,.64,.54]),hex:'#b8a38a',gloss:.08,texture:1}),
  chalk:Object.freeze({name:'Chalk',finish:'Satin',rgb:Object.freeze([.87,.84,.76]),hex:'#ded6c2',gloss:.30,texture:.35}),
  olive:Object.freeze({name:'Olive',finish:'Gloss',rgb:Object.freeze([.31,.43,.30]),hex:'#4f6e4d',gloss:.78,texture:.25}),
  ink:Object.freeze({name:'Ink',finish:'Matte',rgb:Object.freeze([.19,.20,.19]),hex:'#303330',gloss:.13,texture:.45})
