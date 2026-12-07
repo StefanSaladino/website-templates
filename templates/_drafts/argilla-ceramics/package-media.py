@@ -25,7 +25,7 @@ for p in ledger['photos']:
 html=root/'index.html'
 s=html.read_text()
 s,count=re.subn(r'https://images\.pexels\.com/photos/(\d+)/pexels-photo-\1\.jpeg\?auto=compress&amp;w=(\d+)',lambda m:f'photos/{m[1]}-{m[2]}.webp',s)
-assert count==10,count
+assert count==9,count
 assert 'images.pexels.com/' not in s
 assert all((root/p).is_file() for p in re.findall(r'photos/\d+-\d+\.webp',s))
 html.write_text(s)
