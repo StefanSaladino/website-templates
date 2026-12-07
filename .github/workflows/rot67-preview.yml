@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   preview:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[feed-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,7 +31,7 @@ jobs:
           git worktree add --detach /tmp/rot67-preview "$BASE"
           mkdir -p /tmp/rot67-preview/templates/_drafts/rot67/
           python3 templates/_drafts/rot67/verify.py /tmp/rot67-preview/templates/_drafts/rot67/
-          for f in index.html style.css motion.mjs awakening.mjs exhibition.mjs coast.mjs encounter.mjs SECTION-01-PRODUCTION.md; do cp "templates/_drafts/rot67/$f" "/tmp/rot67-preview/templates/_drafts/rot67/$f"; done
+          for f in index.html style.css motion.mjs awakening.mjs exhibition.mjs coast.mjs encounter.mjs feed.css feed.mjs FEED-D07.md SECTION-01-PRODUCTION.md; do cp "templates/_drafts/rot67/$f" "/tmp/rot67-preview/templates/_drafts/rot67/$f"; done
           for d in cast six-seven now; do mkdir -p "/tmp/rot67-preview/templates/_drafts/rot67/$d"; cp "templates/_drafts/rot67/$d/index.html" "/tmp/rot67-preview/templates/_drafts/rot67/$d/index.html"; done
           cp templates/_drafts/rot67/six-seven/arrival.mjs /tmp/rot67-preview/templates/_drafts/rot67/six-seven/arrival.mjs
           python3 -m pip install Pillow==11.3.0 opencv-python-headless==4.11.0.86 numpy==2.2.6

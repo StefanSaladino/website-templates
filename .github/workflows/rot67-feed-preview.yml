@@ -1,0 +1,52 @@
+name: ROT67 D07.1 intercepted feed preview
+on:
+  push:
+    branches: [rot67-r00-cinema]
+    paths:
+      - 'templates/_drafts/rot67/feed.css'
+      - 'templates/_drafts/rot67/feed.mjs'
+      - 'templates/_drafts/rot67/feed-install.py'
+      - '.github/workflows/rot67-feed-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rot67-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package only Feed changes onto current published beach
+        run: |
+          git fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "MAIN_BASE=$BASE" >> "$GITHUB_ENV"
+          git worktree add --detach /tmp/rot67-preview "$BASE"
+          python3 templates/_drafts/rot67/feed-install.py templates/_drafts/rot67 /tmp/rot67-preview/templates/_drafts/rot67
+          node --check templates/_drafts/rot67/feed.mjs
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Focused HUSS scroll and route smoke test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/rot67/feed-test.mjs
+      - name: Publish scoped draft
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$MAIN_BASE"
+          test "$(git ls-remote origin refs/heads/rot67-r00-cinema | cut -f1)" = "$GITHUB_SHA"
+          cd /tmp/rot67-preview
+          git add -f templates/_drafts/rot67/
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish ROT67 D07.1 HUSS intercepted feed"
+          git push origin HEAD:refs/heads/main
