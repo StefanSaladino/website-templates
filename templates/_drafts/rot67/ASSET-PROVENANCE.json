@@ -106,7 +106,7 @@
       ]
     }
   ],
-  "checkpoint": "D06.5a",
+  "checkpoint": "D06.6",
   "spatialDerivatives": [
     {
       "path": "assets/tung-cutout.webp",
@@ -146,12 +146,12 @@
   },
   "tralalero_cutout": {
     "source": "assets/tralalero.webp; existing acquired meme artwork",
-    "method": "manual traced contour and antialiased alpha; lossless WebP crop, no generative image",
+    "method": "trace-initialized GrabCut, explicit negative spaces, edge alpha and RGB decontamination; source-derived lossless WebP",
     "source_sha256": "8611636dfb95c4370ccd46d2856ba62138202b569c2c077ad52fde097f528a7e",
-    "sha256": "492da8754ca9081fbaa797d2f6a92ad5c1b87a319020a725b058596ba90cad08",
+    "sha256": "a3e19055241d0f40163bb5ccd0765e86a744f16c40f4198020ecb3cb12655bcc",
     "size": [
-      421,
-      334
+      417,
+      325
     ],
     "limits": "approximate source silhouette; rigid photographic cutout, not an articulated 3D model",
     "rig": {
@@ -159,52 +159,52 @@
       "layers": {
         "far": {
           "path": "assets/tralalero-rig-far.webp",
-          "sha256": "93cea52ec771febd0738db38a394fadc73fdfa310f320a9573af1edecdb9d686"
+          "sha256": "9de308ed20fe2229a78c8a935aabb693af6eb2d1c35f315f26bf7ccc696a538c"
         },
         "near": {
           "path": "assets/tralalero-rig-near.webp",
-          "sha256": "154f8e666e6c4cca10c7249d818445021999c515fb9bd65f1ad93466aa8f4f42"
+          "sha256": "c39b93c5ebb81f4528f1b81fa2cdb1944da6997da1f9fda9fb01fc0d45e5ae85"
         },
         "front": {
           "path": "assets/tralalero-rig-front.webp",
-          "sha256": "50433f07955f26c993e7b40e38cd58fb19b9037cc34175a76ca0e3b15e97ba2e"
+          "sha256": "9539e137754dd62c55b29ab909980765021d20ed7fd2adf1af2826b817df9cc0"
         },
         "body": {
           "path": "assets/tralalero-rig-body.webp",
-          "sha256": "644b26555fb4f785f9f20a8bcb7d61c01374d02068248eafd9f933ba2075bea0"
+          "sha256": "f77f7a346138920781e2c0b0bae995fee4c18eaf6d361207419639d5565c8dad"
         }
       }
     }
   },
   "patapim_cutout": {
     "source": "assets/patapim.webp, existing acquired artwork",
-    "method": "manual contour, localized subtitle inpainting, aligned photographic foot/body layers",
-    "sha256": "112ded372b4258920676e2e16060d5664efcb085eeb6786fc2d5873fe0d86904",
+    "method": "trace-initialized GrabCut, cyan matte/negative-space cleanup, edge RGB decontamination, localized subtitle inpainting and aligned photographic foot/body layers",
+    "sha256": "424fdac884752490078c276f7a91c0ada6cf223df517c9cdfec043892e8ca6ee",
     "rig": {
       "near": {
         "path": "assets/patapim-rig-near.webp",
-        "sha256": "4cd7b5c34aad104c2b6514186feddf827b24f0e18584aa9fb0b64c25e4aeb472"
+        "sha256": "84e264668a179dea3ca5b3227e1ab083bae54fe6f0de419fa646dcde15f76cee"
       },
       "far": {
         "path": "assets/patapim-rig-far.webp",
-        "sha256": "e542140a5339ff40f292610b973f6d57209c7b8f4598be455a2ccf66345c7097"
+        "sha256": "88539e738aba7ef154fc06c6e113519bae8cff8428f7b09eddead27e5d43dd6e"
       },
       "body": {
         "path": "assets/patapim-rig-body.webp",
-        "sha256": "a9fee3eb75ee957d5415562d058503a22b1ddfa86f3bda232065155ee8af8d19"
+        "sha256": "b45ce41618414f670362278d48fdf1ca920b1637330845c69de7d0f8c8feaf6c"
       }
     },
     "limits": "approximate 2D silhouette and localized reconstruction, no generated replacement"
   },
   "bombardiro_cutout": {
     "source": "assets/bombardiro.webp, existing acquired artwork",
-    "method": "manual antialiased silhouette, cropped trailing edge feather, source accessory excluded",
+    "method": "original foreground silhouette plus custom shaded source-colour rear fuselage, stabilizers and tail; source accessory excluded",
     "source_sha256": "4f9207339e5c7fffc459f5cecd6c851a56f223eead94cf89a36513ad5a551525",
-    "sha256": "5d5d97e481dc79bcf08e0b291d263294f7e960875be83543bf05ee7c22ba3598",
+    "sha256": "936f7d3687ff2393be4ba8cf34497c68a82e031278ba06e43f9ba2526a735611",
     "size": [
-      493,
+      802,
       359
     ],
-    "limits": "source aircraft is cropped on right; approximate 2D silhouette and CSS atmospheric effects"
+    "limits": "missing rear body reconstructed procedurally rather than claimed original photography; complete 2D aircraft silhouette"
   }
 }

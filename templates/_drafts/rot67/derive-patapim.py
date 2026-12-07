@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys,json,hashlib
 import cv2,numpy as np
+from refine_character import refine
 from PIL import Image,ImageDraw,ImageFilter
 root=Path(sys.argv[1]); assets=root/'assets'; src=assets/'patapim.webp'
 im=Image.open(src).convert('RGB'); assert im.size==(500,500)
@@ -20,7 +21,7 @@ mask=polygon(outline)
 holes=Image.new('L',(1000,1000)); draw=ImageDraw.Draw(holes)
 draw.polygon([(x*2,y*2) for x,y in [(159,235),(174,222),(187,223),(196,235),(196,252),(183,270),(180,290),(173,309),(168,327),(156,316),(152,297),(153,281),(151,264)]],fill=255)
 alpha=np.asarray(mask,dtype=np.float32)*(1-np.asarray(holes.resize((500,500),Image.Resampling.LANCZOS),dtype=np.float32)/255.)
-mask=Image.fromarray(np.uint8(alpha)).filter(ImageFilter.GaussianBlur(.55)); box=mask.getbbox(); alpha=np.asarray(mask,dtype=np.float32)
+mask=Image.fromarray(np.uint8(alpha)); im,mask=refine(im,mask,'patapim'); box=mask.getbbox(); alpha=np.asarray(mask,dtype=np.float32)
 rest=im.convert('RGBA'); rest.putalpha(mask); rest=rest.crop(box); out=assets/'patapim-cutout.webp';rest.save(out,lossless=True,method=6)
 # Short, modest foot rotations around their photographed root/ankle joins.
 near=np.asarray(polygon([(31,350),(78,315),(113,310),(149,331),(175,354),(214,391),(254,418),(312,436),(352,461),(352,499),(24,499)]),dtype=np.float32)/255
@@ -33,7 +34,7 @@ for name,weight in weights.items():
     assert Image.open(file).size==rest.size
     files[name]={'path':'assets/'+file.name,'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
 ledger=root/'ASSET-PROVENANCE.json'; data=json.loads(ledger.read_text())
-data['patapim_cutout']={'source':'assets/patapim.webp, existing acquired artwork','method':'manual contour, localized subtitle inpainting, aligned photographic foot/body layers','sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'rig':files,'limits':'approximate 2D silhouette and localized reconstruction, no generated replacement'}
+data['patapim_cutout']={'source':'assets/patapim.webp, existing acquired artwork','method':'trace-initialized GrabCut, cyan matte/negative-space cleanup, edge RGB decontamination, localized subtitle inpainting and aligned photographic foot/body layers','sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'rig':files,'limits':'approximate 2D silhouette and localized reconstruction, no generated replacement'}
 ledger.write_text(json.dumps(data,indent=2))
 assert alpha[110,220]>200 and alpha[450,190]>200 and alpha[100,480]==0
 print('PASS: Patapim cutout and aligned three-layer rig',rest.size)

@@ -1,6 +1,7 @@
 """D06.2: trace the existing 500px Tralalero artwork; no new generated image."""
 import pathlib,sys,json,hashlib
 import numpy as np
+from refine_character import refine
 from PIL import Image,ImageDraw,ImageFilter
 root=pathlib.Path(sys.argv[1]); assets=root/'assets'; src=assets/'tralalero.webp'
 im=Image.open(src).convert('RGB')
@@ -12,12 +13,13 @@ m=Image.new('L',(1000,1000));ImageDraw.Draw(m).polygon([(x*2,y*2) for x,y in out
 # Negative space between front leg and torso, retain the actual legs/shoes.
 draw=ImageDraw.Draw(m)
 draw.polygon([(x*2,y*2) for x,y in [(184,289),(202,299),(226,306),(248,327),(254,341),(237,350),(220,365),(200,380),(186,392),(179,392),(195,369),(200,356),(197,335),(188,322),(180,319)]],fill=0)
-mask=m.resize((500,500),Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(.45))
+mask=m.resize((500,500),Image.Resampling.LANCZOS)
+im,mask=refine(im,mask,'tralalero')
 rgba=im.convert('RGBA');rgba.putalpha(mask)
 box=mask.getbbox();rgba=rgba.crop(box);out=assets/'tralalero-cutout.webp';rgba.save(out,lossless=True,method=6)
 assert np.asarray(mask)[224,170]>200 and np.asarray(mask)[430,230]>200 and np.asarray(mask)[10,10]==0
 ledger=root/'ASSET-PROVENANCE.json';data=json.loads(ledger.read_text())
-data['tralalero_cutout']={'source':'assets/tralalero.webp; existing acquired meme artwork','method':'manual traced contour and antialiased alpha; lossless WebP crop, no generative image','source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'size':list(rgba.size),'limits':'approximate source silhouette; rigid photographic cutout, not an articulated 3D model'}
+data['tralalero_cutout']={'source':'assets/tralalero.webp; existing acquired meme artwork','method':'trace-initialized GrabCut, explicit negative spaces, edge alpha and RGB decontamination; source-derived lossless WebP','source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'size':list(rgba.size),'limits':'approximate source silhouette; rigid photographic cutout, not an articulated 3D model'}
 ledger.write_text(json.dumps(data,indent=2))
 print('PASS: isolated Tralalero',rgba.size)
 
