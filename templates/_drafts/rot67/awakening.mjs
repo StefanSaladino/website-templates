@@ -4,8 +4,8 @@ const stage=document.getElementById('awakening-stage'),runway=stage.closest('.ca
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 let renderer,scene,camera,hero,back,reflection,shadow,types=[],blade,ready=false,frame=0,observer,visible=true,prior=-1,resizeDirty=true;
-const light={exposure:{value:.8},edge:{value:.545},soft:{value:.025},fill:{value:.055},exit:{value:0},temperature:{value:0}};
-function fail(e){stage.dataset.renderer='static';stage.dataset.sceneError=String(e);root.classList.remove('campaign-motion');ready=false;cancelAnimationFrame(frame);frame=0;observer?.disconnect();renderer?.dispose();}
+const light={exposure:{value:.8},edge:{value:.545},soft:{value:.025},fill:{value:.055},fadeOut:{value:0},temperature:{value:0}};
+function fail(e){console.error('Campaign initialization failed:',e);stage.dataset.renderer='static';stage.dataset.sceneError=String(e);root.classList.remove('campaign-motion');ready=false;cancelAnimationFrame(frame);frame=0;observer?.disconnect();renderer?.dispose();}
 function key(p,values){const points=[0,.12,.28,.50,.72,.88,1];let i=0;while(i<points.length-2&&p>points[i+1])i++;const t=smooth(points[i],points[i+1],p);return mix(values[i],values[i+1],t);}
 function typography(word){const c=document.createElement('canvas');c.width=2048;c.height=640;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.font='400 490px Georgia, "Times New Roman", serif';x.textBaseline='middle';x.textAlign='center';const w=x.measureText(word).width;const scale=Math.min(1,1950/w);x.save();x.translate(1024,330);x.scale(scale,1);x.fillStyle='#f0efe9';x.fillText(word,0,0);x.restore();const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;const material=new THREE.MeshBasicMaterial({map:tex,color:0xf0f1ef,transparent:true,opacity:0,depthWrite:false,toneMapped:false});const plane=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1),material);scene.add(plane);types.push({plane,material});}
 function radial(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.35,'rgba(0,0,0,.64)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
@@ -19,10 +19,10 @@ void main(){vec2 q=vUv-.5;q.x*=min(resolution.x/resolution.y,1.7);float g=exp(-p
 // A single alpha image, never a substituted generated face.
 const art=await new THREE.TextureLoader().loadAsync('./assets/tung-cutout.webp');art.colorSpace=THREE.SRGBColorSpace;art.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const skin=new THREE.MeshBasicMaterial({map:art,transparent:true,alphaTest:.035,depthWrite:true,toneMapped:false});
-skin.onBeforeCompile=sh=>{Object.assign(sh.uniforms,light);sh.fragmentShader='uniform float exposure;uniform float edge;uniform float soft;uniform float fill;uniform float exit;uniform float temperature;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-float keyLight=smoothstep(edge-soft,edge+soft,vMapUv.x+.095*(vMapUv.y-.80));float lit=fill+exposure*keyLight;float diffuse=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 base=mix(vec3(diffuse),diffuseColor.rgb,.77);vec3 shade=base*vec3(.56,.75,1.)*fill;vec3 keyColor=base*mix(vec3(.93,.97,1.06),vec3(.79,.89,1.15),temperature)*exposure*keyLight;
+skin.onBeforeCompile=sh=>{Object.assign(sh.uniforms,light);sh.fragmentShader='uniform float exposure;uniform float edge;uniform float soft;uniform float fill;uniform float fadeOut;uniform float temperature;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+float keyLight=smoothstep(edge-soft,edge+soft,vMapUv.x+.095*(vMapUv.y-.80));float lit=fill+exposure*keyLight;float luminance=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 base=mix(vec3(luminance),diffuseColor.rgb,.77);vec3 shade=base*vec3(.56,.75,1.)*fill;vec3 keyColor=base*mix(vec3(.93,.97,1.06),vec3(.79,.89,1.15),temperature)*exposure*keyLight;
 float rim=max(0.,diffuseColor.a-min(texture2D(map,vMapUv+vec2(.0018,0.)).a,texture2D(map,vMapUv+vec2(0.,.0018)).a));diffuseColor.rgb=shade+keyColor+rim*vec3(.07,.11,.19)*(.45+.55*keyLight);
-diffuseColor.a*=1.-exit;`);};
+diffuseColor.a*=1.-fadeOut;`);};
 hero=new THREE.Mesh(new THREE.PlaneGeometry(3.85,3.883),skin);hero.position.set(-.07,0,0);hero.renderOrder=2;scene.add(hero);
 // Restrained contact and optical reflection tie the artwork to the studio's depth.
 // The mirrored image is deliberately dim and fades below the baseline.
@@ -38,7 +38,7 @@ blade=new THREE.Mesh(new THREE.PlaneGeometry(1.8,7),new THREE.MeshBasicMaterial(
 stage.dataset.renderer='webgl';stage.dataset.environment='single-studio';root.classList.add('campaign-motion');ready=true;resize();render(true);stage.dataset.firstFrame='true';observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)schedule();},{rootMargin:'100px'});observer.observe(runway);
 }
 function resize(){if(!ready)return;renderer.setSize(stage.clientWidth,stage.clientHeight,false);camera.aspect=stage.clientWidth/stage.clientHeight;camera.fov=stage.clientWidth<701?46:43;camera.updateProjectionMatrix();back.material.uniforms.resolution.value.set(stage.clientWidth,stage.clientHeight);resizeDirty=true;schedule();}
-function schedule(){if(ready&&!frame&&!document.hidden)frame=requestAnimationFrame(()=>{frame=0;render();});}
+function schedule(){if(ready&&!frame&&!document.hidden&&visible)frame=requestAnimationFrame(()=>{frame=0;render();});}
 function render(force=false){if(!ready)return;const p=clamp(-runway.getBoundingClientRect().top/Math.max(1,runway.offsetHeight-stage.clientHeight));if(!force&&!resizeDirty&&Math.abs(prior-p)<.0001)return;prior=p;resizeDirty=false;const mobile=stage.clientWidth<701,ar=camera.aspect;
 const depth=key(p,mobile?[2.3,2.65,5.65,6.0,4.3,2.05,1.87]:[1.52,2.1,5.65,6.0,3.8,1.52,1.20]);
 const y=key(p,[1.27,1.14,.08,.00,.48,1.13,1.20]),x=key(p,mobile?[.14,.10,.12,.07,.16,.21,.20]:[-.09,-.24,-.12,.30,-.23,-.36,-.43]);
