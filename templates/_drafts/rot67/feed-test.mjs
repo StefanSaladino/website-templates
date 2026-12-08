@@ -20,8 +20,12 @@ try{
   assert.equal(await p.locator('[data-thermostat], #feed-channels, [data-aero]').count(),0);
   assert.deepEqual(errors,[]);
   for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-feed]').count(),1);assert.equal(await p.locator('[data-thermostat], #feed-channels, [data-aero]').count(),0);assert(await p.locator('[data-feed] .huss-art').evaluate(e=>e.complete&&e.naturalWidth>0));assert(await p.locator('.huss-hijack .hijack-art').evaluate(e=>e.complete&&e.naturalWidth>0))}
-  const introResult=await p.evaluate(async()=>{const res=await fetch('../assets/huss-intro.mp3');if(res.status===404)return 'missing';if(!res.ok)return 'bad';const c=new AudioContext();try{const b=await c.decodeAudioData(await res.arrayBuffer());return b.duration>=2.5&&b.duration<=6.2?'decoded':'bad'}finally{await c.close()}});
+  const introResult=await p.evaluate(async()=>{const res=await fetch('../assets/huss-intro.mp3');if(res.status===404)return 'missing';if(!res.ok)return 'bad';const c=new AudioContext();try{const b=await c.decodeAudioData(await res.arrayBuffer());return b.duration>=2.1&&b.duration<=6.2?'decoded':'bad'}finally{await c.close()}});
   assert.notEqual(introResult,'bad','Packaged spoken intro must decode and have the correct length');console.log('INTRO',introResult);
+  await p.evaluate(()=>{const e=document.querySelector('[data-feed]');const vh=e.querySelector('.feed-stage').clientHeight;scrollTo(0,e.getBoundingClientRect().top+scrollY-vh+vh*1.18*.60)});
+  await p.waitForFunction(()=>document.querySelector('[data-feed]').dataset.hijackCover==='true');
+  assert.equal(await p.locator('.huss-hijack').evaluate(e=>getComputedStyle(e).opacity),'1');
+  assert.equal(await p.locator('[data-feed] .feed-stage').evaluate(e=>getComputedStyle(e).visibility),'hidden');
   const aircraft=p.locator('[data-scope="cast"][data-encounter="bombardiro"] .encounter-rest-art');assert(await aircraft.evaluate(e=>e.complete&&e.naturalWidth>300&&e.naturalWidth/e.naturalHeight>1.4));assert(await aircraft.getAttribute('src').then(s=>s.includes('d071d')));console.log('PASS feed',width);await p.close();
  }
  const p=await browser.newPage({reducedMotion:'reduce'});await p.goto(base+'now/');assert(await p.locator('[data-feed] .feed-monitor-glass').isVisible());assert(!await p.locator('html').evaluate(e=>e.classList.contains('feed-active')));await p.close();

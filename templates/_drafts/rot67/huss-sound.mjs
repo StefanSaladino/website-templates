@@ -2,7 +2,7 @@
 let context=null,buffer=null,intro=null,pending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
 try{enabled=sessionStorage.getItem('rot67-sound')!=='off'}catch{}
 const soundUrl=new URL('./assets/huss-original.mp3?v=d071d',import.meta.url).href;
-const introUrl=new URL('./assets/huss-intro.mp3?v=d071h',import.meta.url).href;
+const introUrl=new URL('./assets/huss-intro.mp3?v=d071i',import.meta.url).href;
 function findBreaths(b){
  const samples=b.getChannelData(0),rate=b.sampleRate,step=Math.max(1,Math.round(rate*.015)),env=[];
  let peak=0;for(let i=0;i<samples.length;i+=step){let v=0;for(let j=i;j<Math.min(i+step,samples.length);j++)v+=samples[j]*samples[j];v=Math.sqrt(v/step);env.push(v);peak=Math.max(peak,v)}
@@ -33,7 +33,7 @@ function unlock(){
  }catch{return Promise.resolve(false)}
 }
 function toggle(){
- if(enabled&&!ready){unlock();return}
+ if(enabled&&!ready){enabled=false;try{sessionStorage.setItem('rot67-sound','off')}catch{}sync();return}
  enabled=!enabled;try{sessionStorage.setItem('rot67-sound',enabled?'on':'off')}catch{}
  if(!enabled){stop(source);stop(introSource);introSource=null}else unlock();sync();
 }
@@ -41,22 +41,22 @@ function register(button){if(!button)return;controls.add(button);button.addEvent
 function play(b,a,z,gain=.65){
  const node=context.createBufferSource();node.buffer=b;const volume=context.createGain();volume.gain.value=gain;node.connect(volume);volume.connect(context.destination);node.start(0,a,z-a);return node
 }
-export function createHussSound(scene){
+export function createHussSound(scene,onReady){
  const button=scene.querySelector('.huss-sound');register(button);
  // Keep a small sound control accessible before the interruption. Scrolling itself
  // does not unlock Safari; any ordinary click/tap/key gesture may unlock audio.
  if(scene.dataset.feedScope!=='now'){
   const global=document.createElement('button');global.type='button';global.className='rot-sound-global';global.setAttribute('aria-label','Site sound');document.body.append(global);register(global);
  }
- const gesture=e=>{if(!enabled||ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock()};
+ const gesture=e=>{if(!enabled||ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock().then(()=>onReady?.())};
  addEventListener('pointerup',gesture,{passive:true});addEventListener('keydown',gesture);addEventListener('click',gesture,{passive:true});
- unlock(); // succeeds immediately where autoplay policy permits; otherwise waits for a gesture.
+ unlock().then(()=>onReady?.()); // where autoplay policy permits, otherwise gesture
  let previous=0,played=0,introPlayed=false;
- function narration(q,still){
+ function narration(q,still,progress){
   scene.dataset.hussIntroAvailable=String(!!intro);
   if(still||scene.dataset.feedScope==='now'||!Number.isFinite(q))return;
   if(q<.05){introPlayed=false;return}
-  if(q>=.27&&q<1&&!introPlayed&&enabled&&ready&&intro&&context.state==='running'){
+  if(q>=.27&&(q<1||progress<.26)&&!introPlayed&&enabled&&ready&&intro&&context.state==='running'){
    introPlayed=true;
    // The source contains the spoken setup and may include the refrain.
    // Use the setup only; the already-approved separate MP3 supplies all reps.
@@ -70,7 +70,9 @@ export function createHussSound(scene){
   const threshold=Math.min(3,Math.floor(cycle+.23));
   if(!still&&visible&&threshold>previous){
    played++;scene.dataset.hussSoundEvents=String(played);
-   if(enabled&&ready&&buffer&&context?.state==='running'&&!introSource){
+   if(enabled&&ready&&buffer&&context?.state==='running'){
+    // A fast scroll must not swallow the first HUSS cue.
+    stop(introSource);introSource=null;
     stop(source);
     const cueIndex=Math.min(segments.length-1,Math.max(1,threshold-1));
     const [a,z]=segments[cueIndex];source=play(buffer,a,z);
