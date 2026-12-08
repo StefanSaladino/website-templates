@@ -1,0 +1,68 @@
+{
+  "begin": 11.14,
+  "contact": 11.35,
+  "closed": 11.82,
+  "end": 12.02,
+  "focal": 220,
+  "lens": [
+    0,
+    -43
+  ],
+  "digits": [
+    {
+      "id": "index",
+      "delay": 0,
+      "duration": 0.55,
+      "splay": 18,
+      "pitch": [
+        36,
+        48,
+        36
+      ]
+    },
+    {
+      "id": "middle",
+      "delay": 0.035,
+      "duration": 0.56,
+      "splay": 3,
+      "pitch": [
+        40,
+        46,
+        34
+      ]
+    },
+    {
+      "id": "ring",
+      "delay": 0.07,
+      "duration": 0.55,
+      "splay": -12,
+      "pitch": [
+        42,
+        44,
+        32
+      ]
+    },
+    {
+      "id": "little",
+      "delay": 0.11,
+      "duration": 0.51,
+      "splay": -20,
+      "pitch": [
+        45,
+        44,
+        29
+      ]
+    },
+    {
+      "id": "thumb",
+      "delay": 0.16,
+      "duration": 0.52,
+      "splay": 72,
+      "pitch": [
+        22,
+        35,
+        28
+      ]
+    }
+  ]
+}
