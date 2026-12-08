@@ -60,3 +60,7 @@ Use one finale-scoped timeline and independent layers: environment/character -> 
 - No detached limbs, duplicate bat, premature reset, disappearing cracks, cracks across hole or hand clipping through intact glass.
 - Approved earlier experience and audio2 remain unchanged. Both interaction branches work, accessibility and cleanup verified.
 - Actual mobile/desktop visual and audible review, owner acceptance, confirmed deployment before D08.
+
+
+## D07.3g0 — isolated lab implementation
+Feature branch rot67-tung-breach only. Standalone lab under dev/tung-breach/ with deterministic existing-pose playback, timeline scrubbing, frame stepping, viewport presets, debug joint and glass toggles; separate planned timeline (not animated). Portable offline HTML included. Protected runtime and media blob comparisons passed (16 of 16). Pure timeline assertions passed (19). No runtime or asset modifications. Browser playback, baseline recording, and branch deployment remain unverified. G1 is next after lab review.
