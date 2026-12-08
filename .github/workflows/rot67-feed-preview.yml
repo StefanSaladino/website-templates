@@ -1,4 +1,4 @@
-name: ROT67 D07.1e HUSS cue and cloud correction preview
+name: ROT67 D07.2r streamlined lineup preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -38,7 +38,7 @@ jobs:
         run: |
           cd /tmp/rot67-preview/templates/_drafts/rot67
           printf '%s\n' 'e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34  assets/huss-original.mp3' '2c301b4a6ffbe0211095c371bab9636afad0de00cc6931e033602eb921c320e6  assets/bombardiro-cutout.webp' | sha256sum -c -
-      - name: Focused HUSS and thermostat scroll smoke test
+      - name: Focused HUSS and removed-channel smoke test
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
@@ -52,5 +52,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.1e HUSS cue and cloud correction"
+          git commit -m "Publish ROT67 D07.2r streamlined lineup"
           git push origin HEAD:refs/heads/main
