@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>ROT67 correction R01a — painted contact</title><style>html,body{margin:0;width:100%;height:100%;background:#10171d;color:#eee;font:13px system-ui}#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 54% 30%,#27313a,#121b22 43%,#05070a 85%)}#scene,#diag{position:absolute;inset:0;width:100%;height:100%;display:block}#diag{pointer-events:none}#controls{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px;background:#10161bea;border:1px solid #65727d;border-radius:8px}#controls[hidden],#readout[hidden]{display:none}button{min-height:44px;background:#26323c;color:white;border:1px solid #74818c;border-radius:5px;padding:6px 10px}#label{flex-basis:100%}#readout{position:fixed;top:8px;left:8px;right:8px;color:#d7e7e2;text-shadow:0 1px 3px #000;pointer-events:none}input[type=range]{flex:1;min-width:90px}</style></head><body><main id="stage"><svg id="scene" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1086 1448" role="img" aria-label="Source-art contact diagnostic"><defs><image id="art" width="1086" height="1448" href="../../assets/tung-studio.webp" xlink:href="../../assets/tung-studio.webp"/><mask id="bodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect width="1086" height="1448" fill="#fff"/><path d="M482 923 L586 923 L587 1196 L606 1284 L612 1341 L578 1392 L505 1413 L414 1439 L303 1448 L299 1371 L405 1328 L461 1300 L479 1256 Z" fill="#000"/><path d="M603 923 L710 923 L714 1255 L733 1310 L769 1380 L769 1448 L538 1448 L535 1405 L565 1346 L601 1294 L613 1240 Z" fill="#000"/></mask><clipPath id="source-near"><path d="M482 923 L586 923 L587 1196 L606 1284 L612 1341 L578 1392 L505 1413 L414 1439 L303 1448 L299 1371 L405 1328 L461 1300 L479 1256 Z"/></clipPath><clipPath id="source-far"><path d="M603 923 L710 923 L714 1255 L733 1310 L769 1380 L769 1448 L538 1448 L535 1405 L565 1346 L601 1294 L613 1240 Z"/></clipPath><radialGradient id="shadow"><stop stop-color="#000" stop-opacity=".60"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="windArmSource"><path d="M459 518 L470 528 L470 569 L474 622 L477 670 L475 695 L456 733 L439 775 L438 794 L390 794 L389 767 L404 708 L426 663 L438 623 L443 560 L448 535 Z"/></clipPath><clipPath id="windHandSource"><path d="M0 790 H474 L477 817 L479 854 L474 890 L458 917 L425 982 L389 1054 L345 1141 L299 1235 L267 1310 L263 1448 H0 Z"/></clipPath><mask id="windBodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect width="1086" height="1448" fill="#fff"/><path d="M459 518 L470 528 L470 569 L474 622 L477 670 L475 695 L456 733 L439 775 L438 794 L390 794 L389 767 L404 708 L426 663 L438 623 L443 560 L448 535 Z" fill="#000"/><path d="M0 790 H474 L477 817 L479 854 L474 890 L458 917 L425 982 L389 1054 L345 1141 L299 1235 L267 1310 L263 1448 H0 Z" fill="#000"/></mask><mask id="windTorsoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect width="1086" height="1448" fill="#fff"/><path d="M459 518 L470 528 L470 569 L474 622 L477 670 L475 695 L456 733 L439 775 L438 794 L390 794 L389 767 L404 708 L426 663 L438 623 L443 560 L448 535 Z" fill="#000"/><path d="M0 790 H474 L477 817 L479 854 L474 890 L458 917 L425 982 L389 1054 L345 1141 L299 1235 L267 1310 L263 1448 H0 Z" fill="#000"/><path d="M482 923 L586 923 L587 1196 L606 1284 L612 1341 L578 1392 L505 1413 L414 1439 L303 1448 L299 1371 L405 1328 L461 1300 L479 1256 Z" fill="#000"/><path d="M603 923 L710 923 L714 1255 L733 1310 L769 1380 L769 1448 L538 1448 L535 1405 L565 1346 L601 1294 L613 1240 Z" fill="#000"/></mask></defs><g id="floor"><ellipse id="nearShadow" cy="1419" rx="118" ry="19" fill="url(#shadow)"/><ellipse id="farShadow" cy="1431" rx="104" ry="17" fill="url(#shadow)"/></g><g id="legs"></g><g id="body"><g mask="url(#bodyMask)"><use href="#art" xlink:href="#art"/></g></g><g id="windRig" style="display:none"><g id="windArm"></g><g id="windHand"><g clip-path="url(#windHandSource)"><use href="#art" xlink:href="#art"/></g></g><g id="torso" mask="url(#windTorsoMask)"><use href="#art" xlink:href="#art"/></g></g><g id="original" style="display:none"><use href="#art" xlink:href="#art"/></g><g id="guides" style="display:none" fill="none" stroke="#a6d9c9" stroke-width="3"></g></svg><svg id="diag" aria-hidden="true"></svg></main><div id="readout" role="status">Loading original artwork…</div><div id="controls"><span id="label"></span><button id="play">Play study</button><button id="contact">Freeze contact</button><label><input type="checkbox" id="legacy"> Original layer order</label><label><input type="checkbox" id="marks" checked> Markers</label><input id="scrub" type="range" aria-label="Study time" min="1.82" max="2.20" step=".001" value="2.03"><button id="hide">Hide panel</button><input id="full" type="checkbox" hidden><input id="debug" type="checkbox" hidden></div><script>const legSpecs=[{"id":"near","hip":[526,924],"ankle":[540,1282],"foot":[445,1419],"contour":"M482 923 L586 923 L587 1196 L606 1284 L612 1341 L578 1392 L505 1413 L414 1439 L303 1448 L299 1371 L405 1328 L461 1300 L479 1256 Z","rows":[{"c":[526,923],"l":[474,923],"r":[586,923]},{"c":[526,981],"l":[475,981],"r":[585,981]},{"c":[530,1043],"l":[478,1043],"r":[585,1043]},{"c":[535,1160],"l":[478,1160],"r":[590,1160]},{"c":[540,1282],"l":[458,1282],"r":[610,1282]},{"c":[493,1343],"l":[300,1343],"r":[616,1343]},{"c":[445,1448],"l":[293,1448],"r":[616,1448]}]},{"id":"far","hip":[651,924],"ankle":[651,1291],"foot":[650,1431],"contour":"M603 923 L710 923 L714 1255 L733 1310 L769 1380 L769 1448 L538 1448 L535 1405 L565 1346 L601 1294 L613 1240 Z","rows":[{"c":[651,923],"l":[598,923],"r":[715,923]},{"c":[651,981],"l":[598,981],"r":[715,981]},{"c":[651,1049],"l":[598,1049],"r":[715,1049]},{"c":[651,1160],"l":[598,1160],"r":[720,1160]},{"c":[651,1291],"l":[590,1291],"r":[743,1291]},{"c":[651,1350],"l":[541,1350],"r":[773,1350]},{"c":[650,1448],"l":[534,1448],"r":[776,1448]}]}];
+function entranceState(time){
+ const t=Math.min(1.02,Math.max(0,Number(time)||0));
+ const smooth=(a,b)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
+ const lift=(a,b,h)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return h*Math.sin(Math.PI*u)**2};
+ const lead=smooth(.05,.36),trail=smooth(.38,.65),approach=smooth(.04,.73),settle=smooth(.65,.78);
+ // Two successive lateral foot placements. Support foot remains fixed in scene coordinates.
+ const root=150*(1-.46*smooth(.04,.36)-.54*smooth(.38,.65));
+ const near={x:150*(1-lead),y:-lift(.05,.36,39),bend:lift(.05,.36,24)};
+ const far={x:150*(1-trail),y:-lift(.38,.65,33),bend:-lift(.38,.65,21)};
+ const bob=-8*lift(.05,.36,1)-6*lift(.38,.65,1)+5*lift(.63,.78,1);
+ const lean= -1.8*lift(.05,.36,1)+1.3*lift(.38,.65,1);
+ return {t,root,bob,lean,near,far,approach,settle,phase:t<.05?"Anticipation":t<.36?"Lead foot placement":t<.38?"Transfer":t<.65?"Trailing foot placement":t<.78?"Settle": "Held stare",ended:t>=1.02};
+}
+function rootPoint(p,s){const a=s.lean*Math.PI/180,c=Math.cos(a),n=Math.sin(a),x=p[0]-590,y=p[1]-918;return [590+s.root+x*c-y*n,918+s.bob+x*n+y*c]}
+function legRows(spec,s){
+ const f=s[spec.id],result=[];
+ for(const row of spec.rows){
+  const u=Math.max(0,Math.min(1,(row.c[1]-spec.hip[1])/(spec.ankle[1]-spec.hip[1])));
+  const blend=u*u*(3-2*u),bend=Math.sin(Math.PI*u)*f.bend;
+  const transform=p=>{const r=rootPoint(p,s);return [r[0]*(1-blend)+(p[0]+f.x)*blend+bend,r[1]*(1-blend)+(p[1]+f.y)*blend]};
+  result.push({l:row.l,r:row.r,L:transform(row.l),R:transform(row.r)});
+ }
+ return result;
+}
+function affine(a,b,c,A,B,C){const x=b[0]-a[0],y=b[1]-a[1],u=c[0]-a[0],v=c[1]-a[1],d=x*v-u*y;if(Math.abs(d)<1e-8)throw Error("degenerate");const X=B[0]-A[0],Y=B[1]-A[1],U=C[0]-A[0],V=C[1]-A[1],p=(X*v-U*y)/d,q=(Y*v-V*y)/d,r=(U*x-X*u)/d,s=(V*x-Y*u)/d;return [p,q,r,s,A[0]-p*a[0]-r*a[1],A[1]-q*a[0]-s*a[1]]}
+function mesh(spec,s){const rows=legRows(spec,s),out=[];for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];for(const [src,dst] of [[[a.l,a.r,b.l],[a.L,a.R,b.L]],[[a.r,b.r,b.l],[a.R,b.R,b.L]]])out.push({src,dst,m:affine(...src,...dst)})}return out}
+function cameraBox(w,h,s,diagnostic=false){
+ const a=w/h,portrait=a<.8;
+ // Keep entire step visible in wide staging, then settle into R01a-like medium close-up.
+ const startH=diagnostic?1625:portrait?1645:1550,endH=diagnostic?1625:portrait?1125:1120;
+ const height=startH+(endH-startH)*s.approach;
+ const width=height*a,center=diagnostic?565:565+(.5*s.root)*(1-s.approach);
+ const y=diagnostic?-60:-50+(portrait?25:0)*s.approach;
+ return [center-width/2,y,width,height];
+}
+
+const armSpec={"source":{"shoulder":[469,553],"elbow":[446,685],"wrist":[418,798],"grip":[440,841],"tip":[183,1390]},"rows":[{"c":[469,510],"l":[432,510],"r":[494,510],"part":0,"angle":0},{"c":[469,538],"l":[439,538],"r":[489,538],"part":0,"angle":0},{"c":[469,553],"l":[437,548],"r":[491,558],"part":0,"angle":12},{"c":[457.5,619],"l":[423,613],"r":[486,625],"part":1,"angle":27},{"c":[446,685],"l":[407,675],"r":[479,695],"part":1,"angle":57},{"c":[432,741.5],"l":[389,729],"r":[465,752],"part":2,"angle":87},{"c":[418,798],"l":[379,790],"r":[448,806],"part":2,"angle":150},{"c":[418,806],"l":[379,798],"r":[448,814],"part":3,"angle":150}],"armPath":"M459 518 L470 528 L470 569 L474 622 L477 670 L475 695 L456 733 L439 775 L438 794 L390 794 L389 767 L404 708 L426 663 L438 623 L443 560 L448 535 Z","handPath":"M0 790 H474 L477 817 L479 854 L474 890 L458 917 L425 982 L389 1054 L345 1141 L299 1235 L267 1310 L263 1448 H0 Z","duration":1.82,"begin":1.02,"raiseStart":1.12,"raiseEnd":1.65};
+function windState(time){
+ const t=Math.max(0,Math.min(1.82,Number(time)||0));
+ const smooth=(a,b)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
+ const charge=smooth(1.02,1.18),raise=smooth(1.12,1.65);
+ const root=-12*charge+3*smooth(1.47,1.65),bob=6*charge-2*smooth(1.47,1.65),lean=-1.8*charge+.4*smooth(1.47,1.65);
+ return {t,raise,root,bob,lean,phase:t<1.02?"Entrance":t<1.12?"Anticipation":t<1.65?"Raise bat":"Raised hold",ended:t>=1.82};
+}
+function armPose(spec,u){
+ const {shoulder:S,elbow:E,wrist:W,grip:G,tip:T}=spec.source;
+ const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+ const rot=(v,a)=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+ const ep=add(S,rot(sub(E,S),27*u)),wp=add(ep,rot(sub(W,E),87*u)),handAngle=150*u;
+ const rigid=p=>add(wp,rot(sub(p,W),handAngle)),gp=rigid(G),tp=rigid(T);
+ const c=Math.cos(handAngle*Math.PI/180),s=Math.sin(handAngle*Math.PI/180),hand=[c,s,-s,c,wp[0]-c*W[0]+s*W[1],wp[1]-s*W[0]-c*W[1]];
+ const rows=spec.rows.map(r=>{const center=r.part===0?r.c:r.part===1?add(S,rot(sub(r.c,S),27*u)):r.part===2?add(ep,rot(sub(r.c,E),87*u)):rigid(r.c);return {...r,L:add(center,rot(sub(r.l,r.c),r.angle*u)),R:add(center,rot(sub(r.r,r.c),r.angle*u))}});
+ return {S,E:ep,W:wp,G:gp,T:tp,hand,rows};
+}
+function armAffine(a,b,c,A,B,C){const x=b[0]-a[0],y=b[1]-a[1],u=c[0]-a[0],v=c[1]-a[1],d=x*v-u*y;if(Math.abs(d)<1e-8)throw Error("degenerate");const X=B[0]-A[0],Y=B[1]-A[1],U=C[0]-A[0],V=C[1]-A[1],p=(X*v-U*y)/d,q=(Y*v-V*y)/d,r=(U*x-X*u)/d,s=(V*x-Y*u)/d;return [p,q,r,s,A[0]-p*a[0]-r*a[1],A[1]-q*a[0]-s*a[1]]}
+function armMesh(p){const rows=p.rows,out=[];for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];for(const [src,dst] of [[[a.l,a.r,b.l],[a.L,a.R,b.L]],[[a.r,b.r,b.l],[a.R,b.R,b.L]]])out.push({src,dst,m:armAffine(...src,...dst)})}return out}
+function windWorld(p,s){const a=s.lean*Math.PI/180,c=Math.cos(a),n=Math.sin(a),x=p[0]-590,y=p[1]-918;return [590+s.root+x*c-y*n,918+s.bob+x*n+y*c]}
+function windCamera(w,h,s,p,diagnostic=false){
+ const aspect=w/h,portrait=aspect<.8;
+ // Preserve the R02 end crop at the boundary; widen only as the raised bat approaches the edge.
+ const baseH=portrait?1125:1120,top=portrait?-25:-50;
+ const points=[windWorld([454,230],s),windWorld([627,218],s),windWorld(p.G,s),windWorld(p.T,s)];
+ // Bat is below the frame initially. As it rises, reveal its top/side without destroying the close-up.
+ const q=Math.min(1,s.raise*2.5),margin=75;
+ const minX=Math.min(points[0][0],points[1][0],points[2][0],points[2][0]+q*(points[3][0]-points[2][0]))-margin;
+ const maxX=Math.max(points[0][0],points[1][0],points[2][0],points[2][0]+q*(points[3][0]-points[2][0]))+margin;
+ const startCenter=565,startW=baseH*aspect;
+ const height=diagnostic?1645:Math.max(baseH,(maxX-minX)/aspect);
+ const width=height*aspect;
+ const center=diagnostic?520:Math.max(maxX-width/2,Math.min(minX+width/2,startCenter));
+ return [center-width/2,diagnostic?-90:Math.min(top,points[3][1]-margin*q),width,height];
+}
+function strikePose(spec,upper,lower,angle,depth){
+ const {shoulder:S,elbow:E,wrist:W,grip:G,tip:T}=spec.source;
+ const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],rot=(v,a)=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+ const ep=add(S,rot(sub(E,S),upper)),wp=add(ep,rot(sub(W,E),lower)),axis=sub(T,W),len=Math.hypot(...axis),u=axis.map(x=>x/len);
+ function project(v){const dot=v[0]*u[0]+v[1]*u[1];return rot(v.map((x,i)=>x+(depth-1)*dot*u[i]),angle)}
+ const rigid=p=>add(wp,project(sub(p,W)));
+ const x=project([1,0]),y=project([0,1]),hand=[x[0],x[1],y[0],y[1],wp[0]-x[0]*W[0]-y[0]*W[1],wp[1]-x[1]*W[0]-y[1]*W[1]];
+ const rows=spec.rows.map((r,i)=>{const center=r.part===0?r.c:r.part===1?add(S,rot(sub(r.c,S),upper)):r.part===2?add(ep,rot(sub(r.c,E),lower)):rigid(r.c);const a=[0,0,upper*12/27,upper,(upper+lower)/2,lower,angle,angle][i];const vector=v=>i>=6?project(v):rot(v,a);return {...r,L:add(center,vector(sub(r.l,r.c))),R:add(center,vector(sub(r.r,r.c)))}});
+ return {S,E:ep,W:wp,G:rigid(G),T:rigid(T),hand,rows};
+}
+function strikeState(time){
+ const t=Math.max(1.82,Math.min(2.52,Number(time)||0));
+ const start=[27,87,150,1],hit=[40,125,240,.45],rebound=[33,104,191,.76],rest=[8.1,26.1,45,1];
+ const smooth=u=>u*u*(3-2*u),clamp=u=>Math.max(0,Math.min(1,u)),mix=(a,b,u)=>a+(b-a)*u,blend=(a,b,u)=>a.map((x,i)=>mix(x,b[i],u));
+ const impact=2.03,release=2.07,reboundEnd=2.20,end=2.52;
+ let angles,root,bob,lean,phase;
+ if(t<=impact){const u=clamp((t-1.82)/.21),q=u*u*(1.35-.35*u);angles=blend(start,hit,q);root=mix(-9,14,q);bob=mix(4,-3,q);lean=mix(-1.4,1.6,q);phase=t<impact?"First strike":"Contact";}
+ else if(t<=release){angles=hit;root=14;bob=-3;lean=1.6;phase="Contact";}
+ else if(t<=reboundEnd){const q=1-Math.pow(1-clamp((t-release)/(reboundEnd-release)),2);angles=blend(hit,rebound,q);root=mix(14,-5,q);bob=mix(-3,5,q);lean=mix(1.6,-.7,q);phase="Rebound";}
+ else{const q=smooth(clamp((t-reboundEnd)/(end-reboundEnd)));angles=blend(rebound,rest,q);root=mix(-5,0,q);bob=mix(5,0,q);lean=mix(-.7,0,q);phase="Controlled recoil";}
+ return {t,angles,root,bob,lean,phase,contact:t>=impact&&t<=release,ended:t>=end};
+}
+function strikeWorld(p,s){const a=s.lean*Math.PI/180,c=Math.cos(a),n=Math.sin(a),x=p[0]-590,y=p[1]-918;return [590+s.root+x*c-y*n,918+s.bob+x*n+y*c]}
+function strikeContact(spec){const s=strikeState(2.03);return strikeWorld(strikePose(spec,...s.angles).T,s)}
+function strikeCamera(w,h,s,spec,initial,diagnostic=false){
+ const a=w/h,contact=strikeContact(spec),hit=strikeState(2.03),p=strikePose(spec,...hit.angles),g=strikeWorld(p.G,hit);
+ if(diagnostic)return initial;
+ const width=Math.max((a<.8?1125:1120)*a,(contact[0]-g[0]+75)/.53),height=width/a;
+ const goal=[contact[0]-.53*width,contact[1]-.52*height,width,height];
+ const u=Math.max(0,Math.min(1,(s.t-1.82)/.21)),q=u*u*(3-2*u);
+ return initial.map((x,i)=>x+(goal[i]-x)*q);
+}
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg',xl='http://www.w3.org/1999/xlink',scene=$('scene'),defs=scene.querySelector('defs'),legNodes=new Map();let time=0,playing=false,frame=0,last=null,ready=false;
+const el=(name,attrs={})=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
+for(const spec of legSpecs){const parts=[];for(let i=0;i<(spec.rows.length-1)*2;i++){const id='clip-'+spec.id+'-'+i,cp=el('clipPath',{id}),poly=el('polygon');cp.append(poly);defs.append(cp);const outer=el('g',{'clip-path':'url(#'+id+')'}),trans=el('g'),src=el('g',{'clip-path':'url(#source-'+spec.id+')'}),use=el('use',{href:'#art'});use.setAttributeNS(xl,'xlink:href','#art');src.append(use);trans.append(src);outer.append(trans);$('legs').append(outer);parts.push({poly,trans})}legNodes.set(spec.id,parts)}
+const armNodes=[];
+for(let i=0;i<14;i++){const id='wind-tri-'+i,cp=el('clipPath',{id}),poly=el('polygon');cp.append(poly);defs.append(cp);const outer=el('g',{'clip-path':'url(#'+id+')'}),tr=el('g'),clip=el('g',{'clip-path':'url(#windArmSource)'}),use=el('use',{href:'#art'});use.setAttributeNS(xl,'xlink:href','#art');clip.append(use);tr.append(clip);outer.append(tr);$('windArm').append(outer);armNodes.push({poly,tr})}
+function renderWind(){
+ const striking=time>=1.82,s=striking?strikeState(time):windState(time),p=striking?strikePose(armSpec,...s.angles):armPose(armSpec,s.raise);const old=windState(1.82),initial=windCamera(innerWidth,innerHeight,old,armPose(armSpec,old.raise),$('full').checked),box=striking?strikeCamera(innerWidth,innerHeight,s,armSpec,initial,$('full').checked):windCamera(innerWidth,innerHeight,s,p,$('full').checked);
+ scene.setAttribute('viewBox',box.join(' '));$('scrub').value=time;$('label').textContent='R03b · '+s.phase+' · '+time.toFixed(3)+' / 2.52 s';
+ $('original').style.display='none';$('body').style.display='none';$('legs').style.display='';$('windRig').style.display='';
+ // Both feet stay fixed. Deform only leg sections above the ankles as the torso loads.
+ const load={...s,near:{x:0,y:0,bend:0},far:{x:0,y:0,bend:0}};
+ for(const spec of legSpecs){mesh(spec,load).forEach((tri,i)=>{const n=legNodes.get(spec.id)[i];setTriangle(n.poly,n.trans,tri)});const shadow=$(spec.id+'Shadow');shadow.setAttribute('cx',spec.foot[0]);shadow.setAttribute('opacity','1')}
+ $('windRig').setAttribute('transform','translate('+s.root+' '+s.bob+') rotate('+s.lean+' 590 918)');
+ armMesh(p).forEach((tri,i)=>setTriangle(armNodes[i].poly,armNodes[i].tr,tri));$('windHand').setAttribute('transform','matrix('+p.hand.join(' ')+')');
+ const guides=$('guides');guides.replaceChildren();guides.style.display=$('debug').checked?'':'none';if($('debug').checked){const joints=[p.S,p.E,p.W,p.G,p.T].map(q=>windWorld(q,s));if(striking){const [x,y]=strikeContact(armSpec);guides.append(el('circle',{cx:x,cy:y,r:20,stroke:'#e6be79','stroke-dasharray':'4 4'}),el('line',{x1:x-26,y1:y,x2:x+26,y2:y,stroke:'#e6be79'}),el('line',{x1:x,y1:y-26,x2:x,y2:y+26,stroke:'#e6be79'}));}guides.append(el('polyline',{points:joints.map(q=>q.join(',')).join(' '),stroke:'#a6d9c9'}));for(const q of joints)guides.append(el('circle',{cx:q[0],cy:q[1],r:6,stroke:'#e6be79'}))}
+}
+function setTriangle(poly,tr,tri){const ctr=tri.dst.reduce((a,v)=>[a[0]+v[0]/3,a[1]+v[1]/3],[0,0]);const pp=tri.dst.map(v=>{const d=Math.hypot(v[0]-ctr[0],v[1]-ctr[1])||1;return [v[0]+.45*(v[0]-ctr[0])/d,v[1]+.45*(v[1]-ctr[1])/d]});poly.setAttribute('points',pp.map(v=>v.join(',')).join(' '));tr.setAttribute('transform','matrix('+tri.m.join(' ')+')')}
+function render(){if(time>=1.02){renderWind();return}$('windRig').style.display='none';const s=entranceState(time),b=cameraBox(innerWidth,innerHeight,s,$('full').checked);scene.setAttribute('viewBox',b.join(' '));$('scrub').value=s.t;$('label').textContent='R03b · '+s.phase+' · '+s.t.toFixed(3)+' / 2.52 s';$('body').setAttribute('transform','translate('+s.root+' '+s.bob+') rotate('+s.lean+' 590 918)');for(const spec of legSpecs){const nodes=legNodes.get(spec.id);mesh(spec,s).forEach((tri,i)=>{const ctr=tri.dst.reduce((a,v)=>[a[0]+v[0]/3,a[1]+v[1]/3],[0,0]);const pp=tri.dst.map(v=>{const d=Math.hypot(v[0]-ctr[0],v[1]-ctr[1])||1;return [v[0]+.45*(v[0]-ctr[0])/d,v[1]+.45*(v[1]-ctr[1])/d]});nodes[i].poly.setAttribute('points',pp.map(v=>v.join(',')).join(' '));nodes[i].trans.setAttribute('transform','matrix('+tri.m.join(' ')+')')});const f=s[spec.id],shadow=$(spec.id+'Shadow');shadow.setAttribute('cx',spec.foot[0]+f.x);shadow.setAttribute('opacity',1+f.y/80)}
+// At the exact neutral end pose, use the unaltered source rather than showing any partition seams.
+const neutral=s.t>=.78;$('original').style.display=neutral?'':'none';$('legs').style.display=neutral?'none':'';$('body').style.display=neutral?'none':'';
+const guides=$('guides');guides.replaceChildren();guides.style.display=$('debug').checked?'':'none';if($('debug').checked){for(const spec of legSpecs){const f=s[spec.id],x=spec.foot[0]+f.x,y=spec.foot[1]+f.y;guides.append(el('line',{x1:x-70,y1:spec.foot[1]+6,x2:x+70,y2:spec.foot[1]+6,stroke:'#e6be79'}),el('circle',{cx:x,cy:y,r:7}),el('line',{x1:x,y1:y,x2:x,y2:spec.foot[1],stroke:'#a6d9c9'}))}}}
+
+const impact=2.03,begin=1.82,end=2.20,contactState=strikeState(impact),contactPose=strikePose(armSpec,...contactState.angles),targetFraction=[.55,.48];
+const diag=$('diag'),readout=$('readout'),source=new Image();let cap=null,contactWorld=null,box=null,legacy=false,mark=true,run=0;
+function point(matrix,p){return new DOMPoint(p[0],p[1]).matrixTransform(matrix)}
+function handLocal(p){const m=contactPose.hand;return [m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]]}
+function paintedCap(){
+ const cv=document.createElement('canvas');cv.width=1086;cv.height=1448;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(source,0,0);const a=c.getImageData(100,1300,165,148).data;
+ const g=handLocal(armSpec.source.grip),t=handLocal(armSpec.source.tip),d=t.map((x,i)=>x-g[i]),len=Math.hypot(...d),axis=d.map(x=>x/len),samples=[];let support=-Infinity;
+ for(let y=1301;y<1447;y++)for(let x=101;x<264;x++){const k=((y-1300)*165+x-100)*4;if(a[k+3]<240)continue;const p=[x+.5,y+.5],q=handLocal(p),v=q[0]*axis[0]+q[1]*axis[1];if(v>support)support=v;samples.push({p,q,v,rgba:Array.from(a.slice(k,k+4))})}
+ if(!samples.length)throw Error('No painted bat cap pixels');const edge=samples.filter(x=>x.v>=support-2.0&&x.v<=support-.5),mean=edge.reduce((v,x)=>v.map((n,i)=>n+x.q[i]/edge.length),[0,0]);if(!edge.length)throw Error('No stable cap samples');edge.sort((a,b)=>Math.hypot(a.q[0]-mean[0],a.q[1]-mean[1])-Math.hypot(b.q[0]-mean[0],b.q[1]-mean[1]));return edge[0]
+}
+function frameBox(w,h){
+ const a=w/h,contact=contactWorld,g=strikeWorld(contactPose.G,contactState),face=[strikeWorld([398,0],contactState),strikeWorld([770,500],contactState)],head=[ [100,1300],[265,1300],[100,1448],[265,1448] ].map(p=>strikeWorld(handLocal(p),contactState));
+ const bounds=[g,...face,...head],m=.08*Math.min(w,h),fx=targetFraction[0],fy=targetFraction[1];let width=Math.max(w/h*1120,1);
+ for(const p of bounds){width=Math.max(width,(contact[0]-p[0])/Math.max(.01,fx-m/w),(p[0]-contact[0])/Math.max(.01,1-fx-m/w),a*(contact[1]-p[1])/Math.max(.01,fy-m/h),a*(p[1]-contact[1])/Math.max(.01,1-fy-m/h))}
+ const height=width/a;return [contact[0]-fx*width,contact[1]-fy*height,width,height]
+}
+function plot(t){
+ time=Math.max(begin,Math.min(end,t));renderWind();const rect=scene.getBoundingClientRect();box=frameBox(rect.width,rect.height);scene.setAttribute('viewBox',box.join(' '));
+ // The earlier renderer painted opaque torso after the prop. Move the whole original gripping hand and bat together to foreground.
+ if(legacy)$('windRig').insertBefore($('windHand'),$('torso'));else $('windRig').append($('windHand'));
+ const ct=$('windHand').getScreenCTM(),actual=point(ct,cap.p),nominal=point(ct,armSpec.source.tip),grip=point(ct,armSpec.source.grip),target=[rect.left+rect.width*targetFraction[0],rect.top+rect.height*targetFraction[1]],error=Math.hypot(actual.x-target[0],actual.y-target[1]);
+ diag.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);diag.replaceChildren();
+ if(mark){const line=(a,b,color)=>el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,'stroke-width':1.5,'stroke-dasharray':'4 3'});const ring=(a,r,color)=>el('circle',{cx:a[0],cy:a[1],r,stroke:color,'stroke-width':1.5,fill:'none'});
+ diag.append(ring(target,14,'#73e7b4'),line([target[0]-24,target[1]],[target[0]-16,target[1]],'#73e7b4'),line([target[0]+16,target[1]],[target[0]+24,target[1]],'#73e7b4'),ring([actual.x,actual.y],5,'#f5e6bf'),ring([nominal.x,nominal.y],5,'#f38478'),line([nominal.x,nominal.y],[actual.x,actual.y],'#f38478'))}
+ const info={time,legacy,sourceCap:cap.p,sourceRGBA:cap.rgba,nominalSource:armSpec.source.tip,target,actual:[actual.x,actual.y],nominal:[nominal.x,nominal.y],grip:[grip.x,grip.y],error,nominalError:Math.hypot(actual.x-nominal.x,actual.y-nominal.y),viewport:[rect.width,rect.height],viewBox:box,ctm:[ct.a,ct.b,ct.c,ct.d,ct.e,ct.f],paintOrder:Array.from($('windRig').children).map(n=>n.id||n.tagName)};
+ readout.textContent=(legacy?'Original layer order':'Corrected foreground bat')+' · '+time.toFixed(3)+'s · measured target offset '+error.toFixed(2)+' CSS px';
+ $('label').textContent=readout.textContent;window.contactReport=info;return info
+}
+function stop(){run++;$('play').textContent='Play study'}
+function play(){const token=++run,start=performance.now();$('play').textContent='Playing';function tick(now){if(token!==run)return;const e=(now-start)/1000;const t=e<.45?begin+(impact-begin)*e/.45:e<.72?impact:impact+Math.min(1,(e-.72)/.45)*(end-impact);plot(t);if(e<1.17)requestAnimationFrame(tick);else stop()}requestAnimationFrame(tick)}
+window.contactStudy={ready:false,draw(t=impact,opts={}){stop();if('legacy'in opts)legacy=!!opts.legacy;if('marks'in opts)mark=!!opts.marks;return plot(t)},hideProp(v){$('windHand').style.visibility=v?'hidden':''},hideUI(v){$('controls').hidden=v;readout.hidden=v}};
+$('play').onclick=play;$('contact').onclick=()=>window.contactStudy.draw(impact);$('legacy').onchange=e=>window.contactStudy.draw(time,{legacy:e.target.checked});$('marks').onchange=e=>window.contactStudy.draw(time,{marks:e.target.checked});$('scrub').oninput=e=>window.contactStudy.draw(Number(e.target.value));$('hide').onclick=()=>window.contactStudy.hideUI(true);addEventListener('keydown',e=>{if(e.key==='Escape'){stop();window.contactStudy.hideUI(false)}});addEventListener('resize',()=>{if(cap)plot(time)});
+source.onload=()=>{try{cap=paintedCap();contactWorld=strikeWorld(handLocal(cap.p),contactState);window.contactStudy.ready=true;plot(impact)}catch(e){readout.textContent='Diagnostic failed: '+e.message;window.contactStudy.error=e.message}};source.onerror=()=>{readout.textContent='Source artwork failed to load';window.contactStudy.error='asset load'};source.src=$('art').getAttribute('href');
+</script></body></html>
