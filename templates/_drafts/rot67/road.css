@@ -32,3 +32,18 @@
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
  .road-runway{min-height:100svh}.road-truck{left:62%;top:90%;width:min(66%,580px);opacity:1;transform:translate(-50%,-100%);will-change:auto}.road-truck .road-truck-art{transform:none}.road-dust{display:none}
 }
+
+/* D07.3c — cut from the parked pickup to the actual driver-window recording. */
+.road-confrontation{position:absolute;inset:0;z-index:5;background:#080a08;display:grid;place-items:center;overflow:hidden}
+.road-confrontation[hidden]{display:none!important}
+.road-confrontation video{width:100%;height:100%;object-fit:contain;background:#070907;display:block}
+.road-caption{position:absolute;left:50%;bottom:max(100px,14svh);transform:translateX(-50%);width:max-content;max-width:min(90vw,720px);margin:0;padding:10px 16px;color:#fff;background:#101010d9;border-radius:5px;font:700 clamp(17px,2.3vw,26px)/1.35 Arial,sans-serif;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000}
+.road-confrontation [hidden]{display:none!important}
+.road-clip-controls{position:absolute;inset:auto 16px max(64px,env(safe-area-inset-bottom)) 16px;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.road-clip-controls button{min-height:44px;padding:10px 17px;background:#0c100ddd;color:#fff;border:1px solid #b8b8b8;border-radius:24px;font:600 14px Arial,sans-serif;cursor:pointer}
+.road-clip-controls button:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{position:absolute;inset:auto 0 0;height:auto;background:transparent;overflow:visible;display:block}.road-confrontation video{height:min(45svh,400px);background:#080a08}.road-clip-controls{position:relative;inset:auto;padding:8px;background:#121712}.road-caption{bottom:70px;font-size:16px}.road-runway[data-dialogue=ready] .road-confrontation video:not([controls]){display:none}}
+
+/* D07.3c1 — reserve extra native scroll distance for the dialogue after parking. */
+@media(prefers-reduced-motion:no-preference){.road-runway{min-height:540svh}}
+@media(max-height:550px) and (orientation:landscape){.road-runway{min-height:100svh}}

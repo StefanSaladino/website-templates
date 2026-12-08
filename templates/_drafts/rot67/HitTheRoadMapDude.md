@@ -16,3 +16,5 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 - D07.3a — transition only: signal cut, black, pond ambience and moving reflection reveal; first implementation awaiting preview review. D07.3b truck arrival and D07.3c confrontation with approved hybrid voice mix are explicitly deferred.
 
 - D07.3b — pickup arrival implemented as a continuous scroll-controlled approach on the same pond bank; preview validation pending. Confrontation and hybrid audio still deferred to D07.3c.
+
+- D07.3c — confrontation first implementation: original driver footage, reconstructed approved hybrid V3 edit and captions. D07.3d sign reveal and ending remain separate.
