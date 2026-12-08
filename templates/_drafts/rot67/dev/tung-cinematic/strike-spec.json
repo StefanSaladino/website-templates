@@ -1,0 +1,18 @@
+{
+  "assetBlob": "1acc4cfbc66117814c391e9decb3247e6a82b9b9",
+  "begin": 1.82,
+  "contact": 2.03,
+  "release": 2.07,
+  "rebound": 2.2,
+  "end": 2.52,
+  "sceneContact": [
+    599.0125197859477,
+    506.6670818873803
+  ],
+  "normalizedContact": [
+    0.53,
+    0.52
+  ],
+  "projection": "planar foreshortening proxy",
+  "limits": "not 3D collision; visual review required"
+}
