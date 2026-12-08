@@ -12,6 +12,10 @@ if(road&&pork){
  const confrontation=road.querySelector('.road-confrontation'),video=confrontation.querySelector('video'),play=confrontation.querySelector('[data-road-play]'),caption=confrontation.querySelector('[data-road-caption]'),skip=confrontation.querySelector('[data-road-skip]');
  const lines=[[.162,2.351,'Who told you that you could scroll here?'],[2.565,4.177,'I thought it was a public website.'],[4.811,5.281,'Public?'],[5.525,7.035,'Yeah. THIS?! Yeah.'],[7.229,8.313,"Public?! It ain't!"],[8.557,10.204,"This ain't no public website."],[10.328,12.38,'This is a priiiiiiivate website!'],[12.674,13.849,'HIT THE ROAD, DUDE!']];
  let confronting=false,finished=false,requested=false,blocked=false,clipGeneration=0;
+ // D07.3c3: only a genuine completed playback unlocks Skip for this browsing session.
+ let viewed=false;try{viewed=sessionStorage.getItem('rot67-road-completed')==='1'}catch{}
+ function syncSkip(){skip.hidden=!viewed&&!finished;skip.textContent=finished?'Continue':'Skip confrontation';road.dataset.confrontationViewed=String(viewed)}
+ syncSkip();
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Android/.test(navigator.userAgent))||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const media=[video.dataset.mp4,video.dataset.webm];if(!apple&&video.canPlayType('video/webm; codecs="vp9, opus"'))media.reverse();
  let mediaIndex=0;video.src=media[mediaIndex];
@@ -27,19 +31,20 @@ if(road&&pork){
  }
  function leaveClip(){if(!confronting)return;confronting=false;++clipGeneration;video.pause();confrontation.hidden=true;road.dataset.dialogue='paused';requested=false}
  function enterClip(){
-  if(confronting)return;confronting=true;confrontation.hidden=false;road.dataset.dialogue=finished?'ended':'ready';stopEngine();stopAmbience();syncCaption();
+  if(confronting)return;confronting=true;confrontation.hidden=false;syncSkip();road.dataset.dialogue=finished?'ended':'ready';stopEngine();stopAmbience();syncCaption();
   if(finished)showPlay('Replay confrontation');else if(motion())playClip();else showPlay('Play confrontation');
  }
- function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;skip.textContent='Continue'}
- video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',finishClip);
+ function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;syncSkip()}
+ function completeClip(){viewed=true;try{sessionStorage.setItem('rot67-road-completed','1')}catch{}finishClip()}
+ video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',completeClip);
  video.addEventListener('error',()=>{
   const code=video.error?.code||0;road.dataset.mediaError=String(code);
   if(mediaIndex+1<media.length){mediaIndex++;video.src=media[mediaIndex];video.load();blocked=false;if(confronting&&!finished)playClip();return}
   ++clipGeneration;road.dataset.dialogue='error';showPlay('Retry confrontation')
  });
- play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false}if(video.error){mediaIndex=0;video.src=media[mediaIndex];video.load()}playClip(true)});
- skip.addEventListener('click',()=>{finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
- confrontation.addEventListener('keydown',e=>{if(e.key==='Escape'){finishClip();skip.focus()}});
+ play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false;syncSkip()}if(video.error){mediaIndex=0;video.src=media[mediaIndex];video.load()}playClip(true)});
+ skip.addEventListener('click',()=>{if(!viewed&&!finished)return;finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
+ confrontation.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(viewed||finished){finishClip();skip.focus()}else{++clipGeneration;video.pause();blocked=true;showPlay('Resume confrontation');road.dataset.dialogue='ready';play.focus()}});
 
  let engine=null,approach=0,arrived=false,enteredAt=0,lastScroll=scrollY,lastMotion=performance.now(),lastProgress=0;
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);

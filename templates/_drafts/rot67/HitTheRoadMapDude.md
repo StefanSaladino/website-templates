@@ -22,3 +22,7 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 
 ## D07.3c2 — gravel access road and grounded pickup
 Owner feedback: vehicle looked like a PNG scaling over grass, and the punchline requires a road. Preserve the existing pond photograph, call handoff, approved confrontation footage, audio and native scroll runway. Add an original textured gravel-track composite, fix the scene camera, align water ripple sampling with cover crop, link vehicle translation and scale to reciprocal depth, reduce final vehicle size, grade truck to overcast surroundings and tighten tire contact shadow. Start outside the right edge, stop on the road, retain reversible scroll and reduced-motion parked state. Visual fidelity and Safari playback require device verification; original source vehicle remains a static cutout and its rights remain unchanged.
+
+
+## D07.3c3 — first-play confrontation payoff
+Hide Skip in the markup and runtime until the video emits its natural ended event. Unlock Skip for replays and subsequent encounters within the current browsing session; show Continue after completion. First-play Escape pauses and offers Resume instead of falsely marking completion. Preserve autoplay fallback, native scrolling, shared mute and reduced-motion playback. Never trap navigation; a visitor who scrolls away has not unlocked Skip. Device verification pending.
