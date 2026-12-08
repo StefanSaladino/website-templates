@@ -1,0 +1,29 @@
+{
+  "assetBlob": "1acc4cfbc66117814c391e9decb3247e6a82b9b9",
+  "begin": 3.38,
+  "loaded": 3.86,
+  "launch": 3.96,
+  "impact": 4.12,
+  "release": 4.16,
+  "rebound": 4.34,
+  "settled": 4.68,
+  "end": 5.32,
+  "target": [
+    599.0125197859477,
+    506.6670818873803
+  ],
+  "contact": {
+    "angles": [
+      39,
+      126,
+      239,
+      0.48
+    ],
+    "lean": 2.7,
+    "root": -15.324327947580628,
+    "bob": 3.609356458147829
+  },
+  "firstImpact": 2.03,
+  "glass": "first fracture unchanged",
+  "limits": "projected contact only, visual review pending"
+}
