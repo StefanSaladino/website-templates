@@ -1,0 +1,27 @@
+name: ROT67 R02 visual cleanup regression
+on:
+  push:
+    branches: [rot67-contact-correction]
+    paths:
+      - 'templates/_drafts/rot67/dev/contact-correction/three-strike-cleanup*'
+      - '.github/workflows/rot67-cleanup-r02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/rot67/dev/contact-correction/three-strike-cleanup-capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r02-cleanup-captures
+          path: three-strike-cleanup-captures/
