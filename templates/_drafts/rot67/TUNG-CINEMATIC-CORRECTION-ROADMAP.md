@@ -63,3 +63,7 @@ Acceptance thresholds (engineering gates, not substitute for human review):
 R01a only: one visible bat-contact still and a short diagnostic preview with glass off, correct painted silhouette and marked on-screen target, captured at phone and desktop sizes. Show measured actual-render error and identify root cause if demonstrated. Do not animate fractures, hands or sound until R01a and R01b pass.
 
 **Progress:** R00 planning/evidence reviewed. R01a–R08 pending. Previous R01–R10 implementations retained as rejected reference, not approved gates.
+
+
+## R01b implementation attempt — continuous arm and separated prop projection
+Owner's 16:56 iPhone recording rejected R01a arm anatomy despite the contact engineering gate. Isolated arm-study.html uses 36 continuous cross-sections from the original source, smoothly varying centerline rotations and rigid original grip, independent distal bat projection across a fixed shared seam, and a fixed .55/.48 contact target recalculated from source painted cap. First 1.80s windup/strike/recoil study only; no fracture or sound. 98209 numerical checks passed across 901 samples, min triangle determinant 0.7264. The source still lacks true 3D views; this is a 2D textured projection prototype, not anatomical certification. Chromium workflow captures five viewports and 8 portrait poses, actual prop pixel difference, runtime errors and mesh bounds. Actual rendered visual approval remains required; no R02 until approved. Original ROT67 and R01a remain intact.
