@@ -37,6 +37,7 @@ if(road&&pork){
  function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;syncSkip()}
  function completeClip(){viewed=true;try{sessionStorage.setItem('rot67-road-completed','1')}catch{}finishClip()}
  video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',completeClip);
+ video.addEventListener('playing',()=>{if(confronting&&!finished)road.dataset.dialogue='playing'});
  video.addEventListener('error',()=>{
   const code=video.error?.code||0;road.dataset.mediaError=String(code);
   if(mediaIndex+1<media.length){mediaIndex++;video.src=media[mediaIndex];video.load();blocked=false;if(confronting&&!finished)playClip();return}
@@ -46,7 +47,7 @@ if(road&&pork){
  skip.addEventListener('click',()=>{if(!viewed&&!finished)return;finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
  confrontation.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(viewed||finished){finishClip();skip.focus()}else{++clipGeneration;video.pause();blocked=true;showPlay('Resume confrontation');road.dataset.dialogue='ready';play.focus()}});
 
- let engine=null,approach=0,arrived=false,enteredAt=0,lastScroll=scrollY,lastMotion=performance.now(),lastProgress=0;
+ let engine=null,approach=0,arrived=false,arrivalCue=0,parkedAt=0;
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
  function stopEngine(){if(!engine)return;const e=engine;engine=null;try{e.g.gain.setTargetAtTime(0,context.currentTime,.045);e.o.stop(context.currentTime+.22);e.sub.stop(context.currentTime+.22);e.n.stop(context.currentTime+.22)}catch{}road.dataset.engine='off'}
  function updateEngine(p,moving){
@@ -63,35 +64,28 @@ if(road&&pork){
   e.filter.frequency.setTargetAtTime(105+240*p*(1-.55*brake),t,.14);e.g.gain.setTargetAtTime((.012+.075*p)*(moving?1:.55),t,.18);
  }
  function drive(r,v,now){
-  const distance=driveSpan();
-  const raw=clamp((-r.top/distance-.16)/.69);
-  // Leave an unhurried pond beat even when the visitor scrolls quickly.
-  const ready=phase==='calm'&&now-startedAt>=3000;
-  const target=ready?raw:0;
-  approach=target;
-  // Project the same ground plane as the gravel track. Depth and screen size are linked.
-  // The truck starts beyond the right edge; it does not appear in the middle of the grass.
-  const travel=ease(target),far=15,near=2.8,z=far+(near-far)*travel;
-  const depth=(1/z-1/far)/(1/near-1/far);
-  const x=108-60*depth, y=66.5+26.5*depth;
-  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
-  const parkedWidth=Math.min(w*.61,h*.53),size=(parkedWidth*near/z)/w*100;
-  const braking=clamp((target-.86)/.14),speed=Math.sin(target*Math.PI);
-  const movingNow=now-lastMotion<230&&target<.999;
-  truck.style.setProperty('--truck-x',x+'%');truck.style.setProperty('--truck-y',y+'%');truck.style.setProperty('--truck-width',size+'%');
-  truck.style.setProperty('--truck-opacity',target>.001?'1':'0');
-  truck.style.setProperty('--truck-pitch',(-.55*Math.sin(braking*Math.PI))+'deg');
-  truck.style.setProperty('--truck-bounce',(Math.sin(travel*64)*(1-braking)*Math.min(1.1,size*.035)*speed)+'px');
-  truck.style.setProperty('--truck-blur',(.12+(1-depth)*.34+(movingNow?speed*.35:0))+'px');
-  truck.style.setProperty('--shadow-blur',Math.max(.6,parkedWidth*near/z*.011)+'px');
-  truck.style.setProperty('--dust',String(speed*.11));
-  road.dataset.truckProgress=target.toFixed(3);
-  road.dataset.truckState=target<=.005?'waiting':target>=.999?'parked':'approaching';
-  if(Math.abs(lastProgress-target)>.0005){lastMotion=now;lastProgress=target}
-  const moving=now-lastMotion<230&&target<.999;
-  updateEngine(target,moving);
-  if(target>=.999&&!arrived){arrived=true;road.dataset.arrivals=String(Number(road.dataset.arrivals||0)+1)}
-  if(target<.92)arrived=false;
+  // D07.3c4: an audible approach, then one short, nearly constant-scale roadside arrival.
+  const progress=clamp(-r.top/driveSpan()),ready=phase==='calm'&&now-startedAt>=3000;
+  if(!ready||progress<.09){arrivalCue=0;parkedAt=0;arrived=false}
+  else if(progress>=.16&&!arrivalCue){arrivalCue=now}
+  const elapsed=arrivalCue?Math.max(0,now-arrivalCue):0;
+  const raw=arrivalCue?clamp((elapsed-620)/780):0;
+  const p=1-Math.pow(1-raw,3),settle=clamp((elapsed-1400)/220);
+  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight),parkedWidth=Math.min(w*.43,h*.43),size=parkedWidth/w*100;
+  const parkedX=innerWidth<700?79:81,entryX=100+size*.5+1;
+  const x=entryX+(parkedX-entryX)*p,y=89.5+1.4*p;
+  approach=raw;
+  truck.style.setProperty('--truck-x',x+'%');truck.style.setProperty('--truck-y',y+'%');
+  truck.style.setProperty('--truck-width',(size*(.96+.04*p))+'%');
+  truck.style.setProperty('--truck-opacity',raw>0?'1':'0');
+  truck.style.setProperty('--truck-pitch',(-.32*Math.sin(Math.PI*settle))+'deg');
+  truck.style.setProperty('--truck-bounce',(Math.sin(Math.PI*settle)*.65)+'px');
+  truck.style.setProperty('--shadow-blur',Math.max(.8,parkedWidth*.006)+'px');
+  truck.style.setProperty('--dust','0');
+  road.dataset.truckProgress=raw.toFixed(3);
+  road.dataset.truckState=!arrivalCue?'waiting':raw>=.999?'parked':raw<=0?'waiting':'approaching';
+  updateEngine(arrivalCue?Math.max(.06,Math.min(1,elapsed/1400)):0,!!arrivalCue&&elapsed<1400);
+  if(raw>=.999&&!arrived){arrived=true;parkedAt=now;road.dataset.arrivals=String(Number(road.dataset.arrivals||0)+1)}
  }
  const phaseTo=p=>{if(phase!==p){phase=p;road.dataset.phase=p}};
  function stopAmbience(){
@@ -148,11 +142,12 @@ if(road&&pork){
    road.dataset.cover=String(inRange&&(r.top>0||phase!=='calm'));
   }else{road.dataset.cover='false';if(entered)phaseTo('calm')}
   const runwayProgress=clamp(-r.top/driveSpan());
-  const showClip=active&&entered&&phase==='calm'&&(motion()?runwayProgress>=.94&&now-startedAt>=3000:requested);
+  if(active&&entered&&motion()&&!confronting)drive(r,v,now);
+  const showClip=active&&entered&&phase==='calm'&&(motion()?runwayProgress>=.94&&arrived&&now-parkedAt>=380:requested);
   if(showClip)enterClip();else if(motion())leaveClip();
   if(active&&entered&&!confronting&&(phase==='air'||phase==='reveal'||phase==='calm'))startAmbience();else if(bed)stopAmbience();
   if(active&&entered&&!confronting&&(phase==='reveal'||phase==='calm'))paint(now);
-  if(active&&entered&&motion()&&!confronting)drive(r,v,now);else stopEngine();
+  if(!active||!entered||!motion()||confronting)stopEngine();
   if(!motion()&&active&&entered&&phase==='calm'&&!confronting){confrontation.hidden=false;showPlay('Play confrontation');road.dataset.dialogue='ready'}
   if(!active&&confronting)leaveClip();
   if(active&&entered&&motion())schedule();

@@ -58,3 +58,14 @@
 .road-truck-shadow:after{content:"";position:absolute;inset:30% 8% 5%;background:#221f19;border-radius:50%;opacity:.72;filter:blur(1px)}
 .road-dust{left:66%;width:49%;height:13%;bottom:1%;background:radial-gradient(ellipse,#a99b7a80,transparent 70%);filter:blur(4px)}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:48%;top:93%;width:min(61vw,53svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none;filter:saturate(.58) brightness(.83) contrast(.91) sepia(.065)}}
+
+/* D07.3c4 — retain photographic ground detail; a modest worn shoulder, not a drawn road. */
+.road-shoulder{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.85;-webkit-mask-image:radial-gradient(ellipse 86% 28% at 99% 95%,#000 35%,#000b 65%,transparent 100%);mask-image:radial-gradient(ellipse 86% 28% at 99% 95%,#000 35%,#000b 65%,transparent 100%)}
+.road-shoulder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;filter:saturate(.19) sepia(.3) brightness(.87) contrast(.92);-webkit-mask-image:linear-gradient(166deg,transparent 0 77%,#0006 78%,#000 79.5%,#000 82%,#0005 83%,transparent 84%,transparent 86%,#0005 87%,#000 89%,#000 91%,#0005 92%,transparent 94%);mask-image:linear-gradient(166deg,transparent 0 77%,#0006 78%,#000 79.5%,#000 82%,#0005 83%,transparent 84%,transparent 86%,#0005 87%,#000 89%,#000 91%,#0005 92%,transparent 94%)}
+.road-truck .road-truck-art{filter:saturate(.72) brightness(.88) contrast(.94) sepia(.035);transform-origin:50% 98%}
+.road-truck-shadow{left:6%;right:5%;height:8%;bottom:1%;opacity:.45;transform:translateY(11%);background:#242b16}
+.road-truck-shadow:after{inset:25% 5% 0;background:linear-gradient(90deg,#151a0fdd 0 17%,transparent 28% 57%,#151a0fdd 65% 84%,transparent 95%);filter:blur(.6px);opacity:.92}
+.road-dust{display:none}
+.road-runway[data-dialogue=ready] .road-confrontation,.road-runway[data-dialogue=error] .road-confrontation{background:transparent}
+.road-runway[data-dialogue=ready] .road-confrontation video,.road-runway[data-dialogue=error] .road-confrontation video{visibility:hidden}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:79%;top:90.9%;width:min(43vw,43svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none}}

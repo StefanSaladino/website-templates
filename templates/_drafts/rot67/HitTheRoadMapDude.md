@@ -26,3 +26,7 @@ Owner feedback: vehicle looked like a PNG scaling over grass, and the punchline 
 
 ## D07.3c3 — first-play confrontation payoff
 Hide Skip in the markup and runtime until the video emits its natural ended event. Unlock Skip for replays and subsequent encounters within the current browsing session; show Continue after completion. First-play Escape pauses and offers Resume instead of falsely marking completion. Preserve autoplay fallback, native scrolling, shared mute and reduced-motion playback. Never trap navigation; a visitor who scrolls away has not unlocked Skip. Device verification pending.
+
+
+## D07.3c4 — short roadside arrival (Option A)
+Owner rejected the artificial gravel-road wedge and long cutout approach. Preserve the credited pond photograph; retire the SVG road overlay and suggest a worn shoulder with masked color grading of the matching photographic grass. Cue engine before the pickup appears, then use a short right-edge entrance at nearly constant scale, a small braking settle and at least 380 ms parked before the scroll-triggered confrontation. Keep the parked scene visible if playback is blocked or awaiting media, rather than a black screen. Preserve first-play no-Skip, the original footage and audio, native scrolling and reduced-motion behavior. Device validation pending; the vehicle is still a sourced static cutout and the shoulder is a photographic composite, not an original road photograph.

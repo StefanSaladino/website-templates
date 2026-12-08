@@ -254,7 +254,7 @@
       1920,
       1080
     ],
-    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection."
+    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection. D07.3c4: retired the drawn road overlay in favor of localized color grading of the existing photographed grass; two worn roadside tracks using the same cover crop."
   },
   "road_truck": {
     "source": "https://pngimg.com/d/pickup_truck_PNG16307.png",
@@ -284,6 +284,6 @@
   "road_track": {
     "source": "Original procedural SVG created for ROT67",
     "license": "Original project artwork",
-    "changes": "Perspective gravel access road with randomized deterministic aggregate texture, soft edges and paired wheel ruts. Composited over the credited pond photograph; not a sourced road photograph."
+    "changes": "Perspective gravel access road with randomized deterministic aggregate texture, soft edges and paired wheel ruts. Composited over the credited pond photograph; not a sourced road photograph. Retired from rendered scene in D07.3c4; historical asset only."
   }
 }
