@@ -1,0 +1,37 @@
+name: ROT67 finale audio reference acquisition (no deployment)
+on:
+  push:
+    branches: [rot67-r00-cinema]
+    paths:
+      - '.github/workflows/rot67-finale-audio-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve public reference recordings
+        run: |
+          mkdir -p reference
+          curl -fL --retry 1 --max-time 60 'https://hittheroadpets.com/originals/hit-the-road-dude-stream-480p-v1.mp4' -o /tmp/original.mp4 || curl -fL --retry 1 --max-time 60 'https://hittheroadpets.com/originals/hit-the-road-dude.mp4' -o /tmp/original.mp4 || true
+          curl -fL --retry 1 --max-time 30 'https://tapaboom.io/media/sounds/hit-the-road-dude.mp3' -o /tmp/punchline.mp3 || true
+          if ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 /tmp/original.mp4 | grep -q .; then
+            ffmpeg -v error -y -i /tmp/original.mp4 -map 0:a:0 -vn -c:a libmp3lame -q:a 2 reference/original-reference.mp3
+            ffprobe -v error -show_entries format=duration -of default=nw=1 reference/original-reference.mp3
+            echo 'FULL SOURCE AUDIO EXTRACTED'
+          fi
+          if ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 /tmp/punchline.mp3 | grep -q .; then
+            cp /tmp/punchline.mp3 reference/punchline-reference.mp3
+            ffprobe -v error -show_entries format=duration -of default=nw=1 reference/punchline-reference.mp3
+            echo 'PUNCHLINE AUDIO RETRIEVED'
+          fi
+          test -n "$(find reference -name '*.mp3' -print -quit)"
+          sha256sum reference/*.mp3
+          printf '%s\n' 'Original creator: https://www.youtube.com/watch?v=TA58lXTP8j4' 'Full recording mirror: https://hittheroadpets.com/what-is-hit-the-road-dude' 'Short sound: https://tapaboom.io/en/hit-the-road-dude' 'Reference only; identity, edit suitability and reuse permission must be reviewed before publication.' > reference/SOURCES.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rot67-finale-audio-reference
+          path: reference/
+          retention-days: 7
