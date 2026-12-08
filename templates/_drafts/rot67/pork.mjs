@@ -8,7 +8,7 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  let state='waiting',attempt=0,visible=false,started=false,timer=0,clock=0,context=null,ringNode=null,ringBuffer=null,ringLoad=null,raf=0,faceRaf=0;
  const portrait=scene.querySelector('.pork-portrait'),photo=portrait.querySelector('img'),line=scene.querySelector('[data-pork-line]');
  const muted=()=>{try{return root.dataset.rotSound==='muted'||sessionStorage.getItem('rot67-sound')==='off'}catch{return root.dataset.rotSound==='muted'}};
- function clear(){clearTimeout(timer);clearInterval(clock);timer=clock=0;stopRing();cancelAnimationFrame(faceRaf);faceRaf=0;portrait.dataset.live='false';scene.dataset.beat='';line.hidden=true;line.textContent=''}
+ function clear(keepLine=false){clearTimeout(timer);clearInterval(clock);timer=clock=0;stopRing();cancelAnimationFrame(faceRaf);faceRaf=0;portrait.dataset.live='false';if(!keepLine){scene.dataset.beat='';line.hidden=true;line.textContent=''}}
  function stopRing(){scene.dataset.ringPlaying='false';const n=ringNode;ringNode=null;if(n){try{n.stop()}catch{}try{n.disconnect()}catch{}}}
  // Play the locally packaged recording; use the same mute preference as HUSS.
  function startRing(){
@@ -62,10 +62,10 @@ for(const scene of document.querySelectorAll('[data-pork]')){
   if(muted()||context?.state!=='running')return;
   const o=context.createOscillator(),g=context.createGain(),t=context.currentTime;o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+seconds);o.connect(g);g.connect(context.destination);o.start();o.stop(t+seconds);o.onended=()=>{o.disconnect();g.disconnect()};
  }
- function set(next,message){clear();state=next;scene.dataset.state=next;scene.dataset.attempt=String(attempt);status.textContent=message;incoming.hidden=next!=='incoming';connected.hidden=next!=='connected';ended.hidden=next!=='ended'&&next!=='missed';time.hidden=next!=='connected';if(next==='incoming'&&visible)startRing()}
- function end(message='Call ended'){set('ended',message)}
+ function set(next,message,keepLine=false){clear(keepLine);state=next;scene.dataset.state=next;scene.dataset.attempt=String(attempt);status.textContent=message;incoming.hidden=next!=='incoming';connected.hidden=next!=='connected';ended.hidden=next!=='ended'&&next!=='missed';time.hidden=next!=='connected';if(next==='incoming'&&visible)startRing()}
+ function end(message='Call ended',keepLine=false){set('ended',message,keepLine)}
  function call(){attempt++;set('incoming',attempt===2?'Incoming video call · again':'Incoming video call')}
- function decline(){set('missed','Missed call');cue(270);if(attempt===1){say('John Pork is calling back…','callback');timer=setTimeout(()=>{if(state==='missed')call()},2200)}else{say('Fine. I’ll tell the owner.','warning');timer=setTimeout(()=>{end('Two missed calls');say('John Pork: Fine. I’ll tell the owner.','message')},2400)}}
+ function decline(){set('missed','Missed call');cue(270);if(attempt===1){say('John Pork is calling back…','callback');timer=setTimeout(()=>{if(state==='missed')call()},2200)}else{say('Fine. I’ll tell the owner.','warning');timer=setTimeout(()=>end('Two missed calls',true),2400)}}
  function answer(){
   set('connected','Connected');cue(720);time.textContent='00:00';const begin=performance.now();let last=-1;
   const tick=now=>{

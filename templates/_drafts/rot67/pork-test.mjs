@@ -32,8 +32,11 @@ try{
   await wait('ended');assert(await scene.locator('[data-pork-action=replay]').isVisible());assert.equal(await scene.getAttribute('data-attempt'),'2');
   await scene.locator('[data-pork-action=replay]').click();await wait('incoming');
   await scene.locator('[data-pork-action=decline]').click();await wait('missed');await wait('incoming');
-  await scene.locator('[data-pork-action=decline]').click();await wait('missed');await wait('ended');
-  assert.match(await scene.locator('[data-pork-line]').textContent(),/tell the owner/);
+  await scene.locator('[data-pork-action=decline]').click();await wait('missed');
+  assert.equal(await scene.locator('[data-pork-line]').textContent(),'Fine. I’ll tell the owner.');
+  await scene.locator('[data-pork-line]').evaluate(el=>{window.porkLineChanges=0;new MutationObserver(()=>window.porkLineChanges++).observe(el,{childList:true,characterData:true,subtree:true})});
+  await wait('ended');
+  assert.equal(await scene.locator('[data-pork-line]').textContent(),'Fine. I’ll tell the owner.');assert.equal(await p.evaluate(()=>window.porkLineChanges),0);
   assert.equal(await scene.getAttribute('data-attempt'),'2');
   await scene.locator('[data-pork-action=replay]').click();await wait('incoming');await scene.locator('[data-pork-action=skip]').click();await wait('ended');
   assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
