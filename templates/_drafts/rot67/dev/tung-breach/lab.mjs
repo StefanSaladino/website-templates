@@ -165,6 +165,68 @@ function drawBreachGlass(canvas,w,h,damage,mesh){
 }
 const fracture=fractureMesh();
 
+function reachPose(w,h,t){
+ const s=Math.min(w,h),scale=Math.min(w/650,h/1140),cx=w*.51,cy=h*.54;
+ const body={x:cx+155*scale-640*scale,y:cy-310*scale-245*scale};
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const mix=(a,b,u)=>a+(b-a)*u,point=(a,b,u)=>({x:mix(a.x,b.x,u),y:mix(a.y,b.y,u),z:mix(a.z,b.z,u)});
+ const project=(p)=>{const k=1/(1-p.z/1.25);return {x:cx+p.x*s*k,y:cy+p.y*s*k,k}};
+ const unproject=(x,y,z)=>({x:(x-cx)/s*(1-z/1.25),y:(y-cy)/s*(1-z/1.25),z});
+ const source=(x,y)=>unproject(body.x+x*scale,body.y+y*scale,-.45);
+ const shoulder=source(742,485),restElbow=source(757,575),restWrist=source(730,669);
+ const u=smooth((t-4.5)/.38),v=smooth((t-4.88)/.37),q=smooth((t-5.25)/.40);
+ const elbow=point(restElbow,{x:.115,y:.075,z:-.28},u);
+ const approach={x:.015,y:.075,z:-.21},cross={x:.012,y:.035,z:.025},extended={x:.015,y:.055,z:.56};
+ let wrist=point(restWrist,approach,u);wrist=point(wrist,cross,v);wrist=point(wrist,extended,q);
+ // Palm rotates from downward resting orientation into an open, forward-facing reach.
+ const theta=mix(112, -92,u)*Math.PI/180;
+ const tilt=mix(0,.22,u);
+ const axis={x:Math.cos(theta)*Math.sqrt(1-tilt*tilt),y:Math.sin(theta)*Math.sqrt(1-tilt*tilt),z:tilt};
+ const side={x:-Math.sin(theta),y:Math.cos(theta),z:0};
+ const restScale=scale/s*1.36,handScale=mix(restScale,.91*restScale+.09,u); 
+ const vec=(a,x,y,z=0)=>({x:a.x+side.x*x*handScale+axis.x*y*handScale,y:a.y+side.y*x*handScale+axis.y*y*handScale,z:a.z+axis.z*y*handScale+z*handScale});
+ const palm=[[-24,-3],[24,-3],[36,23],[32,63],[14,78],[-25,75],[-39,48],[-35,16]].map(([x,y])=>vec(wrist,x/500,y/500));
+ const digits=[];
+ const fingerData=[[-27,54,-12,49,34],[-10,72,-5,65,41],[10,73,4,68,41],[28,60,13,53,33]];
+ for(let i=0;i<4;i++){
+  const [x,y,spread,l1,l2]=fingerData[i],open=.55+.45*u;
+  const a=vec(wrist,x/500,y/500),b=vec(wrist,(x+spread*open)/500,(y+l1*open)/500,.012*u),c=vec(wrist,(x+spread*1.65*open)/500,(y+(l1+l2)*open)/500,.025*u);
+  digits.push({id:"finger"+i,points:[a,b,c],radii:[.021,.017,.012].map(r=>r*handScale)});
+ }
+ const thumb=[vec(wrist,-30/500,18/500),vec(wrist,-(43+13*u)/500,(30+14*u)/500,.01*u),vec(wrist,-(54+18*u)/500,(45+16*u)/500,.018*u)];
+ digits.push({id:"thumb",points:thumb,radii:[.026,.020,.015].map(r=>r*handScale)});
+ return {shoulder,elbow,wrist,palm,digits,project,upperR:scale/s*.030*1.36*500/1.36,lowerR:scale/s*.025*1.36*500/1.36,handScale,active:t>=4.5};
+}
+function reachParts(p){
+ const result=[];
+ const segment=(id,a,b,ra,rb)=>result.push({id,a,b,ra,rb});
+ const k=p.upperR;
+ segment("upper",p.shoulder,p.elbow,k,k*.72);
+ segment("lower",p.elbow,p.wrist,p.lowerR,p.handScale*.044);
+ for(const d of p.digits)for(let i=0;i<2;i++)segment(d.id+"-"+i,d.points[i],d.points[i+1],d.radii[i],d.radii[i+1]);
+ return result;
+}
+function splitReachSegment(seg){
+ const {a,b,ra,rb}=seg;
+ if(a.z<=0&&b.z<=0)return [{...seg,front:false}];
+ if(a.z>=0&&b.z>=0)return [{...seg,front:true}];
+ const u=-a.z/(b.z-a.z),p={x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:0},r=ra+(rb-ra)*u;
+ return [{...seg,b:p,rb:r,front:a.z>0},{...seg,a:p,ra:r,front:b.z>0}];
+}
+function clipReachPolygon(poly,front){
+ const inside=p=>front?p.z>=0:p.z<=0,output=[];
+ for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],ia=inside(a),ib=inside(b);
+  if(ia)output.push(a);
+  if(ia!==ib){const u=-a.z/(b.z-a.z);output.push({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:0})}
+ }
+ return output;
+}
+function reachFrame(t){
+ const time=Math.max(0,Math.min(5.65,Number(t)||0));
+ const hits=[.9,2.1,3.4].filter(x=>time>=x).length;
+ return {time,damage:hits,poseTime:Math.min(time,4.5),phase:time<4.5?"motion":"reach",label:time<4.5?"Three-hit breach":time<4.88?"Raise free hand":time<5.25?"Pass through opening":"Reach toward viewer",ended:time>=5.65};
+}
 const $=id=>document.getElementById(id);
 const stage=$('stage'),rig=$('rig'),glass=$('glass'),debug=$('debug'),shards=$('shards'),slider=$('scrub'),play=$('play'),status=$('status'),readout=$('readout'),mode=$('mode'),speed=$('speed'),art=$('source-art');
 const ns='http://www.w3.org/2000/svg';
@@ -173,10 +235,15 @@ const ns='http://www.w3.org/2000/svg';
   rig.innerHTML='<defs><clipPath id="return-arm-clip"><path d="'+arm+'"/></clipPath><clipPath id="return-bat-clip"><path d="'+bat+'"/></clipPath><mask id="return-body-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1170" height="1180"><rect width="1170" height="1180" fill="white"/><path d="'+arm+'" fill="black"/><path d="'+bat+'" fill="black"/></mask></defs><g class="return-body-pose"><g mask="url(#return-body-mask)"><image width="1170" height="1180"/></g></g><g class="return-arm-pose"><g clip-path="url(#return-arm-clip)"><image width="1170" height="1180"/></g></g><g class="return-bat-pose"><g clip-path="url(#return-bat-clip)"><image width="1170" height="1180"/></g></g>';
 
 for(const im of rig.querySelectorAll('image')){im.setAttribute('href',art.getAttribute('src'));im.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',art.getAttribute('src'))}
+const rearReach=$('rear-reach'),frontReach=$('front-reach');
 const body=rig.querySelector('.return-body-pose'),armNode=rig.querySelector('.return-arm-pose'),batNode=rig.querySelector('.return-bat-pose'),shoulder={x:550,y:493},grip={x:549,y:729},tip={x:320,y:1110};
+// Remove only the resting free arm while its replacement is active.
+const mask=rig.querySelector('#return-body-mask'),freeMask=document.createElementNS(ns,'path');
+freeMask.setAttribute('d','M739 465 Q760 461 765 493 L774 570 Q771 590 765 610 L749 664 Q744 692 731 708 L712 739 L691 735 L694 716 L702 700 L718 660 L739 575 L727 496 Q726 472 739 465Z');
+freeMask.setAttribute('fill','black');freeMask.setAttribute('visibility','hidden');mask.append(freeMask);
 const originalImage=new Image();originalImage.onload=()=>{stage.dataset.art='ready';$('asset-status').textContent='Source artwork loaded';render()};originalImage.onerror=()=>{$('asset-status').textContent='Artwork failed to load';stage.dataset.art='error'};originalImage.src=art.getAttribute('src');
-let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='breach';
-const length=()=>currentMode==='baseline'?1.66:currentMode==='three'||currentMode==='breach'?4.5:6.5;
+let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='reach';
+const length=()=>currentMode==='baseline'?1.66:currentMode==='reach'?5.65:currentMode==='three'||currentMode==='breach'?4.5:6.5;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const svgEl=(name,attrs)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
 function joints(p,w,h){
@@ -197,34 +264,76 @@ function breachFragments(w,h,t){
  shards.append(svgEl('polygon',{points:vertices,fill:'rgba(169,198,202,.22)',stroke:'rgba(220,240,241,.78)','stroke-width':.9,opacity:p.opacity,transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+') scale('+p.scale+' '+Math.max(.2,p.scale*(.65+.35*Math.cos(age*12)))+')'}))
  }
 }
+function drawReach(w,h,t,enabled){
+ rearReach.replaceChildren();frontReach.replaceChildren();freeMask.setAttribute('visibility',enabled?'visible':'hidden');
+ if(!enabled)return;
+ // The original body contains painted pixels under the free arm; rebuild the revealed torso
+ // with a small adjacent source-texture patch clipped to the removed arm region.
+ const p=reachPose(w,h,t),s=Math.min(w,h),pose=threePose(w,h,4.5);
+ const defs=svgEl('defs',{}),clip=svgEl('clipPath',{id:'reach-torso-patch'});
+ clip.append(svgEl('path',{d:'M739 465 Q760 461 765 493 L759 570 L755 610 L742 664 L730 700 L713 730 L695 730 L699 716 L702 700 L718 660 L739 575 L727 496 Q726 472 739 465Z',transform:'matrix('+[pose.s,0,0,pose.s,pose.x,pose.y].join(' ')+')'}));defs.append(clip);rearReach.append(defs);
+ const patch=svgEl('g',{'clip-path':'url(#reach-torso-patch)'}),tex=svgEl('image',{href:art.getAttribute('src'),width:1170,height:1180,transform:'matrix('+[pose.s,0,0,pose.s,pose.x+95*pose.s,pose.y].join(' ')+')'});
+ patch.append(tex);rearReach.append(patch);
+ const layers=[rearReach,frontReach];
+ for(const layer of layers)layer.setAttribute('viewBox','0 0 '+w+' '+h);
+ function shade(layer,id,a,b){
+  const d=layer.querySelector('defs')||layer.insertBefore(svgEl('defs',{}),layer.firstChild);
+  const vx=b.x-a.x,vy=b.y-a.y,n=Math.hypot(vx,vy)||1,nx=-vy/n,ny=vx/n;
+  const g=svgEl('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:a.x+nx*a.r,y1:a.y+ny*a.r,x2:a.x-nx*a.r,y2:a.y-ny*a.r});
+  for(const [offset,color] of [[0,'#482410'],[.19,'#8b491e'],[.48,'#d39b57'],[.68,'#efbc79'],[1,'#815024']])g.append(svgEl('stop',{offset,'stop-color':color}));d.append(g);return 'url(#'+id+')';
+ }
+ function limb(part,index){
+  const layer=part.front?frontReach:rearReach,A=p.project(part.a),B=p.project(part.b);
+  A.r=Math.max(.65,part.ra*s*A.k);B.r=Math.max(.65,part.rb*s*B.k);
+  const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  const color=shade(layer,'reach-grad-'+index,A,B);
+  const poly=[{x:A.x+nx*A.r,y:A.y+ny*A.r},{x:B.x+nx*B.r,y:B.y+ny*B.r},{x:B.x-nx*B.r,y:B.y-ny*B.r},{x:A.x-nx*A.r,y:A.y-ny*A.r}];
+  layer.append(svgEl('polygon',{points:poly.map(v=>v.x+','+v.y).join(' '),fill:color}));
+  if(Math.abs(part.a.z)>.000001)layer.append(svgEl('circle',{cx:A.x,cy:A.y,r:A.r,fill:color}));
+  if(Math.abs(part.b.z)>.000001)layer.append(svgEl('circle',{cx:B.x,cy:B.y,r:B.r,fill:color}));
+  if(len>5)layer.append(svgEl('path',{d:'M'+(A.x-nx*A.r*.28)+' '+(A.y-ny*A.r*.28)+' L'+(B.x-nx*B.r*.28)+' '+(B.y-ny*B.r*.28),stroke:'#f1c18a','stroke-opacity':.23,'stroke-width':Math.max(.45,A.r*.17),fill:'none','stroke-linecap':'round'}));
+ }
+ let index=0;
+ const segments=reachParts(p);
+ for(const seg of segments.slice(0,2))for(const part of splitReachSegment(seg))limb(part,index++);
+ // Palm is a depth-clipped polygon, not an enlarged flat cutout.
+ for(const front of [false,true]){
+  const poly=clipReachPolygon(p.palm,front);if(poly.length<3)continue;
+  const layer=front?frontReach:rearReach,pts=poly.map(p.project),a=pts[0],b=pts[Math.floor(pts.length/2)];a.r=b.r=Math.max(3,s*p.handScale*.075);
+  const color=shade(layer,'reach-palm-'+front,a,b);
+  layer.append(svgEl('polygon',{points:pts.map(v=>v.x+','+v.y).join(' '),fill:color,stroke:'#ad743b','stroke-width':.6,'stroke-linejoin':'round'}));
+ }
+ for(const seg of segments.slice(2))for(const part of splitReachSegment(seg))limb(part,index++);
+ if($('joint-toggle').checked){for(const [label,v] of [['FREE S',p.shoulder],['ELBOW',p.elbow],['WRIST',p.wrist]]){const q=p.project(v);debug.append(svgEl('circle',{cx:q.x,cy:q.y,r:4,fill:'none',stroke:'#e3b65b'}));const text=svgEl('text',{x:q.x+5,y:q.y-5,fill:'#fff','font-size':10});text.textContent=label+' z='+v.z.toFixed(2);debug.append(text)}}
+}
 function render(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const s=currentMode==='baseline'?sampleFrame(time):currentMode==='three'||currentMode==='breach'?threeFrame(time):planFrame(time);
+ const s=currentMode==='reach'?(time<4.5?threeFrame(time):reachFrame(time)):currentMode==='baseline'?sampleFrame(time):currentMode==='three'||currentMode==='breach'?threeFrame(time):planFrame(time);
  slider.value=String(time);readout.textContent=time.toFixed(3)+' / '+length().toFixed(2)+' s';
- stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'||currentMode==='breach'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
- $('hit-count').textContent=currentMode==='three'||currentMode==='breach'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
+ stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'||currentMode==='breach'||currentMode==='reach'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
+ $('hit-count').textContent=currentMode==='three'||currentMode==='breach'||currentMode==='reach'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
  $('glass-toggle').disabled=currentMode==='three'||currentMode==='plan';
- $('damage-state').textContent=currentMode==='breach'?['Intact glass','Local fracture','Expanded fracture','OPEN — glass removed'][s.damage]:currentMode==='three'?'Motion only':'Comparison / planning';
+ $('damage-state').textContent=currentMode==='breach'||currentMode==='reach'?['Intact glass','Local fracture','Expanded fracture','OPEN — glass removed'][s.damage]:currentMode==='three'?'Motion only':'Comparison / planning';
  $('plan-card').hidden=currentMode!=='plan';
- if(currentMode==='plan'){debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
+ if(currentMode==='plan'){drawReach(w,h,time,false);debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
  rig.setAttribute('viewBox','0 0 '+w+' '+h);debug.setAttribute('viewBox','0 0 '+w+' '+h);shards.setAttribute('viewBox','0 0 '+w+' '+h);
- const p=currentMode==='three'||currentMode==='breach'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
+ const p=currentMode==='three'||currentMode==='breach'||currentMode==='reach'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
  body.setAttribute('transform','matrix('+[p.s,0,0,p.s,p.x,p.y].join(' ')+')');
  armNode.setAttribute('transform','matrix('+segmentMatrix(shoulder,grip,p.sh,p.grip,p.s).join(' ')+')');
  batNode.setAttribute('transform','matrix('+segmentMatrix(grip,tip,p.grip,p.tip,p.width).join(' ')+')');
- const broken=$('glass-toggle').checked&&(currentMode==='baseline'&&s.phase==='impact'||currentMode==='breach'&&s.damage>0);
+ const broken=$('glass-toggle').checked&&(currentMode==='baseline'&&s.phase==='impact'||(currentMode==='breach'||currentMode==='reach')&&s.damage>0);
  glass.style.visibility=broken?'visible':'hidden';
- if(broken){const key=currentMode+':'+w+'x'+h+':'+s.damage;if(key!==glassKey){if(currentMode==='breach')drawBreachGlass(glass,w,h,s.damage,fracture);else drawGlass(glass,w,h);glassKey=key}}
- if(currentMode==='baseline')fragments(w,h,time);else if(currentMode==='breach')breachFragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
- if(currentMode==='breach'&&s.damage===3&&$('joint-toggle').checked){debug.append(svgEl('polygon',{points:fracture.hole.map(p=>{const q=glassPoint(p,w,h);return q.x+','+q.y}).join(' '),stroke:'#59e0c5','stroke-width':1.3,'stroke-dasharray':'4 4',fill:'none'}))}
-
+ if(broken){const key=currentMode+':'+w+'x'+h+':'+s.damage;if(key!==glassKey){if(currentMode==='breach'||currentMode==='reach')drawBreachGlass(glass,w,h,s.damage,fracture);else drawGlass(glass,w,h);glassKey=key}}
+ if(currentMode==='baseline')fragments(w,h,time);else if(currentMode==='breach'||currentMode==='reach')breachFragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
+ if((currentMode==='breach'||currentMode==='reach')&&s.damage===3&&$('joint-toggle').checked){debug.append(svgEl('polygon',{points:fracture.hole.map(p=>{const q=glassPoint(p,w,h);return q.x+','+q.y}).join(' '),stroke:'#59e0c5','stroke-width':1.3,'stroke-dasharray':'4 4',fill:'none'}))}
+ drawReach(w,h,time,currentMode==='reach'&&time>=4.5);
 }
 function pause(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;play.textContent='Play'}
 function seek(t){pause();time=clamp(t,0,length());render()}
 function tick(now){raf=0;if(!playing)return;if(last)time=Math.min(length(),time+Math.min(.1,(now-last)/1000)*Number(speed.value));last=now;render();if(time>=length()){pause();return}raf=requestAnimationFrame(tick)}
 function start(){if(playing)return;if(time>=length())time=0;playing=true;last=0;play.textContent='Pause';raf=requestAnimationFrame(tick)}
 function marks(){
- const entries=currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'||currentMode==='breach'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.65,'Falling glass'],[3.88,'Recovery'],[4.5,'Final hold']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
+ const entries=currentMode==='reach'?[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Raise hand'],[4.88,'Approach'],[5.13,'Crossing'],[5.25,'Wrist through'],[5.65,'Reach']]:currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'||currentMode==='breach'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.65,'Falling glass'],[3.88,'Recovery'],[4.5,'Final hold']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
  $('marks').replaceChildren();for(const [t,label] of entries){const b=document.createElement('button');b.type='button';b.textContent=label+' · '+t.toFixed(2);b.onclick=()=>seek(t);$('marks').append(b)}
 }
 mode.onchange=()=>{pause();currentMode=mode.value;slider.max=length();time=0;marks();render()};

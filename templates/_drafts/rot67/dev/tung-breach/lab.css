@@ -2,3 +2,5 @@
 #hit-count{font-size:16px;font-variant-numeric:tabular-nums;color:#d5a56d}.stage[data-mode=three] #rig{filter:brightness(.95) saturate(.85)}input:disabled{opacity:.45}
 
 .stage[data-mode=breach] #rig{filter:brightness(.95) saturate(.85)}#damage-state{font-variant-numeric:tabular-nums;color:#c5dcd7}
+
+.stage[data-mode=reach] #rig{filter:brightness(.95) saturate(.85)}#rear-reach,#front-reach{overflow:hidden}#debug{z-index:5}
