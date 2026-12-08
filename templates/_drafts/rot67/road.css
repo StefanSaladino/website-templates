@@ -77,3 +77,24 @@
 .road-confrontation .road-clip-frame video{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-width:none;max-height:none;object-fit:initial;display:block}
 .road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{visibility:hidden}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{display:block}.road-clip-frame{width:min(100%,calc(45svh * var(--clip-aspect,1.04)));margin-inline:auto}.road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{display:none}}
+
+/* D07.3d1 — whip away from the driver; one photographic world for warning and road. */
+.expulsion-runway{position:relative;min-height:210svh;background:#101711;color:#eee;isolation:auto}
+.expulsion-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#101711}
+.expulsion-runway[data-phase=swing] .expulsion-stage{position:fixed;inset:0;height:100dvh;z-index:2147483001}
+.expulsion-world{position:absolute;width:var(--world-w,150svh);height:var(--world-h,100svh);left:0;top:0;transform:translate3d(var(--camera-x,0px),var(--camera-y,0px),0);will-change:transform}
+.expulsion-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;filter:saturate(.76) brightness(.88) contrast(.96)}
+.expulsion-sign-object{position:absolute;left:34%;top:64%;width:18%;transform:translate(-50%,-50%) rotate(-2deg);isolation:isolate}
+.expulsion-sign-post{position:absolute;left:46%;top:86%;width:7%;height:138%;z-index:-1;border-radius:1px;background:repeating-linear-gradient(89deg,#524c38 0 2px,#77705a 3px 5px,#62583e 7px 10px);box-shadow:2px 2px 3px #0d160b99}
+.expulsion-sign{display:block;position:relative;width:100%;height:auto;overflow:visible;filter:drop-shadow(2px 3px 2px #0c160c88)}
+.expulsion-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 47%,transparent 36%,#10180f36 100%)}
+.expulsion-swing-layer{position:absolute;inset:-9%;transform-origin:50% 50%;will-change:transform}
+.expulsion-runway[data-phase=swing] .expulsion-swing-layer{animation:expulsion-arrive .63s cubic-bezier(.12,.72,.22,1) both}
+.road-runway[data-expulsion-out=true] .road-confrontation{animation:expulsion-away .23s cubic-bezier(.6,0,1,.55) both;transform-origin:55% 50%}
+@keyframes expulsion-away{0%{transform:scale(1);filter:blur(0)}100%{transform:translate3d(-52%,0,0) rotate(-4deg) scale(1.23);filter:blur(12px)}}
+@keyframes expulsion-arrive{0%{transform:translate3d(34%,0,0) rotate(5deg) scale(1.45);filter:blur(14px)}45%{transform:translate3d(-1.3%,0,0) rotate(-.7deg) scale(1.04);filter:blur(1.8px)}72%{transform:translate3d(.5%,0,0) rotate(.25deg) scale(1.005);filter:blur(0)}100%{transform:none;filter:none}}
+.expulsion-swing-layer{inset:0}
+.expulsion-credit{padding:10px 20px;background:#101510;color:#b9c3b8;font:11px/1.5 Arial,sans-serif;text-align:center}
+.expulsion-credit a{color:inherit;text-decoration:underline}
+.expulsion-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.expulsion-runway{min-height:100svh}.expulsion-stage,.expulsion-runway[data-phase=swing] .expulsion-stage{position:relative;height:100svh}.expulsion-swing-layer,.road-runway[data-expulsion-out=true] .road-confrontation{animation:none!important;transform:none;filter:none}}

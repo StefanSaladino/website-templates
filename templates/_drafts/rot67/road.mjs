@@ -38,7 +38,7 @@ if(road&&pork){
   if(finished)showPlay('Replay confrontation');else if(motion())playClip();else showPlay('Play confrontation');
  }
  function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;syncSkip()}
- function completeClip(){viewed=true;try{sessionStorage.setItem('rot67-road-completed','1')}catch{}finishClip()}
+ function completeClip(){viewed=true;try{sessionStorage.setItem('rot67-road-completed','1')}catch{}finishClip();if(confronting&&active&&!document.hidden)beginExpulsion()}
  video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',completeClip);
  video.addEventListener('playing',()=>{if(confronting&&!finished)road.dataset.dialogue='playing'});
  video.addEventListener('error',()=>{
@@ -47,7 +47,7 @@ if(road&&pork){
   ++clipGeneration;road.dataset.dialogue='error';showPlay('Retry confrontation')
  });
  play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false;syncSkip()}if(video.error){mediaIndex=0;video.src=media[mediaIndex];video.load()}playClip(true)});
- skip.addEventListener('click',()=>{if(!viewed&&!finished)return;finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
+ skip.addEventListener('click',()=>{if(!viewed&&!finished)return;finishClip();beginExpulsion()});
  confrontation.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(viewed||finished){finishClip();skip.focus()}else{++clipGeneration;video.pause();blocked=true;showPlay('Resume confrontation');road.dataset.dialogue='ready';play.focus()}});
 
  let engine=null,approach=0,arrived=false,arrivalCue=0,parkedAt=0;
@@ -158,5 +158,57 @@ if(road&&pork){
  for(const q of [reduced,compact])q.addEventListener('change',()=>{checkEnd();schedule()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine();video.pause();if(confronting&&!finished)showPlay('Resume confrontation')}else{schedule();if(!confronting)unlock()}});
  addEventListener('pagehide',()=>{video.pause();stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
+
+ // D07.3d1: hand off on genuine playback completion, no input lock.
+ const expulsion=document.querySelector('[data-expulsion]');
+ const expStage=expulsion.querySelector('.expulsion-stage'),expWorld=expulsion.querySelector('.expulsion-world'),expPhoto=expulsion.querySelector('.expulsion-photo');
+ let expBusy=false,expTimer=0,expSettle=0,expFrame=0,expAt=0;
+ function frameExpulsion(){
+  expFrame=0;
+  const w=expStage.clientWidth,h=expStage.clientHeight;if(!w||!h)return;
+  // A single fixed-ratio photographic plane. Sign and road stay in the same coordinates.
+  const worldW=Math.max(w*1.08,h*1.5*1.08),worldH=worldW/1.5;
+  const rect=expulsion.getBoundingClientRect(),travel=Math.max(1,expulsion.offsetHeight-h);
+  const p=motion()&&expulsion.dataset.phase!=='swing'?ease(clamp((-rect.top/travel-.12)/.58)):0;
+  const targetX=.34+.32*p,targetY=.64+.075*p;
+  const x=Math.min(0,Math.max(w-worldW,w*.5-targetX*worldW));
+  const y=Math.min(0,Math.max(h-worldH,h*.58-targetY*worldH));
+  expWorld.style.setProperty('--world-w',worldW+'px');expWorld.style.setProperty('--world-h',worldH+'px');
+  expWorld.style.setProperty('--camera-x',x+'px');expWorld.style.setProperty('--camera-y',y+'px');
+  if(expulsion.dataset.phase!=='swing')expulsion.dataset.phase=p>.98?'road':p>.01?'redirect':'sign';
+ }
+ function scheduleExpulsion(){if(!expFrame)expFrame=requestAnimationFrame(frameExpulsion)}
+ function whoosh(){
+  if(muted()||!motion()||!context||context.state!=='running')return;
+  try{const dur=.48,t=context.currentTime,b=context.createBuffer(1,Math.ceil(context.sampleRate*dur),context.sampleRate),a=b.getChannelData(0);let noise=0;
+   for(let i=0;i<a.length;i++){noise=.62*noise+.38*(Math.random()*2-1);a[i]=noise}
+   const n=context.createBufferSource(),f=context.createBiquadFilter(),g=context.createGain();n.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(280,t);f.frequency.exponentialRampToValueAtTime(1900,t+.16);f.frequency.exponentialRampToValueAtTime(340,t+dur);f.Q.value=.65;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(context.destination);n.start(t);n.stop(t+dur);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect()}}catch{}
+ }
+ function releaseExpulsion(){
+  clearTimeout(expTimer);clearTimeout(expSettle);expTimer=expSettle=0;expBusy=false;delete road.dataset.expulsionOut;
+  expulsion.dataset.phase='sign';frameExpulsion();
+ }
+ function beginExpulsion(){
+  if(expBusy||document.hidden)return;
+  if(!motion()){expulsion.scrollIntoView({behavior:'instant',block:'start'});frameExpulsion();return}
+  expBusy=true;expAt=scrollY;stopEngine();stopAmbience();
+  // Hold the final frame briefly, then swing away. No scroll/input interception.
+  expTimer=setTimeout(()=>{
+   if(document.hidden||Math.abs(scrollY-expAt)>Math.max(80,innerHeight*.28)){releaseExpulsion();return}
+   road.dataset.expulsionOut='true';whoosh();
+   expTimer=setTimeout(()=>{
+    if(document.hidden||Math.abs(scrollY-expAt)>Math.max(80,innerHeight*.28)){releaseExpulsion();return}
+    expulsion.dataset.phase='swing';frameExpulsion();
+    expulsion.scrollIntoView({behavior:'instant',block:'start'});
+    expAt=scrollY;expSettle=setTimeout(releaseExpulsion,660);
+   },175);
+  },120);
+ }
+ expPhoto.addEventListener('error',()=>{expulsion.dataset.photo='unavailable';if(!expPhoto.dataset.fallback){expPhoto.dataset.fallback='true';expPhoto.src=expPhoto.dataset.localFallback}});
+ expPhoto.addEventListener('load',()=>{if(!expPhoto.dataset.fallback)expulsion.dataset.photo='ready';scheduleExpulsion()});
+ addEventListener('scroll',scheduleExpulsion,{passive:true});addEventListener('resize',scheduleExpulsion,{passive:true});
+ addEventListener('pagehide',()=>{releaseExpulsion();cancelAnimationFrame(expFrame);expFrame=0});
+ for(const q of [reduced,compact])q.addEventListener('change',()=>{if(expBusy)releaseExpulsion();scheduleExpulsion()});
+ scheduleExpulsion();
  unlock();schedule();
 }

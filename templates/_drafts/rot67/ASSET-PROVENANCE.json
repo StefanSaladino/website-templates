@@ -285,5 +285,14 @@
     "source": "Original procedural SVG created for ROT67",
     "license": "Original project artwork",
     "changes": "Perspective gravel access road with randomized deterministic aggregate texture, soft edges and paired wheel ruts. Composited over the credited pond photograph; not a sourced road photograph. Retired from rendered scene in D07.3c4; historical asset only."
+  },
+  "expulsion_road": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Gravel_road_through_the_forest_-_panoramio.jpg/1280px-Gravel_road_through_the_forest_-_panoramio.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Gravel_road_through_the_forest_-_panoramio.jpg",
+    "creator": "yourmanstan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Remote 1280px Commons photograph rendered as a shared camera plane, cropped and color-graded. Adapted photographic presentation licensed CC BY-SA 3.0. Original coded SVG warning sign layered separately. Local pond photo fallback if remote image fails; replace with packaged road photograph before final release.",
+    "status": "Initial visual implementation; browser/device validation pending."
   }
 }

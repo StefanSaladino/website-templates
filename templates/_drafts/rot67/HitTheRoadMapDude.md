@@ -52,3 +52,7 @@ A dark exit screen reads “YOU WERE ASKED TO LEAVE.” Show “Trespass again?�
 - Passive scrolling: no ambush; continue naturally to the bottom of the page/footer. No scroll lock or navigation trap.
 
 Preserve keyboard activation, focus restoration, shared mute preference, and a reduced-motion alternative (brief static impact/crack and transition, no violent shake or flashing). Keep the surprise unadvertised in visitor-facing UI and metadata. Existing approved HUSS and John Pork sequences remain unchanged. The Triple T callback is the final brainrot; do not add another character or encounter. Verify both branches, reset/replay, mobile/desktop, and accessibility before D08 cinematic polish. D09 technical audit and D10 release preparation follow.
+
+
+## D07.3d1 — confrontation-to-warning swing / first implementation
+At natural confrontation completion (or unlocked Continue), hold 120 ms then perform a short directional swing with procedural whoosh when audio is unlocked, followed by a camera settle on PRIVATE WEBSITE / NO TRESPASSING. The road and sign share one coordinate plane; native scroll pans toward the road without trapping navigation. Road photo: yourmanstan, Wikimedia Commons, CC BY-SA 3.0, credited and served from Commons thumbnail URL with local pond fallback. Sign is original coded artwork. D07.3c5 footage and first-play no-Skip retained. Reduced motion uses a static handoff. No road travel or Triple T secret ending yet. Visual review, external photo reliability and deployment verification pending.
