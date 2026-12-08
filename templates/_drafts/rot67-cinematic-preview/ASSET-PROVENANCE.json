@@ -1,0 +1,303 @@
+{
+  "reviewed": "2026-12-07",
+  "policy": "Use the existing meme imagery as an explicit subject-specific exception to real-photography rules. No new image-generation, invented character models, copyrighted meme soundtracks or downloaded social video. Commons labels these images public-domain for insufficient human authorship, with jurisdiction and derivative-work caveats. Tung's character rights are disputed; do not claim legal clearance, endorsement, or commercial availability. Unlisted fan-design study only; further rights review before gallery or commercial reuse.",
+  "art": [
+    {
+      "name": "tung",
+      "creator": "@noxaasht",
+      "page": "https://commons.wikimedia.org/wiki/File:Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "width": 1170,
+      "height": 1180
+    },
+    {
+      "name": "cast",
+      "creator": "Various meme creators; compilation on Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Italian_brainrot_characters.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Italian_brainrot_characters.png",
+      "width": 1000,
+      "height": 1000
+    }
+  ],
+  "news": [
+    {
+      "name": "Huss Huss Huss / In This Town",
+      "date": "November 2026 resurgence",
+      "source": "https://knowyourmeme.com/memes/huss-slang"
+    },
+    {
+      "name": "What Was General Grant Doing on the Thermostat?",
+      "date": "2026-11-18",
+      "source": "https://knowyourmeme.com/newsfeed/trending"
+    },
+    {
+      "name": "Frutiger Aero Yams",
+      "date": "Late October–November 2026; trending Dec 7",
+      "source": "https://memestand.com/trending-memes-this-week/"
+    },
+    {
+      "name": "6–7",
+      "date": "2024–2025 origin; requested evergreen",
+      "source": "https://knowyourmeme.com/memes/67-meme-six-seven"
+    }
+  ],
+  "rightsContext": "https://www.theguardian.com/technology/2026/oct/06/brain-rot-tung-tung-tung-sahur-noxa-openai-video",
+  "acquired": [
+    {
+      "name": "tung",
+      "creator": "@noxaasht",
+      "page": "https://commons.wikimedia.org/wiki/File:Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Full_image_of_Tung_Tung_Tung_Sahur.png",
+      "width": 1170,
+      "height": 1180,
+      "originalSha256": "ab93ec7f0f79888b70487a562139879546dbdaa99b61feaa6da7fabce3fa932a",
+      "derivatives": [
+        {
+          "path": "assets/tung.webp",
+          "sha256": "623bfb6ff8d66404bcceed83312be3c6a5a5b2eb3d3af676d592c7240c37d8f9",
+          "bytes": 123862,
+          "dimensions": [
+            1170,
+            1180
+          ],
+          "method": "Original pixels; WebP conversion"
+        }
+      ]
+    },
+    {
+      "name": "cast",
+      "creator": "Various meme creators; compilation on Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:Italian_brainrot_characters.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Italian_brainrot_characters.png",
+      "width": 1000,
+      "height": 1000,
+      "originalSha256": "878ecb9df69b8b6f31f2c8be0f1e7023838f0e14e2e7accf8e2d117bc1a83dc3",
+      "derivatives": [
+        {
+          "path": "assets/tralalero.webp",
+          "sha256": "8611636dfb95c4370ccd46d2856ba62138202b569c2c077ad52fde097f528a7e",
+          "bytes": 24896,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        },
+        {
+          "path": "assets/patapim.webp",
+          "sha256": "1992f3eae8eb1309047fbd0023fff17ae21ad73c57d11280cdc11499807d1f42",
+          "bytes": 82690,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        },
+        {
+          "path": "assets/bombardiro.webp",
+          "sha256": "4f9207339e5c7fffc459f5cecd6c851a56f223eead94cf89a36513ad5a551525",
+          "bytes": 47578,
+          "dimensions": [
+            500,
+            500
+          ],
+          "method": "Exact quadrant crop from verified existing compilation; WebP conversion"
+        }
+      ]
+    }
+  ],
+  "checkpoint": "D06.6",
+  "spatialDerivatives": [
+    {
+      "path": "assets/tung-cutout.webp",
+      "source": "assets/tung.webp",
+      "sourceSha256": "623bfb6ff8d66404bcceed83312be3c6a5a5b2eb3d3af676d592c7240c37d8f9",
+      "sha256": "0c9992b57a6445b1c1ec6b40e57112f0293ecae23520f7960cece4a2b984fa73",
+      "method": "Manual silhouette trace; original RGB pixels and alpha only, lossless WebP. No generated character."
+    }
+  ],
+  "studio_asset": {
+    "path": "assets/tung-studio.webp",
+    "sha256": "d6de4d32447ce17b915efa8d03a1e3dda3e6ef3d28224160067af7c816927cd3",
+    "source": "OpenAI generated character render, expressly authorized by owner for Tung only; 1086x1448, optimized WebP",
+    "rights": "Unofficial fan study; generation does not establish underlying character commercial clearance"
+  },
+  "exhibition_asset": {
+    "path": "assets/exhibition-67.webp",
+    "sha256": "cbe2c70889afe1312fe3a6d98ff94b73ac3ed48e1ca00015d49778c61f58f32f",
+    "source": "Owner-approved text-free generated platinum exhibition scene, expressly authorized one-time exception; 1672x941 optimized WebP",
+    "motion_map": "assets/exhibition-motion.png",
+    "motion_map_sha256": "129e9fc735b639c8447f0489e1367c3c9e5502adc50765eb8ca6b7af4b570975"
+  },
+  "exhibition_layers": {
+    "source": "exact approved exhibition-67.webp",
+    "method": "hand-traced contour and arm masks; deterministic OpenCV Telea inpaint of occluded pixels; no new generated artwork",
+    "limitations": "approximate silhouettes, reconstructed occluded background and rigid 2D arm segments; not articulated 3D",
+    "files": {
+      "exhibition-layer-mask.png": "790fb731710cb9334d493581c725eeb0ef7a42f3fc9aca75a72ae81ed51cf09c",
+      "exhibition-arm-mask.png": "423fecd6094f1eef1943667fc5fd2a021a73f0e9fd780142a79399855ae60c5b",
+      "exhibition-clean.webp": "5f0b85e730cb9c450ae62a25eda85d8c8ebb21c9a49e8fbef3ae6a7b46bfaba4"
+    }
+  },
+  "coast_asset": {
+    "path": "assets/rot67-coast.webp",
+    "sha256": "f185706efe7512967abb7ffe9a970ffa5a384fd2581d888bcf7ceea6c892b761",
+    "source": "Exact owner-approved generated golden-hour coastal artwork, 1672x941, native-resolution WebP re-encode"
+  },
+  "tralalero_cutout": {
+    "source": "assets/tralalero.webp; existing acquired meme artwork",
+    "method": "trace-initialized GrabCut, explicit negative spaces, edge alpha and RGB decontamination; source-derived lossless WebP",
+    "source_sha256": "8611636dfb95c4370ccd46d2856ba62138202b569c2c077ad52fde097f528a7e",
+    "sha256": "a3e19055241d0f40163bb5ccd0765e86a744f16c40f4198020ecb3cb12655bcc",
+    "size": [
+      417,
+      325
+    ],
+    "limits": "approximate source silhouette; rigid photographic cutout, not an articulated 3D model",
+    "rig": {
+      "method": "four source-derived transparent layers; modest timed leg rotations, original complete silhouette at rest",
+      "layers": {
+        "far": {
+          "path": "assets/tralalero-rig-far.webp",
+          "sha256": "9de308ed20fe2229a78c8a935aabb693af6eb2d1c35f315f26bf7ccc696a538c"
+        },
+        "near": {
+          "path": "assets/tralalero-rig-near.webp",
+          "sha256": "c39b93c5ebb81f4528f1b81fa2cdb1944da6997da1f9fda9fb01fc0d45e5ae85"
+        },
+        "front": {
+          "path": "assets/tralalero-rig-front.webp",
+          "sha256": "9539e137754dd62c55b29ab909980765021d20ed7fd2adf1af2826b817df9cc0"
+        },
+        "body": {
+          "path": "assets/tralalero-rig-body.webp",
+          "sha256": "f77f7a346138920781e2c0b0bae995fee4c18eaf6d361207419639d5565c8dad"
+        }
+      }
+    }
+  },
+  "patapim_cutout": {
+    "source": "assets/patapim.webp, existing acquired artwork",
+    "method": "trace-initialized GrabCut, cyan matte/negative-space cleanup, edge RGB decontamination, localized subtitle inpainting and aligned photographic foot/body layers",
+    "sha256": "424fdac884752490078c276f7a91c0ada6cf223df517c9cdfec043892e8ca6ee",
+    "rig": {
+      "near": {
+        "path": "assets/patapim-rig-near.webp",
+        "sha256": "84e264668a179dea3ca5b3227e1ab083bae54fe6f0de419fa646dcde15f76cee"
+      },
+      "far": {
+        "path": "assets/patapim-rig-far.webp",
+        "sha256": "88539e738aba7ef154fc06c6e113519bae8cff8428f7b09eddead27e5d43dd6e"
+      },
+      "body": {
+        "path": "assets/patapim-rig-body.webp",
+        "sha256": "b45ce41618414f670362278d48fdf1ca920b1637330845c69de7d0f8c8feaf6c"
+      }
+    },
+    "limits": "approximate 2D silhouette and localized reconstruction, no generated replacement"
+  },
+  "bombardiro_cutout": {
+    "source": "https://robcrea.com/images/robdown.php?cat=italian-brainrot&file=bombardiro-crocodilo-2-cocodrilo-robnei.png",
+    "source_page": "https://robcrea.com/images/italian-brainrot/bombardiro-crocodilo-2-cocodrilo-robnei",
+    "source_sha256": "07344c406d377b009d31cfb32a22ae7c391d265f7919a6757e3b2bf10ff65d94",
+    "sha256": "2c301b4a6ffbe0211095c371bab9636afad0de00cc6931e033602eb921c320e6",
+    "size": [
+      1228,
+      792
+    ],
+    "method": "Complete existing aircraft image, preserve geometry and alpha; crop transparent margins and pad only",
+    "rights": "Publicly downloadable artwork; web redistribution rights not independently verified. Review before commercial release."
+  },
+  "huss_original_cue": {
+    "source": "https://www.myinstants.com/media/sounds/huss-huss-huss_LEJDb5h.mp3",
+    "source_page": "https://www.myinstants.com/en/instant/huss-huss-huss-534/",
+    "duration": 2.351,
+    "sha256": "e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34",
+    "note": "Community-uploaded chant attributed to the meme; original recording identity and reuse rights require review. No synthetic audio."
+  },
+  "huss_spoken_intro": {
+    "source": "https://husshusshuss.app/static/huss/gym-soundboard-v1.mp3",
+    "source_page": "https://husshusshuss.app/sound/",
+    "source_duration": 15.024,
+    "trim_end": 2.87,
+    "sha256": "54d8134023a840942feba9444014e93ee445cc7baba43415647e1e97e57fd5ce",
+    "note": "Community soundboard listing matches requested line; exact original voice and automatic trim require listening review. No synthesized speech."
+  },
+  "john_pork": {
+    "source": "https://i.kym-cdn.com/photos/images/newsfeed/002/556/928/aa4.jpg",
+    "source_page": "https://knowyourmeme.com/photos/2556928-john-pork-john-pork-is-calling",
+    "source_sha256": "e4f8f40b7626bfec04b4faa6bd1d73f90086b5de0eabd25d3c5180d5f20057e3",
+    "sha256": "ad44b7ec05a42eb3b7737b04f90c5ad2836fe29436e07acde809fe6ecae70d8d",
+    "size": [
+      680,
+      680
+    ],
+    "method": "Original Doune Castle selfie, resize and WebP encode only; no character reconstruction.",
+    "rights": "Original virtual-influencer artwork; reuse rights not independently cleared. Unlisted fan preview."
+  },
+  "pork_marimba": {
+    "source": "https://www.myinstants.com/media/sounds/marimba.mp3",
+    "source_page": "https://www.myinstants.com/en/instant/marimba-classics-iphonesios/",
+    "duration": 7.56,
+    "sha256": "98239fd827487868b539c694f04859664295b111819cc5e999dc75dd4325ee17",
+    "note": "Community-uploaded recording labeled classic iPhone Marimba. No synthesized replacement. Apple ringtone rights not independently cleared; review before public or commercial release."
+  },
+  "road_pond": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Fishing_Pond_Lake_Tawakoni_State_Park_Texas_2023.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Fishing_Pond_Lake_Tawakoni_State_Park_Texas_2023.jpg",
+    "creator": "Larry D. Moore, 2023",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "4c83d37990d8851fff406eb5469b160c98857785ed5e8af7eef012dd314c6320",
+    "source_sha1": "55b571c1dcaf871f48b1001c1989bec4c8d94f5d",
+    "size": [
+      1920,
+      1080
+    ],
+    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection. D07.3c4: retired the drawn road overlay in favor of localized color grading of the existing photographed grass; two worn roadside tracks using the same cover crop. D07.3c5: removed artificial roadside shoulder; original photograph and reflection only."
+  },
+  "road_truck": {
+    "source": "https://pngimg.com/d/pickup_truck_PNG16307.png",
+    "source_page": "https://pngimg.com/image/16307",
+    "license": "CC BY-NC 4.0 (site-listed; underlying rights not independently verified)",
+    "sha256": "99e12744e64c608c7744a8e5fd91658fcf1c83ca799247155fa05059a7d71cd9",
+    "source_sha256": "b31c11b8f70ed2dc65fe71b06b4612b7fabd971e683804237232f24bd38545be",
+    "size": [
+      366,
+      200
+    ],
+    "changes": "Alpha crop, WebP encode, perspective-scale animation. Noncommercial fan preview only; replace or clear rights before commercial use. Retired from rendered scene in D07.3c5; genuine pickup shown only in the original confrontation clip."
+  },
+  "road_confrontation": {
+    "source": "https://hittheroadpets.com/originals/hit-the-road-dude-stream-480p-v1.mp4",
+    "source_page": "https://www.youtube.com/watch?v=TA58lXTP8j4",
+    "credit": "Original recording: Bird28thegr8; fictional parody edit",
+    "source_audio_sha256": "290005ae9050b8e575614b2a1dc3744d53e25f5a390de6395dd57bd7c8e62a36",
+    "replacement_mix_sha256": "614a0a0acc569fd2c723fbe8d6554058ab029d4eea0706ad5ffdb67da43ae276",
+    "audio_sha256": "cb407bc2ceaa5c72d80c8d3eb2fb7d985afabd4f6e40b1091e89819371da263b",
+    "video_sha256": "0b3d3c897e967012305e6466d516adc675ae15abfd3e52c200623f09e015e641",
+    "webm_sha256": "9b77e54e9ac142333f175a7abb64d6fca99243b5ec230aba6e75903dcfd81ab4",
+    "approved_local_v3_sha256": "aeb0abcc517d26b4552073b5164f130090d36e4b751a27683339e64f292583f2",
+    "duration": 14.080998,
+    "method": "Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared. D07.3c5: browser presentation crops to upper 54% to exclude the original burned-in POV text; original media/audio bytes unchanged. Crop is provisional until checked across the full edited clip on device."
+  },
+  "road_track": {
+    "source": "Original procedural SVG created for ROT67",
+    "license": "Original project artwork",
+    "changes": "Perspective gravel access road with randomized deterministic aggregate texture, soft edges and paired wheel ruts. Composited over the credited pond photograph; not a sourced road photograph. Retired from rendered scene in D07.3c4; historical asset only."
+  },
+  "expulsion_road": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Gravel_road_through_the_forest_-_panoramio.jpg/1280px-Gravel_road_through_the_forest_-_panoramio.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Gravel_road_through_the_forest_-_panoramio.jpg",
+    "creator": "yourmanstan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Remote 1280px Commons photograph rendered as a shared camera plane, cropped and color-graded. Adapted photographic presentation licensed CC BY-SA 3.0. Original coded SVG warning sign layered separately. Local pond photo fallback if remote image fails; replace with packaged road photograph before final release. D07.3e1: source image and licence verified against Commons; unchanged photo drives a scroll-based camera turn and forward push toward the actual bend, with responsive aspect-ratio mapping and fade to black. Footsteps are original procedural Web Audio, not sourced recordings.",
+    "status": "Road departure implemented; image remains remote with pond fallback. No device/browser test yet."
+  },
+  "finale_return": {
+    "source": "assets/tung-cutout.webp (previously credited source-derived silhouette)",
+    "method": "Source-derived body/arm/bat clips, explicit projected shoulder and grip joints on a single animation clock, actual bat-tip centre contact, procedural fracture, recoil and unchanged Web Audio impact.",
+    "limits": "Approximate 2D rig from existing image; no new asset or 3D. Endpoint math verified; browser/device visual alignment pending; character rights unresolved."
+  }
+}

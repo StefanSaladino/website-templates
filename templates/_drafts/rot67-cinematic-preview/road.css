@@ -1,0 +1,132 @@
+/* D07.3a: signal loss -> black -> quiet pond. No truck or confrontation yet. */
+.pork-exit.road-anchor{height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden}
+.road-runway{position:relative;min-height:165svh;background:#000;color:#fff;isolation:auto}
+.road-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000;isolation:isolate}
+.road-runway[data-cover=true] .road-stage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483000}
+.road-picture{position:absolute;inset:-2%;transform-origin:50% 60%;opacity:1}
+.road-picture img,.road-ripple{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;display:block}
+.road-ripple{pointer-events:none}
+.road-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#2533180a,transparent 40%,#15201412);box-shadow:inset 0 0 100px #111e1518}
+.road-veil{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3}
+.road-runway[data-phase=reveal] .road-veil{opacity:0;transition:opacity 1.2s ease-in-out}
+.road-runway[data-phase=calm] .road-veil{opacity:0}
+.road-runway[data-phase=calm] .road-picture,.road-runway[data-phase=reveal] .road-picture{animation:road-breathe 19s ease-in-out infinite alternate}
+@keyframes road-breathe{from{transform:scale(1.025) translate(-.18%,.08%)}to{transform:scale(1.065) translate(.3%,-.17%)}}
+.road-static{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,#c8c8c8 0 1px,#151515 1px 3px,#000 3px 5px)}
+.road-runway[data-phase=cut] .road-static{animation:road-signal-cut .18s steps(3,end) both}
+@keyframes road-signal-cut{0%{opacity:.4;transform:scaleY(.98)}40%{opacity:.17;transform:translateY(2%)}100%{opacity:0}}
+.road-credit{padding:12px 20px;background:#101510;color:#b9c3b8;font:11px/1.5 Arial,sans-serif;text-align:center}
+.road-credit a{color:inherit;text-decoration:underline}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .road-runway{min-height:100svh}.road-stage{position:relative}.road-runway[data-cover=true] .road-stage{position:relative;inset:auto;height:100svh}
+ .road-picture{animation:none!important;transform:none!important;inset:0}.road-ripple,.road-static{display:none}
+ .road-veil{display:none}
+}
+
+/* D07.3b: one continuous scene. A sourced cutout on the bank, not a floating overlay. */
+.road-runway{min-height:330svh}
+.road-truck{position:absolute;z-index:2;left:var(--truck-x,94%);top:var(--truck-y,63%);width:var(--truck-width,5%);transform:translate(-50%,-100%);opacity:var(--truck-opacity,0);pointer-events:none;will-change:width,left,top,opacity}
+.road-truck .road-truck-art{position:relative;display:block;width:100%;height:auto;inset:auto;object-fit:contain;transform-origin:50% 95%;transform:translateY(var(--truck-bounce,0px)) rotate(var(--truck-pitch,0deg));filter:saturate(.72) brightness(.89) contrast(.96)}
+.road-truck-shadow{position:absolute;z-index:-1;left:7%;right:4%;bottom:0;height:15%;background:#152011;filter:blur(8px);opacity:.62;border-radius:50%;transform:translateY(15%)}
+.road-dust{position:absolute;z-index:-1;left:60%;width:55%;bottom:1%;height:18%;background:radial-gradient(ellipse,#b9b09590,transparent 69%);filter:blur(5px);opacity:var(--dust,0)}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .road-runway{min-height:100svh}.road-truck{left:62%;top:90%;width:min(66%,580px);opacity:1;transform:translate(-50%,-100%);will-change:auto}.road-truck .road-truck-art{transform:none}.road-dust{display:none}
+}
+
+/* D07.3c — cut from the parked pickup to the actual driver-window recording. */
+.road-confrontation{position:absolute;inset:0;z-index:5;background:#080a08;display:grid;place-items:center;overflow:hidden}
+.road-confrontation[hidden]{display:none!important}
+.road-confrontation video{width:100%;height:100%;object-fit:contain;background:#070907;display:block}
+.road-caption{position:absolute;left:50%;bottom:max(100px,14svh);transform:translateX(-50%);width:max-content;max-width:min(90vw,720px);margin:0;padding:10px 16px;color:#fff;background:#101010d9;border-radius:5px;font:700 clamp(17px,2.3vw,26px)/1.35 Arial,sans-serif;text-align:center;pointer-events:none;text-shadow:0 1px 3px #000}
+.road-confrontation [hidden]{display:none!important}
+.road-clip-controls{position:absolute;inset:auto 16px max(64px,env(safe-area-inset-bottom)) 16px;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.road-clip-controls button{min-height:44px;padding:10px 17px;background:#0c100ddd;color:#fff;border:1px solid #b8b8b8;border-radius:24px;font:600 14px Arial,sans-serif;cursor:pointer}
+.road-clip-controls button:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{position:absolute;inset:auto 0 0;height:auto;background:transparent;overflow:visible;display:block}.road-confrontation video{height:min(45svh,400px);background:#080a08}.road-clip-controls{position:relative;inset:auto;padding:8px;background:#121712}.road-caption{bottom:70px;font-size:16px}.road-runway[data-dialogue=ready] .road-confrontation video:not([controls]){display:none}}
+
+/* D07.3c1 — reserve extra native scroll distance for the dialogue after parking. */
+@media(prefers-reduced-motion:no-preference){.road-runway{min-height:540svh}}
+@media(max-height:550px) and (orientation:landscape){.road-runway{min-height:100svh}}
+
+/* D07.3c2 — stationary camera, shared gravel-road perspective and grounded pickup. */
+.road-picture{inset:0;transform:none!important;animation:none!important}
+.road-picture img,.road-ripple{object-position:50% 57%}
+.road-track{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;user-select:none}
+.road-truck{z-index:2;left:var(--truck-x,108%);top:var(--truck-y,67%);width:var(--truck-width,4%);transform:translate(-50%,-100%);will-change:transform,left,top,width,opacity}
+.road-truck .road-truck-art{transform:translateY(var(--truck-bounce,0px)) rotate(var(--truck-pitch,0deg));filter:saturate(.58) brightness(.83) contrast(.91) sepia(.065) blur(var(--truck-blur,.15px));transform-origin:50% 99%}
+.road-truck-shadow{z-index:-1;left:2%;right:2%;bottom:1%;height:14%;background:#27251d;opacity:.68;filter:blur(var(--shadow-blur,2px));transform:translateY(19%);border-radius:45%}
+.road-truck-shadow:after{content:"";position:absolute;inset:30% 8% 5%;background:#221f19;border-radius:50%;opacity:.72;filter:blur(1px)}
+.road-dust{left:66%;width:49%;height:13%;bottom:1%;background:radial-gradient(ellipse,#a99b7a80,transparent 70%);filter:blur(4px)}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:48%;top:93%;width:min(61vw,53svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none;filter:saturate(.58) brightness(.83) contrast(.91) sepia(.065)}}
+
+/* D07.3c4 — retain photographic ground detail; a modest worn shoulder, not a drawn road. */
+.road-shoulder{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.85;-webkit-mask-image:radial-gradient(ellipse 86% 28% at 99% 95%,#000 35%,#000b 65%,transparent 100%);mask-image:radial-gradient(ellipse 86% 28% at 99% 95%,#000 35%,#000b 65%,transparent 100%)}
+.road-shoulder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;filter:saturate(.19) sepia(.3) brightness(.87) contrast(.92);-webkit-mask-image:linear-gradient(166deg,transparent 0 77%,#0006 78%,#000 79.5%,#000 82%,#0005 83%,transparent 84%,transparent 86%,#0005 87%,#000 89%,#000 91%,#0005 92%,transparent 94%);mask-image:linear-gradient(166deg,transparent 0 77%,#0006 78%,#000 79.5%,#000 82%,#0005 83%,transparent 84%,transparent 86%,#0005 87%,#000 89%,#000 91%,#0005 92%,transparent 94%)}
+.road-truck .road-truck-art{filter:saturate(.72) brightness(.88) contrast(.94) sepia(.035);transform-origin:50% 98%}
+.road-truck-shadow{left:6%;right:5%;height:8%;bottom:1%;opacity:.45;transform:translateY(11%);background:#242b16}
+.road-truck-shadow:after{inset:25% 5% 0;background:linear-gradient(90deg,#151a0fdd 0 17%,transparent 28% 57%,#151a0fdd 65% 84%,transparent 95%);filter:blur(.6px);opacity:.92}
+.road-dust{display:none}
+.road-runway[data-dialogue=ready] .road-confrontation,.road-runway[data-dialogue=error] .road-confrontation{background:transparent}
+.road-runway[data-dialogue=ready] .road-confrontation video,.road-runway[data-dialogue=error] .road-confrontation video{visibility:hidden}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:79%;top:90.9%;width:min(43vw,43svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none}}
+
+/* D07.3c5 — the engine suggests the arrival; only real source footage reveals the pickup.
+   Reframe to the upper 54% of the original vertical clip, excluding its lower meme caption. */
+.road-confrontation{display:grid;place-items:center}
+.road-clip-frame{position:relative;overflow:hidden;width:min(100%,calc(82svh * var(--clip-aspect,1.04)));aspect-ratio:var(--clip-aspect,1.04);background:#070907}
+.road-confrontation .road-clip-frame video{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-width:none;max-height:none;object-fit:initial;display:block}
+.road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{visibility:hidden}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{display:block}.road-clip-frame{width:min(100%,calc(45svh * var(--clip-aspect,1.04)));margin-inline:auto}.road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{display:none}}
+
+/* D07.3d1 — whip away from the driver; one photographic world for warning and road. */
+.expulsion-runway{position:relative;min-height:210svh;background:#101711;color:#eee;isolation:auto}
+.expulsion-stage{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#101711}
+.expulsion-runway[data-phase=swing] .expulsion-stage{position:fixed;inset:0;height:100dvh;z-index:2147483001}
+.expulsion-world{position:absolute;width:var(--world-w,150svh);height:var(--world-h,100svh);left:0;top:0;transform:translate3d(var(--camera-x,0px),var(--camera-y,0px),0);will-change:transform}
+.expulsion-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;filter:saturate(.76) brightness(.88) contrast(.96)}
+.expulsion-sign-object{position:absolute;left:34%;top:64%;width:18%;transform:translate(-50%,-50%) rotate(-2deg);isolation:isolate}
+.expulsion-sign-post{position:absolute;left:46%;top:86%;width:7%;height:138%;z-index:-1;border-radius:1px;background:repeating-linear-gradient(89deg,#524c38 0 2px,#77705a 3px 5px,#62583e 7px 10px);box-shadow:2px 2px 3px #0d160b99}
+.expulsion-sign{display:block;position:relative;width:100%;height:auto;overflow:visible;filter:drop-shadow(2px 3px 2px #0c160c88)}
+.expulsion-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 47%,transparent 36%,#10180f36 100%)}
+.expulsion-swing-layer{position:absolute;inset:-9%;transform-origin:50% 50%;will-change:transform}
+.expulsion-runway[data-phase=swing] .expulsion-swing-layer{animation:expulsion-arrive .63s cubic-bezier(.12,.72,.22,1) both}
+.road-runway[data-expulsion-out=true] .road-confrontation{animation:expulsion-away .23s cubic-bezier(.6,0,1,.55) both;transform-origin:55% 50%}
+@keyframes expulsion-away{0%{transform:scale(1);filter:blur(0)}100%{transform:translate3d(-52%,0,0) rotate(-4deg) scale(1.23);filter:blur(12px)}}
+@keyframes expulsion-arrive{0%{transform:translate3d(34%,0,0) rotate(5deg) scale(1.45);filter:blur(14px)}45%{transform:translate3d(-1.3%,0,0) rotate(-.7deg) scale(1.04);filter:blur(1.8px)}72%{transform:translate3d(.5%,0,0) rotate(.25deg) scale(1.005);filter:blur(0)}100%{transform:none;filter:none}}
+.expulsion-swing-layer{inset:0}
+.expulsion-credit{padding:10px 20px;background:#101510;color:#b9c3b8;font:11px/1.5 Arial,sans-serif;text-align:center}
+.expulsion-credit a{color:inherit;text-decoration:underline}
+.expulsion-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.expulsion-runway{min-height:100svh}.expulsion-stage,.expulsion-runway[data-phase=swing] .expulsion-stage{position:relative;height:100svh}.expulsion-swing-layer,.road-runway[data-expulsion-out=true] .road-confrontation{animation:none!important;transform:none;filter:none}}
+
+/* D07.3e — same photographed world, scroll-driven departure and a dark exit. */
+.expulsion-runway{min-height:360svh;background:#080a08}
+.expulsion-world{will-change:transform,width,height}
+.expulsion-sign-object{opacity:var(--departure-sign-fade,1)}
+.expulsion-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:#080a08;opacity:var(--departure-fade,0)}
+.expulsion-runway[data-phase=dark] .expulsion-world{visibility:hidden}
+.expulsion-credit{background:#080a08}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.expulsion-runway{min-height:100svh}.expulsion-world{will-change:auto}.expulsion-stage::after{opacity:0!important}.expulsion-sign-object{opacity:1!important}}
+
+/* D07.3f1 — the final exit; no visible hint of the alternate ending. */
+.final-exit{min-height:100svh;background:#080a08;color:#e5e4df;display:grid;place-items:center;text-align:center;padding:clamp(28px,8vw,96px) 24px;box-sizing:border-box;position:relative;isolation:isolate}
+.final-exit-inner{display:grid;justify-items:center;gap:clamp(26px,5vh,48px);width:min(100%,880px)}
+.final-exit-mark{font:600 11px/1.4 Arial,sans-serif;letter-spacing:.3em;color:#a4a6a0;margin:0}
+.final-exit h2{font-family:Arial,Helvetica,sans-serif;font-size:clamp(34px,7vw,100px);font-weight:900;letter-spacing:-.055em;line-height:.96;max-width:12ch;margin:0;color:inherit}
+.final-exit-action{appearance:none;border:1px solid #777d73;background:transparent;color:inherit;font:600 16px/1.3 Arial,sans-serif;border-radius:2px;padding:17px 30px;cursor:pointer;min-height:52px;text-decoration:none;display:inline-grid;place-items:center;transition:background .18s,color .18s}
+.final-exit-action:hover{background:#e5e4df;color:#080a08}.final-exit-action:focus-visible{outline:2px solid #f2e8c8;outline-offset:5px}
+.final-exit-action:disabled{cursor:default;opacity:.65}.final-exit-action[hidden]{display:none}
+.final-exit-hint{font:400 12px/1.5 Arial,sans-serif;letter-spacing:.12em;color:#a4a6a0;margin:0}
+.final-return-effect{position:fixed;inset:0;z-index:2147483646;pointer-events:none;overflow:hidden;background:#080a08;isolation:isolate}
+.final-return-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 68% 45%,#2c2b1d 0,#11140e 48%,#080a08 85%)}
+.final-return-rig{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;filter:brightness(.93) saturate(.82) drop-shadow(0 9px 15px #0008)}
+.final-return-effect[data-phase=quiet] .final-return-rig{visibility:hidden}
+.final-return-effect[data-phase=impact] .final-return-rig{filter:brightness(.66) saturate(.74)}
+.final-return-crack,.final-return-shards{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.final-return-crack{opacity:0}.final-return-effect[data-phase=impact] .final-return-crack{opacity:1}
+.final-return-effect[data-phase=impact] .final-return-scene{animation:final-return-shake .25s ease-out both}
+.final-return-shards polygon{fill:#b6d1ce30;stroke:#e2f1e499;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:return-shard-fall .5s cubic-bezier(.16,.6,.38,1) both}
+.final-return-effect[data-phase=black] .final-return-scene,.final-return-effect[data-phase=black] .final-return-crack,.final-return-effect[data-phase=black] .final-return-shards{visibility:hidden}
+@keyframes final-return-shake{0%{transform:scale(1.015)}20%{transform:translate(-7px,4px) scale(1.025)}45%{transform:translate(5px,-3px) scale(1.02)}75%{transform:translate(-2px,1px) scale(1.01)}100%{transform:none}}
+@keyframes return-shard-fall{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-r)) scale(.7)}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-effect[data-phase=impact] .final-return-scene{animation:none}.final-return-shards{display:none}.final-exit-action{transition:none}}

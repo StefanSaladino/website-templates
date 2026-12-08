@@ -1,0 +1,80 @@
+/* D07.2a — fictional incoming call, following the approved HUSS runway. */
+.pork-runway{background:#000;color:#fff;position:relative;--pork-entry:0;--pork-crt:1;font-family:Arial,Helvetica,sans-serif}
+.pork-motion .pork-runway{height:155svh;min-height:1040px}
+.pork-stage{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;background:#030405;padding:clamp(74px,10svh,110px) 4vw 60px}
+.pork-motion .pork-stage{position:sticky;top:0;height:100svh;min-height:0}
+.pork-ambient{position:absolute;inset:-12%;z-index:-1;background:linear-gradient(180deg,#050506a0,#030405ed),var(--pork-photo) center/cover;filter:blur(42px) saturate(.45);opacity:.72;transform:scale(1.1)}
+.pork-call{width:min(450px,94vw);max-width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(16px,3vh,28px);height:min(760px,78svh);min-height:360px;position:relative;text-align:center;z-index:1}
+.pork-header{display:grid;gap:6px;justify-items:center;align-content:center;z-index:2;text-shadow:0 2px 12px #0008}
+.pork-header h2{font:500 clamp(38px,6vw,62px)/1.05 Arial,sans-serif;letter-spacing:-.045em;text-transform:none;margin:0;color:#fff}
+.pork-status,.pork-time{font:500 14px/1.4 Arial,sans-serif;color:#ddd;letter-spacing:.02em}
+.pork-portrait{width:100%;min-height:0;max-height:100%;overflow:hidden;border-radius:22px;position:relative;box-shadow:0 24px 80px #0007;background:#191818}
+.pork-portrait img{width:100%;height:100%;display:block;object-fit:cover;object-position:52% 43%;transform-origin:62% 36%;transition:transform 650ms cubic-bezier(.25,.8,.2,1),filter 500ms;filter:saturate(.9)}
+.pork-grain{position:absolute;inset:0;background:linear-gradient(0deg,#0004,transparent 25%);pointer-events:none}
+.pork-actions{display:grid;justify-items:center;z-index:3;min-height:84px}
+.pork-incoming,.pork-connected{display:flex;justify-content:center;gap:clamp(58px,16vw,112px)}
+.pork-choice{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;font:500 13px Arial,sans-serif;cursor:pointer}
+.pork-choice svg{width:66px;height:66px;padding:18px;border-radius:50%;box-sizing:border-box;color:#fff;transition:transform .2s}
+.pork-red svg{background:#e43e42}.pork-green svg{background:#22b95d}
+.pork-choice:hover svg{transform:scale(1.07)}
+.pork-choice:focus-visible,.pork-replay:focus-visible,.pork-foot a:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.pork-replay{border:1px solid #888;background:#ffffff10;color:#fff;border-radius:25px;min-height:44px;padding:9px 22px;cursor:pointer;font:500 14px Arial,sans-serif}
+.pork-foot{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a9a9ad;font:10px/1.4 monospace;z-index:4}
+.pork-foot a{display:flex;align-items:center;min-height:44px;color:#fff;font:13px Arial,sans-serif;text-decoration:none}
+.pork-exit{background:#050506;color:#777;text-align:center;padding:clamp(35px,8vh,85px) 20px}
+.pork-exit span{font:10px monospace;letter-spacing:.2em}.pork-exit p{font:16px Arial,sans-serif;margin:12px 0 0}
+.pork-crt{display:none}
+.pork-motion [data-state=waiting] .pork-call{visibility:hidden}
+.pork-motion [data-state=waiting] .pork-ambient{opacity:0}
+.pork-motion [data-state=shutdown] .pork-call,.pork-motion [data-state=shutdown] .pork-ambient{visibility:hidden}
+.pork-motion [data-state=shutdown] .pork-crt{display:block;position:absolute;inset:0;background:#000;z-index:5;pointer-events:none}
+.pork-crt i{position:absolute;top:50%;left:50%;width:min(80vw,800px);height:2px;background:#f0f2f1;box-shadow:0 0 12px #eee;transform:translate(-50%,-50%) scaleX(0);animation:pork-crt-off .65s ease-in-out both}
+@keyframes pork-crt-off{0%{transform:translate(-50%,-50%) scaleX(1);opacity:.9}65%{transform:translate(-50%,-50%) scaleX(.2);opacity:.8}100%{transform:translate(-50%,-50%) scaleX(0);opacity:0}}
+.pork-motion [data-state=incoming] .pork-call{animation:pork-call-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pork-call-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+[data-state=incoming] .pork-green svg{box-shadow:0 0 0 5px #22b95d25}
+[data-state=connected] .pork-portrait img{transform:scale(1.43)}
+[data-state=missed] .pork-portrait img,[data-state=ended] .pork-portrait img{filter:saturate(.6) brightness(.38)}
+[data-state=ended] .pork-header h2,[data-state=missed] .pork-header h2{opacity:.85}
+.pork-runway [hidden]{display:none!important}
+@media(max-width:700px){.pork-stage{padding:78px 16px 76px}.pork-call{width:100%;height:min(710px,75svh);gap:18px}.pork-portrait{border-radius:16px}.pork-header h2{font-size:44px}.pork-foot{left:16px;right:16px;bottom:calc(52px + env(safe-area-inset-bottom,0px))}.pork-choice svg{width:62px;height:62px;padding:16px}.pork-motion .pork-runway{min-height:0}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.pork-motion .pork-runway{height:auto;min-height:0}.pork-motion .pork-stage{position:relative;height:auto;min-height:100svh}.pork-call,.pork-portrait img{animation:none!important;transition:none!important}.pork-call{height:auto;min-height:0}.pork-portrait{height:min(50vh,400px)}}
+
+/* D07.2c: reduced-motion call remains a still image even after answering. */
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){[data-pork] .pork-portrait img{transform:none!important}.pork-choice svg{transition:none!important}.pork-choice:hover svg{transform:none}}
+
+/* D07.2d — full-frame CRT shutdown, then the call owns the viewport. */
+.pork-motion .pork-runway{height:175svh;min-height:0}
+.pork-motion [data-pork][data-takeover=true] .pork-stage{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;z-index:2147482999;background:#030405}
+.pork-motion [data-pork][data-takeover=true] .pork-foot{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.pork-motion [data-state=shutdown] .pork-foot{visibility:hidden}
+.pork-motion .pork-crt .pork-feed-snapshot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden;pointer-events:none;visibility:visible!important;animation:pork-room-off 1.05s ease-in both;--camera-scale:1;--camera-y:0px;--room-scale:1;--rep-glow:0;--party:1}
+.pork-motion .pork-feed-snapshot .feed-monitor-glass{animation:pork-screen-off .68s cubic-bezier(.55,0,.9,.6) both;transform-origin:center;overflow:hidden}
+.pork-motion .pork-crt>i{z-index:6;animation:pork-crt-line .65s .68s ease-out both}
+@keyframes pork-screen-off{0%,18%{transform:scale(1);filter:brightness(1)}78%{transform:scaleY(.018);filter:brightness(1.3)}100%{transform:scaleY(.006) scaleX(.05);filter:brightness(0)}}
+@keyframes pork-room-off{0%,18%{opacity:1}100%{opacity:0}}
+@keyframes pork-crt-line{0%{transform:translate(-50%,-50%) scaleX(.72);opacity:.7}85%,100%{transform:translate(-50%,-50%) scaleX(0);opacity:0}}
+.pork-motion [data-pork][data-state=connected] .pork-call{position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;display:block;overflow:hidden}
+.pork-motion [data-state=connected] .pork-portrait{position:absolute;inset:0;max-height:none;height:100%;width:100%;border-radius:0;box-shadow:none}
+.pork-motion [data-state=connected] .pork-portrait img{object-fit:cover;object-position:62% 40%;transform-origin:63% 38%;transform:scale(1.08);animation:pork-stare 4.5s linear both}
+.pork-motion [data-state=connected] .pork-grain{background:linear-gradient(180deg,#000a,transparent 25%,transparent 72%,#000b)}
+.pork-motion [data-state=connected] .pork-header{position:absolute;top:max(64px,10svh);left:0;right:0;z-index:2}
+.pork-motion [data-state=connected] .pork-header h2{font-size:clamp(24px,4vw,40px)}
+.pork-motion [data-state=connected] .pork-actions{position:absolute;bottom:calc(110px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:3}
+@keyframes pork-stare{from{transform:scale(1.03) translateX(0)}to{transform:scale(1.12) translateX(-.5%)}}
+@media(min-width:850px){.pork-motion [data-state=connected] .pork-portrait img{object-fit:contain;background:#090909}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.pork-motion [data-pork][data-takeover=true] .pork-stage{position:relative;inset:auto;height:auto;min-height:100svh}.pork-motion [data-state=connected] .pork-portrait img{animation:none!important;transform:none!important}}
+
+/* D07.2e: active call reactions, source-pixel face rig and a proper punchline. */
+.pork-face-live{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:cover;object-position:62% 40%;transform-origin:63% 38%;background:#090909}
+.pork-motion [data-state=connected] .pork-portrait[data-live=true] .pork-face-live{display:block}
+.pork-motion [data-state=connected] .pork-portrait[data-live=true] img{opacity:0}
+.pork-motion [data-state=connected] .pork-portrait img,.pork-motion [data-state=connected] .pork-face-live{animation:pork-reaction 7.4s linear both}
+@keyframes pork-reaction{0%,20%{transform:scale(1.03)}30%{transform:scale(1.10) translateX(-1%)}52%{transform:scale(1.08)}64%{transform:scale(1.16) translateX(-2%)}84%{transform:scale(1.19) translateX(-2%)}89%{transform:scale(1.24) rotate(-2deg)}94%{transform:scale(1.32) translateY(11%) rotate(9deg)}100%{transform:scale(1.32) translateY(11%) rotate(9deg);filter:brightness(.06)}}
+.pork-line{position:absolute;z-index:4;left:50%;bottom:clamp(112px,19svh,170px);transform:translateX(-50%);width:min(88%,520px);margin:0;padding:12px 16px;background:#08090bd9;color:#fff;text-align:center;font:600 clamp(16px,3.5vw,25px)/1.35 Arial,sans-serif;letter-spacing:-.02em;border-radius:8px;pointer-events:none}
+[data-state=connected] .pork-line{bottom:calc(205px + env(safe-area-inset-bottom,0px))}
+[data-state=missed] .pork-line,[data-state=ended] .pork-line{bottom:calc(95px + env(safe-area-inset-bottom,0px));font-size:16px}
+.pork-motion [data-beat=cut] .pork-portrait:after{content:'';position:absolute;inset:0;z-index:4;background:repeating-linear-gradient(0deg,#08090b 0 3px,#34393c 3px 4px);animation:pork-signal-loss .5s ease-out both}
+@keyframes pork-signal-loss{from{opacity:.25}to{opacity:1;background:#000}}
+@media(min-width:850px){.pork-motion [data-state=connected] .pork-face-live{object-fit:contain}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.pork-face-live{display:none!important}.pork-motion [data-state=connected] .pork-portrait img{animation:none!important;transform:none!important}.pork-line{position:relative;left:auto;bottom:auto!important;transform:none;width:100%;grid-row:3;padding:10px}.pork-actions{grid-row:4}}
