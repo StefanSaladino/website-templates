@@ -1,7 +1,7 @@
 import './coast-life.mjs?v=d071e';
 import {createHussRig} from './huss-rig.mjs?v=d071d';
-import {createHussBridge} from './huss-bridge.mjs';
-import {createHussSound} from './huss-sound.mjs?v=d071e';
+import {createHussBridge} from './huss-bridge.mjs?v=d071h';
+import {createHussSound} from './huss-sound.mjs?v=d071h';
 // D07.1: scroll controls three reversible pushup reps, not a perpetual zoom.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const feeds=[...document.querySelectorAll('[data-feed]')],clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
@@ -15,7 +15,8 @@ function draw(){
  for(const e of feeds){
   const stage=e.querySelector('.feed-stage'),r=e.getBoundingClientRect(),length=Math.max(1,e.offsetHeight-stage.offsetHeight);
   const p=still?1:clamp(-r.top/length),hasBridge=e.dataset.feedScope!=='now';
-  bridges.get(e)(still);
+  const hijack=bridges.get(e)(still);
+  sounds.get(e).narration(hijack,still);
   const transition=1;
   const exercise=still?1:clamp((p-(hasBridge?.26:.14))/(hasBridge?.62:.72));
   const cycle=exercise*3,rep=Math.min(3,Math.floor(cycle+1e-5)),phase=cycle-Math.floor(cycle);
@@ -27,7 +28,7 @@ function draw(){
   e.dataset.feedProgress=p.toFixed(3);e.dataset.hussRep=String(rep);e.dataset.hussPush=push.toFixed(3);
   if(!still)rigs.get(e)(push);
   const visible=r.top<stage.clientHeight*.1&&r.bottom>=stage.clientHeight*.7;
-  sounds.get(e)(cycle,visible,still);
+  sounds.get(e).rep(cycle,visible,still);
   const caption=e.querySelector('[data-huss-caption]');
   const text=still||exercise>=.995?'While they were out partying btw.':p<(hasBridge?.26:.14)?'Everybody goes out partying.':exercise<.06?'Except me.':'Except me.';
   if(caption.textContent!==text)caption.textContent=text;

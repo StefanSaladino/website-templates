@@ -1,6 +1,8 @@
-// Sourced meme refrain; opt-in only. Never substitute synthetic speech.
-let context=null,buffer=null,pending=null,enabled=false,source=null,segments=[];
+// D07.1g — default-on preference, browser gesture unlock, separate spoken intro.
+let context=null,buffer=null,intro=null,pending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
+try{enabled=sessionStorage.getItem('rot67-sound')!=='off'}catch{}
 const soundUrl=new URL('./assets/huss-original.mp3?v=d071d',import.meta.url).href;
+const introUrl=new URL('./assets/huss-intro.mp3?v=d071h',import.meta.url).href;
 function findBreaths(b){
  const samples=b.getChannelData(0),rate=b.sampleRate,step=Math.max(1,Math.round(rate*.015)),env=[];
  let peak=0;for(let i=0;i<samples.length;i+=step){let v=0;for(let j=i;j<Math.min(i+step,samples.length);j++)v+=samples[j]*samples[j];v=Math.sqrt(v/step);env.push(v);peak=Math.max(peak,v)}
@@ -13,36 +15,70 @@ function findBreaths(b){
  if(useful.length>=3)return useful.slice(0,3);
  const a=useful[0]||[0,Math.min(.8,b.duration/3)];return [a,a,a];
 }
+
+const controls=new Set();
+function sync(){
+ for(const button of controls){button.setAttribute('aria-pressed',String(enabled));button.textContent=!enabled?'Sound off · enable':ready?'Sound on · mute':'Sound on · tap to unlock'}
+ document.documentElement.dataset.rotSound=!enabled?'muted':ready?'ready':'locked';
+}
+function stop(node){try{node?.stop()}catch{}}
+function unlock(){
+ if(!enabled)return Promise.resolve(false);
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return Promise.resolve(false);
+  context??=new Audio();
+  const resume=context.resume();
+  pending??=Promise.all([fetch(soundUrl).then(r=>{if(!r.ok)throw Error('HUSS cue unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)),fetch(introUrl).then(r=>{if(!r.ok)throw Error('Intro unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)).catch(()=>null)]).then(([b,i])=>{buffer=b;intro=i;segments=findBreaths(b)});
+  return Promise.all([resume,pending]).then(()=>{ready=context.state==='running'&&!!buffer;sync();return ready}).catch(()=>{pending=null;sync();return false});
+ }catch{return Promise.resolve(false)}
+}
+function toggle(){
+ if(enabled&&!ready){unlock();return}
+ enabled=!enabled;try{sessionStorage.setItem('rot67-sound',enabled?'on':'off')}catch{}
+ if(!enabled){stop(source);stop(introSource);introSource=null}else unlock();sync();
+}
+function register(button){if(!button)return;controls.add(button);button.addEventListener('click',toggle);sync()}
+function play(b,a,z,gain=.65){
+ const node=context.createBufferSource();node.buffer=b;const volume=context.createGain();volume.gain.value=gain;node.connect(volume);volume.connect(context.destination);node.start(0,a,z-a);return node
+}
 export function createHussSound(scene){
- const button=scene.querySelector('.huss-sound');let previous=0,played=0;
- if(!button)return ()=>{};
- function sync(){button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Sound on · mute':'Sound off · enable'}
- function unavailable(){button.disabled=true;button.textContent='Original audio pending';button.setAttribute('aria-pressed','false');const a=document.createElement('a');a.className='huss-audio-link';a.href='https://www.myinstants.com/en/instant/huss-huss-huss-534/';a.target='_blank';a.rel='noopener';a.textContent='Audio source';button.after(a)}
- fetch(soundUrl,{method:'HEAD'}).then(r=>{if(!r.ok)unavailable()}).catch(unavailable);
- button.addEventListener('click',async()=>{
-  if(enabled){enabled=false;try{source?.stop()}catch{}sync();return}
-  try{
-   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Audio unavailable');
-   context??=new Audio();await context.resume();
-   pending??=fetch(soundUrl).then(r=>{if(!r.ok)throw Error('Original sound unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b));
-   buffer=await pending;segments=findBreaths(buffer);enabled=true;sync();
-  }catch(e){pending=null;enabled=false;if(!button.disabled)unavailable()}
- });
- return (cycle,visible,still)=>{
+ const button=scene.querySelector('.huss-sound');register(button);
+ // Keep a small sound control accessible before the interruption. Scrolling itself
+ // does not unlock Safari; any ordinary click/tap/key gesture may unlock audio.
+ if(scene.dataset.feedScope!=='now'){
+  const global=document.createElement('button');global.type='button';global.className='rot-sound-global';global.setAttribute('aria-label','Site sound');document.body.append(global);register(global);
+ }
+ const gesture=e=>{if(!enabled||ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock()};
+ addEventListener('pointerup',gesture,{passive:true});addEventListener('keydown',gesture);addEventListener('click',gesture,{passive:true});
+ unlock(); // succeeds immediately where autoplay policy permits; otherwise waits for a gesture.
+ let previous=0,played=0,introPlayed=false;
+ function narration(q,still){
+  scene.dataset.hussIntroAvailable=String(!!intro);
+  if(still||scene.dataset.feedScope==='now'||!Number.isFinite(q))return;
+  if(q<.05){introPlayed=false;return}
+  if(q>=.27&&q<1&&!introPlayed&&enabled&&ready&&intro&&context.state==='running'){
+   introPlayed=true;
+   // The source contains the spoken setup and may include the refrain.
+   // Use the setup only; the already-approved separate MP3 supplies all reps.
+   // The explicit intro asset is trimmed at packaging, before the HUSS refrain.
+   stop(introSource);introSource=play(intro,0,intro.duration,.8);
+   const n=introSource;n.onended=()=>{if(introSource===n)introSource=null};
+   scene.dataset.hussIntroPlayed=String(Number(scene.dataset.hussIntroPlayed||0)+1);
+  }
+ }
+ function rep(cycle,visible,still){
   const threshold=Math.min(3,Math.floor(cycle+.23));
   if(!still&&visible&&threshold>previous){
    played++;scene.dataset.hussSoundEvents=String(played);
-   if(enabled&&buffer&&context?.state==='running'){
-    try{source?.stop()}catch{}
-    source=context.createBufferSource();source.buffer=buffer;
-    const gain=context.createGain();gain.gain.value=.65;source.connect(gain);gain.connect(context.destination);
-    // Owner verified segments 2 and 3 say HUSS; segment 1 catches 'me'.
+   if(enabled&&ready&&buffer&&context?.state==='running'&&!introSource){
+    stop(source);
     const cueIndex=Math.min(segments.length-1,Math.max(1,threshold-1));
-    const [a,z]=segments[cueIndex];source.start(0,a,z-a);
+    const [a,z]=segments[cueIndex];source=play(buffer,a,z);
     scene.dataset.hussCueIndex=String(cueIndex+1);
     scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1);
    }
   }
   previous=threshold;
- };
+ }
+ return {rep,narration};
 }
