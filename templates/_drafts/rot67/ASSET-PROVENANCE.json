@@ -294,5 +294,10 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Remote 1280px Commons photograph rendered as a shared camera plane, cropped and color-graded. Adapted photographic presentation licensed CC BY-SA 3.0. Original coded SVG warning sign layered separately. Local pond photo fallback if remote image fails; replace with packaged road photograph before final release. D07.3e1: source image and licence verified against Commons; unchanged photo drives a scroll-based camera turn and forward push toward the actual bend, with responsive aspect-ratio mapping and fade to black. Footsteps are original procedural Web Audio, not sourced recordings.",
     "status": "Road departure implemented; image remains remote with pond fallback. No device/browser test yet."
+  },
+  "finale_return": {
+    "source": "assets/tung-cutout.webp (previously credited source-derived silhouette)",
+    "method": "Original code-only camera/lunge choreography, foreground SVG bat, deterministic canvas screen fracture, and synthesized Web Audio impact. No new generated character asset.",
+    "limits": "Rigid 2D source cutout with independent foreground strike, not a physically articulated 3D swing. Existing underlying character rights remain unresolved."
   }
 }

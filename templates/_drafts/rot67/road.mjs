@@ -244,6 +244,7 @@ if(road&&pork){
  addEventListener('pagehide',()=>{stopDepartureSound();releaseExpulsion();cancelAnimationFrame(expFrame);expFrame=0});
  addEventListener('pageshow',scheduleExpulsion);
  for(const q of [reduced,compact])q.addEventListener('change',()=>{if(expBusy)releaseExpulsion();stopDepartureSound();scheduleExpulsion()});
+ addEventListener('rot67-final-return-start',()=>{stopDepartureSound();stopEngine();stopAmbience()});
  scheduleExpulsion();
  unlock();schedule();
 }
