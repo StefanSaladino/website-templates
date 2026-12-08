@@ -1,0 +1,16 @@
+{
+  "begin": 12.02,
+  "loaded": 12.14,
+  "launch": 12.2,
+  "cover": 12.62,
+  "black": 12.76,
+  "end": 12.92,
+  "palmCenter": [
+    0,
+    -40
+  ],
+  "palmRadius": 29.5,
+  "coverageMargin": 1.12,
+  "glassZoom": 4.5,
+  "worldZoom": 1.75
+}
