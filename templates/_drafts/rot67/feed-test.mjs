@@ -8,7 +8,7 @@ try{
   const feed=p.locator('[data-feed]');assert(await feed.locator('.feed-monitor-glass').isVisible());
   await p.waitForFunction(()=>document.querySelector('[data-feed]').dataset.hussRig==='ready');
   const audioAvailable=await p.evaluate(async()=>{try{return (await fetch('../assets/huss-original.mp3',{method:'HEAD'})).ok}catch{return false}});
-  assert(audioAvailable,'Original-source MP3 was not packaged');await feed.locator('.huss-sound').click();await p.waitForFunction(()=>document.querySelector('.huss-sound').getAttribute('aria-pressed')==='true');
+  assert(audioAvailable,'Original-source MP3 was not packaged');assert.equal(await feed.locator('.huss-sound').getAttribute('aria-pressed'),'true');await feed.locator('.feed-monitor-glass').click();await p.waitForFunction(()=>document.documentElement.dataset.rotSound==='ready');
   const scroll=async q=>{await p.evaluate(q=>{const e=document.querySelector('[data-feed]');scrollTo(0,e.getBoundingClientRect().top+scrollY+q*(e.offsetHeight-e.querySelector('.feed-stage').offsetHeight))},q);await p.waitForFunction(q=>Math.abs(Number(document.querySelector('[data-feed]').dataset.feedProgress)-q)<.025,q)};
   await scroll(.14);const low=Number(await feed.getAttribute('data-huss-push'));
   const sample=()=>feed.locator('.huss-pose').evaluate(el=>el.toDataURL());const poseBefore=await sample();const shoulderBefore=Number(await feed.getAttribute('data-huss-shoulder-y'));const handBefore=await feed.getAttribute('data-huss-hand-y');
@@ -20,6 +20,7 @@ try{
   assert.equal(await p.locator('[data-thermostat], #feed-channels, [data-aero]').count(),0);
   assert.deepEqual(errors,[]);
   for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-feed]').count(),1);assert.equal(await p.locator('[data-thermostat], #feed-channels, [data-aero]').count(),0);assert(await p.locator('[data-feed] .huss-art').evaluate(e=>e.complete&&e.naturalWidth>0));assert(await p.locator('.huss-hijack .hijack-art').evaluate(e=>e.complete&&e.naturalWidth>0))}
+  assert(await p.evaluate(async()=>{const res=await fetch('../assets/huss-intro.mp3');if(!res.ok)return false;const c=new AudioContext();try{const b=await c.decodeAudioData(await res.arrayBuffer());return b.duration>1.5&&b.duration<12}finally{await c.close()}}),'Spoken intro must decode');
   const aircraft=p.locator('[data-scope="cast"][data-encounter="bombardiro"] .encounter-rest-art');assert(await aircraft.evaluate(e=>e.complete&&e.naturalWidth>300&&e.naturalWidth/e.naturalHeight>1.4));assert(await aircraft.getAttribute('src').then(s=>s.includes('d071d')));console.log('PASS feed',width);await p.close();
  }
  const p=await browser.newPage({reducedMotion:'reduce'});await p.goto(base+'now/');assert(await p.locator('[data-feed] .feed-monitor-glass').isVisible());assert(!await p.locator('html').evaluate(e=>e.classList.contains('feed-active')));await p.close();

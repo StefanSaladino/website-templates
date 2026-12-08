@@ -1,4 +1,4 @@
-name: ROT67 D07.2r streamlined lineup preview
+name: ROT67 D07.1g spoken HUSS interruption preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -38,6 +38,14 @@ jobs:
         run: |
           cd /tmp/rot67-preview/templates/_drafts/rot67
           printf '%s\n' 'e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34  assets/huss-original.mp3' '2c301b4a6ffbe0211095c371bab9636afad0de00cc6931e033602eb921c320e6  assets/bombardiro-cutout.webp' | sha256sum -c -
+      - name: Package separate spoken setup cue
+        run: |
+          D=/tmp/rot67-preview/templates/_drafts/rot67
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install mutagen==1.47.0
+          curl --fail --location --retry 2 --max-time 30 --user-agent 'Mozilla/5.0' 'https://www.myinstants.com/media/sounds/in-this-town-huss.mp3' -o /tmp/huss-intro-source.mp3
+          python3 templates/_drafts/rot67/trim-huss-intro.py "$D" /tmp/huss-intro-source.mp3
       - name: Focused HUSS and removed-channel smoke test
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
@@ -49,8 +57,8 @@ jobs:
           test "$(git ls-remote origin refs/heads/rot67-r00-cinema | cut -f1)" = "$GITHUB_SHA"
           cd /tmp/rot67-preview
           git add -f templates/_drafts/rot67/
-          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.2r streamlined lineup"
+          git commit -m "Publish ROT67 D07.1g spoken HUSS interruption"
           git push origin HEAD:refs/heads/main
