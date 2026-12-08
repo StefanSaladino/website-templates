@@ -5,11 +5,23 @@ try{
   const p=await browser.newPage({viewport:{width,height:width===390?844:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(base+'now/');const scene=p.locator('[data-pork]');assert.equal(await scene.count(),1);
   assert(await scene.locator('img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=300)));
-  await p.mouse.click(8,100);await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+3,behavior:'instant'}));
+  await p.mouse.click(8,100);
+  // Approach from the end of HUSS without jumping to the call itself.
+  await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-innerHeight*1.1,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='waiting');
+  await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-innerHeight*.90,behavior:'instant'}));
   const wait=async state=>p.waitForFunction(s=>document.querySelector('[data-pork]').dataset.state===s,state);
+  await wait('shutdown');assert.equal(await scene.getAttribute('data-takeover'),'true');assert.equal(await scene.locator('.pork-stage').evaluate(e=>getComputedStyle(e).position),'fixed');
+  assert.equal(await scene.locator('.pork-feed-snapshot').count(),1,'CRT transition must use real final Feed frame');
   await wait('incoming');assert.equal(await scene.getAttribute('data-attempt'),'1');
+  await p.waitForTimeout(10500);assert.equal(await scene.getAttribute('data-state'),'incoming','Call must not expire before visitor answers');
+  await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-innerHeight*1.1,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.takeover==='false');assert.equal(await scene.getAttribute('data-state'),'incoming');
+  await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+3,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.takeover==='true');assert.equal(await scene.getAttribute('data-state'),'incoming');
   await scene.locator('[data-pork-action=decline]').click();await wait('missed');await wait('incoming');assert.equal(await scene.getAttribute('data-attempt'),'2');
   await scene.locator('[data-pork-action=answer]').click();await wait('connected');assert(await scene.locator('[data-pork-time]').isVisible());
+  assert(await scene.locator('.pork-portrait').evaluate(e=>e.getBoundingClientRect().width>=innerWidth-2),'Connected portrait must fill viewport width');
   await wait('ended');assert(await scene.locator('[data-pork-action=replay]').isVisible());assert.equal(await scene.getAttribute('data-attempt'),'2');
   await scene.locator('[data-pork-action=replay]').click();await wait('incoming');await scene.locator('[data-pork-action=skip]').click();await wait('ended');
   assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
