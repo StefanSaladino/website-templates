@@ -22,3 +22,13 @@
  .road-picture{animation:none!important;transform:none!important;inset:0}.road-ripple,.road-static{display:none}
  .road-veil{display:none}
 }
+
+/* D07.3b: one continuous scene. A sourced cutout on the bank, not a floating overlay. */
+.road-runway{min-height:330svh}
+.road-truck{position:absolute;z-index:2;left:var(--truck-x,94%);top:var(--truck-y,63%);width:var(--truck-width,5%);transform:translate(-50%,-100%);opacity:var(--truck-opacity,0);pointer-events:none;will-change:width,left,top,opacity}
+.road-truck .road-truck-art{position:relative;display:block;width:100%;height:auto;inset:auto;object-fit:contain;transform-origin:50% 95%;transform:translateY(var(--truck-bounce,0px)) rotate(var(--truck-pitch,0deg));filter:saturate(.72) brightness(.89) contrast(.96)}
+.road-truck-shadow{position:absolute;z-index:-1;left:7%;right:4%;bottom:0;height:15%;background:#152011;filter:blur(8px);opacity:.62;border-radius:50%;transform:translateY(15%)}
+.road-dust{position:absolute;z-index:-1;left:60%;width:55%;bottom:1%;height:18%;background:radial-gradient(ellipse,#b9b09590,transparent 69%);filter:blur(5px);opacity:var(--dust,0)}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .road-runway{min-height:100svh}.road-truck{left:62%;top:90%;width:min(66%,580px);opacity:1;transform:translate(-50%,-100%);will-change:auto}.road-truck .road-truck-art{transform:none}.road-dust{display:none}
+}

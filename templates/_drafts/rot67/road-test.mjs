@@ -4,7 +4,7 @@ try{
  for(const width of [1440,390]){
  const p=await browser.newPage({viewport:{width,height:width===390?844:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.goto(base+'now/');const road=p.locator('[data-road]'),pork=p.locator('[data-pork]');
- assert.equal(await road.count(),1);assert(await road.locator('img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=1280)));
+ assert.equal(await road.count(),1);assert(await road.locator('.road-picture img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=1280)));
  await p.mouse.click(8,100);
  await pork.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+3,behavior:'instant'}));
  await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='incoming');
@@ -17,12 +17,24 @@ try{
  await p.waitForFunction(()=>Number(document.querySelector('[data-road]').dataset.rippleFrames||0)>2);
  await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.ambience==='on');
  assert.equal(await pork.getAttribute('data-ring-playing'),'false');
+ assert(await road.locator('.road-truck-art').evaluate(e=>e.decode().then(()=>e.naturalWidth>=300)));
+ assert.equal(await road.getAttribute('data-truck-state'),'waiting');
+ await p.waitForTimeout(850);
+ const move=async fraction=>road.evaluate((e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+(e.offsetHeight-innerHeight)*f,behavior:'instant'}),fraction);
+ await move(.48);await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.truckState==='approaching');
+ const far=await road.locator('.road-truck').evaluate(e=>e.getBoundingClientRect().width);
+ await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.engine==='on');
+ await move(.88);await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.truckState==='parked');
+ assert(await road.locator('.road-truck').evaluate(e=>e.getBoundingClientRect().width)>far);
+ assert.equal(await road.getAttribute('data-arrivals'),'1');
+ await move(.30);await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.truckState==='approaching');
+ console.log('PASS truck approach, perspective growth, engine and reversible stop',width);
  await p.evaluate(()=>document.documentElement.dataset.rotSound='muted');
- await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.ambience==='off');
+ await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.ambience==='off'&&document.querySelector('[data-road]').dataset.engine==='off');
  await road.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-innerHeight*1.1,behavior:'instant'}));
  await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.cover==='false');
  assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-road]').count(),1);assert.equal(await p.locator('[data-road] img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=1280)),true)}
+ for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-road]').count(),1);assert.equal(await p.locator('[data-road] .road-picture img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=1280)),true)}
  console.log('PASS road blackout / reveal / live water / mute / backscroll / routes',width);await p.close()
  }
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});

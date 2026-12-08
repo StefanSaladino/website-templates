@@ -8,6 +8,48 @@ if(road&&pork){
  const muted=()=>{try{return root.dataset.rotSound==='muted'||sessionStorage.getItem('rot67-sound')==='off'}catch{return root.dataset.rotSound==='muted'}};
  let phase='waiting',startedAt=0,entered=false,active=false,auto=0,frame=0,context=null,bed=null,birds=0,lastBird=0,lastPaint=0;
  const vh=()=>innerHeight;
+ const truck=road.querySelector('.road-truck'),truckArt=truck.querySelector('img'),dust=truck.querySelector('.road-dust');
+ let engine=null,approach=0,arrived=false,enteredAt=0,lastScroll=scrollY,lastMotion=performance.now(),lastProgress=0;
+ const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
+ function stopEngine(){if(!engine)return;const e=engine;engine=null;try{e.g.gain.setTargetAtTime(0,context.currentTime,.045);e.o.stop(context.currentTime+.22);e.sub.stop(context.currentTime+.22);e.n.stop(context.currentTime+.22)}catch{}road.dataset.engine='off'}
+ function updateEngine(p,moving){
+  if(!active||document.hidden||muted()||context?.state!=='running'||!motion()||p<=.005){stopEngine();return}
+  if(!engine){
+   const o=context.createOscillator(),sub=context.createOscillator(),g=context.createGain(),filter=context.createBiquadFilter(),ng=context.createGain(),n=context.createBufferSource();
+   const b=context.createBuffer(1,context.sampleRate*2,context.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.4;
+   n.buffer=b;n.loop=true;ng.gain.value=.13;o.type='sawtooth';sub.type='triangle';filter.type='lowpass';filter.frequency.value=180;g.gain.value=0;
+   o.connect(filter);sub.connect(filter);n.connect(ng);ng.connect(filter);filter.connect(g);g.connect(context.destination);o.start();sub.start();n.start();
+   engine={o,sub,n,g,filter,ng};let count=0;const done=()=>{if(++count===3){o.disconnect();sub.disconnect();n.disconnect();ng.disconnect();filter.disconnect();g.disconnect()}};o.onended=sub.onended=n.onended=done;road.dataset.engine='on';
+  }
+  const e=engine,t=context.currentTime,brake=clamp((p-.84)/.16),rpm=moving?50+28*Math.sin(p*Math.PI):39;
+  e.o.frequency.setTargetAtTime(rpm*(1-.22*brake),t,.15);e.sub.frequency.setTargetAtTime(rpm*.5,t,.15);
+  e.filter.frequency.setTargetAtTime(105+240*p*(1-.55*brake),t,.14);e.g.gain.setTargetAtTime((.012+.075*p)*(moving?1:.55),t,.18);
+ }
+ function drive(r,v,now){
+  const distance=Math.max(1,road.offsetHeight-v);
+  const raw=clamp((-r.top/distance-.16)/.69);
+  // Leave an unhurried pond beat even when the visitor scrolls quickly.
+  const ready=phase==='calm'&&now-startedAt>=3000;
+  const target=ready?raw:0;
+  approach=target;
+  const p=ease(target),mobile=innerWidth<700;
+  const x=(mobile?88:94)-(mobile?38:37)*p;
+  const y=63+29*p;
+  const size=(mobile?7:5)+(mobile?78:61)*Math.pow(p,1.5);
+  const braking=clamp((target-.86)/.14);
+  truck.style.setProperty('--truck-x',x+'%');truck.style.setProperty('--truck-y',y+'%');truck.style.setProperty('--truck-width',size+'%');
+  truck.style.setProperty('--truck-opacity',String(clamp(target*14)));
+  truck.style.setProperty('--truck-pitch',(-1.3*Math.sin(braking*Math.PI))+'deg');
+  truck.style.setProperty('--truck-bounce',(Math.sin(target*58)*(1-braking)*1.6)+'px');
+  truck.style.setProperty('--dust',String(Math.sin(target*Math.PI)*.22));
+  road.dataset.truckProgress=target.toFixed(3);
+  road.dataset.truckState=target<=.005?'waiting':target>=.999?'parked':'approaching';
+  if(Math.abs(lastProgress-target)>.0005){lastMotion=now;lastProgress=target}
+  const moving=now-lastMotion<230&&target<.999;
+  updateEngine(target,moving);
+  if(target>=.999&&!arrived){arrived=true;road.dataset.arrivals=String(Number(road.dataset.arrivals||0)+1)}
+  if(target<.92)arrived=false;
+ }
  const phaseTo=p=>{if(phase!==p){phase=p;road.dataset.phase=p}};
  function stopAmbience(){
   if(bed){const old=bed;bed=null;const t=context.currentTime;old.gain.gain.cancelScheduledValues(t);old.gain.gain.setTargetAtTime(0,t,.075);setTimeout(()=>{try{old.noise.stop()}catch{}old.noise.disconnect();old.filter.disconnect();old.water.disconnect();old.waterFilter.disconnect();old.gain.disconnect()},350)}
@@ -60,6 +102,7 @@ if(road&&pork){
   }else{road.dataset.cover='false';if(entered)phaseTo('calm')}
   if(active&&entered&&(phase==='air'||phase==='reveal'||phase==='calm'))startAmbience();else if(bed)stopAmbience();
   if(active&&entered&&(phase==='reveal'||phase==='calm'))paint(now);
+  if(active&&entered&&motion())drive(r,v,now);else stopEngine();
   if(active&&entered&&motion())schedule();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
@@ -73,9 +116,9 @@ if(road&&pork){
  addEventListener('rot67-road-enter',()=>begin(true));
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});visualViewport?.addEventListener('resize',schedule,{passive:true});
  for(const ev of ['pointerup','keydown'])addEventListener(ev,unlock,{passive:true});
- const soundObserver=new MutationObserver(()=>{if(muted())stopAmbience();else unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
+ const soundObserver=new MutationObserver(()=>{if(muted()){stopAmbience();stopEngine()}else unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
  for(const q of [reduced,compact])q.addEventListener('change',()=>{checkEnd();schedule()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAmbience();else{schedule();unlock()}});
- addEventListener('pagehide',()=>{stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine()}else{schedule();unlock()}});
+ addEventListener('pagehide',()=>{stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
  unlock();schedule();
 }
