@@ -32,8 +32,8 @@ for rel in ['index.html','cast/index.html']:
     assert previous.count(markers[0])==1 and 'data-thermostat' not in previous
     previous=re.sub(r'assets/bombardiro-cutout\.webp(?:\?v=[^"\s]*)?', 'assets/bombardiro-cutout.webp?v=d071d', previous)
     previous=previous.replace('No audio by default.', 'Sound on by default where permitted; mute at any time.')
-    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}pork.css?v=d072a"></head>')
-    previous=previous.replace('</body>',f'<script type="module" src="{base}pork.mjs?v=d072a"></script></body>')
+    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}pork.css?v=d072c"></head>')
+    previous=previous.replace('</body>',f'<script type="module" src="{base}pork.mjs?v=d072c"></script></body>')
     assert previous.count('<section id="john-pork"')==1
     path.write_text(previous)
 for rel in ['now/index.html','pork.css','pork.mjs','feed.css','feed.mjs','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','assets/huss-party.webp','assets/huss-static.webp','FEED-D07.md','HitTheRoadMapDude.md']:
@@ -41,7 +41,7 @@ for rel in ['now/index.html','pork.css','pork.mjs','feed.css','feed.mjs','huss-r
 for rel,digest in [('assets/huss-party.webp','ab03f739ebb6b904c0853d6720914bb221c7d5089cb1912e2aaf8bce6bc40d5b'),('assets/huss-static.webp','e84d42463d79a9e200977eb084fb03fc1a910fa0009727a92460bdc39c16239f')]:
     assert hashlib.sha256((dest/rel).read_bytes()).hexdigest()==digest,rel
 p=dest/'SECTION-01-PRODUCTION.md';text=p.read_text();feed=(src/'FEED-D07.md').read_text()
-for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a','D07.2b']:
+for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a','D07.2b','D07.2c']:
     header='## '+phase+' —'
     if header not in text:
         entry=feed[feed.index(header):].split('\n## ',1)[0]

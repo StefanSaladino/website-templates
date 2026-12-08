@@ -16,5 +16,18 @@ try{
   for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-pork]').count(),1);assert.equal(await p.locator('[data-thermostat]').count(),0)}
   console.log('PASS John Pork answer / callback / end / skip',width);await p.close();
  }
- const p=await browser.newPage({reducedMotion:'reduce'});await p.goto(base+'now/');await p.locator('[data-pork]').scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='incoming');assert(await p.locator('[data-pork-action=answer]').isVisible());assert(!await p.locator('html').evaluate(e=>e.classList.contains('pork-motion')));await p.close();console.log('PASS John Pork reduced motion');
+ for(const config of [{reducedMotion:'reduce',viewport:{width:390,height:844}},{viewport:{width:844,height:390}}]){
+  const p=await browser.newPage(config),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.goto(base+'now/');const scene=p.locator('[data-pork]');
+  await scene.scrollIntoViewIfNeeded();
+  await p.waitForFunction(()=>{const e=document.querySelector('[data-pork]');return e.dataset.state==='incoming'&&e.dataset.attempt==='1'});
+  const answer=scene.locator('[data-pork-action=answer]');await answer.waitFor({state:'visible'});
+  assert(await scene.locator('[data-pork-action=decline]').isVisible());
+  assert(!await p.locator('html').evaluate(e=>e.classList.contains('pork-motion')));
+  await answer.click();await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='connected');
+  assert.equal(await scene.locator('img').evaluate(e=>getComputedStyle(e).transform),'none');
+  await scene.locator('[data-pork-action=end]').click();await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='ended');
+  assert(await scene.locator('[data-pork-action=replay]').isVisible());assert.deepEqual(errors,[]);
+  await p.close();console.log('PASS John Pork accessible static answer and end',JSON.stringify(config));
+ }
 }finally{await browser.close()}

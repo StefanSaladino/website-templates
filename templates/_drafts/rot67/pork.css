@@ -39,3 +39,6 @@
 .pork-runway [hidden]{display:none!important}
 @media(max-width:700px){.pork-stage{padding:78px 16px 76px}.pork-call{width:100%;height:min(710px,75svh);gap:18px}.pork-portrait{border-radius:16px}.pork-header h2{font-size:44px}.pork-foot{left:16px;right:16px;bottom:calc(52px + env(safe-area-inset-bottom,0px))}.pork-choice svg{width:62px;height:62px;padding:16px}.pork-motion .pork-runway{min-height:0}}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.pork-motion .pork-runway{height:auto;min-height:0}.pork-motion .pork-stage{position:relative;height:auto;min-height:100svh}.pork-call,.pork-portrait img{animation:none!important;transition:none!important}.pork-call{height:auto;min-height:0}.pork-portrait{height:min(50vh,400px)}}
+
+/* D07.2c: reduced-motion call remains a still image even after answering. */
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){[data-pork] .pork-portrait img{transform:none!important}.pork-choice svg{transition:none!important}.pork-choice:hover svg{transform:none}}

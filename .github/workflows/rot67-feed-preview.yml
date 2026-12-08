@@ -1,4 +1,4 @@
-name: ROT67 D07.2b John Pork portrait recovery preview
+name: ROT67 D07.2c John Pork accessibility repair preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -60,5 +60,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','pork.css','pork.mjs','assets/john-pork.webp'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.2b John Pork portrait recovery"
+          git commit -m "Publish ROT67 D07.2c John Pork accessibility repair"
           git push origin HEAD:refs/heads/main

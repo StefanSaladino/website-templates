@@ -19,7 +19,7 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  function unlock(){if(muted())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context??=new A();context.resume().then(()=>{if(state==='incoming'&&visible){stopRing();startRing()}}).catch(()=>{})}catch{}}
  function set(next,message){clear();state=next;scene.dataset.state=next;scene.dataset.attempt=String(attempt);status.textContent=message;incoming.hidden=next!=='incoming';connected.hidden=next!=='connected';ended.hidden=next!=='ended'&&next!=='missed';time.hidden=next!=='connected';if(next==='incoming'&&visible)startRing()}
  function end(message='Call ended'){set('ended',message)}
- function call(){attempt++;set('incoming',attempt===2?'Incoming video call · again':'Incoming video call');timer=setTimeout(()=>{if(state==='incoming')decline()},10000)}
+ function call(){attempt++;set('incoming',attempt===2?'Incoming video call · again':'Incoming video call');if(motion())timer=setTimeout(()=>{if(state==='incoming')decline()},10000)}
  function decline(){set('missed','Missed call');if(attempt===1&&visible)timer=setTimeout(()=>{if(visible&&state==='missed')call()},1700);else if(attempt>=2)timer=setTimeout(()=>end('Two missed calls'),2200)}
  function answer(){set('connected','Connected');time.textContent='00:00';const begin=performance.now();clock=setInterval(()=>{time.textContent='00:'+String(Math.floor((performance.now()-begin)/1000)).padStart(2,'0')},200);timer=setTimeout(()=>end('Call ended'),4500)}
  function begin(){if(started)return;started=true;attempt=0;if(motion()){set('shutdown','');timer=setTimeout(call,850)}else call()}
@@ -38,5 +38,6 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  const observer=new IntersectionObserver(schedule,{threshold:[0,.25,.55,.8,1]});observer.observe(stage);
  for(const q of [reduce,compact])q.addEventListener('change',()=>{root.classList.toggle('pork-motion',motion());schedule()});
  addEventListener('pagehide',()=>{clear();context?.close().catch(()=>{});context=null});
- set('waiting','Incoming video call');if(!motion())scene.dataset.state='incoming';unlock();schedule();
+ if(motion())set('waiting','Incoming video call');else begin();
+ unlock();schedule();
 }
