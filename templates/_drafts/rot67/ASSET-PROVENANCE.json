@@ -241,5 +241,19 @@
     "duration": 7.56,
     "sha256": "98239fd827487868b539c694f04859664295b111819cc5e999dc75dd4325ee17",
     "note": "Community-uploaded recording labeled classic iPhone Marimba. No synthesized replacement. Apple ringtone rights not independently cleared; review before public or commercial release."
+  },
+  "road_pond": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Fishing_Pond_Lake_Tawakoni_State_Park_Texas_2023.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Fishing_Pond_Lake_Tawakoni_State_Park_Texas_2023.jpg",
+    "creator": "Larry D. Moore, 2023",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "4c83d37990d8851fff406eb5469b160c98857785ed5e8af7eef012dd314c6320",
+    "source_sha1": "55b571c1dcaf871f48b1001c1989bec4c8d94f5d",
+    "size": [
+      1920,
+      1080
+    ],
+    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location."
   }
 }
