@@ -116,3 +116,7 @@ See [R00-LOOKDEV.md](./R00-LOOKDEV.md). Actual 3D ray-traced portrait/landscape 
 
 ## Revised direction — existing hero identity locked (supersedes character reconstruction)
 Owner rejected R00/R00.1A toy-like renders and confirmed the existing hero already has the right likeness. [R00-HERO-AUDIT.md](./R00-HERO-AUDIT.md) documents the exact canonical studio asset, actual Three.js image-plane architecture, limitations, and revised R01a–d gates. The old new-character/skeleton approach is superseded; preserve existing hero pixels and use source-derived local motion, with separate approved solutions for the missing hand views if needed. Existing glass, three-hit, reach and pull checkpoints remain, visual-first. Main and all production files untouched. Next R01a: actual full-screen still with exact hero artwork, no animation.
+
+
+## R01a — canonical hero neutral composition
+Standalone source-preserving preview and portrait/landscape SVG compositions under dev/tung-cinematic/. Exact approved hero asset retained; no face edits or animation. Seven framing checks passed. Browser/device visual review and deployment unverified; approval pending. No main changes. See preview README. R01b not started.
