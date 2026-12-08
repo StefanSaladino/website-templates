@@ -1,0 +1,74 @@
+name: ROT67 finale dialogue mix (reference only)
+on:
+  push:
+    branches: [rot67-r00-cinema]
+    paths:
+      - '.github/workflows/rot67-finale-voice-mix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install audio tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install pydub==0.25.1
+      - name: Fetch dialogue performances and reference
+        run: |
+          mkdir -p /tmp/road
+          curl -fsSL --retry 2 --max-time 45 'https://resource2.heygen.ai/text_to_speech/69db47a406d34b498d9abc5ac8ff0983/08dd93144fd74effb732d209d030078c/id=945da3bf7cd946a6b761a856f1f24da9.wav' -o /tmp/road/driver.wav
+          curl -fsSL --retry 2 --max-time 45 'https://resource2.heygen.ai/text_to_speech/69db47a406d34b498d9abc5ac8ff0983/80f988d41e454baa8d20e0e0ddfe050d/id=8190118fd5d643efb778e7bc473b32c7.wav' -o /tmp/road/visitor.wav
+          curl -fsSL --retry 2 --max-time 45 'https://tapaboom.io/media/sounds/hit-the-road-dude.mp3' -o /tmp/road/punchline.mp3
+          curl -fsSL --retry 2 --max-time 45 'https://hittheroadpets.com/originals/hit-the-road-dude-stream-480p-v1.mp4' -o /tmp/road/source.mp4
+          ffmpeg -v error -y -i /tmp/road/source.mp4 -map 0:a:0 -vn -c:a libmp3lame -q:a 2 /tmp/road/source.mp3
+          for f in /tmp/road/{driver.wav,visitor.wav,punchline.mp3,source.mp3}; do ffprobe -v error -show_entries format=duration -of default=nw=1 "$f"; done
+      - name: Assemble parody with original audio punchline
+        run: |
+          mkdir -p output
+          python3 - <<'PY'
+          from pydub import AudioSegment,effects
+          import json
+          from pathlib import Path
+          d=Path('/tmp/road')
+          def read(n):
+              return AudioSegment.from_file(d/n).set_channels(1).set_frame_rate(44100)
+          owner,visitor,original,punch=map(read,['driver.wav','visitor.wav','source.mp3','punchline.mp3'])
+          assert 9200<len(owner)<10200 and 2500<len(visitor)<3300 and len(punch)>4700
+          def silence(ms):return AudioSegment.silent(ms,frame_rate=44100).set_channels(1)
+          def level(a,target):return a.apply_gain(target-a.dBFS)
+          def clip(a,s,e,target=-19):return level(a[s:e],target).fade_in(10).fade_out(22)
+          # Speech timing from the synthesis service; use midpoint cuts in the pauses.
+          parts=[silence(180)];cues=[]
+          def add(text,seg,gap,source):
+              start=sum(map(len,parts))
+              cues.append(dict(text=text,start=round(start/1000,3),end=round((start+len(seg))/1000,3),source=source))
+              parts.extend([seg,silence(gap)])
+          add('Who told you that you could scroll here?',clip(owner,220,2170),270,'stock owner voice')
+          add('I thought it was a public website.',clip(visitor,185,1490),310,'stock visitor voice')
+          add('Public?',clip(owner,2390,2860),170,'stock owner voice')
+          add('Yeah.',clip(visitor,1670,2070),220,'stock visitor voice')
+          add('THIS?!',clip(owner,3040,3650),150,'stock owner voice')
+          add('Yeah.',clip(visitor,2230,2750),230,'stock visitor voice')
+          add("PUBLIC?! It ain't! This ain't no public website. This is a priiiiiiivate website!",clip(owner,3890,len(owner),-18),330,'stock owner voice')
+          add('HIT THE ROAD, DUDE!',clip(punch,0,1200,-17),250,'original recording')
+          mix=sum(parts[1:],parts[0])
+          ambient=original[12100:12700].fade_in(50).fade_out(50)
+          bed=ambient
+          while len(bed)<len(mix):
+              bed=bed.append(ambient,crossfade=75)
+          mix=effects.normalize(mix.overlay(level(bed[:len(mix)],-42)),headroom=1.5)
+          mix.export('output/rot67-hit-the-road-dude-voice-mix.mp3',format='mp3',bitrate='192k')
+          Path('output/cue-sheet.json').write_text(json.dumps(cues,indent=2))
+          print('MIX DURATION',len(mix)/1000)
+          print(json.dumps(cues,indent=2))
+          PY
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 output/rot67-hit-the-road-dude-voice-mix.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rot67-finale-voice-mix
+          path: output/
+          retention-days: 7
