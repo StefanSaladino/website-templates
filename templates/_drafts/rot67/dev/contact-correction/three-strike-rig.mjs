@@ -2,7 +2,7 @@
 import * as T from '../../vendor/three.module.js';
 import {state,support,CONTACT,IMPACT,RELEASE,EVENTS,TARGET,DURATION,BAT_PROFILE,cameraFor,UPPER,LOWER,HAND} from './three-strike-mechanics.mjs';
 const $=id=>document.getElementById(id),stage=$('stage'),svg=$('overlay'),out=$('readout'),api={ready:false,error:null};window.threeStrikeStudy=api;
-let renderer,scene,camera,body,shoulder,upper,elbow,lower,wrist,grip,bat,run=0,time=IMPACT,marks=true,side=false;
+let renderer,scene,camera,body,shoulder,upper,elbow,lower,wrist,grip,bat,run=0,time=IMPACT,marks=false,side=false;
 const vec=p=>new T.Vector3(...p),Y=new T.Vector3(0,1,0),ns='http://www.w3.org/2000/svg';
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function canvasTexture(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
