@@ -100,8 +100,8 @@ function initGlass(){
   float bevel=band(edgePx,3.0,1.5),inner=band(edgePx,7.0,1.1);
   float broadEdge=exp(-edgePx/(shortPx*.035));
   vec2 edgeDirection=vec2(exp(-left*40.0)-exp(-right*40.0),exp(-bottom*40.0)-exp(-top*40.0));
-  float active=enabled*strength;
-  vec2 refractUV=clamp(uv+edgeDirection*px*1.6*active,px*.5,1.0-px*.5);
+  float glassAmount=enabled*strength;
+  vec2 refractUV=clamp(uv+edgeDirection*px*1.6*glassAmount,px*.5,1.0-px*.5);
   vec4 src=texture2D(rear,refractUV);
   // Match the old dark studio gradient behind the transparent source plate.
   float rr=length((uv-vec2(.54,.70))*vec2(1.05,.86));
@@ -115,9 +115,9 @@ function initGlass(){
   float rightSoft=band(diagonal,1.10,.057)*smoothstep(.08,.48,paneUV.y);
   float highlight=band(diagonal,.162,.007)*smoothstep(.50,.91,paneUV.y)*.036;
   float topWash=pow(max(0.0,paneUV.y),6.0)*.025;
-  float reflectance=(leftSoft*.065+rightSoft*.042+topWash+highlight+broadEdge*.026+bevel*.11+inner*.032)*active;
+  float reflectance=(leftSoft*.065+rightSoft*.042+topWash+highlight+broadEdge*.026+bevel*.11+inner*.032)*glassAmount;
   vec3 reflection=vec3(.52,.69,.78);
-  vec3 transmission=base*mix(vec3(1.0),vec3(.975,.993,1.0),active);
+  vec3 transmission=base*mix(vec3(1.0),vec3(.975,.993,1.0),glassAmount);
   vec3 col=mix(transmission,reflection,clamp(reflectance,0.0,.25));
   gl_FragColor=vec4(col,1.0);
   #include <colorspace_fragment>
