@@ -36,7 +36,10 @@ export function createHussSound(scene){
     try{source?.stop()}catch{}
     source=context.createBufferSource();source.buffer=buffer;
     const gain=context.createGain();gain.gain.value=.65;source.connect(gain);gain.connect(context.destination);
-    const [a,z]=segments[Math.min(segments.length-1,threshold-1)];source.start(0,a,z-a);
+    // Owner verified segments 2 and 3 say HUSS; segment 1 catches 'me'.
+    const cueIndex=Math.min(segments.length-1,Math.max(1,threshold-1));
+    const [a,z]=segments[cueIndex];source.start(0,a,z-a);
+    scene.dataset.hussCueIndex=String(cueIndex+1);
     scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1);
    }
   }

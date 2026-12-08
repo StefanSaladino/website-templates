@@ -15,9 +15,10 @@ void main(){
  float palm=1.0-smoothstep(.49,.55,q.x)*(1.0-smoothstep(.20,.32,q.y));
  float sun=1.0-(1.0-smoothstep(.02,.095,length((q-vec2(.093,.495))*vec2(1.0,.56))));
  float sky=(1.0-smoothstep(skyFloor-.055,skyFloor,q.y))*palm*sun*smoothstep(.01,.045,q.x)*(1.0-smoothstep(.79,.88,q.x));
- float skyDrift=sin(t*.045)*.008;
+ // The previous amplitude and rate gave almost imperceptible motion on phones.
+ float skyDrift=sin(t*.19)*.026;
  q.x-=sky*skyDrift;
- q.y+=sky*.0015*sin(t*.16+q.x*3.1);
+ // Translate the cloud texture horizontally rather than wobbling it vertically.
  // Shoreward transport: the foam texture is carried forward in two
  // overlapping advection phases. Crossfade only at the phase reset, never
  // reverse the wave. The original land and distant horizon stay untouched.
@@ -68,6 +69,7 @@ function init(){
   const time=gl.getUniformLocation(program,'t');gl.viewport(0,0,canvas.width,canvas.height);
   renderer={canvas,gl,time};
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer=null;for(const [img,target] of targets){target.canvas.remove();delete img.closest('.coast-scene')?.dataset.coastAnimated}targets.clear();started=false});
+  canvas.addEventListener('webglcontextrestored',()=>{started=false;start()},{once:true});
   wake();
  }).catch(()=>{started=false});
 }
@@ -99,5 +101,8 @@ function draw(ms){
 function wake(){if(renderer&&!frame&&!reduce.matches&&!document.hidden)frame=requestAnimationFrame(draw)}
 function start(){if(!renderer)init();else wake()}
 reduce.addEventListener('change',()=>{if(reduce.matches){for(const [img,target] of targets){target.canvas.remove();delete img.closest('.coast-scene')?.dataset.coastAnimated}targets.clear()}else start()});
-addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake,{passive:true});document.addEventListener('visibilitychange',wake);
+// A newly visible sticky stage must wake even when its transition ends without scrolling.
+const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))wake()}):null;
+for(const scene of document.querySelectorAll('.coast-scene'))observer?.observe(scene);
+addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});addEventListener('pageshow',start);
 start();
