@@ -9,6 +9,6 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 
 ## Active sequence — owner-approved
 - D07.1 — HUSS HUSS HUSS: approved; three scroll-controlled pushups, original audio and animated coast.
-- D07.2 — John Pork is calling: next. A full-screen incoming fictional video call interrupts the HUSS broadcast; Answer and Decline controls, accessible dismissal, no device permissions or real call.
+- D07.2 — John Pork is calling: first implementation, deployment and visual review pending. A full-screen incoming fictional video call interrupts the HUSS broadcast; Answer and Decline controls, accessible dismissal, no device permissions or real call.
 - D07.3 — Hit the Road, Dude / Private Property: finale. A white pickup arrives at a quiet fishing pond, followed by a site-specific confrontation. Opening line supplied by the owner: “Who told you that you could scroll here? This is a priiiiiiivate website.” Finish with “HIT THE ROAD, DUDE.” Provide an obvious continue/dismiss action; never trap navigation. Final choreography and assets remain subject to owner review.
 - Thermostat and Frutiger Aero Yams removed from active scope at owner request. Preserve all approved HUSS, exhibition and coastal behavior; generated imagery allowed for ROT67 only. Verify source permissions before commercial release.

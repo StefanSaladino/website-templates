@@ -1,0 +1,20 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const browser=await chromium.launch();const base='http://127.0.0.1:8765/templates/_drafts/rot67/';
+try{
+ for(const width of [1440,390]){
+  const p=await browser.newPage({viewport:{width,height:width===390?844:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.goto(base+'now/');const scene=p.locator('[data-pork]');assert.equal(await scene.count(),1);
+  assert(await scene.locator('img').evaluate(e=>e.decode().then(()=>e.naturalWidth>=300)));
+  await p.mouse.click(8,100);await scene.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+3,behavior:'instant'}));
+  const wait=async state=>p.waitForFunction(s=>document.querySelector('[data-pork]').dataset.state===s,state);
+  await wait('incoming');assert.equal(await scene.getAttribute('data-attempt'),'1');
+  await scene.locator('[data-pork-action=decline]').click();await wait('missed');await wait('incoming');assert.equal(await scene.getAttribute('data-attempt'),'2');
+  await scene.locator('[data-pork-action=answer]').click();await wait('connected');assert(await scene.locator('[data-pork-time]').isVisible());
+  await wait('ended');assert(await scene.locator('[data-pork-action=replay]').isVisible());assert.equal(await scene.getAttribute('data-attempt'),'2');
+  await scene.locator('[data-pork-action=replay]').click();await wait('incoming');await scene.locator('[data-pork-action=skip]').click();await wait('ended');
+  assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  for(const route of ['', 'cast/']){await p.goto(base+route);assert.equal(await p.locator('[data-pork]').count(),1);assert.equal(await p.locator('[data-thermostat]').count(),0)}
+  console.log('PASS John Pork answer / callback / end / skip',width);await p.close();
+ }
+ const p=await browser.newPage({reducedMotion:'reduce'});await p.goto(base+'now/');await p.locator('[data-pork]').scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('[data-pork]').dataset.state==='incoming');assert(await p.locator('[data-pork-action=answer]').isVisible());assert(!await p.locator('html').evaluate(e=>e.classList.contains('pork-motion')));await p.close();console.log('PASS John Pork reduced motion');
+}finally{await browser.close()}
