@@ -1,7 +1,7 @@
 import './coast-life.mjs?v=d071c';
-import {createHussRig} from './huss-rig.mjs?v=d071c';
+import {createHussRig} from './huss-rig.mjs?v=d071d';
 import {createHussBridge} from './huss-bridge.mjs';
-import {createHussSound} from './huss-sound.mjs?v=d071c';
+import {createHussSound} from './huss-sound.mjs?v=d071d';
 // D07.1: scroll controls three reversible pushup reps, not a perpetual zoom.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const feeds=[...document.querySelectorAll('[data-feed]')],clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};

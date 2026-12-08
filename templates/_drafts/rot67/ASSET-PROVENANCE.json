@@ -197,14 +197,22 @@
     "limits": "approximate 2D silhouette and localized reconstruction, no generated replacement"
   },
   "bombardiro_cutout": {
-    "source": "assets/bombardiro.webp, existing acquired artwork",
-    "method": "original foreground silhouette plus custom shaded source-colour rear fuselage, stabilizers and tail; source accessory excluded",
-    "source_sha256": "4f9207339e5c7fffc459f5cecd6c851a56f223eead94cf89a36513ad5a551525",
-    "sha256": "936f7d3687ff2393be4ba8cf34497c68a82e031278ba06e43f9ba2526a735611",
+    "source": "https://robcrea.com/images/robdown.php?cat=italian-brainrot&file=bombardiro-crocodilo-2-cocodrilo-robnei.png",
+    "source_page": "https://robcrea.com/images/italian-brainrot/bombardiro-crocodilo-2-cocodrilo-robnei",
+    "source_sha256": "07344c406d377b009d31cfb32a22ae7c391d265f7919a6757e3b2bf10ff65d94",
+    "sha256": "2c301b4a6ffbe0211095c371bab9636afad0de00cc6931e033602eb921c320e6",
     "size": [
-      802,
-      359
+      1228,
+      792
     ],
-    "limits": "missing rear body reconstructed procedurally rather than claimed original photography; complete 2D aircraft silhouette"
+    "method": "Complete existing aircraft image, preserve geometry and alpha; crop transparent margins and pad only",
+    "rights": "Publicly downloadable artwork; web redistribution rights not independently verified. Review before commercial release."
+  },
+  "huss_original_cue": {
+    "source": "https://www.myinstants.com/media/sounds/huss-huss-huss_LEJDb5h.mp3",
+    "source_page": "https://www.myinstants.com/en/instant/huss-huss-huss-534/",
+    "duration": 2.351,
+    "sha256": "e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34",
+    "note": "Community-uploaded chant attributed to the meme; original recording identity and reuse rights require review. No synthetic audio."
   }
 }
