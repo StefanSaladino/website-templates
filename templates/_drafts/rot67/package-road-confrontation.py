@@ -5,9 +5,9 @@ from pathlib import Path
 import hashlib,json,subprocess,sys
 from pydub import AudioSegment,effects
 root=Path(sys.argv[1]); original=Path(sys.argv[2]); generated=Path(sys.argv[3]); ledger=root/'ASSET-PROVENANCE.json'
-data=json.loads(ledger.read_text()); out=root/'assets/road-confrontation.mp4'; audio=root/'assets/road-dialogue.mp3'
+data=json.loads(ledger.read_text()); out=root/'assets/road-confrontation.mp4'; webm=root/'assets/road-confrontation.webm'; audio=root/'assets/road-dialogue.mp3'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-if out.exists() and audio.exists() and data.get('road_confrontation',{}).get('video_sha256')==sha(out) and data['road_confrontation']['audio_sha256']==sha(audio):
+if out.exists() and webm.exists() and audio.exists() and data.get('road_confrontation',{}).get('video_sha256')==sha(out) and data['road_confrontation']['audio_sha256']==sha(audio) and data['road_confrontation'].get('webm_sha256')==sha(webm):
     print('PASS preserved confrontation');sys.exit(0)
 assert sha(original)=='290005ae9050b8e575614b2a1dc3744d53e25f5a390de6395dd57bd7c8e62a36'
 assert sha(generated)=='614a0a0acc569fd2c723fbe8d6554058ab029d4eea0706ad5ffdb67da43ae276'
@@ -45,8 +45,13 @@ for i,(a,b,d) in enumerate(shots):
     filters.append(f'[0:v]trim=start={a}:end={b},setpts=PTS-STARTPTS,fps=25,tpad=stop_mode=clone:stop_duration={max(0,d-(b-a))+.08},trim=duration={d},setpts=PTS-STARTPTS[v{i}]')
 filters.append(''.join(f'[v{i}]' for i in range(len(shots)))+f'concat=n={len(shots)}:v=1:a=0[v]')
 subprocess.run(['ffmpeg','-v','error','-y','-i',str(video),'-i',str(audio),'-filter_complex',';'.join(filters),'-map','[v]','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','22','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(out)],check=True)
+# Keep MP4/H.264/AAC for Safari; supply VP9/Opus for Chromium and Firefox.
+subprocess.run(['ffmpeg','-v','error','-y','-i',str(out),'-c:v','libvpx-vp9','-b:v','0','-crf','31','-deadline','good','-cpu-used','4','-pix_fmt','yuv420p','-c:a','libopus','-b:a','96k',str(webm)],check=True)
+webprobe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(webm)]))
+assert {'vp9','opus'}<=set(s['codec_name'] for s in webprobe['streams'])
+assert 13.8<=float(webprobe['format']['duration'])<=14.3
 probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(out)]))
 assert {'audio','video'}<=set(s['codec_type'] for s in probe['streams'])
 assert 13.8<=float(probe['format']['duration'])<=14.3
-data['road_confrontation']={'source':source,'source_page':'https://www.youtube.com/watch?v=TA58lXTP8j4','credit':'Original recording: Bird28thegr8; fictional parody edit','source_audio_sha256':sha(original),'replacement_mix_sha256':sha(generated),'audio_sha256':sha(audio),'video_sha256':sha(out),'approved_local_v3_sha256':'aeb0abcc517d26b4552073b5164f130090d36e4b751a27683339e64f292583f2','duration':float(probe['format']['duration']),'method':'Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared.'}
+data['road_confrontation']={'source':source,'source_page':'https://www.youtube.com/watch?v=TA58lXTP8j4','credit':'Original recording: Bird28thegr8; fictional parody edit','source_audio_sha256':sha(original),'replacement_mix_sha256':sha(generated),'audio_sha256':sha(audio),'video_sha256':sha(out),'webm_sha256':sha(webm),'approved_local_v3_sha256':'aeb0abcc517d26b4552073b5164f130090d36e4b751a27683339e64f292583f2','duration':float(probe['format']['duration']),'method':'Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared.'}
 ledger.write_text(json.dumps(data,indent=2));print('PASS reconstructed V3 confrontation',probe['format']['duration'],sha(audio),sha(out))

@@ -20,7 +20,7 @@ try{
  assert(await road.locator('.road-truck-art').evaluate(e=>e.decode().then(()=>e.naturalWidth>=300)));
  assert.equal(await road.getAttribute('data-truck-state'),'waiting');
  await p.waitForTimeout(850);
- const move=async fraction=>road.evaluate((e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+(e.offsetHeight-innerHeight)*f,behavior:'instant'}),fraction);
+ const move=async fraction=>road.evaluate((e,f)=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY+Math.min(e.offsetHeight-e.querySelector('.road-stage').clientHeight,e.querySelector('.road-stage').clientHeight*2.3)*f,behavior:'instant'}),fraction);
  await move(.48);await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.truckState==='approaching');
  const far=await road.locator('.road-truck').evaluate(e=>e.getBoundingClientRect().width);
  await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.engine==='on');
@@ -30,10 +30,13 @@ try{
  await move(.30);await p.waitForFunction(()=>document.querySelector('[data-road]').dataset.truckState==='approaching');
  console.log('PASS truck approach, perspective growth, engine and reversible stop',width);
  await move(.95);await p.waitForFunction(()=>['playing','ready'].includes(document.querySelector('[data-road]').dataset.dialogue));
- const clip=road.locator('video');await p.waitForFunction(()=>document.querySelector('[data-road] video').readyState>=2);
+ const clip=road.locator('video');
+ await p.waitForFunction(()=>{const v=document.querySelector('[data-road] video');return v.readyState>=2||document.querySelector('[data-road]').dataset.dialogue==='error'});
+ const media=await clip.evaluate(e=>({source:e.currentSrc,ready:e.readyState,error:e.error?.message,mp4:e.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'),webm:e.canPlayType('video/webm; codecs="vp9, opus"')}));console.log('Confrontation media',JSON.stringify(media));assert(media.ready>=2,JSON.stringify(media));
  assert(await clip.evaluate(e=>e.duration>=13.8&&e.duration<=14.3&&e.videoWidth>0));
  if(await road.locator('[data-road-play]').isVisible())await road.locator('[data-road-play]').click();
  await p.waitForFunction(()=>document.querySelector('[data-road] video').currentTime>.15);
+ await move(1.55);await p.waitForFunction(()=>!document.querySelector('[data-road] video').paused);assert.equal(await road.getAttribute('data-dialogue'),'playing','Fast forward scrolling must retain the dialogue within its extended runway');
  await clip.evaluate(e=>e.currentTime=10.8);
  await p.waitForFunction(()=>document.querySelector('[data-road-caption]').textContent.includes('vate website'));
  assert.equal(await road.getAttribute('data-engine'),'off');

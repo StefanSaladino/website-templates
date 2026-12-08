@@ -12,6 +12,10 @@ if(road&&pork){
  const confrontation=road.querySelector('.road-confrontation'),video=confrontation.querySelector('video'),play=confrontation.querySelector('[data-road-play]'),caption=confrontation.querySelector('[data-road-caption]'),skip=confrontation.querySelector('[data-road-skip]');
  const lines=[[.162,2.351,'Who told you that you could scroll here?'],[2.565,4.177,'I thought it was a public website.'],[4.811,5.281,'Public?'],[5.525,7.035,'Yeah. THIS?! Yeah.'],[7.229,8.313,"Public?! It ain't!"],[8.557,10.204,"This ain't no public website."],[10.328,12.38,'This is a priiiiiiivate website!'],[12.674,13.849,'HIT THE ROAD, DUDE!']];
  let confronting=false,finished=false,requested=false,blocked=false,clipGeneration=0;
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Android/.test(navigator.userAgent))||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const media=[video.dataset.mp4,video.dataset.webm];if(!apple&&video.canPlayType('video/webm; codecs="vp9, opus"'))media.reverse();
+ let mediaIndex=0;video.src=media[mediaIndex];
+ const driveSpan=()=>Math.max(1,Math.min(road.offsetHeight-stage.clientHeight,stage.clientHeight*2.3));
  function syncCaption(){const t=video.currentTime;const line=lines.find(c=>t>=c[0]&&t<c[1])?.[2]||'';if(caption.textContent!==line)caption.textContent=line;caption.hidden=!line;road.dataset.dialogueTime=t.toFixed(2)}
  function showPlay(label){play.textContent=label;play.hidden=false}
  function playClip(explicit=false){
@@ -19,7 +23,7 @@ if(road&&pork){
   if(explicit){blocked=false;video.muted=muted()}
   else if(blocked)return;
   video.muted=muted();const ticket=++clipGeneration;requested=true;
-  video.play().then(()=>{if(ticket!==clipGeneration||!confronting){video.pause();return}play.hidden=true;road.dataset.dialogue='playing'}).catch(()=>{if(ticket!==clipGeneration)return;blocked=true;showPlay('Play confrontation');road.dataset.dialogue='ready'});
+  video.play().then(()=>{if(ticket!==clipGeneration)return;if(!confronting){video.pause();return}play.hidden=true;road.dataset.dialogue='playing'}).catch(()=>{if(ticket!==clipGeneration||video.error)return;blocked=true;showPlay('Play confrontation');road.dataset.dialogue='ready'});
  }
  function leaveClip(){if(!confronting)return;confronting=false;++clipGeneration;video.pause();confrontation.hidden=true;road.dataset.dialogue='paused';requested=false}
  function enterClip(){
@@ -28,8 +32,12 @@ if(road&&pork){
  }
  function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;skip.textContent='Continue'}
  video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',finishClip);
- video.addEventListener('error',()=>{road.dataset.dialogue='error';showPlay('Retry confrontation')});
- play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false}if(video.error)video.load();playClip(true)});
+ video.addEventListener('error',()=>{
+  const code=video.error?.code||0;road.dataset.mediaError=String(code);
+  if(mediaIndex+1<media.length){mediaIndex++;video.src=media[mediaIndex];video.load();blocked=false;if(confronting&&!finished)playClip();return}
+  ++clipGeneration;road.dataset.dialogue='error';showPlay('Retry confrontation')
+ });
+ play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false}if(video.error){mediaIndex=0;video.src=media[mediaIndex];video.load()}playClip(true)});
  skip.addEventListener('click',()=>{finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
  confrontation.addEventListener('keydown',e=>{if(e.key==='Escape'){finishClip();skip.focus()}});
 
@@ -50,7 +58,7 @@ if(road&&pork){
   e.filter.frequency.setTargetAtTime(105+240*p*(1-.55*brake),t,.14);e.g.gain.setTargetAtTime((.012+.075*p)*(moving?1:.55),t,.18);
  }
  function drive(r,v,now){
-  const distance=Math.max(1,road.offsetHeight-v);
+  const distance=driveSpan();
   const raw=clamp((-r.top/distance-.16)/.69);
   // Leave an unhurried pond beat even when the visitor scrolls quickly.
   const ready=phase==='calm'&&now-startedAt>=3000;
@@ -113,7 +121,7 @@ if(road&&pork){
   draw(performance.now());
  }
  function draw(now){
-  frame=0;const r=road.getBoundingClientRect(),v=vh(),inRange=r.top<=v*.80&&r.bottom>=v*.75;
+  frame=0;const r=road.getBoundingClientRect(),v=vh(),inRange=r.top<=v*.80&&r.bottom>=Math.min(v,stage.clientHeight)*.55;
   active=inRange;
   if(!entered&&inRange){begin(false);return}
   const elapsed=now-startedAt;
@@ -124,7 +132,7 @@ if(road&&pork){
    else if(elapsed>=180)phaseTo('black');
    road.dataset.cover=String(inRange&&(r.top>0||phase!=='calm'));
   }else{road.dataset.cover='false';if(entered)phaseTo('calm')}
-  const runwayProgress=clamp(-r.top/Math.max(1,road.offsetHeight-v));
+  const runwayProgress=clamp(-r.top/driveSpan());
   const showClip=active&&entered&&phase==='calm'&&(motion()?runwayProgress>=.94&&now-startedAt>=3000:requested);
   if(showClip)enterClip();else if(motion())leaveClip();
   if(active&&entered&&!confronting&&(phase==='air'||phase==='reveal'||phase==='calm'))startAmbience();else if(bed)stopAmbience();

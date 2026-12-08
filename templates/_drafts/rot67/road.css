@@ -43,3 +43,7 @@
 .road-clip-controls button{min-height:44px;padding:10px 17px;background:#0c100ddd;color:#fff;border:1px solid #b8b8b8;border-radius:24px;font:600 14px Arial,sans-serif;cursor:pointer}
 .road-clip-controls button:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{position:absolute;inset:auto 0 0;height:auto;background:transparent;overflow:visible;display:block}.road-confrontation video{height:min(45svh,400px);background:#080a08}.road-clip-controls{position:relative;inset:auto;padding:8px;background:#121712}.road-caption{bottom:70px;font-size:16px}.road-runway[data-dialogue=ready] .road-confrontation video:not([controls]){display:none}}
+
+/* D07.3c1 — reserve extra native scroll distance for the dialogue after parking. */
+@media(prefers-reduced-motion:no-preference){.road-runway{min-height:540svh}}
+@media(max-height:550px) and (orientation:landscape){.road-runway{min-height:100svh}}

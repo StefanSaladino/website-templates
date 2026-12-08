@@ -40,8 +40,8 @@ for rel in ['index.html','cast/index.html']:
     previous=previous.replace('</body>',f'<script type="module" src="{base}pork.mjs?v=d073a"></script></body>')
     previous=re.sub(r'<link rel="stylesheet" href="[^"]*road\.css[^"]*">','',previous)
     previous=re.sub(r'<script type="module" src="[^"]*road\.mjs[^"]*"></script>','',previous)
-    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}road.css?v=d073c"></head>')
-    previous=previous.replace('</body>',f'<script type="module" src="{base}road.mjs?v=d073c"></script></body>')
+    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}road.css?v=d073c1"></head>')
+    previous=previous.replace('</body>',f'<script type="module" src="{base}road.mjs?v=d073c1"></script></body>')
     assert previous.count('<section id="john-pork"')==1 and previous.count('<section class="road-runway"')==1
     path.write_text(previous)
 for rel in ['now/index.html','road.css','road.mjs','assets/road-dialogue.vtt','pork.css','pork.mjs','feed.css','feed.mjs','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','assets/huss-party.webp','assets/huss-static.webp','FEED-D07.md','HitTheRoadMapDude.md']:
@@ -49,7 +49,7 @@ for rel in ['now/index.html','road.css','road.mjs','assets/road-dialogue.vtt','p
 for rel,digest in [('assets/huss-party.webp','ab03f739ebb6b904c0853d6720914bb221c7d5089cb1912e2aaf8bce6bc40d5b'),('assets/huss-static.webp','e84d42463d79a9e200977eb084fb03fc1a910fa0009727a92460bdc39c16239f')]:
     assert hashlib.sha256((dest/rel).read_bytes()).hexdigest()==digest,rel
 p=dest/'SECTION-01-PRODUCTION.md';text=p.read_text();feed=(src/'FEED-D07.md').read_text()
-for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a','D07.2b','D07.2c','D07.2d','D07.2e','D07.2f','D07.3a','D07.3b','D07.3c']:
+for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a','D07.2b','D07.2c','D07.2d','D07.2e','D07.2f','D07.3a','D07.3b','D07.3c','D07.3c1']:
     header='## '+phase+' —'
     if header not in text:
         entry=feed[feed.index(header):].split('\n## ',1)[0]
