@@ -254,7 +254,7 @@
       1920,
       1080
     ],
-    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection. D07.3c4: retired the drawn road overlay in favor of localized color grading of the existing photographed grass; two worn roadside tracks using the same cover crop."
+    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection. D07.3c4: retired the drawn road overlay in favor of localized color grading of the existing photographed grass; two worn roadside tracks using the same cover crop. D07.3c5: removed artificial roadside shoulder; original photograph and reflection only."
   },
   "road_truck": {
     "source": "https://pngimg.com/d/pickup_truck_PNG16307.png",
@@ -266,7 +266,7 @@
       366,
       200
     ],
-    "changes": "Alpha crop, WebP encode, perspective-scale animation. Noncommercial fan preview only; replace or clear rights before commercial use."
+    "changes": "Alpha crop, WebP encode, perspective-scale animation. Noncommercial fan preview only; replace or clear rights before commercial use. Retired from rendered scene in D07.3c5; genuine pickup shown only in the original confrontation clip."
   },
   "road_confrontation": {
     "source": "https://hittheroadpets.com/originals/hit-the-road-dude-stream-480p-v1.mp4",
@@ -279,7 +279,7 @@
     "webm_sha256": "9b77e54e9ac142333f175a7abb64d6fca99243b5ec230aba6e75903dcfd81ab4",
     "approved_local_v3_sha256": "aeb0abcc517d26b4552073b5164f130090d36e4b751a27683339e64f292583f2",
     "duration": 14.080998,
-    "method": "Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared."
+    "method": "Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared. D07.3c5: browser presentation crops to upper 54% to exclude the original burned-in POV text; original media/audio bytes unchanged. Crop is provisional until checked across the full edited clip on device."
   },
   "road_track": {
     "source": "Original procedural SVG created for ROT67",

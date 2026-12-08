@@ -69,3 +69,11 @@
 .road-runway[data-dialogue=ready] .road-confrontation,.road-runway[data-dialogue=error] .road-confrontation{background:transparent}
 .road-runway[data-dialogue=ready] .road-confrontation video,.road-runway[data-dialogue=error] .road-confrontation video{visibility:hidden}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:79%;top:90.9%;width:min(43vw,43svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none}}
+
+/* D07.3c5 — the engine suggests the arrival; only real source footage reveals the pickup.
+   Reframe to the upper 54% of the original vertical clip, excluding its lower meme caption. */
+.road-confrontation{display:grid;place-items:center}
+.road-clip-frame{position:relative;overflow:hidden;width:min(100%,calc(82svh * var(--clip-aspect,1.04)));aspect-ratio:var(--clip-aspect,1.04);background:#070907}
+.road-confrontation .road-clip-frame video{position:absolute;inset:0 auto auto 0;width:100%;height:auto;max-width:none;max-height:none;object-fit:initial;display:block}
+.road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{visibility:hidden}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-confrontation{display:block}.road-clip-frame{width:min(100%,calc(45svh * var(--clip-aspect,1.04)));margin-inline:auto}.road-runway[data-dialogue=ready] .road-clip-frame,.road-runway[data-dialogue=error] .road-clip-frame{display:none}}

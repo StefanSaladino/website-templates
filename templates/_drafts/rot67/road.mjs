@@ -8,7 +8,7 @@ if(road&&pork){
  const muted=()=>{try{return root.dataset.rotSound==='muted'||sessionStorage.getItem('rot67-sound')==='off'}catch{return root.dataset.rotSound==='muted'}};
  let phase='waiting',startedAt=0,entered=false,active=false,auto=0,frame=0,context=null,bed=null,birds=0,lastBird=0,lastPaint=0;
  const vh=()=>innerHeight;
- const truck=road.querySelector('.road-truck'),truckArt=truck.querySelector('img'),dust=truck.querySelector('.road-dust');
+ // The actual pickup is revealed in the original confrontation footage, never as a synthetic sprite.
  const confrontation=road.querySelector('.road-confrontation'),video=confrontation.querySelector('video'),play=confrontation.querySelector('[data-road-play]'),caption=confrontation.querySelector('[data-road-caption]'),skip=confrontation.querySelector('[data-road-skip]');
  const lines=[[.162,2.351,'Who told you that you could scroll here?'],[2.565,4.177,'I thought it was a public website.'],[4.811,5.281,'Public?'],[5.525,7.035,'Yeah. THIS?! Yeah.'],[7.229,8.313,"Public?! It ain't!"],[8.557,10.204,"This ain't no public website."],[10.328,12.38,'This is a priiiiiiivate website!'],[12.674,13.849,'HIT THE ROAD, DUDE!']];
  let confronting=false,finished=false,requested=false,blocked=false,clipGeneration=0;
@@ -20,6 +20,9 @@ if(road&&pork){
  const media=[video.dataset.mp4,video.dataset.webm];if(!apple&&video.canPlayType('video/webm; codecs="vp9, opus"'))media.reverse();
  let mediaIndex=0;video.src=media[mediaIndex];
  const driveSpan=()=>Math.max(1,Math.min(road.offsetHeight-stage.clientHeight,stage.clientHeight*2.3));
+ const clipFrame=video.closest('.road-clip-frame');
+ function fitClip(){if(!video.videoWidth||!video.videoHeight)return;clipFrame.style.setProperty('--clip-aspect',String(video.videoWidth/(video.videoHeight*.54)))}
+ video.addEventListener('loadedmetadata',fitClip);fitClip();
  function syncCaption(){const t=video.currentTime;const line=lines.find(c=>t>=c[0]&&t<c[1])?.[2]||'';if(caption.textContent!==line)caption.textContent=line;caption.hidden=!line;road.dataset.dialogueTime=t.toFixed(2)}
  function showPlay(label){play.textContent=label;play.hidden=false}
  function playClip(explicit=false){
@@ -64,27 +67,15 @@ if(road&&pork){
   e.filter.frequency.setTargetAtTime(105+240*p*(1-.55*brake),t,.14);e.g.gain.setTargetAtTime((.012+.075*p)*(moving?1:.55),t,.18);
  }
  function drive(r,v,now){
-  // D07.3c4: an audible approach, then one short, nearly constant-scale roadside arrival.
   const progress=clamp(-r.top/driveSpan()),ready=phase==='calm'&&now-startedAt>=3000;
   if(!ready||progress<.09){arrivalCue=0;parkedAt=0;arrived=false}
   else if(progress>=.16&&!arrivalCue){arrivalCue=now}
   const elapsed=arrivalCue?Math.max(0,now-arrivalCue):0;
-  const raw=arrivalCue?clamp((elapsed-620)/780):0;
-  const p=1-Math.pow(1-raw,3),settle=clamp((elapsed-1400)/220);
-  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight),parkedWidth=Math.min(w*.43,h*.43),size=parkedWidth/w*100;
-  const parkedX=innerWidth<700?79:81,entryX=100+size*.5+1;
-  const x=entryX+(parkedX-entryX)*p,y=89.5+1.4*p;
+  const raw=arrivalCue?clamp(elapsed/1250):0;
   approach=raw;
-  truck.style.setProperty('--truck-x',x+'%');truck.style.setProperty('--truck-y',y+'%');
-  truck.style.setProperty('--truck-width',(size*(.96+.04*p))+'%');
-  truck.style.setProperty('--truck-opacity',raw>0?'1':'0');
-  truck.style.setProperty('--truck-pitch',(-.32*Math.sin(Math.PI*settle))+'deg');
-  truck.style.setProperty('--truck-bounce',(Math.sin(Math.PI*settle)*.65)+'px');
-  truck.style.setProperty('--shadow-blur',Math.max(.8,parkedWidth*.006)+'px');
-  truck.style.setProperty('--dust','0');
   road.dataset.truckProgress=raw.toFixed(3);
-  road.dataset.truckState=!arrivalCue?'waiting':raw>=.999?'parked':raw<=0?'waiting':'approaching';
-  updateEngine(arrivalCue?Math.max(.06,Math.min(1,elapsed/1400)):0,!!arrivalCue&&elapsed<1400);
+  road.dataset.truckState=!arrivalCue?'waiting':raw>=.999?'parked':'approaching';
+  updateEngine(arrivalCue?Math.max(.06,raw):0,!!arrivalCue&&elapsed<1250);
   if(raw>=.999&&!arrived){arrived=true;parkedAt=now;road.dataset.arrivals=String(Number(road.dataset.arrivals||0)+1)}
  }
  const phaseTo=p=>{if(phase!==p){phase=p;road.dataset.phase=p}};
