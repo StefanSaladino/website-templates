@@ -1,4 +1,4 @@
-name: ROT67 D07.1c articulated HUSS and traveling surf preview
+name: ROT67 D07.1d source-preserving HUSS and full Bombardiro preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -34,20 +34,21 @@ jobs:
           node --check templates/_drafts/rot67/feed.mjs
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Acquire short sourced HUSS cue (optional, no synthetic fallback)
+      - name: Retrieve and validate complete source assets
         run: |
-          D=/tmp/rot67-preview/templates/_drafts/rot67/assets
-          rm -f "$D/huss-original.mp3"
-          for URL in 'https://www.ohmysounds.com/download/625/' 'https://www.myinstants.com/media/sounds/huss-huss-huss_Dn19Pkg.mp3' 'https://www.myinstants.com/media/sounds/huss-huss-huss-prime-quality.mp3'; do
-            if curl -fLsS --connect-timeout 8 --max-time 18 --user-agent 'Mozilla/5.0' "$URL" -o /tmp/huss-cue.mp3; then
-              if ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/huss-cue.mp3 | awk '{exit !($1 >= 0.3 && $1 <= 8)}' && ffmpeg -nostdin -v error -y -i /tmp/huss-cue.mp3 -vn -ac 1 -ar 44100 -b:a 96k "$D/huss-original.mp3"; then
-                echo "Sourced HUSS cue acquired: $URL"
-                break
-              fi
+          python3 -m pip install Pillow==11.3.0 mutagen==1.47.0
+          D=/tmp/rot67-preview/templates/_drafts/rot67
+          curl --fail --location --retry 2 --max-time 45 --user-agent 'Mozilla/5.0' 'https://robcrea.com/images/robdown.php?cat=italian-brainrot&file=bombardiro-crocodilo-2-cocodrilo-robnei.png' -o /tmp/bombardiro-full.png
+          python3 templates/_drafts/rot67/derive-bombardiro.py "$D" /tmp/bombardiro-full.png
+          rm -f "$D/assets/huss-original.mp3"
+          for URL in 'https://www.myinstants.com/media/sounds/huss-huss-huss_LEJDb5h.mp3' 'https://usesounds.com/audio/huss-huss-huss.mp3' 'https://www.myinstants.com/media/sounds/huss-huss-huss_Dn19Pkg.mp3'; do
+            if curl -fLsS --connect-timeout 8 --max-time 18 --user-agent 'Mozilla/5.0' "$URL" -o "$D/assets/huss-original.mp3" && python3 templates/_drafts/rot67/validate-huss-audio.py "$D" "$URL"; then
+              echo "Sourced HUSS cue acquired: $URL"
+              break
             fi
-            rm -f "$D/huss-original.mp3"
+            rm -f "$D/assets/huss-original.mp3"
           done
-          test -s "$D/huss-original.mp3" || echo "::warning::Original HUSS sound unavailable; visual release continues without audio."
+          test -s "$D/assets/huss-original.mp3"
       - name: Focused HUSS and thermostat scroll smoke test
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
@@ -59,8 +60,8 @@ jobs:
           test "$(git ls-remote origin refs/heads/rot67-r00-cinema | cut -f1)" = "$GITHUB_SHA"
           cd /tmp/rot67-preview
           git add -f templates/_drafts/rot67/
-          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','assets/huss-original.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.1c articulated HUSS and traveling surf"
+          git commit -m "Publish ROT67 D07.1d source-preserving HUSS and full Bombardiro"
           git push origin HEAD:refs/heads/main

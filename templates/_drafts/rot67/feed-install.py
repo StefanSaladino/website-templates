@@ -21,16 +21,17 @@ for rel in ['index.html','cast/index.html']:
         old=section(previous,marker); previous=previous.replace(old,sequence+(old if rel!='index.html' else ''),1)
     previous=re.sub(r'<link rel="stylesheet" href="[^"]*feed\.css[^"]*">','',previous)
     previous=re.sub(r'<script type="module" src="[^"]*feed\.mjs[^"]*"></script>','',previous)
-    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}feed.css?v=d071c"></head>')
-    previous=previous.replace('</body>',f'<script type="module" src="{base}feed.mjs?v=d071c"></script></body>')
+    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}feed.css?v=d071d"></head>')
+    previous=previous.replace('</body>',f'<script type="module" src="{base}feed.mjs?v=d071d"></script></body>')
     assert all(previous.count(marker)==1 for marker in markers)
+    previous=re.sub(r'assets/bombardiro-cutout\.webp(?:\?v=[^"\s]*)?', 'assets/bombardiro-cutout.webp?v=d071d', previous)
     path.write_text(previous)
 for rel in ['now/index.html','feed.css','feed.mjs','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','assets/huss-party.webp','assets/huss-static.webp','FEED-D07.md','HitTheRoadMapDude.md']:
     (dest/rel).write_bytes((src/rel).read_bytes())
 for rel,digest in [('assets/huss-party.webp','ab03f739ebb6b904c0853d6720914bb221c7d5089cb1912e2aaf8bce6bc40d5b'),('assets/huss-static.webp','e84d42463d79a9e200977eb084fb03fc1a910fa0009727a92460bdc39c16239f')]:
     assert hashlib.sha256((dest/rel).read_bytes()).hexdigest()==digest,rel
 p=dest/'SECTION-01-PRODUCTION.md';text=p.read_text();feed=(src/'FEED-D07.md').read_text()
-for phase in ['D07.2','D07.1b','D06.7','D07.1c']:
+for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d']:
     header='## '+phase+' —'
     if header not in text:
         entry=feed[feed.index(header):].split('\n## ',1)[0]

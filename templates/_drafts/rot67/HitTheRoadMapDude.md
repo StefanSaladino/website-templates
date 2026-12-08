@@ -18,3 +18,5 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 - D06.7 — ambient waves/cloud motion and sourced HUSS audio (implementation, deployment and review pending).
 
 - D07.1c — replace rejected HUSS distortion with rigid articulated cutout; shoreward foam transport; audio recovery remains conditional. Visual review required.
+
+- D07.1d — source-only HUSS joint animation, actual full-aircraft source and fixed audio validation. Local pose review complete; deployment and owner review pending.

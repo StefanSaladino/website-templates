@@ -52,7 +52,7 @@ jobs:
           cp templates/_drafts/rot67/derive-tralalero.py /tmp/rot67-preview/templates/_drafts/rot67/derive-tralalero.py
           python3 templates/_drafts/rot67/derive-patapim.py /tmp/rot67-preview/templates/_drafts/rot67/
           cp templates/_drafts/rot67/derive-patapim.py /tmp/rot67-preview/templates/_drafts/rot67/derive-patapim.py
-          curl --fail --location --retry 3 --max-time 45 --user-agent 'Mozilla/5.0' 'https://cdn.sprunki.com/img/bombardiro-crocodilo.webp' -o /tmp/rot67-preview/templates/_drafts/rot67/assets/bombardiro-full-source.webp
+          curl --fail --location --retry 3 --max-time 45 --user-agent 'Mozilla/5.0' 'https://robcrea.com/images/robdown.php?cat=italian-brainrot&file=bombardiro-crocodilo-2-cocodrilo-robnei.png' -o /tmp/rot67-preview/templates/_drafts/rot67/assets/bombardiro-full-source.webp
           python3 templates/_drafts/rot67/derive-bombardiro.py /tmp/rot67-preview/templates/_drafts/rot67/
           cp templates/_drafts/rot67/derive-bombardiro.py /tmp/rot67-preview/templates/_drafts/rot67/derive-bombardiro.py
           node --check templates/_drafts/rot67/encounter.mjs

@@ -136,3 +136,6 @@
 [data-feed] .feed-screen-caption{background:none}
 .huss-audio-link{font-size:10px;line-height:1.3;color:#e6d8c9}
 @media(max-width:700px){[data-feed] .huss-word{font-size:clamp(23px,6.7vw,42px)}}
+
+/* D07.1d: complete source aircraft already includes actual propellers; no fabricated appendages. */
+.encounter[data-encounter=bombardiro] .air-prop{display:none!important}
