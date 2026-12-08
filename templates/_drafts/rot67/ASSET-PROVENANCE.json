@@ -255,5 +255,17 @@
       1080
     ],
     "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location."
+  },
+  "road_truck": {
+    "source": "https://pngimg.com/d/pickup_truck_PNG16307.png",
+    "source_page": "https://pngimg.com/image/16307",
+    "license": "CC BY-NC 4.0 (site-listed; underlying rights not independently verified)",
+    "sha256": "99e12744e64c608c7744a8e5fd91658fcf1c83ca799247155fa05059a7d71cd9",
+    "source_sha256": "b31c11b8f70ed2dc65fe71b06b4612b7fabd971e683804237232f24bd38545be",
+    "size": [
+      366,
+      200
+    ],
+    "changes": "Alpha crop, WebP encode, perspective-scale animation. Noncommercial fan preview only; replace or clear rights before commercial use."
   }
 }

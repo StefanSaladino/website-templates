@@ -14,3 +14,5 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 - Thermostat and Frutiger Aero Yams removed from active scope at owner request. Preserve all approved HUSS, exhibition and coastal behavior; generated imagery allowed for ROT67 only. Verify source permissions before commercial release.
 
 - D07.3a — transition only: signal cut, black, pond ambience and moving reflection reveal; first implementation awaiting preview review. D07.3b truck arrival and D07.3c confrontation with approved hybrid voice mix are explicitly deferred.
+
+- D07.3b — pickup arrival implemented as a continuous scroll-controlled approach on the same pond bank; preview validation pending. Confrontation and hybrid audio still deferred to D07.3c.
