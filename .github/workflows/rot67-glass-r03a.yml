@@ -1,0 +1,27 @@
+name: ROT67 R03a intact pane browser evidence
+on:
+  push:
+    branches: [rot67-contact-correction]
+    paths:
+      - 'templates/_drafts/rot67/dev/contact-correction/glass-material-*'
+      - '.github/workflows/rot67-glass-r03a.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/rot67/dev/contact-correction/glass-material-capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r03a-glass-material-captures
+          path: glass-material-captures/
