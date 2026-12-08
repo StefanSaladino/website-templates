@@ -1,0 +1,24 @@
+/* D07.3a: signal loss -> black -> quiet pond. No truck or confrontation yet. */
+.pork-exit.road-anchor{height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden}
+.road-runway{position:relative;min-height:165svh;background:#000;color:#fff;isolation:auto}
+.road-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#000;isolation:isolate}
+.road-runway[data-cover=true] .road-stage{position:fixed;inset:0;width:100%;height:100dvh;z-index:2147483000}
+.road-picture{position:absolute;inset:-2%;transform-origin:50% 60%;opacity:1}
+.road-picture img,.road-ripple{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 57%;display:block}
+.road-ripple{pointer-events:none}
+.road-grade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#2533180a,transparent 40%,#15201412);box-shadow:inset 0 0 100px #111e1518}
+.road-veil{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;z-index:3}
+.road-runway[data-phase=reveal] .road-veil{opacity:0;transition:opacity 1.2s ease-in-out}
+.road-runway[data-phase=calm] .road-veil{opacity:0}
+.road-runway[data-phase=calm] .road-picture,.road-runway[data-phase=reveal] .road-picture{animation:road-breathe 19s ease-in-out infinite alternate}
+@keyframes road-breathe{from{transform:scale(1.025) translate(-.18%,.08%)}to{transform:scale(1.065) translate(.3%,-.17%)}}
+.road-static{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,#c8c8c8 0 1px,#151515 1px 3px,#000 3px 5px)}
+.road-runway[data-phase=cut] .road-static{animation:road-signal-cut .18s steps(3,end) both}
+@keyframes road-signal-cut{0%{opacity:.4;transform:scaleY(.98)}40%{opacity:.17;transform:translateY(2%)}100%{opacity:0}}
+.road-credit{padding:12px 20px;background:#101510;color:#b9c3b8;font:11px/1.5 Arial,sans-serif;text-align:center}
+.road-credit a{color:inherit;text-decoration:underline}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .road-runway{min-height:100svh}.road-stage{position:relative}.road-runway[data-cover=true] .road-stage{position:relative;inset:auto;height:100svh}
+ .road-picture{animation:none!important;transform:none!important;inset:0}.road-ripple,.road-static{display:none}
+ .road-veil{display:none}
+}

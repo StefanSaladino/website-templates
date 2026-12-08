@@ -112,7 +112,7 @@ for(const scene of document.querySelectorAll('[data-pork]')){
   if(visible&&state==='incoming')startRing();
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
- scene.addEventListener('click',e=>{const action=e.target.closest('[data-pork-action]')?.dataset.porkAction;if(!action)return;if(action==='answer'&&state==='incoming')answer();else if(action==='decline'&&state==='incoming')decline();else if(action==='end')end();else if(action==='replay'){started=true;attempt=0;call()}else if(action==='skip'){e.preventDefault();end('Call ended');const exit=document.getElementById('pork-exit');exit.scrollIntoView({behavior:motion()?'smooth':'instant',block:'start'});exit.focus({preventScroll:true})}});
+ scene.addEventListener('click',e=>{const action=e.target.closest('[data-pork-action]')?.dataset.porkAction;if(!action)return;if(action==='answer'&&state==='incoming')answer();else if(action==='decline'&&state==='incoming')decline();else if(action==='end')end();else if(action==='replay'){started=true;attempt=0;call()}else if(action==='skip'){e.preventDefault();end('Call ended');const exit=document.getElementById('pork-exit');if(document.querySelector('[data-road]')&&motion())dispatchEvent(new Event('rot67-road-enter'));else exit.scrollIntoView({behavior:'instant',block:'start'});exit.focus({preventScroll:true})}});
  scene.addEventListener('keydown',e=>{if(e.key==='Escape'&&['incoming','connected','missed','shutdown'].includes(state)){e.preventDefault();end('Call ended')}});
  for(const event of ['pointerup','keydown'])addEventListener(event,unlock,{passive:true});
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});window.visualViewport?.addEventListener('resize',schedule,{passive:true});
