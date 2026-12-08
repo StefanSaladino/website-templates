@@ -64,3 +64,7 @@ Use one finale-scoped timeline and independent layers: environment/character -> 
 
 ## D07.3g0 — isolated lab implementation
 Feature branch rot67-tung-breach only. Standalone lab under dev/tung-breach/ with deterministic existing-pose playback, timeline scrubbing, frame stepping, viewport presets, debug joint and glass toggles; separate planned timeline (not animated). Portable offline HTML included. Protected runtime and media blob comparisons passed (16 of 16). Pure timeline assertions passed (19). No runtime or asset modifications. Browser playback, baseline recording, and branch deployment remain unverified. G1 is next after lab review.
+
+
+## D07.3g1 — three strikes (implemented in isolated lab; visual approval pending)
+Added a 4.50s three-strike pose mode; contact times 0.90, 2.10, 3.40s, explicit stationary pauses, body-offset and arm/bat polar interpolation, escalating projection and exact common contact. Retained baseline and full timing reference. Glass disabled for new motion mode; no breach/reach/reset/sound work in this pass. 3157 pose samples, 21 exact contacts, 14 stationary pauses and 8 counter boundaries passed. Existing cutout/masks approximate; no browser visual certification. Only development files and this documentation changed. Main and audio remain untouched. G2 only after motion review.

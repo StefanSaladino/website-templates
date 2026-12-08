@@ -34,6 +34,46 @@ function segmentMatrix(a,b,p,q,cross){
  return [A,B,C,D,p.x-A*a.x-C*a.y,p.y-B*a.x-D*a.y];
 }
 
+const poseKeys=[[0,900,16,0.91,105,220,125,435,1,0],[0.16,440,12,0.94,104,220,125,435,1,0],[0.31,0,0,1,103,220,125,435,1,0],[0.4,-7,0,1,108,225,130,420,1,0],[0.55,-14,4,1,172,220,194,405,1,0],[0.71,-23,8,1,235,218,239,380,1,0],[0.77,-23,8,1,235,218,239,380,1,0],[0.9,12,-6,1.035,315,205,0,0,1.2,1],[0.94,12,-6,1.035,315,205,0,0,1.2,1],[1.12,1,0,1,118,220,156,410,1,0],[1.23,0,0,1,103,220,125,435,1,0],[1.67,0,0,1,103,220,125,435,1,0],[1.8,-14,7,1,188,220,206,405,1,0],[1.96,-29,9,1,246,225,250,390,1,0],[2.1,17,-10,1.055,317,215,0,0,1.34,1],[2.14,17,-10,1.055,317,215,0,0,1.34,1],[2.33,0,1,1,126,219,159,410,1,0],[2.45,0,0,1,103,220,125,435,1,0],[2.91,0,0,1,103,220,125,435,1,0],[3.06,-18,9,1,190,225,208,420,1,0],[3.23,-38,14,1,250,235,256,405,1,0],[3.4,24,-15,1.08,320,225,0,0,1.48,1],[3.45,24,-15,1.08,320,225,0,0,1.48,1],[3.66,4,0,1.015,132,221,166,410,1,0],[3.88,0,0,1,103,220,125,435,1,0],[4.5,0,0,1,103,220,125,435,1,0]];
+function threePose(w,h,t){
+ const keys=poseKeys,base=Math.min(w/650,h/1140),cx=w*.51,cy=h*.54,rad=Math.PI/180;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const mix=(a,b,u)=>a+(b-a)*u;
+ const angMix=(a,b,u)=>a+((((b-a)%360+540)%360)-180)*u;
+ const polar=(p,a,l)=>({x:p.x+Math.cos(a*rad)*l,y:p.y+Math.sin(a*rad)*l});
+ function key(k){
+  const s=base*k[3],faceX=cx+(155+k[1])*base,faceY=cy+(-310+k[2])*base;
+  const x=faceX-640*s,y=faceY-245*s,sh={x:x+550*s,y:y+493*s};
+  const armAngle=k[4],armLength=k[5]*s,grip=polar(sh,armAngle,armLength);
+  let batAngle=k[6],batLength=k[7]*s;
+  if(k[9]){batAngle=Math.atan2(cy-grip.y,cx-grip.x)/rad;batLength=Math.hypot(cx-grip.x,cy-grip.y)}
+  else if(k[0]>=.31){
+   // Preserve visibility of the bat in anticipation/rest, without moving the contact point.
+   const dx=Math.cos(batAngle*rad),dy=Math.sin(batAngle*rad),margin=Math.min(w,h)*.035;
+   const limits=[batLength];
+   if(dx>.0001)limits.push((w-margin-grip.x)/dx);if(dx<-.0001)limits.push((margin-grip.x)/dx);
+   if(dy>.0001)limits.push((h-margin-grip.y)/dy);if(dy<-.0001)limits.push((margin-grip.y)/dy);
+   batLength=Math.max(100*s,Math.min(...limits));
+  }
+  return {s,x,y,armAngle,armLength,batAngle,batLength,width:s*k[8]};
+ }
+ t=clamp(Number(t)||0,0,4.5);
+ let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;
+ const a=keys[i],b=keys[i+1],A=key(a),B=key(b),u=clamp((t-a[0])/(b[0]-a[0]),0,1);
+ // Accelerate into actual contact, then decelerate through recoil; holds are explicit identical keys.
+ const q=b[9]&&!a[9]?u*u*u:a[9]&&!b[9]?1-Math.pow(1-u,3):u*u*(3-2*u);
+ const s=mix(A.s,B.s,q),x=mix(A.x,B.x,q),y=mix(A.y,B.y,q);
+ const sh={x:x+550*s,y:y+493*s};
+ const grip=polar(sh,angMix(A.armAngle,B.armAngle,q),mix(A.armLength,B.armLength,q));
+ const tip=polar(grip,angMix(A.batAngle,B.batAngle,q),mix(A.batLength,B.batLength,q));
+ return {s,x,y,sh,grip,tip,width:mix(A.width,B.width,q)};
+}
+function threeFrame(t){
+ const time=Math.max(0,Math.min(4.5,Number(t)||0)),contacts=[.9,2.1,3.4],hits=contacts.filter(x=>time>=x).length;
+ const near=contacts.some(x=>time>=x&&time<x+.055);
+ const phase=time<.31?"Entrance":time<.77?"Wind-up 1":time<.9?"Strike 1":time<.94?"Contact 1":time<1.23?"Recoil 1":time<1.67?"Pause 1":time<1.96?"Wind-up 2":time<2.1?"Strike 2":time<2.14?"Contact 2":time<2.45?"Recoil 2":time<2.91?"Pause 2":time<3.23?"Wind-up 3":time<3.4?"Strike 3":time<3.45?"Contact 3":time<3.88?"Recoil 3":"Hold / ready for breach pass";
+ return {time,poseTime:time,phase:near?"contact":"motion",label:phase,damage:hits,ended:time>=4.5};
+}
 function sampleFrame(t){const time=Math.max(0,Math.min(1.66,Number(t)||0));return {time,poseTime:Math.min(1.44,time),phase:time<.065?"quiet":time<.91?"lunge":time<1.44?"impact":"black",damage:time>=.91?1:0,ended:time>=1.66}}
 function nextFrame(t,delta,speed){return sampleFrame(t+Math.max(0,Math.min(.1,delta))*speed)}
 function planFrame(t){const time=Math.max(0,Math.min(6.5,Number(t)||0));const hits=[.9,2.1,3.4];return {time,damage:hits.filter(x=>time>=x).length,phase:time<.9?"Entrance / wind-up":time<2.1?"First hit / recoil":time<3.4?"Second hit / recoil":time<4.5?"Third hit / breach":time<5.65?"Reach":time<6.25?"Grip / pull":"Dark / return",hole:time>=3.4,ended:time>=6.5}}
@@ -68,8 +108,8 @@ const ns='http://www.w3.org/2000/svg';
 for(const im of rig.querySelectorAll('image')){im.setAttribute('href',art.getAttribute('src'));im.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',art.getAttribute('src'))}
 const body=rig.querySelector('.return-body-pose'),armNode=rig.querySelector('.return-arm-pose'),batNode=rig.querySelector('.return-bat-pose'),shoulder={x:550,y:493},grip={x:549,y:729},tip={x:320,y:1110};
 const originalImage=new Image();originalImage.onload=()=>{stage.dataset.art='ready';$('asset-status').textContent='Source artwork loaded';render()};originalImage.onerror=()=>{$('asset-status').textContent='Artwork failed to load';stage.dataset.art='error'};originalImage.src=art.getAttribute('src');
-let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='baseline';
-const length=()=>currentMode==='baseline'?1.66:6.5;
+let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='three';
+const length=()=>currentMode==='baseline'?1.66:currentMode==='three'?4.5:6.5;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const svgEl=(name,attrs)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
 function joints(p,w,h){
@@ -84,27 +124,29 @@ function fragments(w,h,t){
 }
 function render(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const s=currentMode==='baseline'?sampleFrame(time):planFrame(time);
+ const s=currentMode==='baseline'?sampleFrame(time):currentMode==='three'?threeFrame(time):planFrame(time);
  slider.value=String(time);readout.textContent=time.toFixed(3)+' / '+length().toFixed(2)+' s';
- stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
- $('plan-card').hidden=currentMode==='baseline';
- if(currentMode!=='baseline'){debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
+ stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
+ $('hit-count').textContent=currentMode==='three'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
+ $('glass-toggle').disabled=currentMode!=='baseline';
+ $('plan-card').hidden=currentMode!=='plan';
+ if(currentMode==='plan'){debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
  rig.setAttribute('viewBox','0 0 '+w+' '+h);debug.setAttribute('viewBox','0 0 '+w+' '+h);shards.setAttribute('viewBox','0 0 '+w+' '+h);
- const p=returnPose(w,h,s.poseTime);
+ const p=currentMode==='three'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
  body.setAttribute('transform','matrix('+[p.s,0,0,p.s,p.x,p.y].join(' ')+')');
  armNode.setAttribute('transform','matrix('+segmentMatrix(shoulder,grip,p.sh,p.grip,p.s).join(' ')+')');
  batNode.setAttribute('transform','matrix('+segmentMatrix(grip,tip,p.grip,p.tip,p.width).join(' ')+')');
- const broken=s.phase==='impact'&&$('glass-toggle').checked;
+ const broken=currentMode==='baseline'&&s.phase==='impact'&&$('glass-toggle').checked;
  glass.style.visibility=broken?'visible':'hidden';
  if(broken){const key=w+'x'+h;if(key!==glassKey){drawGlass(glass,w,h);glassKey=key}}
- fragments(w,h,time);joints(p,w,h);
+ if(currentMode==='baseline')fragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
 }
 function pause(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;play.textContent='Play'}
 function seek(t){pause();time=clamp(t,0,length());render()}
 function tick(now){raf=0;if(!playing)return;if(last)time=Math.min(length(),time+Math.min(.1,(now-last)/1000)*Number(speed.value));last=now;render();if(time>=length()){pause();return}raf=requestAnimationFrame(tick)}
 function start(){if(playing)return;if(time>=length())time=0;playing=true;last=0;play.textContent='Pause';raf=requestAnimationFrame(tick)}
 function marks(){
- const entries=currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
+ const entries=currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.88,'Recovery']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
  $('marks').replaceChildren();for(const [t,label] of entries){const b=document.createElement('button');b.type='button';b.textContent=label+' · '+t.toFixed(2);b.onclick=()=>seek(t);$('marks').append(b)}
 }
 mode.onchange=()=>{pause();currentMode=mode.value;slider.max=length();time=0;marks();render()};
@@ -113,4 +155,4 @@ slider.oninput=()=>seek(Number(slider.value));$('joint-toggle').onchange=render;
 $('viewport').onchange=e=>{stage.dataset.viewport=e.target.value;render()};
 addEventListener('keydown',e=>{if(e.key==='Escape')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('pagehide',pause);
 if('ResizeObserver'in window)new ResizeObserver(()=>{glassKey='';render()}).observe(stage);else addEventListener('resize',()=>{glassKey='';render()});
-marks();render();
+slider.max=length();mode.value=currentMode;marks();render();
