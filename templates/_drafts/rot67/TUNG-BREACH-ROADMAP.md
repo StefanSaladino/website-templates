@@ -60,3 +60,7 @@ Use one finale-scoped timeline and independent layers: environment/character -> 
 - No detached limbs, duplicate bat, premature reset, disappearing cracks, cracks across hole or hand clipping through intact glass.
 - Approved earlier experience and audio2 remain unchanged. Both interaction branches work, accessibility and cleanup verified.
 - Actual mobile/desktop visual and audible review, owner acceptance, confirmed deployment before D08.
+
+
+## Superseded visual approach
+The G0–G4 experiment was rejected on iPhone and its preview removed from main (e78b2e9). See [TUNG-CINEMATIC-ROADMAP.md](./TUNG-CINEMATIC-ROADMAP.md) for D07.4, a fresh visual-first roadmap. Do not continue G5 on the old flat rig. Main is the original single-hit finale; the prior prototype remains on rot67-tung-breach.

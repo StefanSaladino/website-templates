@@ -1,0 +1,110 @@
+# D07.4 — NO WAY OUT
+Status: new creative roadmap, approved for planning only; implementation and individual visual gates pending.
+Baseline: main e78b2e9a3ae6d6d32a324329bddcf6c843ece86e restored the working D07.3f3 single-hit finale (finale.mjs blob 5170072563ad22a95eec6fb16ad485b5d03ac82b). The recovered audio2 controller and earlier scenes are frozen. The rejected G0–G4 experiment is retained on rot67-tung-breach at 92d3493f6ea125a17fa504e6ca271c95bc7e55af. This is a fresh branch, not a continuation of the rejected visual rig. No production code changed by this roadmap.
+
+## Evidence and failure analysis
+Owner's iPhone screen recording ScreenRecording_12-08-2026 09-45-34_1.mp4, reviewed as actual frames: at lab time ~0.98/1.34s the full-body figure is small, mostly static, with a mechanically moving bat; around 2.39/2.80s the crack network looks like thin straight diagram lines; at ~3.79/4.13s the screen shows regular polygon fragments and an almost circular polygon hole; at ~5.27/5.97s the reaching limb remains tiny and the screen's viewpoint barely interacts with it; at ~6.02–6.15s the camera zooms but the palm does not actually cover the lens, and dark fade follows. The small lab viewport further reduces immersion, though the limb and fracture design themselves are inadequate. These are visual observations, not audio or physical simulation validation. Owner rejected the result including the glass. Mathematical assertions are necessary supporting checks, never a substitute for visual review.
+
+## Creative contract
+Existing dark exit and Trespass again? trigger remain. No hint, no extra dialogue, no countdown. Passive scroll goes to normal footer. Tung approaches and strikes the SAME part of a fictional glass barrier three times; pauses and visible recoil separate the impacts. First hit chips and spiderwebs the surface, second visibly compromises it, third breaks a hand-sized opening. Tung lowers the bat, looks through the opening, reaches through with his free hand, fingers curl around the viewer's POV, then pulls the camera through the opening. Actual palm/finger occlusion motivates blackout, then return to the existing opening. Keep the character recognizable and the humour in the three TUNG knocks. No real device interaction, permission prompts, gore, physical damage claims, or navigation trap.
+
+## Proposed shot list (timing is a starting point, not locked)
+| Time | Beat | Visual intention |
+|---|---|---|
+| 0.00–0.55 | Entrance | Grounded step into medium close-up; gaze at lens; original face and bat readable. |
+| 0.55–1.10 | Wind-up 1 | Shoulder, elbow, wrist, hips and weight shift; hold a brief anticipation. |
+| 1.10 | Impact 1 | Visible contact, slight pane flex, dense local starburst, one heavy knock. |
+| 1.10–2.05 | Recoil / pause 1 | Bat pulls off, glass damage stays fixed, Tung studies it. |
+| 2.05–2.60 | Wind-up 2 | Different stronger body motion; no repeated loop. |
+| 2.60 | Impact 2 | Original cracks lengthen and branch, tiny splinters; no passable opening. |
+| 2.60–3.55 | Recoil / pause 2 | Short held stare, tension; glass stays compromised. |
+| 3.55–4.10 | Wind-up 3 | Deliberate final commitment, stronger swing. |
+| 4.10–4.80 | Impact 3 and shatter | Connected central fragments detach; visible sharp rim and thickness; debris falls and clears. |
+| 4.80–5.30 | Inspection / lower bat | Tung peers into opening; his free hand lifts. |
+| 5.30–5.85 | Cross the plane | Fingers enter first, then wrist; edge occludes rear portions. |
+| 5.85–6.40 | Approach | Hand moves straight toward lens and becomes dominant in frame; palm detail and depth. |
+| 6.40–6.80 | Grip | Thumb and fingers close around frame edges; contact creates jolt. |
+| 6.80–7.15 | Pull | POV moves toward character and through hole with parallax; palm physically covers view. |
+| 7.15–7.40 | Black / return | Only after occlusion and pull; one reset to existing home opening. |
+Timing may extend or compress at individual visual gates. No automatic playback on passive scroll. Avoid strobe, excessive shake or long forced delay.
+
+## Technical approach and decision gate
+Build a scene with actual 3D coordinates, camera, character skeleton, surface normals and material, rather than reusing the flat image as a deformable character. Reference existing cutout for identity. Candidate A: a properly articulated textured 3D character and glass scene rendered in browser, with deterministic authored animation. Candidate B: a pre-rendered cinematic shot from the same 3D scene with matching portrait/landscape compositions, coupled to a deterministic site playback controller. Prefer the option whose approved render looks best and plays reliably on iPhone. A rendered clip is not a substitute for a rig if further edits cannot be reproduced; retain project/source and approved keyframes. No existing model assumed available, no invented provenance, no new generated or third-party assets until separately approved. A code-authored mesh is possible, but its likeness and topology must be validated before relying on it. Do not choose a rendering engine, add dependencies, buy assets, or commit to new character art before the first look/asset decision gate. If tooling cannot render the chosen scene or assets are unavailable, stop and disclose, not substitute a screenshot or wireframe as a finished effect.
+- Perspective camera: mobile-first medium close-up from viewer position. Stable focal length through strikes; realistic parallax on approach and pull. Desktop framing must preserve contact and hand, not crop an arbitrary portrait.
+- Material: wood grain, rounded forms, correct face, finger joints, contact shadows and matched warm lighting. Preserve coherent body and bat scale, use wrist/hand constraint to attach bat.
+- Glass: virtual pane independent of body, with translucent material, edge thickness, highlight/refraction or carefully composited equivalent; anchored crack graph with multiscale branching and irregular geometry, not regular spokes or circles. All removed fragments derive from same pane mesh; hole shape follows actual fracture paths. Reflections should react to local lighting; avoid a uniformly bright white outline. Use small debris and larger fragments with rotational inertia and perspective; avoid flat polygons floating downward in a grid. Maintain visible intact glass around opening, no black disc, no cracks crossing missing region.
+- Hand: fully modeled palm, thumb, finger segments, knuckles and wrist. Coherent skin/wood material with original character. Depth-tested geometry or true layered compositing with actual aperture; no teleport, no floating hand, no stretching a source cutout. Realistic grip must progress from open palm to curled fingers, with near-plane occlusion; no dark radial gradient used to hide a failed reach.
+- Filmic effects: restrained motion blur only in fast movement; hold readable impact keyframe, localized pane vibration and camera response. Avoid repeated full-screen flashes. Sound on same clock as actual contact; no other scene audio changes.
+- Development preview: full-screen phone-native preview (not tiny lab viewport); optional separate inspection panel with scrub/replay and frame stepping. Unlisted separate preview path with noindex, no navigation from visitor pages; on public repo "unlisted" is not private. Do not publish rejected experimental content to main. If a host cannot serve branch, deliver a tested offline clip or separate preview deployment, or request explicit approval for a narrowly scoped preview-only publication. Each gate requires an actual rendered output and playback confirmation before next.
+
+## Sequential implementation roadmap: one visual gate per pass
+### R00 — reference and visual look
+A. Freeze baseline hashes (production finale, audio2, feed, HUSS, Pork, road, route HTML and existing assets). Make a reference sheet from original Tung and rejected recording. Define full-screen mobile composition, camera distance and lighting.
+B. Present actual rendered still of close Tung facing viewer, with correct material and hand/bat proportions. Compare potential live 3D vs offline render workflows, asset provenance, editability, rendering capability and mobile cost.
+Gate: owner approves look and asset/renderer route; no animation, fractures, or sound work yet.
+
+### R01 — character asset / skeleton
+A. Establish body, head, arms, elbows, wrists, fingers, thumb and legs; rig shoulder/hip and attach single bat to grasp. Test neutral, raised bat and open free hand stills; verify textured face remains familiar.
+Gate: rendered close-ups and turn/pose checks; no floating limbs, incorrect silhouette or seams; owner approval.
+
+### R02 — entrance only
+A. Animate entry, actual foot/weight placement, torso/head alignment, stop at close-up. Hold eye contact. Keep intact glass invisible/subtle, no attacks.
+Gate: 0.5–0.8s actual clip in mobile viewport; no whole-PNG slide, no distant figure; owner approval.
+
+### R03a — first wind-up
+A. Render anticipation only, shoulder/torso rotation and grip, set bat travel and timing. Hold raised pose briefly.
+Gate: inspect actual playback and raised pose; owner approval before contact.
+### R03b — first contact and recoil
+A. Animate impact against an invisible plane, bat tip contact projected near centre; force transfers through shoulder and body. Bat rebounds, then body settles. No cracks yet.
+Gate: actual contact frame, approach and recoil clip; no bat teleport or intersection through intact pane. Owner approval.
+### R03c — first pause
+A. Hold eye contact, subtle breathing and inspection; let bat settle. Do not overdo motion.
+Gate: first swing/impact/pause feels weighted even without glass/audio.
+
+### R04a — glass material and fracture look (still)
+A. Produce separate rendered intact and damaged glass close-ups against recognizable Tung background. Design localized microcracks, thin irregular branches, thickness/specular highlights and slight refraction/contrast; dark background must still reveal edges. Compare crack appearance to reference, no regular web.
+Gate: owner chooses the glass look before animating it.
+### R04b — first impact fracture
+A. Match approved contact frame; glass flexes subtly, central chip/starburst emerges outward quickly, settles; no hole. Keep crack network persistent and anchored.
+Gate: one-hit clip, frame before/at/after impact and held glass still. It must read as glass, not a drawn SVG; owner approval.
+### R05a — second wind-up, hit and pause
+A. Add a different stronger swing while preserving the first hit exactly. Body anticipates, impacts same region, recoils and holds. Evaluate without new damage first.
+Gate: first two swings have distinct motion and natural pauses.
+### R05b — second fracture propagation
+A. Grow approved existing branches unevenly into new radial and cross cracks, small splinters detach but pane remains structurally intact. Damage does not pop in as a whole overlay. Preserve first-hit pixels/geometry except appropriate lighting/physical changes.
+Gate: actual before/after second-hit and pause clip; intact barrier still obvious.
+### R06a — third swing
+A. Add distinct final aggressive wind-up and strike; avoid repeating exact animation. Keep already approved first two swings and glass unchanged.
+Gate: all three contacts feel distinct and escalate; actual rendered three-hit clip, owner approval.
+### R06b — physical break / aperture
+A. Remove an irregular connected cluster from the compromised pane on contact. Detached pieces inherit their actual fracture edges, size and orientation. Simulate or author credible impulse, angular motion, gravity and eventual clearing. Rim has material thickness and edge light; character/background clearly visible through hole. No passable opening until third impact.
+Gate: separate slow-motion shatter clip, high-quality still immediately after breach, full-speed three-hit sequence. Owner approves shape, material, fragment motion and absence of floating line art.
+### R06c — aftermath
+A. Hold the broken rim in place; remaining fragments settle/fall out, bat withdraws, character peers through hole. Keep shot readable.
+Gate: stable opening and coherent bat/eye pose before any hand work.
+
+### R07a — open hand and raise
+A. Show the real modeled hand at rest and open palm toward lens, fingers with individual joints. Lower and retain bat in other hand. Raise free arm from its shoulder; no duplicate limbs.
+Gate: approved close-up hand and short raise clip; matched grain/shading and anatomy.
+### R07b — crossing the hole
+A. Animate fingertips first crossing pane, then palm and wrist. Aperture geometry is the collision/occlusion boundary. Keep rear arm visible behind glass where appropriate, front hand occludes rim only after crossing. Depth and fit checks for every keyframe and intermediate frame.
+Gate: front/side diagnostic still and full-speed clip; clear behind-to-front crossing, no penetration through intact pane. Owner approval.
+### R07c — reach toward viewer
+A. Advance hand in camera-space; natural perspective, wrist connection and foreshortening. Palm should dominate frame by end without becoming a stretched flat image. Keep focus and appropriate motion blur.
+Gate: actual mobile full-screen approach clip; near-hand silhouette must feel close, not tiny.
+### R08a — grip only
+A. Animate thumb and fingers wrapping around lens/viewpoint independently, with knuckle bending and real silhouette occlusion. Frame-edge fingers and palm approach; no camera pull yet.
+Gate: grip close-up and clip; viewer feels grabbed, not punched or faded out.
+### R08b — camera pull and blackout
+A. Parent POV to virtual grip for a short move toward/through opening; separate foreground/background parallax and stable intact-glass geometry until crossing. Palm/fingers fill frame, then blackout motivated by physical occlusion. No premature dark gradient.
+Gate: full-speed pull clip and frame-by-frame occlusion; owner approval. No home navigation yet.
+### R09 — sound and complete animatic
+A. Three distinctive TUNG impacts increasing in force, glass ticks on first two, burst on third, debris settling and grip/pull sound. Use approved local or procedural effects only; confirm with recorded audible playback. Align to frame contact IDs; no extra narration/music. Use lab-local audio only until integration; do not change audio2.
+B. Full-screen continuous 7-ish second render on mobile and desktop. Owner approves rhythm, camera and audio; only then integrate.
+### R10 — production integration and release
+A. Separate finale-only module and styles, explicit button activation, existing home reset marker and focus behavior. Reuse shared audio2 context and existing sound preference without edits; local nodes and timers cancellable. Reduced-motion and low-performance alternatives (short static/sequential impact or direct accessible return), no screen shaking or flashing in reduced-motion mode. Escape/cancel and visibility changes, orientation/resize, double-tap, back/forward and pagehide cleanup; no pointer/scroll traps.
+B. Regression: all three routes, passive footer, trigger and home reset once, HUSS original audio, Pork/ringtone, pond, confrontation, sign/road and previously approved assets; exact protected hashes. Device tests on iPhone Safari portrait/landscape and desktop. Confirm actual deployed URL and status separately. No main production merge until explicit owner approval; rollback to known working single-hit version.
+Gate: actual site recording, audible cues, reduced-motion and navigation checks, owner release approval.
+
+## Per-gate evidence / non-negotiable workflow
+Every gate produces one actual playable/rendered deliverable, stills at start/contact/end when applicable, a brief changelog and comparison to last accepted checkpoint. No conceptual diagrams or numbers alone presented as proof. Record what was visually verified, device/browser and any blockers. Ask for explicit approval at the gate; a generic continuation applies only to the next checkpoint, not blanket sign-off. If a render cannot be made accessible for review, don't proceed to the next gate. Preserve each accepted version as a reversible commit. Main remains the single-hit ending until R10 approval. D08 remains deferred.
