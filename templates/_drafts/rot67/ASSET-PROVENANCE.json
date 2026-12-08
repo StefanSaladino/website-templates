@@ -32,12 +32,12 @@
     },
     {
       "name": "Frutiger Aero Yams",
-      "date": "Late October\u2013November 2026; trending Dec 7",
+      "date": "Late October–November 2026; trending Dec 7",
       "source": "https://memestand.com/trending-memes-this-week/"
     },
     {
-      "name": "6\u20137",
-      "date": "2024\u20132025 origin; requested evergreen",
+      "name": "6–7",
+      "date": "2024–2025 origin; requested evergreen",
       "source": "https://knowyourmeme.com/memes/67-meme-six-seven"
     }
   ],
@@ -254,7 +254,7 @@
       1920,
       1080
     ],
-    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location."
+    "changes": "Resized and encoded to WebP; localized animated reflection layer in browser. Used as fictional setting, not the original meme location. D07.3c2: original procedural gravel-road overlay; fixed camera and cover-matched water reflection."
   },
   "road_truck": {
     "source": "https://pngimg.com/d/pickup_truck_PNG16307.png",
@@ -280,5 +280,10 @@
     "approved_local_v3_sha256": "aeb0abcc517d26b4552073b5164f130090d36e4b751a27683339e64f292583f2",
     "duration": 14.080998,
     "method": "Exact approved V3 edit recipe and verified original input files; encoder bytes may vary. Original footage cut to approximate dialogue beats, not lip-synced. Reuse rights not independently cleared."
+  },
+  "road_track": {
+    "source": "Original procedural SVG created for ROT67",
+    "license": "Original project artwork",
+    "changes": "Perspective gravel access road with randomized deterministic aggregate texture, soft edges and paired wheel ruts. Composited over the credited pond photograph; not a sourced road photograph."
   }
 }

@@ -47,3 +47,14 @@
 /* D07.3c1 — reserve extra native scroll distance for the dialogue after parking. */
 @media(prefers-reduced-motion:no-preference){.road-runway{min-height:540svh}}
 @media(max-height:550px) and (orientation:landscape){.road-runway{min-height:100svh}}
+
+/* D07.3c2 — stationary camera, shared gravel-road perspective and grounded pickup. */
+.road-picture{inset:0;transform:none!important;animation:none!important}
+.road-picture img,.road-ripple{object-position:50% 57%}
+.road-track{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1;user-select:none}
+.road-truck{z-index:2;left:var(--truck-x,108%);top:var(--truck-y,67%);width:var(--truck-width,4%);transform:translate(-50%,-100%);will-change:transform,left,top,width,opacity}
+.road-truck .road-truck-art{transform:translateY(var(--truck-bounce,0px)) rotate(var(--truck-pitch,0deg));filter:saturate(.58) brightness(.83) contrast(.91) sepia(.065) blur(var(--truck-blur,.15px));transform-origin:50% 99%}
+.road-truck-shadow{z-index:-1;left:2%;right:2%;bottom:1%;height:14%;background:#27251d;opacity:.68;filter:blur(var(--shadow-blur,2px));transform:translateY(19%);border-radius:45%}
+.road-truck-shadow:after{content:"";position:absolute;inset:30% 8% 5%;background:#221f19;border-radius:50%;opacity:.72;filter:blur(1px)}
+.road-dust{left:66%;width:49%;height:13%;bottom:1%;background:radial-gradient(ellipse,#a99b7a80,transparent 70%);filter:blur(4px)}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.road-truck{left:48%;top:93%;width:min(61vw,53svh);opacity:1;will-change:auto}.road-truck .road-truck-art{transform:none;filter:saturate(.58) brightness(.83) contrast(.91) sepia(.065)}}

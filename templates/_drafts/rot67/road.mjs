@@ -64,16 +64,22 @@ if(road&&pork){
   const ready=phase==='calm'&&now-startedAt>=3000;
   const target=ready?raw:0;
   approach=target;
-  const p=ease(target),mobile=innerWidth<700;
-  const x=(mobile?88:94)-(mobile?38:37)*p;
-  const y=63+29*p;
-  const size=(mobile?7:5)+(mobile?78:61)*Math.pow(p,1.5);
-  const braking=clamp((target-.86)/.14);
+  // Project the same ground plane as the gravel track. Depth and screen size are linked.
+  // The truck starts beyond the right edge; it does not appear in the middle of the grass.
+  const travel=ease(target),far=15,near=2.8,z=far+(near-far)*travel;
+  const depth=(1/z-1/far)/(1/near-1/far);
+  const x=108-60*depth, y=66.5+26.5*depth;
+  const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+  const parkedWidth=Math.min(w*.61,h*.53),size=(parkedWidth*near/z)/w*100;
+  const braking=clamp((target-.86)/.14),speed=Math.sin(target*Math.PI);
+  const movingNow=now-lastMotion<230&&target<.999;
   truck.style.setProperty('--truck-x',x+'%');truck.style.setProperty('--truck-y',y+'%');truck.style.setProperty('--truck-width',size+'%');
-  truck.style.setProperty('--truck-opacity',String(clamp(target*14)));
-  truck.style.setProperty('--truck-pitch',(-1.3*Math.sin(braking*Math.PI))+'deg');
-  truck.style.setProperty('--truck-bounce',(Math.sin(target*58)*(1-braking)*1.6)+'px');
-  truck.style.setProperty('--dust',String(Math.sin(target*Math.PI)*.22));
+  truck.style.setProperty('--truck-opacity',target>.001?'1':'0');
+  truck.style.setProperty('--truck-pitch',(-.55*Math.sin(braking*Math.PI))+'deg');
+  truck.style.setProperty('--truck-bounce',(Math.sin(travel*64)*(1-braking)*Math.min(1.1,size*.035)*speed)+'px');
+  truck.style.setProperty('--truck-blur',(.12+(1-depth)*.34+(movingNow?speed*.35:0))+'px');
+  truck.style.setProperty('--shadow-blur',Math.max(.6,parkedWidth*near/z*.011)+'px');
+  truck.style.setProperty('--dust',String(speed*.11));
   road.dataset.truckProgress=target.toFixed(3);
   road.dataset.truckState=target<=.005?'waiting':target>=.999?'parked':'approaching';
   if(Math.abs(lastProgress-target)>.0005){lastMotion=now;lastProgress=target}
@@ -108,10 +114,14 @@ if(road&&pork){
  function unlock(){if(muted())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context??=new A();context.resume().then(startAmbience).catch(()=>{})}catch{}}
  function paint(now){
   if(!ctx||!photo.complete||!photo.naturalWidth||!motion()||now-lastPaint<65)return;lastPaint=now;
-  const W=canvas.width,H=canvas.height,t=now/1000;ctx.clearRect(0,0,W,H);ctx.save();
-  // Follow the photographed shoreline, not the grass or trees. Source pixel displacement only.
-  ctx.beginPath();[[0,.64],[.07,.61],[.17,.57],[.24,.55],[.34,.54],[.46,.54],[.59,.55],[.72,.56],[.86,.58],[1,.60],[1,.628],[.86,.61],[.73,.597],[.60,.60],[.49,.64],[.36,.67],[.20,.70],[.07,.71],[0,.705]].forEach(([x,y],i)=>i?ctx.lineTo(x*W,y*H):ctx.moveTo(x*W,y*H));ctx.closePath();ctx.clip();ctx.globalAlpha=.78;
-  for(let y=Math.floor(H*.53);y<H*.72;y+=2){const dx=1.5*Math.sin(y*.14+t*1.9)+.7*Math.sin(y*.46-t*2.2);ctx.drawImage(photo,0,y/H*photo.naturalHeight,photo.naturalWidth,2/H*photo.naturalHeight,dx,y,W,2.2)}
+  const ratio=Math.min(1,960/Math.max(1,stage.clientWidth),960/Math.max(1,stage.clientHeight));
+  const W=Math.max(1,Math.round(stage.clientWidth*ratio)),H=Math.max(1,Math.round(stage.clientHeight*ratio)),t=now/1000;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  const sw=photo.naturalWidth,sh=photo.naturalHeight,k=Math.max(W/sw,H/sh),ox=(W-sw*k)*.5,oy=(H-sh*k)*.57;
+  ctx.clearRect(0,0,W,H);ctx.save();
+  // Map the photographed water polygon into exactly the same object-fit: cover crop.
+  ctx.beginPath();[[0,.64],[.07,.61],[.17,.57],[.24,.55],[.34,.54],[.46,.54],[.59,.55],[.72,.56],[.86,.58],[1,.60],[1,.628],[.86,.61],[.73,.597],[.60,.60],[.49,.64],[.36,.67],[.20,.70],[.07,.71],[0,.705]].forEach(([x,y],i)=>i?ctx.lineTo(ox+x*sw*k,oy+y*sh*k):ctx.moveTo(ox+x*sw*k,oy+y*sh*k));ctx.closePath();ctx.clip();ctx.globalAlpha=.62;
+  for(let y=Math.max(0,Math.floor(oy+sh*k*.53));y<Math.min(H,oy+sh*k*.72);y+=2){const dx=1.1*Math.sin(y*.14+t*1.9)+.6*Math.sin(y*.46-t*2.2),sy=(y-oy)/k;if(sy>=0&&sy+2/k<=sh)ctx.drawImage(photo,0,sy,sw,2/k,ox+dx,y,sw*k,2.2)}
   ctx.restore();road.dataset.rippleFrames=String(Number(road.dataset.rippleFrames||0)+1);
  }
  function begin(force=false){

@@ -18,3 +18,7 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 - D07.3b — pickup arrival implemented as a continuous scroll-controlled approach on the same pond bank; preview validation pending. Confrontation and hybrid audio still deferred to D07.3c.
 
 - D07.3c — confrontation first implementation: original driver footage, reconstructed approved hybrid V3 edit and captions. D07.3d sign reveal and ending remain separate.
+
+
+## D07.3c2 — gravel access road and grounded pickup
+Owner feedback: vehicle looked like a PNG scaling over grass, and the punchline requires a road. Preserve the existing pond photograph, call handoff, approved confrontation footage, audio and native scroll runway. Add an original textured gravel-track composite, fix the scene camera, align water ripple sampling with cover crop, link vehicle translation and scale to reciprocal depth, reduce final vehicle size, grade truck to overcast surroundings and tighten tire contact shadow. Start outside the right edge, stop on the road, retain reversible scroll and reduced-motion parked state. Visual fidelity and Safari playback require device verification; original source vehicle remains a static cutout and its rights remain unchanged.
