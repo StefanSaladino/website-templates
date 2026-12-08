@@ -1,0 +1,4 @@
+/* R10: isolated cinematic finale overlay. No scroll or browser-history interception. */
+.rot67-cinematic-overlay{position:fixed;inset:0;z-index:2147483646;background:#05070a;isolation:isolate;overflow:hidden;outline:none}
+.rot67-cinematic-overlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#05070a}
+.rot67-cinematic-overlay:focus{outline:none}
