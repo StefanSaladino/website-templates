@@ -16,3 +16,5 @@ ROT / 67 — official project roadmap. Private property. Hit the road, dude.
 - Creative order is proposed; owner approved both additions, not the final choreography. Source and verify original references and asset permissions before implementation. Owner explicitly permits generated imagery for ROT67 only. No copied footage, autoplay sound, or unbounded locks. Preserve all approved HUSS, thermostat, exhibition, and coastal behavior. Existing Bombardiro full-body acquisition issue remains documented separately.
 
 - D06.7 — ambient waves/cloud motion and sourced HUSS audio (implementation, deployment and review pending).
+
+- D07.1c — replace rejected HUSS distortion with rigid articulated cutout; shoreward foam transport; audio recovery remains conditional. Visual review required.

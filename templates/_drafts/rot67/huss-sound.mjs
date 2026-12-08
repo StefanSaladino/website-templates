@@ -17,6 +17,8 @@ export function createHussSound(scene){
  const button=scene.querySelector('.huss-sound');let previous=0,played=0;
  if(!button)return ()=>{};
  function sync(){button.setAttribute('aria-pressed',String(enabled));button.textContent=enabled?'Sound on · mute':'Sound off · enable'}
+ function unavailable(){button.disabled=true;button.textContent='Original audio pending';button.setAttribute('aria-pressed','false');const a=document.createElement('a');a.className='huss-audio-link';a.href='https://www.myinstants.com/en/instant/huss-huss-huss-prime-quality-4789/';a.target='_blank';a.rel='noopener';a.textContent='Audio source';button.after(a)}
+ fetch(soundUrl,{method:'HEAD'}).then(r=>{if(!r.ok)unavailable()}).catch(unavailable);
  button.addEventListener('click',async()=>{
   if(enabled){enabled=false;try{source?.stop()}catch{}sync();return}
   try{
@@ -24,7 +26,7 @@ export function createHussSound(scene){
    context??=new Audio();await context.resume();
    pending??=fetch(soundUrl).then(r=>{if(!r.ok)throw Error('Original sound unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b));
    buffer=await pending;segments=findBreaths(buffer);enabled=true;sync();
-  }catch(e){pending=null;enabled=false;button.textContent='Original audio unavailable · retry';button.setAttribute('aria-pressed','false')}
+  }catch(e){pending=null;enabled=false;if(!button.disabled)unavailable()}
  });
  return (cycle,visible,still)=>{
   const threshold=Math.min(3,Math.floor(cycle+.23));

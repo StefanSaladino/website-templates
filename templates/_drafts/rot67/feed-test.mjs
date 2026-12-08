@@ -8,12 +8,11 @@ try{
   const feed=p.locator('[data-feed]');assert(await feed.locator('.feed-monitor-glass').isVisible());
   await p.waitForFunction(()=>document.querySelector('[data-feed]').dataset.hussRig==='ready');
   const audioAvailable=await p.evaluate(async()=>{try{return (await fetch('../assets/huss-original.mp3',{method:'HEAD'})).ok}catch{return false}});
-  await feed.locator('.huss-sound').click();
-  if(audioAvailable)await p.waitForFunction(()=>document.querySelector('.huss-sound').getAttribute('aria-pressed')==='true');
+  if(audioAvailable){await feed.locator('.huss-sound').click();await p.waitForFunction(()=>document.querySelector('.huss-sound').getAttribute('aria-pressed')==='true')}else{await p.waitForFunction(()=>document.querySelector('.huss-sound').disabled)}
   const scroll=async q=>{await p.evaluate(q=>{const e=document.querySelector('[data-feed]');scrollTo(0,e.getBoundingClientRect().top+scrollY+q*(e.offsetHeight-e.querySelector('.feed-stage').offsetHeight))},q);await p.waitForFunction(q=>Math.abs(Number(document.querySelector('[data-feed]').dataset.feedProgress)-q)<.025,q)};
   await scroll(.14);const low=Number(await feed.getAttribute('data-huss-push'));
-  const sample=()=>feed.locator('.huss-pose').evaluate(el=>el.toDataURL());const poseBefore=await sample();
-  await scroll(.26);const high=Number(await feed.getAttribute('data-huss-push'));assert(high>low+.6,'Pushup zoom must increase');assert.notEqual(await sample(),poseBefore,'Character pixels must actually move');
+  const sample=()=>feed.locator('.huss-pose').evaluate(el=>el.toDataURL());const poseBefore=await sample();const shoulderBefore=Number(await feed.getAttribute('data-huss-shoulder-y'));const handBefore=await feed.getAttribute('data-huss-hand-y');
+  await scroll(.26);const high=Number(await feed.getAttribute('data-huss-push'));assert(high>low+.6,'Pushup zoom must increase');assert.notEqual(await sample(),poseBefore,'Character pixels must actually move');assert(Number(await feed.getAttribute('data-huss-shoulder-y'))>shoulderBefore+10,'Shoulder must descend');assert.equal(await feed.getAttribute('data-huss-hand-y'),handBefore,'Palm must remain fixed');
   await scroll(.38);assert(Number(await feed.getAttribute('data-huss-push'))<.2,'Pushup must return');
   await scroll(.89);assert.equal(await feed.getAttribute('data-huss-rep'),'3');assert(Number(await feed.getAttribute('data-hussSoundEvents'))>=1||Number(await feed.getAttribute('data-huss-sound-events'))>=1);if(audioAvailable)assert(Number(await feed.getAttribute('data-huss-audio-played'))>=1);
   const thermo=p.locator('[data-thermostat]');

@@ -15,19 +15,38 @@ void main(){
  float palm=1.0-smoothstep(.49,.55,q.x)*(1.0-smoothstep(.20,.32,q.y));
  float sun=1.0-(1.0-smoothstep(.02,.095,length((q-vec2(.093,.495))*vec2(1.0,.56))));
  float sky=(1.0-smoothstep(skyFloor-.055,skyFloor,q.y))*palm*sun*smoothstep(.01,.045,q.x)*(1.0-smoothstep(.79,.88,q.x));
- float skyDrift=sin(t*.12)*.012+sin(t*.071+q.y*5.0)*.003;
+ float skyDrift=sin(t*.045)*.008;
  q.x-=sky*skyDrift;
  q.y+=sky*.0015*sin(t*.16+q.x*3.1);
- // The mask follows the angled surf line and stays below the fixed horizon.
- float upper=.578+.008*smoothstep(.40,.72,uv.x);
- float lower=mix(.817,.63,smoothstep(.10,.78,uv.x));
- float water=band(upper,lower,uv.y,.024)*(1.0-smoothstep(.72,.79,uv.x));
+ // Shoreward transport: the foam texture is carried forward in two
+ // overlapping advection phases. Crossfade only at the phase reset, never
+ // reverse the wave. The original land and distant horizon stay untouched.
+ vec3 base=texture2D(photo,clamp(q,vec2(.001),vec2(.999))).rgb;
+ float upper=.573+.008*smoothstep(.40,.72,uv.x);
+ float lower=mix(.827,.634,smoothstep(.08,.78,uv.x));
+ float water=band(upper,lower,uv.y,.018)*(1.0-smoothstep(.73,.79,uv.x));
  water*=1.0-(1.0-smoothstep(.01,.08,uv.x))*smoothstep(.73,.79,uv.y);
- float wave=sin(uv.y*80.0+uv.x*7.0-t*1.4);
- float swell=sin(uv.y*34.0-uv.x*4.0-t*.80);
- q.y+=water*(.0075*wave+.0055*swell);
- q.x+=water*.003*sin(uv.y*47.0+uv.x*15.0-t*.95);
- gl_FragColor=texture2D(photo,clamp(q,vec2(.001),vec2(.999)));
+ float depth=clamp((uv.y-upper)/max(.03,lower-upper),0.0,1.0);
+ float speed=mix(.019,.042,depth);
+ float cycle=t*.205;
+ float a=fract(cycle),b=fract(cycle+.5);
+ vec2 direction=vec2(.27,1.0);
+ vec2 sa=uv-direction*speed*a, sb=uv-direction*speed*b;
+ sa.y=max(upper+.003,sa.y);sb.y=max(upper+.003,sb.y);
+ float wa=sin(3.14159265*a);wa*=wa;
+ float wb=sin(3.14159265*b);wb*=wb;
+ vec3 transported=(texture2D(photo,sa).rgb*wa+texture2D(photo,sb).rgb*wb)/max(.01,wa+wb);
+ // Breaking surf has a narrow bright leading edge and a dissipating wake.
+ // Build the irregular foam from the photograph's real white-water texture.
+ float front=fract(depth*2.45-t*.205+.085*sin(uv.x*23.0)+.037*sin(uv.x*67.0));
+ float crest=exp(-pow((front-.65)/.055,2.0));
+ float wake=exp(-pow((front-.51)/.14,2.0));
+ vec3 foamSample=texture2D(photo,vec2(clamp(uv.x+.018*sin(uv.x*18.0),.015,.68),.622+.014*sin(uv.x*31.0)+.009*sin(uv.x*73.0))).rgb;
+ float detail=smoothstep(.44,.83,dot(foamSample,vec3(.299,.587,.114)));
+ float foam=(crest*.16+wake*.055)*(.34+.66*detail)*smoothstep(.035,.22,depth)*(1.0-smoothstep(.84,.99,depth));
+ vec3 ocean=mix(transported,vec3(.89,.86,.80),foam);
+ gl_FragColor=vec4(mix(base,ocean,water*.96),1.0);
+
 }`;
 let renderer=null,started=false,frame=0,last=0;
 const targets=new Map();

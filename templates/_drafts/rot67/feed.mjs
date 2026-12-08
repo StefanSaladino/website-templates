@@ -1,7 +1,7 @@
-import './coast-life.mjs?v=d067';
-import {createHussRig} from './huss-rig.mjs';
+import './coast-life.mjs?v=d071c';
+import {createHussRig} from './huss-rig.mjs?v=d071c';
 import {createHussBridge} from './huss-bridge.mjs';
-import {createHussSound} from './huss-sound.mjs?v=d067';
+import {createHussSound} from './huss-sound.mjs?v=d071c';
 // D07.1: scroll controls three reversible pushup reps, not a perpetual zoom.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const feeds=[...document.querySelectorAll('[data-feed]')],clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
@@ -23,7 +23,7 @@ function draw(){
   const push=still?0:Math.pow(.5-.5*Math.cos(2*Math.PI*phase),.8);
   const pulse=still?0:smooth((push-.35)/.65);
   const noise=hasBridge&&!still?Math.sin(Math.PI*transition)*.92:0;
-  const vars={'--bridge':hasBridge&&!still?1-transition:0,'--bridge-noise':noise,'--bridge-scale':1+noise*.10,'--push':push,'--rep-glow':pulse,'--camera-scale':1+push*.085,'--camera-y':(-push*Math.min(12,stage.clientHeight*.014))+'px','--room-scale':1+push*.034,'--party':.87+.13*Math.cos(cycle*Math.PI*2)};
+  const vars={'--bridge':hasBridge&&!still?1-transition:0,'--bridge-noise':noise,'--bridge-scale':1+noise*.10,'--push':push,'--rep-glow':pulse,'--camera-scale':1+push*.045,'--camera-y':(-push*Math.min(7,stage.clientHeight*.009))+'px','--room-scale':1+push*.034,'--party':.87+.13*Math.cos(cycle*Math.PI*2)};
   for(const [key,value] of Object.entries(vars))e.style.setProperty(key,String(value));
   e.dataset.feedProgress=p.toFixed(3);e.dataset.hussRep=String(rep);e.dataset.hussPush=push.toFixed(3);
   if(!still)rigs.get(e)(push);
