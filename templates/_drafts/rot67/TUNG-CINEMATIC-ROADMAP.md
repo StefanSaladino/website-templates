@@ -112,3 +112,7 @@ Every gate produces one actual playable/rendered deliverable, stills at start/co
 
 ## R00 — first offline look-development test
 See [R00-LOOKDEV.md](./R00-LOOKDEV.md). Actual 3D ray-traced portrait/landscape stills and reproducible C++ source supplied in the conversation. Close framing demonstrated, but character face remains too toy-like; no visual approval presumed. Recommend evaluating pre-rendered cinematic delivery, production engine and asset route not selected. No code or media changed on main, no new dependencies, R01 blocked pending approved likeness.
+
+
+## Revised direction — existing hero identity locked (supersedes character reconstruction)
+Owner rejected R00/R00.1A toy-like renders and confirmed the existing hero already has the right likeness. [R00-HERO-AUDIT.md](./R00-HERO-AUDIT.md) documents the exact canonical studio asset, actual Three.js image-plane architecture, limitations, and revised R01a–d gates. The old new-character/skeleton approach is superseded; preserve existing hero pixels and use source-derived local motion, with separate approved solutions for the missing hand views if needed. Existing glass, three-hit, reach and pull checkpoints remain, visual-first. Main and all production files untouched. Next R01a: actual full-screen still with exact hero artwork, no animation.

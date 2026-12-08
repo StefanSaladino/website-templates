@@ -36,3 +36,7 @@ Main unchanged, original single-hit finale preserved. No runtime edits. R00 rema
 
 ## R00.1A — eye-only refinement
 Actual offline portrait (540×960) and landscape (960×540) renders produced from the original C++ ray-tracer scene. Only the ocular geometry/material changed: narrower dark sockets, subtly different eye heights and sizes, broader dark iris/pupil, cream scleral ring and asymmetric corneal highlights. Brows, cheeks, mouth, limbs, bat, framing and lighting preserved; row-parallel rendering changes performance only. Comparison crop and source supplied in ROT67-R001A-eyes.zip in conversation. Source SHA256 005c88560ead67c782a62232d1e1165d9335b7c419e381fed6d348ca8758b7d3; portrait 33aaa65040debc62931125a8ebea20503cb8979e95da9a009c9702d16d7fdb7c; landscape c64a163d60eacdf365a7b162b468b6a1e2a36303ed731305ce6c5a263bf41d88; comparison 805a23e80ab3e2c9e45f3eeddcbae3912eee62adc9846682623fc97203168f07. Render source/artifacts remain conversation deliverables, not committed production assets. Eye pass rendered; user visual approval pending. R01 remains gated. No runtime changes.
+
+
+## Superseded by owner review
+R00 and R00.1A reconstructed likeness rejected. Do not proceed with the primitive C++ model or additional facial refinements. The existing approved hero studio artwork is the sole canonical appearance. See R00-HERO-AUDIT.md for revised gates.
