@@ -98,6 +98,73 @@ function planFrame(t){const time=Math.max(0,Math.min(6.5,Number(t)||0));const hi
   for(let i=0;i<23;i++){const a=random()*Math.PI*2,r=6+random()*39;trace([[cx,cy],[cx+Math.cos(a)*r,cy+Math.sin(a)*r],[cx+Math.cos(a+.4)*r*1.3,cy+Math.sin(a+.4)*r*1.3]],'rgba(240,245,238,.83)',.8)}
  }
 
+function fractureMesh(){
+ let seed=41507;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const n=13,center={x:0,y:0},angles=Array.from({length:n},(_,i)=>2*Math.PI*(i+.11+.30*rand())/n);
+ const radii=[.075,.245,.43,.76,1.40,2.65];
+ const rings=radii.map((radius,j)=>angles.map((angle,i)=>{
+  const a=angle+(rand()-.5)*.075,r=radius*(.83+.34*rand());
+  return {x:Math.cos(a)*r,y:Math.sin(a)*r};
+ }));
+ const edges=[];const edge=(id,a,b,stage,weight=1)=>edges.push({id,a,b,stage,weight});
+ const cells=[],pieces=[];
+ for(let i=0;i<n;i++){
+  const k=(i+1)%n;
+  const inner=[center,rings[0][i],rings[0][k]],outer=[rings[0][i],rings[1][i],rings[1][k],rings[0][k]];
+  // The hole is exactly the union of these central cells, not a separate drawn shape.
+  for(const [j,poly] of [inner,outer].entries()){
+   const id="cell-"+j+"-"+i;cells.push({id,poly,removed:3});
+   const centroid={x:poly.reduce((a,p)=>a+p.x,0)/poly.length,y:poly.reduce((a,p)=>a+p.y,0)/poly.length};
+   pieces.push({id,poly,centroid,vx:(centroid.x*1.5+(rand()-.5)*.12),vy:centroid.y*.8-.12-rand()*.14,spin:(rand()-.5)*220,delay:rand()*.055,depth:.4+rand()*.8});
+  }
+  for(let j=0;j<rings.length;j++){
+   const a=j===0?center:rings[j-1][i],b=rings[j][i];
+   const first=j===0?1:j===1?(i%3===0?1:2):j===2?2:j===3?(i%2===0?2:3):3;
+   edge("r-"+i+"-"+j,a,b,first,j<2?1.2:.8);
+   if(j<4||i%3===0)edge("c-"+i+"-"+j,rings[j][i],rings[j][k],j===0?1:j===1?2:j===2?(i%2===0?2:3):3,j<2?.8:.6);
+  }
+ }
+ // A few small chips are surface splinters only; no perforation on hit two.
+ const chips=Array.from({length:7},(_,i)=>{
+  const a=angles[i*2%n],r=.065+.025*rand(),x=Math.cos(a)*r,y=Math.sin(a)*r;
+  return {id:"chip-"+i,poly:[{x:x-.009,y:y+.004},{x:x+.015,y:y-.013},{x:x+.013,y:y+.018}],centroid:{x,y},vx:Math.cos(a)*.23,vy:-.16+Math.sin(a)*.1,spin:(rand()-.5)*190,delay:rand()*.06,depth:.2+rand()*.4};
+ });
+ return {center,rings,edges,cells,pieces,chips,hole:rings[1]};
+}
+function breachState(t){const time=Math.max(0,Math.min(4.5,Number(t)||0)),hits=[.9,2.1,3.4],damage=hits.filter(x=>time>=x).length;return {time,damage,open:damage===3,age2:time-2.1,age3:time-3.4}}
+function glassPoint(p,w,h){const s=Math.min(w,h);return {x:w*.51+p.x*s,y:h*.54+p.y*s}}
+function shardPose(piece,age,w,h){
+ const t=age-piece.delay;if(t<0||t>.86)return null;
+ const s=Math.min(w,h),p=glassPoint(piece.centroid,w,h);
+ const z=1+piece.depth*t*.9;
+ return {x:p.x+piece.vx*s*t,y:p.y+s*(piece.vy*t+1.65*t*t),scale:z,angle:piece.spin*t,opacity:Math.min(1,(.86-t)/.22)};
+}
+function drawBreachGlass(canvas,w,h,damage,mesh){
+ const d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+ const c=canvas.getContext("2d");if(!c)return;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ const pt=p=>glassPoint(p,w,h);
+ function path(poly,close=false){c.beginPath();poly.forEach((p,i)=>{const q=pt(p);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y)});if(close)c.closePath()}
+ if(damage===0)return;
+ // Thin transparent glass tint and grazing reflection; the aperture removes these too.
+ c.fillStyle=damage===3?"rgba(140,174,178,.08)":"rgba(140,174,178,.035)";c.fillRect(0,0,w,h);
+ const gradient=c.createLinearGradient(0,0,w,h);gradient.addColorStop(0,"rgba(220,242,242,.085)");gradient.addColorStop(.28,"rgba(220,242,242,0)");gradient.addColorStop(.72,"rgba(220,242,242,0)");gradient.addColorStop(1,"rgba(220,242,242,.055)");c.fillStyle=gradient;c.fillRect(0,0,w,h);
+ c.lineJoin="bevel";c.lineCap="round";
+ for(const e of mesh.edges){
+  if(e.stage>damage)continue;
+  path([e.a,e.b]);c.strokeStyle="rgba(0,0,0,.62)";c.lineWidth=2.1*e.weight;c.stroke();
+  path([e.a,e.b]);c.strokeStyle=damage===1?"rgba(218,233,232,.77)":"rgba(225,239,239,.86)";c.lineWidth=.85*e.weight;c.stroke();
+ }
+ // Frosted chips along the common impact point on hits one and two.
+ if(damage<3){for(const cell of mesh.cells.filter((_,i)=>i%4===0)){path(cell.poly,true);c.fillStyle="rgba(205,225,225,.06)";c.fill()}}
+ if(damage===3){
+  // True transparent aperture. The cut also removes every crack inside it.
+  path(mesh.hole,true);c.lineJoin="miter";c.strokeStyle="rgba(4,9,10,.8)";c.lineWidth=5;c.stroke();
+  path(mesh.hole,true);c.strokeStyle="rgba(210,234,236,.88)";c.lineWidth=2.6;c.stroke();
+  c.globalCompositeOperation="destination-out";path(mesh.hole,true);c.fillStyle="#000";c.fill();c.globalCompositeOperation="source-over";
+ }
+}
+const fracture=fractureMesh();
+
 const $=id=>document.getElementById(id);
 const stage=$('stage'),rig=$('rig'),glass=$('glass'),debug=$('debug'),shards=$('shards'),slider=$('scrub'),play=$('play'),status=$('status'),readout=$('readout'),mode=$('mode'),speed=$('speed'),art=$('source-art');
 const ns='http://www.w3.org/2000/svg';
@@ -108,8 +175,8 @@ const ns='http://www.w3.org/2000/svg';
 for(const im of rig.querySelectorAll('image')){im.setAttribute('href',art.getAttribute('src'));im.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',art.getAttribute('src'))}
 const body=rig.querySelector('.return-body-pose'),armNode=rig.querySelector('.return-arm-pose'),batNode=rig.querySelector('.return-bat-pose'),shoulder={x:550,y:493},grip={x:549,y:729},tip={x:320,y:1110};
 const originalImage=new Image();originalImage.onload=()=>{stage.dataset.art='ready';$('asset-status').textContent='Source artwork loaded';render()};originalImage.onerror=()=>{$('asset-status').textContent='Artwork failed to load';stage.dataset.art='error'};originalImage.src=art.getAttribute('src');
-let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='three';
-const length=()=>currentMode==='baseline'?1.66:currentMode==='three'?4.5:6.5;
+let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='breach';
+const length=()=>currentMode==='baseline'?1.66:currentMode==='three'||currentMode==='breach'?4.5:6.5;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const svgEl=(name,attrs)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
 function joints(p,w,h){
@@ -122,31 +189,42 @@ function fragments(w,h,t){
  const x=w*.51,y=h*.54,age=clamp((t-.91)/.5,0,1),u=1-Math.pow(1-age,3);
  for(let i=0;i<13;i++){const a=i*Math.PI*2/13,r=(65+(i%4)*28)*Math.min(w,h)/1000,dx=Math.cos(a),dy=Math.sin(a),pts=[[x+dx*r*.35,y+dy*r*.35],[x+Math.cos(a-.14)*r,y+Math.sin(a-.14)*r],[x+Math.cos(a+.2)*r*1.25,y+Math.sin(a+.2)*r*1.25]];shards.append(svgEl('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'#b6d1ce30',stroke:'#e2f1e499','stroke-width':1,opacity:.9*(1-age),transform:'translate('+(dx*95*u)+' '+((dy*65+100)*u)+') rotate('+((i%2?-1:1)*(9+i%6*8)*u)+' '+x+' '+y+')'}))}
 }
+function breachFragments(w,h,t){
+ shards.replaceChildren();if(!$('glass-toggle').checked)return;
+ const state=breachState(t),pieces=state.damage===3?fracture.pieces:state.damage===2?fracture.chips:[],age=state.damage===3?state.age3:state.age2;
+ for(const piece of pieces){const p=shardPose(piece,age,w,h);if(!p)continue;const origin=glassPoint(piece.centroid,w,h);
+ const vertices=piece.poly.map(v=>{const q=glassPoint(v,w,h);return [q.x-origin.x,q.y-origin.y].join(',')}).join(' ');
+ shards.append(svgEl('polygon',{points:vertices,fill:'rgba(169,198,202,.22)',stroke:'rgba(220,240,241,.78)','stroke-width':.9,opacity:p.opacity,transform:'translate('+p.x+' '+p.y+') rotate('+p.angle+') scale('+p.scale+' '+Math.max(.2,p.scale*(.65+.35*Math.cos(age*12)))+')'}))
+ }
+}
 function render(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const s=currentMode==='baseline'?sampleFrame(time):currentMode==='three'?threeFrame(time):planFrame(time);
+ const s=currentMode==='baseline'?sampleFrame(time):currentMode==='three'||currentMode==='breach'?threeFrame(time):planFrame(time);
  slider.value=String(time);readout.textContent=time.toFixed(3)+' / '+length().toFixed(2)+' s';
- stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
- $('hit-count').textContent=currentMode==='three'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
- $('glass-toggle').disabled=currentMode!=='baseline';
+ stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'||currentMode==='breach'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
+ $('hit-count').textContent=currentMode==='three'||currentMode==='breach'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
+ $('glass-toggle').disabled=currentMode==='three'||currentMode==='plan';
+ $('damage-state').textContent=currentMode==='breach'?['Intact glass','Local fracture','Expanded fracture','OPEN — glass removed'][s.damage]:currentMode==='three'?'Motion only':'Comparison / planning';
  $('plan-card').hidden=currentMode!=='plan';
  if(currentMode==='plan'){debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
  rig.setAttribute('viewBox','0 0 '+w+' '+h);debug.setAttribute('viewBox','0 0 '+w+' '+h);shards.setAttribute('viewBox','0 0 '+w+' '+h);
- const p=currentMode==='three'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
+ const p=currentMode==='three'||currentMode==='breach'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
  body.setAttribute('transform','matrix('+[p.s,0,0,p.s,p.x,p.y].join(' ')+')');
  armNode.setAttribute('transform','matrix('+segmentMatrix(shoulder,grip,p.sh,p.grip,p.s).join(' ')+')');
  batNode.setAttribute('transform','matrix('+segmentMatrix(grip,tip,p.grip,p.tip,p.width).join(' ')+')');
- const broken=currentMode==='baseline'&&s.phase==='impact'&&$('glass-toggle').checked;
+ const broken=$('glass-toggle').checked&&(currentMode==='baseline'&&s.phase==='impact'||currentMode==='breach'&&s.damage>0);
  glass.style.visibility=broken?'visible':'hidden';
- if(broken){const key=w+'x'+h;if(key!==glassKey){drawGlass(glass,w,h);glassKey=key}}
- if(currentMode==='baseline')fragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
+ if(broken){const key=currentMode+':'+w+'x'+h+':'+s.damage;if(key!==glassKey){if(currentMode==='breach')drawBreachGlass(glass,w,h,s.damage,fracture);else drawGlass(glass,w,h);glassKey=key}}
+ if(currentMode==='baseline')fragments(w,h,time);else if(currentMode==='breach')breachFragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
+ if(currentMode==='breach'&&s.damage===3&&$('joint-toggle').checked){debug.append(svgEl('polygon',{points:fracture.hole.map(p=>{const q=glassPoint(p,w,h);return q.x+','+q.y}).join(' '),stroke:'#59e0c5','stroke-width':1.3,'stroke-dasharray':'4 4',fill:'none'}))}
+
 }
 function pause(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;play.textContent='Play'}
 function seek(t){pause();time=clamp(t,0,length());render()}
 function tick(now){raf=0;if(!playing)return;if(last)time=Math.min(length(),time+Math.min(.1,(now-last)/1000)*Number(speed.value));last=now;render();if(time>=length()){pause();return}raf=requestAnimationFrame(tick)}
 function start(){if(playing)return;if(time>=length())time=0;playing=true;last=0;play.textContent='Pause';raf=requestAnimationFrame(tick)}
 function marks(){
- const entries=currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.88,'Recovery']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
+ const entries=currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'||currentMode==='breach'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.65,'Falling glass'],[3.88,'Recovery'],[4.5,'Final hold']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
  $('marks').replaceChildren();for(const [t,label] of entries){const b=document.createElement('button');b.type='button';b.textContent=label+' · '+t.toFixed(2);b.onclick=()=>seek(t);$('marks').append(b)}
 }
 mode.onchange=()=>{pause();currentMode=mode.value;slider.max=length();time=0;marks();render()};
