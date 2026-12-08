@@ -1,0 +1,65 @@
+# ROT67 D07.4-R — Contact-first cinematic correction roadmap
+
+**Status: R00 evidence review complete; correction implementation not started. R01 is next.**
+Owner feedback: the bat is making contact off-screen and the crack appears far away from that contact. The deployed R10 animatic is rejected on visual grounds; mathematical assertions are not acceptance evidence.
+
+## Baseline and isolation
+- Preserve the rejected R10 implementation at cinematic branch commit `1fe5c6a8e4a236f177d6a9cf4b56d162d56410d3`.
+- Preserve the original working single-hit ROT67 at `e78b2e9a3ae6d6d32a324329bddcf6c843ece86e`. The preview publication commit `ca6d92b483282c36d9b8bb5b58bacc5268651964` added a separate `templates/_drafts/rot67-cinematic-preview/` folder only.
+- Create a dedicated corrective branch from the frozen cinematic snapshot before editing animation code. Keep the rejected preview as a comparison and do not replace the original ROT67 or any other template/business site. Publish only isolated stage previews under separately approved preview paths; no navigation from the original experience.
+- Canonical hero source: `assets/tung-studio.webp`, blob `1acc4cfbc66117814c391e9decb3247e6a82b9b9`. Preserve recognizable face, material, body proportions and bat. No character redesign or substitute assets without approval. Source artwork does not include all necessary 3D views; do not pretend otherwise.
+
+## R00 — evidence and diagnosis (complete for planning)
+Source: owner's 12.70-second iPhone recording `ScreenRecording_12-08-2026 16-31-54_1.mp4`, 512×1112, 30 fps. Reviewed sampled frames at 0.4-second intervals through 12.4s. Recording starts mid-action, so these are recording timestamps, not engine timecodes.
+
+| Recording time | Observed issue | Required correction |
+| --- | --- | --- |
+| 0.0–4.8s | Bat repeatedly exits left; arm motion is angular, with no convincing visible collision. Body/face largely unchanged. | Resolve visible contact and framing first; rebuild coordinated swing and recoil. |
+| 0.8–5.2s | Early damage almost imperceptible; later lines emerge over torso, separated visually from striking bat. | Common rendered coordinate system and distinct lens-space glass material. |
+| 5.2–6.8s | Jagged perimeter visible over torso, with no clearly readable detached debris or convincing aperture depth in sampled frames. | Demonstrate actual pane material removal, rim, refraction and fragment motion. |
+| 7.2–9.2s | Free hand and forearm cross torso, obvious angular silhouettes/texture discontinuities. | Clean articulated source/asset strategy, independently reviewed. |
+| 9.6–10.8s | Oversized flat wooden hand obscures face; wrist appears disconnected; digits barely read as curled. | Matched volumetric hand material, continuous wrist, true perspective/depth ordering. |
+| 10.8–11.2s | Abrupt return to opening; no clearly visible pull/occlusion in sampled frames. | Inspect actual playback trace and error/reset paths, confirm full visible pull before return. |
+
+The recording supports these visual failures, not a proven root cause for every failure. The current renderer computes a nominal source-space bat tip in `strikePose`, uses `strikeContact` for camera and fracture anchoring, and renders separate SVG artwork transforms and pane layers. Thus an algebraic tip match is not proof of actual visible artwork contact. Check whether source landmark matches actual painted silhouette, SVG masks and transforms, actual viewBox/preserveAspectRatio/CTM, iframe viewport and browser clipping, and rendered-frame sampling. The parent controller can reset on renderer exceptions as well as completion: inspect actual diagnostics before attributing the abrupt return to any particular error. Do not fix by simply moving crack toward an off-screen bat.
+
+## Non-negotiable contact contract
+Define a camera-space visible target on the pane, preferably within central 40–60% of width and 40–60% of height, with clear space for the entire bat head and visible grip. The target may be adjusted with framing approval; once selected, lock it for all three strikes. Use one collision event per strike (ID, time, actual bat surface point, pane intersection, incoming/recoil velocity) to drive fracture, glass response and sound. Project actual rendered bat geometry through the final transforms into the same viewport pixel system as the pane. With a 3D rig use camera projection and physical plane intersection; with a validated composited solution use its actual screen-space contour and transform. No independently hard-coded fracture center unrelated to the displayed bat.
+
+Acceptance thresholds (engineering gates, not substitute for human review):
+- At each impact, actual visible contact point and fracture seed within max(3 CSS px, 0.5% of shorter viewport dimension). No contact inferred solely from a debug marker.
+- Contact target inside safe frame with at least 8% shorter-side margin from visible edges; head and grip readable at contact, no browser chrome clipping. Bat may move partly out of view during preparation only if return and contact remain obvious.
+- Capture at least 3 pre-contact, exact contact and 3 post-contact frames; verify approach, no pre-impact cracks, brief compression/contact, rebound away from plane. No teleport, detached grip or bat penetrating intact glass. At normal speed the impact must be legible; use deliberate hold if needed, not an artificial stalled swing.
+- Sound begins at the same contact ID, within one captured frame in recorded playback (target <=33 ms at 30fps).
+- Glass damage remains fixed to the pane during recoil, camera and resize; same pane location all three times. No moving target to hide misalignment.
+
+## Ordered correction stages — one gate per pass
+
+| Stage | Scope and deliverable | Mandatory acceptance before next stage |
+| --- | --- | --- |
+| R01a — visible contact diagnostic | Minimal one-hit full-screen lab; freeze first contact as still. Inspect actual source bat/hand silhouette, anchors, clipping, viewBox, CSS pixels, CTM and camera projection. Overlay actual tip/head contour, visible target and measured pixel error. Glass and sound off. | Real browser screenshots at contact on portrait and landscape with actual painted bat touching visible target. No out-of-frame contact. |
+| R01b — swing rig and first hit | Build one convincing swing around approved contact. Rigid bat and attached grip; independent shoulder/elbow/wrist, torso load and follow-through; plausible approach toward lens and rebound, preserve recognizable face. Test 2D only if natural; otherwise source-matched 3D/shot workflow. | Normal-speed and slow-motion recordings plus contact stills. No mechanical sideways sweep, sharp broken arm or discontinuity. Owner approves one strike; no glass yet. |
+| R02 — three-strike choreography | Add two distinct stronger windups, impact/recoil and readable inspection pauses. Reuse the same physical pane target. No copied loop; controlled body/gaze motion if source strategy supports it. | All three rendered contacts and full silent sequence reviewed; all within tolerance and same spot. |
+| R03a — pane material | Independent camera-space pane with restrained reflections, localized distortion, optical edge thickness, background-independent readability. Still comparison intact vs damaged. | Clear visual distinction between pane and character; cracks must read over dark background as well as wood, no uniform bright web. |
+| R03b — progressive fracture | Start at each shared collision event, localized first chip/starburst, second extension of existing branches with pressure and rebound. | Exact-frame overlay and normal playback for both hits; correct origin, no early fracture or shifting across body. |
+| R03c — shatter and opening | Third hit removes an irregular hand-sized connected region; pieces inherit fracture boundaries, thickness, transparency, tilt, momentum and gravity. | Frame sequence visibly shows material separating, background seen through actual opening, broken rim and debris; no outlined shape masquerading as hole. |
+| R04a — hand/arm asset gate | Before movement, compare close-up hero to matched wrist/palm/fingers, knuckles, silhouette, wood grain, roundness, lighting. Establish segmented rig and clean shoulder/torso ownership. Try matched 3D geometry or separately authored hand only with approval; do not enlarge the rejected flat hand. | Owner approves actual rendered close-ups at rest, open and grip; no oven-mitt appearance or visible mask seams. If quality cannot be achieved with available tools, stop and report. |
+| R04b — lower bat and raise arm | Independently move free shoulder, elbow, wrist and digits; bat stays held. Subtle inspection and body weight. | Visible continuous limb and material, no torso patch streaks, no pop. |
+| R05a — through opening | Fingertips, palm and wrist cross actual pane plane using depth/occlusion; body and rear arm remain behind. | Side/diagnostic and POV rendered frames prove passage through same opening; glass rim occludes rear limb correctly; no floating hand. |
+| R05b — approach lens | Camera-space perspective/foreshortening and continuous forearm, preserve palm material at large scale. | Actual normal-speed preview shows coherent advancing hand attached to wrist, not flat scaled overlay. |
+| R06a — grip | Individual segmented flexion at knuckles and thumb opposition, depth-tested overlap with visible contact at lens perimeter. | Rendered open-to-closed sequence, natural curled silhouettes without geometric blocks, visible grip before pull. |
+| R06b — pull and blackout | Camera actually travels toward/through opening using consistent perspective and parallax; visible palm/finger occlusion, no arbitrary timed fade. | Recorded pull and full occlusion before exactly one return; instrument last rendered frame, completion event and error/cancel reason. |
+| R07 — sound and pacing | Retain existing audio2 integration and procedural cue assets where appropriate. Retarget cues to newly approved contact events and debris/grip/pull. Tune relative loudness and spacing by listening. | Recorded audiovisual playback confirms all three on-screen contact beats and sound, no narration/music, acceptable device volume. |
+| R08 — integration and regression | Reconnect only finale on home/cast/now; keep six-seven, existing exit/footer, all earlier scenes, sound preferences and reset/focus. Normal sequence has no visible skip or tap dismissal, while Escape, browser navigation, reduced motion and failure cleanup remain available. | Real iPhone Safari portrait/landscape, desktop Chrome/Safari or WebKit, repeated plays, mute, resize, double activation, back/forward, pagehide and reduced motion. No page/runtime errors; final frame present before normal reset. Explicit approval before replacing original ROT67. |
+
+## Rendered validation and delivery protocol
+1. Each stage produces a full-viewport isolated playback and optional diagnostics (guides, pause, scrub, frame stepping). Visitor mode has no debug controls or visible spoilers. Preserve canonical assets and earlier approved checkpoints.
+2. Test actual rendered frames in a real browser, not DOM stubs: 320×568, 390×844, 430×932 portrait; 844×390 landscape; 1440×900 desktop minimum. Use real iPhone recording for final device gate. Capture visual viewport dimensions, iframe size, rendered SVG CTM, actual contact coordinates and errors. Check frame times, dropped frames, console exceptions, audio timing, and reset reason. Aim for smooth 60fps; at minimum no sustained <30fps or missed critical impact/occlusion frames on target phone. If performance fails, simplify or use a validated pre-rendered portrait/landscape shot with equivalent interaction and accessibility.
+3. Keep screenshot/contact sheet and short rendered playback as evidence, with commit and deployment URL. A source-code link, numerical assertion count or fake DOM execution is not a visual pass. If browser/device rendering or deployment access is unavailable, mark BLOCKED and ask for a real recording; do not advance past that gate.
+4. Owner approves the actual visual output for each gate; do not count implementation as approval or jump directly to the next stage. Record pass/fail/blocked and any reason. A failed stage loops back to that stage rather than building more complexity on top.
+5. Before publication, diff all paths and hashes against the original and preview baselines. Preview-only deployment; verify GitHub Pages workflow and live URL. No business repository or unrelated template edits. No original replacement until explicit approval.
+
+## Immediate next deliverable
+R01a only: one visible bat-contact still and a short diagnostic preview with glass off, correct painted silhouette and marked on-screen target, captured at phone and desktop sizes. Show measured actual-render error and identify root cause if demonstrated. Do not animate fractures, hands or sound until R01a and R01b pass.
+
+**Progress:** R00 planning/evidence reviewed. R01a–R08 pending. Previous R01–R10 implementations retained as rejected reference, not approved gates.
