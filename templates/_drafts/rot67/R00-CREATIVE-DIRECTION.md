@@ -9,3 +9,5 @@ Direction: premium absurdity. Amber/wood/black opening, giant TUNG lettering beh
 - Creative order is proposed; owner approved both additions, not the final choreography. Source and verify original references and asset permissions before implementation. No new generated imagery, copied footage, autoplay sound, or unbounded locks. Preserve all approved HUSS, thermostat, exhibition, and coastal behavior. Existing Bombardiro full-body acquisition issue remains documented separately.
 
 Canonical forward roadmap: [HitTheRoadMapDude](./HitTheRoadMapDude.md).
+
+Owner exception: AI-generated imagery is allowed for ROT67 only, including the HUSS Roblox-style scene and static. All other site asset restrictions remain unchanged.

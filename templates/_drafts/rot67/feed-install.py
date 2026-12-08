@@ -1,35 +1,38 @@
-"""Update the Feed on the published draft without touching any coastal assets."""
+"""Publish feed-only changes on top of the approved live coastal assets."""
 from pathlib import Path
-import re,sys
+import re,sys,hashlib
 src=Path(sys.argv[1]); dest=Path(sys.argv[2])
+markers=['<section class="feed-runway"','<section id="feed-thermostat"']
 def section(s,marker):
     start=s.index(marker); end=s.index('</section>',start)+len('</section>')
     return s[start:end]
 for rel in ['index.html','cast/index.html']:
     base='./' if rel=='index.html' else '../'
     path=dest/rel; previous=path.read_text(); author=(src/rel).read_text()
-    first=section(author,'<section class="feed-runway"')
-    second=section(author,'<section id="feed-thermostat"')
-    if '<section class="feed-runway"' in previous:
-        old=section(previous,'<section class="feed-runway"')
-        previous=previous.replace(old,first+second,1)
-        if previous.count('<section id="feed-thermostat"')>1:
-            start=previous.index('<section id="feed-thermostat"',previous.index('<section id="feed-thermostat"')+1)
-            end=previous.index('</section>',start)+len('</section>')
-            previous=previous[:start]+previous[end:]
+    sequence=''.join(section(author,marker) for marker in markers)
+    if markers[0] in previous:
+        start=previous.index(markers[0]); end=start+len(section(previous,markers[0]))
+        for marker in markers[1:]:
+            if marker in previous:
+                pos=previous.index(marker); end=max(end,pos+len(section(previous,marker)))
+        previous=previous[:start]+sequence+previous[end:]
     else:
         marker='<section class="signal-runway"' if rel=='index.html' else '<section class="route-end"'
-        old=section(previous,marker)
-        previous=previous.replace(old,first+second+(old if rel!='index.html' else ''),1)
+        old=section(previous,marker); previous=previous.replace(old,sequence+(old if rel!='index.html' else ''),1)
     previous=re.sub(r'<link rel="stylesheet" href="[^"]*feed\.css[^"]*">','',previous)
     previous=re.sub(r'<script type="module" src="[^"]*feed\.mjs[^"]*"></script>','',previous)
-    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}feed.css?v=d072"></head>')
-    previous=previous.replace('</body>',f'<script type="module" src="{base}feed.mjs?v=d072"></script></body>')
+    previous=previous.replace('</head>',f'<link rel="stylesheet" href="{base}feed.css?v=d071b"></head>')
+    previous=previous.replace('</body>',f'<script type="module" src="{base}feed.mjs?v=d071b"></script></body>')
+    assert all(previous.count(marker)==1 for marker in markers)
     path.write_text(previous)
-for rel in ['now/index.html','feed.css','feed.mjs']:
+for rel in ['now/index.html','feed.css','feed.mjs','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','FEED-D07.md','HitTheRoadMapDude.md']:
     (dest/rel).write_bytes((src/rel).read_bytes())
-p=dest/'SECTION-01-PRODUCTION.md'
-text=p.read_text()
-entry=(src/'FEED-D07.md').read_text().split('## D07.2',1)[1]
-if '## D07.2' not in text:p.write_text(text+'\n## D07.2'+entry)
-(dest/'FEED-D07.md').write_bytes((src/'FEED-D07.md').read_bytes())
+for rel,digest in [('assets/huss-party.webp','ab03f739ebb6b904c0853d6720914bb221c7d5089cb1912e2aaf8bce6bc40d5b'),('assets/huss-static.webp','e84d42463d79a9e200977eb084fb03fc1a910fa0009727a92460bdc39c16239f')]:
+    assert hashlib.sha256((dest/rel).read_bytes()).hexdigest()==digest,rel
+p=dest/'SECTION-01-PRODUCTION.md';text=p.read_text();feed=(src/'FEED-D07.md').read_text()
+for phase in ['D07.2','D07.1b']:
+    header='## '+phase+' —'
+    if header not in text:
+        entry=feed[feed.index(header):].split('\n## ',1)[0]
+        text+='\n'+entry+'\n'
+p.write_text(text)

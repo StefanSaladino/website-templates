@@ -88,3 +88,39 @@
 @media(max-width:700px){.thermo-frame{width:100%;gap:9px}.feed-thermo-stage{padding:74px 5vw 3svh}.thermo-title{font-size:clamp(34px,10vw,58px)}.thermo-rack{opacity:.55;top:13%}.thermo-rack.left{left:-8%}.thermo-rack.right{right:-8%}.thermo-glass{aspect-ratio:4/3;max-height:47svh}.thermo-device{width:31%;padding:3%}.thermo-picture{left:4%;width:18%;border-width:4px}.thermo-brand{font-size:6px}.thermo-mode,.thermo-small{font-size:6px}.thermo-lcd strong{font-size:clamp(19px,6.5vw,38px)}.thermo-caption p{font-size:clamp(15px,5vw,22px)}.thermo-scroll-cue{font-size:9px}.thermo-evidence span{min-width:26px;min-height:27px}}
 @media(max-height:550px) and (orientation:landscape){.feed-thermo-stage{padding:55px 4vw 12px;min-height:540px}.thermo-frame{width:min(650px,88vw)}.thermo-glass{max-height:none;aspect-ratio:16/8}}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.feed-active .feed-thermo-runway{height:auto;min-height:0}.feed-active .feed-thermo-stage{position:relative;height:auto;min-height:100svh}.thermo-camera{transform:none!important}.thermo-scroll-cue{display:none}.thermo-switch-noise{display:none}}
+
+/* D07.1b — keep the live coast held through a fixed, scroll-scored signal hijack. */
+.feed-coast-bridge{display:none!important}
+.huss-hijack{position:fixed;inset:0;width:100%;height:100svh;overflow:hidden;isolation:isolate;z-index:57;pointer-events:none;visibility:hidden;background:#0a101b;--hijack-tear:0;--hijack-static:0;--hijack-controls:1;--hijack-shift:0px}
+.huss-hijack[data-active=true]{visibility:visible}
+.huss-hijack .feed-coast-snapshot{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;opacity:1!important;transform:none!important;pointer-events:none!important}
+.huss-hijack .coast-editorial,.huss-hijack .encounter-card,.huss-hijack .encounter-skip,.huss-hijack .encounter-announcement{visibility:hidden!important}
+.huss-hijack .encounter-replay{opacity:var(--hijack-controls)!important;pointer-events:none!important}
+.huss-hijack .encounter-character,.huss-hijack .air-prop{pointer-events:none!important;animation:none!important}
+.huss-hijack .hijack-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:var(--hijack-static);transform:translateX(var(--hijack-shift)) scale(calc(1 + .035 * var(--hijack-tear)));filter:contrast(1.15) saturate(1.12);z-index:10}
+.huss-hijack .hijack-tear{position:absolute;inset:0;z-index:11;opacity:var(--hijack-tear);background:repeating-linear-gradient(0deg,#030813bb 0 2px,transparent 2px 6px,#abd8ff80 6px 7px,transparent 7px 14px),linear-gradient(95deg,#e74b6f30,#10244220 47%,#28adce35);mix-blend-mode:screen;pointer-events:none}
+.huss-hijack .hijack-band{position:absolute;left:-5%;width:110%;top:var(--band-y);height:var(--band-h);z-index:12;background:linear-gradient(90deg,#10213a,#9c5ab6 35%,#5fe1cf 51%,#0c1429);opacity:calc(var(--hijack-tear)*.67);transform:translateX(calc(var(--hijack-shift)*-2));mix-blend-mode:screen}
+.huss-hijack .hijack-status{position:absolute;z-index:13;top:49%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:10px 14px;color:#f7eeeb;background:#090e17cc;font:600 clamp(11px,1.6vw,17px) monospace;letter-spacing:.13em;opacity:var(--hijack-tear)}
+.huss-camera{transform:translateY(var(--camera-y)) scale(var(--camera-scale));transform-origin:50% 70%}
+.huss-art,.huss-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.huss-pose{visibility:hidden}
+[data-huss-rig=ready] .huss-pose{visibility:visible}
+[data-huss-rig=ready] .huss-art{visibility:hidden}
+.huss-vignette{background:radial-gradient(ellipse,transparent 52%,#05070d55 100%),linear-gradient(0deg,#0508117d,transparent 39%)}
+.feed-screen-caption{inset:auto 6% 7%;background:linear-gradient(90deg,#0b1118b0,transparent);padding:6px 9px}
+.huss-word{bottom:calc(100% + 8px);font-size:clamp(35px,6.7vw,87px)}
+.huss-sound{min-height:44px;border:1px solid #69747d;background:#131b26;color:#e9d8c9;font:inherit;padding:5px 9px;letter-spacing:0;cursor:pointer;white-space:nowrap}
+.huss-sound[aria-pressed=true]{border-color:#e6a16f;color:#f6cda8}
+.huss-sound:focus-visible{outline:2px solid #e6a16f;outline-offset:3px}
+@media(max-width:700px){
+ [data-feed] .feed-monitor-glass{aspect-ratio:16/9;max-height:48svh}
+ [data-feed] .feed-screen-caption{left:4%;right:4%;bottom:5%;padding:4px 6px}
+ .huss-word{font-size:clamp(32px,11vw,68px)}
+ [data-feed] .feed-bottomline{flex-wrap:wrap}
+ .huss-sound{font-size:10px;padding:4px 6px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .huss-hijack{display:none!important}
+ .huss-pose{visibility:hidden!important}.huss-art{visibility:visible!important}
+ .huss-word{position:static}
+}
