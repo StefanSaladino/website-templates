@@ -1,4 +1,4 @@
-name: ROT67 D07.3b white pickup arrival preview
+name: ROT67 D07.3c driver-window confrontation preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: rot67-feed-preview
   cancel-in-progress: true
@@ -38,6 +39,20 @@ jobs:
         run: |
           cd /tmp/rot67-preview/templates/_drafts/rot67
           printf '%s\n' 'e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34  assets/huss-original.mp3' '2c301b4a6ffbe0211095c371bab9636afad0de00cc6931e033602eb921c320e6  assets/bombardiro-cutout.webp' | sha256sum -c -
+      - name: Retrieve previously verified reference inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: rot67-finale-audio-reference
+          run-id: 47967389633
+          github-token: ${{ github.token }}
+          path: /tmp/road-original
+      - name: Retrieve previous stock-voice mix
+        uses: actions/download-artifact@v4
+        with:
+          name: rot67-finale-voice-mix
+          run-id: 47968753426
+          github-token: ${{ github.token }}
+          path: /tmp/road-stock
       - name: Preserve approved spoken introduction and package John Pork portrait
         run: |
           D=/tmp/rot67-preview/templates/_drafts/rot67
@@ -48,6 +63,9 @@ jobs:
           python3 -m pip install Pillow==11.3.0
           python3 templates/_drafts/rot67/package-road-pond.py "$D"
           python3 templates/_drafts/rot67/package-road-truck.py "$D"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install pydub==0.25.1
+          python3 templates/_drafts/rot67/package-road-confrontation.py "$D" /tmp/road-original/original-reference.mp3 /tmp/road-stock/rot67-hit-the-road-dude-voice-mix.mp3
           node --check templates/_drafts/rot67/pork.mjs
           node --check templates/_drafts/rot67/road.mjs
       - name: Focused HUSS and removed-channel smoke test
@@ -63,8 +81,8 @@ jobs:
           test "$(git ls-remote origin refs/heads/rot67-r00-cinema | cut -f1)" = "$GITHUB_SHA"
           cd /tmp/rot67-preview
           git add -f templates/_drafts/rot67/
-          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','pork.css','pork.mjs','assets/john-pork.webp','assets/pork-marimba.mp3','road.css','road.mjs','assets/road-pond.webp','assets/road-truck.webp'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','pork.css','pork.mjs','assets/john-pork.webp','assets/pork-marimba.mp3','road.css','road.mjs','assets/road-pond.webp','assets/road-truck.webp','assets/road-confrontation.mp4','assets/road-dialogue.mp3','assets/road-dialogue.vtt'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.3b white pickup arrival"
+          git commit -m "Publish ROT67 D07.3c driver-window confrontation"
           git push origin HEAD:refs/heads/main

@@ -9,6 +9,30 @@ if(road&&pork){
  let phase='waiting',startedAt=0,entered=false,active=false,auto=0,frame=0,context=null,bed=null,birds=0,lastBird=0,lastPaint=0;
  const vh=()=>innerHeight;
  const truck=road.querySelector('.road-truck'),truckArt=truck.querySelector('img'),dust=truck.querySelector('.road-dust');
+ const confrontation=road.querySelector('.road-confrontation'),video=confrontation.querySelector('video'),play=confrontation.querySelector('[data-road-play]'),caption=confrontation.querySelector('[data-road-caption]'),skip=confrontation.querySelector('[data-road-skip]');
+ const lines=[[.162,2.351,'Who told you that you could scroll here?'],[2.565,4.177,'I thought it was a public website.'],[4.811,5.281,'Public?'],[5.525,7.035,'Yeah. THIS?! Yeah.'],[7.229,8.313,"Public?! It ain't!"],[8.557,10.204,"This ain't no public website."],[10.328,12.38,'This is a priiiiiiivate website!'],[12.674,13.849,'HIT THE ROAD, DUDE!']];
+ let confronting=false,finished=false,requested=false,blocked=false,clipGeneration=0;
+ function syncCaption(){const t=video.currentTime;const line=lines.find(c=>t>=c[0]&&t<c[1])?.[2]||'';if(caption.textContent!==line)caption.textContent=line;caption.hidden=!line;road.dataset.dialogueTime=t.toFixed(2)}
+ function showPlay(label){play.textContent=label;play.hidden=false}
+ function playClip(explicit=false){
+  if(!confronting||finished||document.hidden)return;
+  if(explicit){blocked=false;video.muted=muted()}
+  else if(blocked)return;
+  video.muted=muted();const ticket=++clipGeneration;requested=true;
+  video.play().then(()=>{if(ticket!==clipGeneration||!confronting){video.pause();return}play.hidden=true;road.dataset.dialogue='playing'}).catch(()=>{if(ticket!==clipGeneration)return;blocked=true;showPlay('Play confrontation');road.dataset.dialogue='ready'});
+ }
+ function leaveClip(){if(!confronting)return;confronting=false;++clipGeneration;video.pause();confrontation.hidden=true;road.dataset.dialogue='paused';requested=false}
+ function enterClip(){
+  if(confronting)return;confronting=true;confrontation.hidden=false;road.dataset.dialogue=finished?'ended':'ready';stopEngine();stopAmbience();syncCaption();
+  if(finished)showPlay('Replay confrontation');else if(motion())playClip();else showPlay('Play confrontation');
+ }
+ function finishClip(){finished=true;video.pause();road.dataset.dialogue='ended';showPlay('Replay confrontation');caption.hidden=true;skip.textContent='Continue'}
+ video.addEventListener('timeupdate',syncCaption);video.addEventListener('ended',finishClip);
+ video.addEventListener('error',()=>{road.dataset.dialogue='error';showPlay('Retry confrontation')});
+ play.addEventListener('click',()=>{if(!confronting){requested=true;enterClip()}if(finished){video.currentTime=0;finished=false}if(video.error)video.load();playClip(true)});
+ skip.addEventListener('click',()=>{finishClip();document.querySelector('.road-credit')?.scrollIntoView({behavior:'instant',block:'start'})});
+ confrontation.addEventListener('keydown',e=>{if(e.key==='Escape'){finishClip();skip.focus()}});
+
  let engine=null,approach=0,arrived=false,enteredAt=0,lastScroll=scrollY,lastMotion=performance.now(),lastProgress=0;
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
  function stopEngine(){if(!engine)return;const e=engine;engine=null;try{e.g.gain.setTargetAtTime(0,context.currentTime,.045);e.o.stop(context.currentTime+.22);e.sub.stop(context.currentTime+.22);e.n.stop(context.currentTime+.22)}catch{}road.dataset.engine='off'}
@@ -62,7 +86,7 @@ if(road&&pork){
   birds=setTimeout(chirp,3500+Math.random()*3300);
  }
  function startAmbience(){
-  if(bed||!active||muted()||context?.state!=='running'||(phase!=='air'&&phase!=='reveal'&&phase!=='calm'))return;
+  if(confronting||bed||!active||muted()||context?.state!=='running'||(phase!=='air'&&phase!=='reveal'&&phase!=='calm'))return;
   // Quiet procedural ambience, not an attributed field recording.
   const rate=context.sampleRate,buffer=context.createBuffer(1,rate*4,rate),data=buffer.getChannelData(0);
   let s=0;for(let i=0;i<data.length;i++){s=.975*s+.025*(Math.random()*2-1);data[i]=s*2.8}
@@ -100,9 +124,14 @@ if(road&&pork){
    else if(elapsed>=180)phaseTo('black');
    road.dataset.cover=String(inRange&&(r.top>0||phase!=='calm'));
   }else{road.dataset.cover='false';if(entered)phaseTo('calm')}
-  if(active&&entered&&(phase==='air'||phase==='reveal'||phase==='calm'))startAmbience();else if(bed)stopAmbience();
-  if(active&&entered&&(phase==='reveal'||phase==='calm'))paint(now);
-  if(active&&entered&&motion())drive(r,v,now);else stopEngine();
+  const runwayProgress=clamp(-r.top/Math.max(1,road.offsetHeight-v));
+  const showClip=active&&entered&&phase==='calm'&&(motion()?runwayProgress>=.94&&now-startedAt>=3000:requested);
+  if(showClip)enterClip();else if(motion())leaveClip();
+  if(active&&entered&&!confronting&&(phase==='air'||phase==='reveal'||phase==='calm'))startAmbience();else if(bed)stopAmbience();
+  if(active&&entered&&!confronting&&(phase==='reveal'||phase==='calm'))paint(now);
+  if(active&&entered&&motion()&&!confronting)drive(r,v,now);else stopEngine();
+  if(!motion()&&active&&entered&&phase==='calm'&&!confronting){confrontation.hidden=false;showPlay('Play confrontation');road.dataset.dialogue='ready'}
+  if(!active&&confronting)leaveClip();
   if(active&&entered&&motion())schedule();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
@@ -116,9 +145,9 @@ if(road&&pork){
  addEventListener('rot67-road-enter',()=>begin(true));
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});visualViewport?.addEventListener('resize',schedule,{passive:true});
  for(const ev of ['pointerup','keydown'])addEventListener(ev,unlock,{passive:true});
- const soundObserver=new MutationObserver(()=>{if(muted()){stopAmbience();stopEngine()}else unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
+ const soundObserver=new MutationObserver(()=>{video.muted=muted();if(muted()){stopAmbience();stopEngine()}else if(!confronting)unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
  for(const q of [reduced,compact])q.addEventListener('change',()=>{checkEnd();schedule()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine()}else{schedule();unlock()}});
- addEventListener('pagehide',()=>{stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine();video.pause();if(confronting&&!finished)showPlay('Resume confrontation')}else{schedule();if(!confronting)unlock()}});
+ addEventListener('pagehide',()=>{video.pause();stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
  unlock();schedule();
 }
