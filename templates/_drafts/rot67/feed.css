@@ -109,3 +109,6 @@
 .rot-sound-global{z-index:2147483001}
 [data-feed][data-hijack-cover=true] .feed-stage{visibility:hidden}
 .huss-hijack .hijack-status{max-width:88vw;white-space:normal;text-align:center}
+
+/* Audio recovery: keep the real unlock control reachable above fixed scene takeovers. */
+.rot-sound-global{z-index:2147483002}

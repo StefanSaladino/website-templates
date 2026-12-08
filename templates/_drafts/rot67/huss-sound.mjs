@@ -1,6 +1,6 @@
-import {sceneAudio} from './scene-audio.mjs?v=reg1';
+import {sceneAudio,confirmSceneAudio} from './scene-audio.mjs?v=audio2';
 // D07.1g — default-on preference, browser gesture unlock, separate spoken intro.
-let context=null,buffer=null,intro=null,pending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
+let context=null,buffer=null,intro=null,pending=null,introPending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
 try{enabled=sessionStorage.getItem('rot67-sound')!=='off'}catch{}
 const soundUrl=new URL('./assets/huss-original.mp3?v=d071d',import.meta.url).href;
 const introUrl=new URL('./assets/huss-intro.mp3?v=d071i',import.meta.url).href;
@@ -34,41 +34,49 @@ function findBreaths(b){
 
 const controls=new Set();
 function sync(){
- ready=!!buffer&&context?.state==='running';
- for(const button of controls){button.setAttribute('aria-pressed',String(enabled));button.textContent=!enabled?'Sound off · enable':ready?'Sound on · mute':'Sound on · tap to unlock'}
+ ready=context?.state==='running';
+ for(const button of controls){button.setAttribute('aria-pressed',String(enabled&&ready));button.textContent=!enabled?'Sound off · enable':ready?'Sound on · mute':'Enable sound · tap'}
  const state=!enabled?'muted':ready?'ready':'locked';if(document.documentElement.dataset.rotSound!==state)document.documentElement.dataset.rotSound=state;
 }
 function stop(node){try{node?.stop()}catch{}}
+function notify(){sync();window.dispatchEvent(new Event('rot67-audio-ready'))}
 function unlock(){
  if(!enabled)return Promise.resolve(false);
  try{
-  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return Promise.resolve(false);
-  context=sceneAudio();if(!context)return Promise.resolve(false);context.onstatechange=()=>{ready=context.state==='running'&&!!buffer;sync()};
-  const resume=context.resume();
-  pending??=Promise.all([fetch(soundUrl).then(r=>{if(!r.ok)throw Error('HUSS cue unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)),fetch(introUrl).then(r=>{if(!r.ok)throw Error('Intro unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)).catch(()=>null)]).then(([b,i])=>{buffer=b;intro=i;segments=findBreaths(b)});
-  return Promise.all([resume,pending]).then(()=>{ready=context.state==='running'&&!!buffer;sync();return ready}).catch(()=>{pending=null;sync();return false});
- }catch{return Promise.resolve(false)}
+  context=sceneAudio();if(!context)return Promise.resolve(false);const c=context;
+  // Load each original asset independently; a delayed intro cannot block HUSS or the site sound state.
+  if(!buffer&&!pending)pending=fetch(soundUrl).then(r=>{if(!r.ok)throw Error('HUSS cue unavailable');return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>{buffer=b;segments=findBreaths(b);document.documentElement.dataset.hussAsset='ready';notify()}).catch(()=>{pending=null;document.documentElement.dataset.hussAsset='error';notify()});
+  if(!intro&&!introPending)introPending=fetch(introUrl).then(r=>{if(!r.ok)throw Error('Intro unavailable');return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>{intro=b;document.documentElement.dataset.hussIntroAsset='ready';notify()}).catch(()=>{introPending=null;document.documentElement.dataset.hussIntroAsset='error'});
+  sync();
+  return c.resume().then(()=>{notify();return ready}).catch(()=>{sync();return false});
+ }catch(e){document.documentElement.dataset.rotAudioError=String(e?.name||'unlock');sync();return Promise.resolve(false)}
 }
 function toggle(){
- if(enabled&&(!ready||context?.state!=='running')){unlock().then(sync);return}
- enabled=!enabled;try{sessionStorage.setItem('rot67-sound',enabled?'on':'off')}catch{}
- if(!enabled){stop(source);stop(introSource);introSource=null}else unlock();sync();
+ // The actual click is the unlock gesture. Do not turn off a locked context.
+ if(!enabled||context?.state!=='running'){
+  enabled=true;try{sessionStorage.setItem('rot67-sound','on')}catch{}
+  confirmSceneAudio();unlock().then(notify);sync();return;
+ }
+ enabled=false;try{sessionStorage.setItem('rot67-sound','off')}catch{}
+ stop(source);stop(introSource);source=introSource=null;sync();
 }
+window.addEventListener('rot67-audio-state',notify);
+window.addEventListener('pageshow',()=>{if(enabled)unlock()});
 function register(button){if(!button)return;controls.add(button);button.addEventListener('click',toggle);sync()}
 function play(b,a,z,gain=.65){
- const node=context.createBufferSource();node.buffer=b;const volume=context.createGain();volume.gain.value=gain;node.connect(volume);volume.connect(context.destination);node.start(0,a,z-a);return node
+ const node=context.createBufferSource();node.buffer=b;const volume=context.createGain();volume.gain.value=gain;node.connect(volume);volume.connect(context.destination);node.onended=()=>{node.disconnect();volume.disconnect()};node.start(0,a,z-a);return node
 }
 export function createHussSound(scene,onReady){
  const button=scene.querySelector('.huss-sound');register(button);
  // Keep a small sound control accessible before the interruption. Scrolling itself
  // does not unlock Safari; any ordinary click/tap/key gesture may unlock audio.
- if(scene.dataset.feedScope!=='now'){
+ {
   const global=document.createElement('button');global.type='button';global.className='rot-sound-global';global.setAttribute('aria-label','Site sound');document.body.append(global);register(global);
  }
- const gesture=e=>{if(!enabled||context?.state==='running'&&ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock().then(()=>onReady?.())};
- addEventListener('pointerup',gesture,{passive:true});addEventListener('keydown',gesture);addEventListener('click',gesture,{passive:true});
+ const gesture=e=>{if(!enabled||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;if(context?.state!=='running'||!buffer)unlock().then(()=>onReady?.())};
+ addEventListener('touchend',gesture,{passive:true});addEventListener('pointerup',gesture,{passive:true});addEventListener('keydown',gesture);addEventListener('click',gesture,{passive:true});addEventListener('rot67-audio-ready',()=>onReady?.());
  unlock().then(()=>onReady?.()); // where autoplay policy permits, otherwise gesture
- let previous=0,played=0,introPlayed=false;
+ let previous=0,played=0,introPlayed=false,pendingCue=0;
  function narration(q,still,progress){
   scene.dataset.hussIntroAvailable=String(!!intro);
   if(still||scene.dataset.feedScope==='now'||!Number.isFinite(q))return;
@@ -85,18 +93,15 @@ export function createHussSound(scene,onReady){
  }
  function rep(cycle,visible,still){
   const threshold=Math.min(3,Math.floor(cycle+.23));
-  if(!still&&visible&&threshold>previous){
-   played++;scene.dataset.hussSoundEvents=String(played);
-   if(enabled&&ready&&buffer&&context?.state==='running'){
-    // A fast scroll must not swallow the first HUSS cue.
-    stop(introSource);introSource=null;
-    stop(source);
-    const cueIndex=Math.min(2,threshold-1),cue=segments[cueIndex];
-    if(cue){const [a,z]=cue;source=play(buffer,a,z);scene.dataset.hussCueIndex=String(cueIndex===2?3:2);scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1)}
-    scene.dataset.hussCueStatus=cue?'later-cue':'unresolved';
-   }
-  }
+  if(still||!visible||threshold<previous||!enabled){pendingCue=0;previous=threshold;return}
+  if(threshold>previous){pendingCue=threshold;played++;scene.dataset.hussSoundEvents=String(played)}
   previous=threshold;
+  // An unlock or a decoded asset can complete after scroll has stopped.
+  if(!pendingCue||!enabled||!ready||!buffer||context?.state!=='running')return;
+  const index=Math.min(2,pendingCue-1),cue=segments[index];if(!cue)return;
+  pendingCue=0;stop(introSource);introSource=null;stop(source);
+  const [from,to]=cue;source=play(buffer,from,to);scene.dataset.hussCueIndex=String(index===2?3:2);
+  scene.dataset.hussCueStatus='later-cue';scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1);
  }
  return {rep,narration};
 }

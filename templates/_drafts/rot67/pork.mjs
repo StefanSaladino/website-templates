@@ -1,4 +1,4 @@
-import {sceneAudio} from './scene-audio.mjs?v=reg1';
+import {sceneAudio} from './scene-audio.mjs?v=audio2';
 // D07.2a: finite fictional call; no real calling API, permissions or scroll lock.
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const motion=()=>!reduce.matches&&!compact.matches;
@@ -117,10 +117,11 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
  scene.addEventListener('click',e=>{const action=e.target.closest('[data-pork-action]')?.dataset.porkAction;if(!action)return;if(action==='answer'&&state==='incoming')answer();else if(action==='decline'&&state==='incoming')decline();else if(action==='end')end();else if(action==='replay'){started=true;attempt=0;call()}else if(action==='skip'){e.preventDefault();end('Call ended');const exit=document.getElementById('pork-exit');if(document.querySelector('[data-road]')&&motion())dispatchEvent(new Event('rot67-road-enter'));else exit.scrollIntoView({behavior:'instant',block:'start'});exit.focus({preventScroll:true})}});
  scene.addEventListener('keydown',e=>{if(e.key==='Escape'&&['incoming','connected','missed','shutdown'].includes(state)){e.preventDefault();end('Call ended')}});
- for(const event of ['pointerup','keydown','click'])addEventListener(event,unlock,{passive:true});
+ for(const event of ['touchend','pointerup','keydown','click'])addEventListener(event,unlock,{passive:true});
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});window.visualViewport?.addEventListener('resize',schedule,{passive:true});
  const observer=new IntersectionObserver(schedule,{threshold:[0,.25,.55,.8,1]});observer.observe(scene);
  for(const q of [reduce,compact])q.addEventListener('change',()=>{root.classList.toggle('pork-motion',motion());schedule()});
+ addEventListener('rot67-audio-state',()=>{if(!muted())startRing()});
  const soundObserver=new MutationObserver(()=>{if(muted())stopRing();else unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
  addEventListener('pagehide',()=>{stopRing();context=null;ringLoad=null;ringBuffer=null});addEventListener('pageshow',()=>{schedule();unlock()});
  if(motion())set('waiting','Incoming video call');else begin();

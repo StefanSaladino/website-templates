@@ -1,4 +1,4 @@
-import {sceneAudio} from './scene-audio.mjs?v=reg1';
+import {sceneAudio} from './scene-audio.mjs?v=audio2';
 // D07.3f1 — opt-in finale, deliberately separate from all scroll controllers.
 const exit=document.querySelector('[data-final-exit]');
 if(exit){

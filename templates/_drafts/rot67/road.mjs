@@ -1,4 +1,4 @@
-import {sceneAudio} from './scene-audio.mjs?v=reg1';
+import {sceneAudio} from './scene-audio.mjs?v=audio2';
 // D07.3a — a one-shot cinematic handoff; scroll remains native, no navigation trap.
 const root=document.documentElement;
 const road=document.querySelector('[data-road]'),pork=document.querySelector('[data-pork]');
@@ -160,8 +160,9 @@ if(road&&pork){
  const stateObserver=new MutationObserver(checkEnd);stateObserver.observe(pork,{attributes:true,attributeFilter:['data-state','data-takeover']});
  addEventListener('rot67-road-enter',()=>begin(true));
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});visualViewport?.addEventListener('resize',schedule,{passive:true});
- for(const ev of ['pointerup','keydown','click'])addEventListener(ev,unlock,{passive:true});
- const soundObserver=new MutationObserver(()=>{video.muted=muted();if(muted()){stopAmbience();stopEngine()}else if(!confronting)unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
+ for(const ev of ['touchend','pointerup','keydown','click'])addEventListener(ev,unlock,{passive:true});
+ const soundObserver=new MutationObserver(()=>{video.muted=muted();if(muted()){stopAmbience();stopEngine()}else if(!confronting)unlock()});
+ addEventListener('rot67-audio-state',()=>{if(!muted()&&!confronting)startAmbience()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
  for(const q of [reduced,compact])q.addEventListener('change',()=>{checkEnd();schedule()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine();video.pause();if(confronting&&!finished)showPlay('Resume confrontation')}else{schedule();if(!confronting)unlock()}});
  addEventListener('pagehide',()=>{video.pause();stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context=null});addEventListener('pageshow',()=>{schedule();unlock()});
