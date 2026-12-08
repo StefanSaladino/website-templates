@@ -1,4 +1,4 @@
-name: ROT67 D07.1g spoken HUSS interruption preview
+name: ROT67 D07.1h spoken HUSS deployment recovery preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -41,11 +41,11 @@ jobs:
       - name: Package separate spoken setup cue
         run: |
           D=/tmp/rot67-preview/templates/_drafts/rot67
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install mutagen==1.47.0
-          curl --fail --location --retry 2 --max-time 30 --user-agent 'Mozilla/5.0' 'https://www.myinstants.com/media/sounds/in-this-town-huss.mp3' -o /tmp/huss-intro-source.mp3
-          python3 templates/_drafts/rot67/trim-huss-intro.py "$D" /tmp/huss-intro-source.mp3
+          if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && python3 -m pip install mutagen==1.47.0 && python3 templates/_drafts/rot67/acquire-huss-intro.py "$D"; then
+            echo "Spoken intro packaged"
+          else
+            echo "::warning::Full spoken intro could not be validated. Publish the working HUSS cues and on-screen sentence; do not substitute another recording."
+          fi
       - name: Focused HUSS and removed-channel smoke test
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/rot67-preview >/tmp/rot67-server.log 2>&1 &
@@ -60,5 +60,5 @@ jobs:
           git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.1g spoken HUSS interruption"
+          git commit -m "Publish ROT67 D07.1h spoken HUSS deployment recovery"
           git push origin HEAD:refs/heads/main

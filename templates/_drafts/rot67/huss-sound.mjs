@@ -2,7 +2,7 @@
 let context=null,buffer=null,intro=null,pending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
 try{enabled=sessionStorage.getItem('rot67-sound')!=='off'}catch{}
 const soundUrl=new URL('./assets/huss-original.mp3?v=d071d',import.meta.url).href;
-const introUrl=new URL('./assets/huss-intro.mp3?v=d071g',import.meta.url).href;
+const introUrl=new URL('./assets/huss-intro.mp3?v=d071h',import.meta.url).href;
 function findBreaths(b){
  const samples=b.getChannelData(0),rate=b.sampleRate,step=Math.max(1,Math.round(rate*.015)),env=[];
  let peak=0;for(let i=0;i<samples.length;i+=step){let v=0;for(let j=i;j<Math.min(i+step,samples.length);j++)v+=samples[j]*samples[j];v=Math.sqrt(v/step);env.push(v);peak=Math.max(peak,v)}
@@ -53,9 +53,10 @@ export function createHussSound(scene){
  unlock(); // succeeds immediately where autoplay policy permits; otherwise waits for a gesture.
  let previous=0,played=0,introPlayed=false;
  function narration(q,still){
+  scene.dataset.hussIntroAvailable=String(!!intro);
   if(still||scene.dataset.feedScope==='now'||!Number.isFinite(q))return;
   if(q<.05){introPlayed=false;return}
-  if(q>=.27&&q<1.3&&!introPlayed&&enabled&&ready&&intro&&context.state==='running'){
+  if(q>=.27&&q<1&&!introPlayed&&enabled&&ready&&intro&&context.state==='running'){
    introPlayed=true;
    // The source contains the spoken setup and may include the refrain.
    // Use the setup only; the already-approved separate MP3 supplies all reps.

@@ -34,6 +34,7 @@ export function createHussBridge(scene){
   layer.style.opacity=String(1-clear);layer.dataset.active='true';
   layer.style.setProperty('--hijack-static',String(cut));layer.style.setProperty('--hijack-tear',String(tearStrength*(1-.37*cut)));
   layer.style.setProperty('--hijack-controls',String(1-smooth(q/.15)));layer.style.setProperty('--hijack-shift',shift.toFixed(1)+'px');
+  label.textContent=q>=.27&&q<.84&&scene.dataset.hussIntroAvailable!=='true'?'In this town, everyone is out partying except me.':'TRANSMISSION INTERRUPTED';
   scene.dataset.hijack=q<.27?'coast':q<.5?'interference':q<.84?'static':'release';scene.dataset.hijackProgress=q.toFixed(3);
   return q;
  };
