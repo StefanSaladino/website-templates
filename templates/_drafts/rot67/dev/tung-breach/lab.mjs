@@ -227,6 +227,38 @@ function reachFrame(t){
  const hits=[.9,2.1,3.4].filter(x=>time>=x).length;
  return {time,damage:hits,poseTime:Math.min(time,4.5),phase:time<4.5?"motion":"reach",label:time<4.5?"Three-hit breach":time<4.88?"Raise free hand":time<5.25?"Pass through opening":"Reach toward viewer",ended:time>=5.65};
 }
+function finaleFrame(t){
+ const time=Math.max(0,Math.min(6.5,Number(t)||0));
+ const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+ const curl=smooth((time-5.65)/.24),pull=smooth((time-5.89)/.36),cover=smooth((time-6.05)/.20);
+ const damage=[.9,2.1,3.4].filter(x=>time>=x).length;
+ const phase=time<4.5?"motion":time<5.65?"reach":time<5.89?"grip":time<6.25?"pull":time<6.5?"black":"returned";
+ const label=time<4.5?"Three-hit breach":time<4.88?"Raise free hand":time<5.25?"Pass through opening":time<5.65?"Reach toward viewer":time<5.89?"Fingers close":time<6.25?"Camera pulled into opening":time<6.5?"Blackout":"Return complete (lab simulation)";
+ return {time,damage,poseTime:Math.min(time,4.5),phase,label,curl,pull,cover,ended:time>=6.5};
+}
+const cueSheet=[{"id":"hit1","at":0.9,"kind":"impact","strength":0.68},{"id":"hit2","at":2.1,"kind":"impact","strength":0.83},{"id":"hit3","at":3.4,"kind":"shatter","strength":1},{"id":"grab","at":5.89,"kind":"pull","strength":0.66}];
+function crossedCues(previous,next){return next>previous?cueSheet.filter(c=>c.at>previous&&c.at<=next):[]}
+function gripPose(p,t){
+ // G3 is unchanged before 5.65; all grip motion lives entirely in front of the glass.
+ const state=finaleFrame(t);if(!state.curl&&!state.pull)return p;
+ const c=state.curl,u=state.pull;
+ const lerp=(a,b,k)=>a+(b-a)*k;
+ // Pull palm closer to the optical plane while retaining the anchored shoulder/elbow.
+ const target={x:lerp(p.wrist.x,0,u),y:lerp(p.wrist.y,.035,u),z:p.wrist.z+.22*c+.30*u};
+ const off={x:target.x-p.wrist.x,y:target.y-p.wrist.y,z:target.z-p.wrist.z};
+ const shift=v=>({x:v.x+off.x,y:v.y+off.y,z:v.z+off.z});
+ const palm=p.palm.map(shift),digits=p.digits.map((d,i)=>{
+  const a=shift(d.points[0]),b=shift(d.points[1]),tip=shift(d.points[2]);
+  // Fold each phalanx toward the palm, retaining the knuckle and progressively advancing its depth.
+  const bend=(from,to,k,lift)=>({x:lerp(from.x,to.x,k),y:lerp(from.y,to.y,k),z:to.z+lift});
+  const b2=bend(a,b,1-.42*c,.030*c);
+  const tip2={x:lerp(tip.x,target.x,.66*c),y:lerp(tip.y,target.y,.74*c),z:tip.z+.057*c};
+  if(i===4){tip2.x=lerp(tip.x,target.x+.01,.82*c);tip2.y=lerp(tip.y,target.y-.035,.82*c)}
+  return {...d,points:[a,b2,tip2]};
+ });
+ return {...p,wrist:target,palm,digits};
+}
+
 const $=id=>document.getElementById(id);
 const stage=$('stage'),rig=$('rig'),glass=$('glass'),debug=$('debug'),shards=$('shards'),slider=$('scrub'),play=$('play'),status=$('status'),readout=$('readout'),mode=$('mode'),speed=$('speed'),art=$('source-art');
 const ns='http://www.w3.org/2000/svg';
@@ -242,8 +274,10 @@ const mask=rig.querySelector('#return-body-mask'),freeMask=document.createElemen
 freeMask.setAttribute('d','M739 465 Q760 461 765 493 L774 570 Q771 590 765 610 L749 664 Q744 692 731 708 L712 739 L691 735 L694 716 L702 700 L718 660 L739 575 L727 496 Q726 472 739 465Z');
 freeMask.setAttribute('fill','black');freeMask.setAttribute('visibility','hidden');mask.append(freeMask);
 const originalImage=new Image();originalImage.onload=()=>{stage.dataset.art='ready';$('asset-status').textContent='Source artwork loaded';render()};originalImage.onerror=()=>{$('asset-status').textContent='Artwork failed to load';stage.dataset.art='error'};originalImage.src=art.getAttribute('src');
-let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='reach';
+let time=0,playing=false,raf=0,last=0,glassKey='',currentMode='finale';
 const length=()=>currentMode==='baseline'?1.66:currentMode==='reach'?5.65:currentMode==='three'||currentMode==='breach'?4.5:6.5;
+const isThree=()=>['three','breach','reach','finale'].includes(currentMode);
+const hasGlass=()=>['breach','reach','finale'].includes(currentMode);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const svgEl=(name,attrs)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
 function joints(p,w,h){
@@ -269,7 +303,7 @@ function drawReach(w,h,t,enabled){
  if(!enabled)return;
  // The original body contains painted pixels under the free arm; rebuild the revealed torso
  // with a small adjacent source-texture patch clipped to the removed arm region.
- const p=reachPose(w,h,t),s=Math.min(w,h),pose=threePose(w,h,4.5);
+ const raw=reachPose(w,h,Math.min(t,5.65)),p=currentMode==='finale'?gripPose(raw,t):raw,s=Math.min(w,h),pose=threePose(w,h,4.5);
  const defs=svgEl('defs',{}),clip=svgEl('clipPath',{id:'reach-torso-patch'});
  clip.append(svgEl('path',{d:'M739 465 Q760 461 765 493 L759 570 L755 610 L742 664 L730 700 L713 730 L695 730 L699 716 L702 700 L718 660 L739 575 L727 496 Q726 472 739 465Z',transform:'matrix('+[pose.s,0,0,pose.s,pose.x,pose.y].join(' ')+')'}));defs.append(clip);rearReach.append(defs);
  const patch=svgEl('g',{'clip-path':'url(#reach-torso-patch)'}),tex=svgEl('image',{href:art.getAttribute('src'),width:1170,height:1180,transform:'matrix('+[pose.s,0,0,pose.s,pose.x+95*pose.s,pose.y].join(' ')+')'});
@@ -306,37 +340,96 @@ function drawReach(w,h,t,enabled){
  for(const seg of segments.slice(2))for(const part of splitReachSegment(seg))limb(part,index++);
  if($('joint-toggle').checked){for(const [label,v] of [['FREE S',p.shoulder],['ELBOW',p.elbow],['WRIST',p.wrist]]){const q=p.project(v);debug.append(svgEl('circle',{cx:q.x,cy:q.y,r:4,fill:'none',stroke:'#e3b65b'}));const text=svgEl('text',{x:q.x+5,y:q.y-5,fill:'#fff','font-size':10});text.textContent=label+' z='+v.z.toFixed(2);debug.append(text)}}
 }
+const cover=$('hand-cover'),returned=$('return-card');
+function renderPull(w,h,t){
+ const active=currentMode==='finale',s=finaleFrame(active?t:0);
+ const k=s.pull,anchorX=w*.51,anchorY=h*.54;
+ const zoom=1+.62*k,dx=-w*.065*k,dy=h*.035*k;
+ for(const el of [rig,rearReach,glass,shards]){el.style.transformOrigin=anchorX+'px '+anchorY+'px';el.style.transform=k?'translate('+dx+'px,'+dy+'px) scale('+zoom+')':''}
+ // Foreground hand stays in camera space. Its silhouette and shadow swallow the image at grip.
+ cover.style.opacity=String(s.cover);
+ cover.style.transform='scale('+(1+.35*k)+')';
+ returned.hidden=!(active&&s.ended);
+}
 function render(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const s=currentMode==='reach'?(time<4.5?threeFrame(time):reachFrame(time)):currentMode==='baseline'?sampleFrame(time):currentMode==='three'||currentMode==='breach'?threeFrame(time):planFrame(time);
+ const s=currentMode==='finale'?(time<4.5?threeFrame(time):finaleFrame(time)):currentMode==='reach'?(time<4.5?threeFrame(time):reachFrame(time)):currentMode==='baseline'?sampleFrame(time):currentMode==='three'||currentMode==='breach'?threeFrame(time):planFrame(time);
+ renderPull(w,h,time);
  slider.value=String(time);readout.textContent=time.toFixed(3)+' / '+length().toFixed(2)+' s';
- stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:currentMode==='three'||currentMode==='breach'||currentMode==='reach'?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
- $('hit-count').textContent=currentMode==='three'||currentMode==='breach'||currentMode==='reach'?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
+ stage.dataset.mode=currentMode;stage.dataset.phase=s.phase;status.textContent=currentMode==='baseline'?'Baseline · '+s.phase:isThree()?s.label+' · hits '+s.damage+'/3':'Planned beat · '+s.phase+' · damage '+s.damage+'/3';
+ $('hit-count').textContent=isThree()?s.damage+' / 3 contacts':currentMode==='baseline'?'Baseline comparison':'Timing reference';
  $('glass-toggle').disabled=currentMode==='three'||currentMode==='plan';
- $('damage-state').textContent=currentMode==='breach'||currentMode==='reach'?['Intact glass','Local fracture','Expanded fracture','OPEN — glass removed'][s.damage]:currentMode==='three'?'Motion only':'Comparison / planning';
+ $('damage-state').textContent=hasGlass()?['Intact glass','Local fracture','Expanded fracture','OPEN — glass removed'][s.damage]:currentMode==='three'?'Motion only':'Comparison / planning';
  $('plan-card').hidden=currentMode!=='plan';
  if(currentMode==='plan'){drawReach(w,h,time,false);debug.replaceChildren();shards.replaceChildren();glass.style.visibility='hidden';$('plan-damage').textContent=['Intact','Local cracks','Expanded cracks','Breach planned'][s.damage];$('plan-note').textContent=s.hole?'A hole is planned from this point. No actual breach rendering yet.':'Timing reference only. No new character animation yet.';return}
  rig.setAttribute('viewBox','0 0 '+w+' '+h);debug.setAttribute('viewBox','0 0 '+w+' '+h);shards.setAttribute('viewBox','0 0 '+w+' '+h);
- const p=currentMode==='three'||currentMode==='breach'||currentMode==='reach'?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
+ const p=isThree()?threePose(w,h,s.poseTime):returnPose(w,h,s.poseTime);
  body.setAttribute('transform','matrix('+[p.s,0,0,p.s,p.x,p.y].join(' ')+')');
  armNode.setAttribute('transform','matrix('+segmentMatrix(shoulder,grip,p.sh,p.grip,p.s).join(' ')+')');
  batNode.setAttribute('transform','matrix('+segmentMatrix(grip,tip,p.grip,p.tip,p.width).join(' ')+')');
- const broken=$('glass-toggle').checked&&(currentMode==='baseline'&&s.phase==='impact'||(currentMode==='breach'||currentMode==='reach')&&s.damage>0);
+ const broken=$('glass-toggle').checked&&(currentMode==='baseline'&&s.phase==='impact'||hasGlass()&&s.damage>0);
  glass.style.visibility=broken?'visible':'hidden';
- if(broken){const key=currentMode+':'+w+'x'+h+':'+s.damage;if(key!==glassKey){if(currentMode==='breach'||currentMode==='reach')drawBreachGlass(glass,w,h,s.damage,fracture);else drawGlass(glass,w,h);glassKey=key}}
- if(currentMode==='baseline')fragments(w,h,time);else if(currentMode==='breach'||currentMode==='reach')breachFragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
- if((currentMode==='breach'||currentMode==='reach')&&s.damage===3&&$('joint-toggle').checked){debug.append(svgEl('polygon',{points:fracture.hole.map(p=>{const q=glassPoint(p,w,h);return q.x+','+q.y}).join(' '),stroke:'#59e0c5','stroke-width':1.3,'stroke-dasharray':'4 4',fill:'none'}))}
- drawReach(w,h,time,currentMode==='reach'&&time>=4.5);
+ if(broken){const key=currentMode+':'+w+'x'+h+':'+s.damage;if(key!==glassKey){if(hasGlass())drawBreachGlass(glass,w,h,s.damage,fracture);else drawGlass(glass,w,h);glassKey=key}}
+ if(currentMode==='baseline')fragments(w,h,time);else if(hasGlass())breachFragments(w,h,time);else shards.replaceChildren();joints(p,w,h);
+ if(hasGlass()&&s.damage===3&&$('joint-toggle').checked){debug.append(svgEl('polygon',{points:fracture.hole.map(p=>{const q=glassPoint(p,w,h);return q.x+','+q.y}).join(' '),stroke:'#59e0c5','stroke-width':1.3,'stroke-dasharray':'4 4',fill:'none'}))}
+ drawReach(w,h,time,(currentMode==='reach'||currentMode==='finale')&&time>=4.5&&s.phase!=='black'&&s.phase!=='returned');
+ $('audio-toggle').disabled=currentMode!=='finale';
 }
-function pause(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;play.textContent='Play'}
-function seek(t){pause();time=clamp(t,0,length());render()}
-function tick(now){raf=0;if(!playing)return;if(last)time=Math.min(length(),time+Math.min(.1,(now-last)/1000)*Number(speed.value));last=now;render();if(time>=length()){pause();return}raf=requestAnimationFrame(tick)}
-function start(){if(playing)return;if(time>=length())time=0;playing=true;last=0;play.textContent='Pause';raf=requestAnimationFrame(tick)}
+
+// Finale-local synthesis. In production the same cue design can use the already
+// unlocked shared context via an injected reference; lab never imports or edits it.
+let labContext=null,labBus=null,labNodes=new Set(),completedRuns=0,completionSent=false,playedCues=new Set();
+function haltAudio(){
+ for(const n of labNodes){try{n.stop()}catch{}try{n.disconnect()}catch{}}
+ labNodes.clear();if(labBus){try{labBus.disconnect()}catch{}labBus=null}
+}
+function unlockLabAudio(){
+ if(currentMode!=='finale'||!$('audio-toggle').checked)return;
+ try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  if(!labContext||labContext.state==='closed')labContext=new A();
+  if(!labBus){labBus=labContext.createGain();labBus.gain.value=.60;labBus.connect(labContext.destination)}
+  labContext.resume().then(()=>{$('audio-status').textContent=labContext.state==='running'?'Preview audio ready':'Preview audio locked'}).catch(()=>{$('audio-status').textContent='Preview audio unavailable'});
+ }catch{$('audio-status').textContent='Preview audio unavailable'}
+}
+function cueSound(cue){
+ if(!$('audio-toggle').checked||!labBus||labContext?.state!=='running')return;
+ const c=labContext,t=c.currentTime,k=cue.strength,shatter=cue.kind==='shatter',pull=cue.kind==='pull';
+ function track(n,chain){labNodes.add(n);n.onended=()=>{labNodes.delete(n);for(const a of [n,...chain])try{a.disconnect()}catch{}}}
+ try{
+  const dur=pull?.36:shatter?.46:.23;
+  const buffer=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),a=buffer.getChannelData(0);
+  let low=0,seed=3571+Math.round(cue.at*100);const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<a.length;i++){const q=i/a.length,white=rand()*2-1;low=.86*low+.14*white;a[i]=pull?low*Math.sin(q*Math.PI)*.65:(white*(shatter?.62:.36)+low*.55)*Math.exp(-q*(shatter?6:10))*(shatter?(1+.22*Math.sin(q*117)):1)}
+  const n=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain();n.buffer=buffer;filter.type=pull?'bandpass':'highpass';filter.frequency.value=pull?430:shatter?1700:930;g.gain.value=k*(pull?.20:shatter?.34:.24);
+  n.connect(filter);filter.connect(g);g.connect(labBus);track(n,[filter,g]);n.start(t);
+  if(!pull){const o=c.createOscillator(),gain=c.createGain();o.type='sine';o.frequency.setValueAtTime(shatter?128:110,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);gain.gain.setValueAtTime(.40*k,t);gain.gain.exponentialRampToValueAtTime(.001,t+.19);o.connect(gain);gain.connect(labBus);track(o,[gain]);o.start(t);o.stop(t+.2)}
+ }catch{$('audio-status').textContent='Cue playback failed'}
+}
+function dispatchCues(a,b){
+ if(currentMode!=='finale')return;
+ for(const cue of crossedCues(a,b)){if(playedCues.has(cue.id))continue;playedCues.add(cue.id);cueSound(cue)}
+ $('cue-status').textContent=playedCues.size+' / 4 cues crossed';
+}
+function resetPreviewRun(){
+ playedCues.clear();completionSent=false;$('cue-status').textContent='0 / 4 cues crossed';$('return-count').textContent='Lab returns: '+completedRuns;
+}
+function completePreview(){
+ if(currentMode!=='finale'||completionSent)return;completionSent=true;completedRuns++;$('return-count').textContent='Lab returns: '+completedRuns;
+ // Lab displays an explicit return state. No session writes or real navigation.
+ stage.dispatchEvent(new CustomEvent('rot67-lab-return',{detail:{time:6.5}}));
+}
+$('audio-toggle').onchange=()=>{if($('audio-toggle').checked)unlockLabAudio();else{haltAudio();$('audio-status').textContent='Preview muted'}};
+addEventListener('pagehide',()=>{haltAudio();if(labContext)labContext.close().catch(()=>{});labContext=null});
+
+function pause(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;play.textContent='Play';haltAudio()}
+function seek(t){pause();time=clamp(t,0,length());resetPreviewRun();if(currentMode==='finale')for(const c of cueSheet)if(c.at<=time)playedCues.add(c.id);$('cue-status').textContent=playedCues.size+' / 4 cues crossed (seek)';completionSent=time>=6.5;render()}
+function tick(now){raf=0;if(!playing)return;const prev=time;if(last)time=Math.min(length(),time+Math.min(.1,(now-last)/1000)*Number(speed.value));last=now;dispatchCues(prev,time);render();if(time>=length()){completePreview();pause();return}raf=requestAnimationFrame(tick)}
+function start(){if(playing)return;if(time>=length()){time=0;resetPreviewRun()}unlockLabAudio();playing=true;last=0;play.textContent='Pause';raf=requestAnimationFrame(tick)}
 function marks(){
- const entries=currentMode==='reach'?[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Raise hand'],[4.88,'Approach'],[5.13,'Crossing'],[5.25,'Wrist through'],[5.65,'Reach']]:currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'||currentMode==='breach'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.65,'Falling glass'],[3.88,'Recovery'],[4.5,'Final hold']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
+ const entries=currentMode==='finale'?[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Raise hand'],[5.13,'Crossing'],[5.65,'Grip begins'],[5.89,'Pull'],[6.15,'Occlusion'],[6.25,'Black'],[6.5,'Return']]:currentMode==='reach'?[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Raise hand'],[4.88,'Approach'],[5.13,'Crossing'],[5.25,'Wrist through'],[5.65,'Reach']]:currentMode==='baseline'?[[0,'Start'],[.23,'Arrival'],[.65,'Raised'],[.91,'Contact'],[1.20,'Recoil'],[1.44,'Blackout']]:currentMode==='three'||currentMode==='breach'?[[0,'Start'],[.31,'Arrival'],[.77,'Raise 1'],[.9,'Hit 1'],[1.45,'Pause 1'],[1.96,'Raise 2'],[2.1,'Hit 2'],[2.68,'Pause 2'],[3.23,'Raise 3'],[3.4,'Hit 3'],[3.65,'Falling glass'],[3.88,'Recovery'],[4.5,'Final hold']]:[[0,'Start'],[.9,'Hit 1'],[2.1,'Hit 2'],[3.4,'Hit 3'],[4.5,'Reach'],[5.65,'Grip'],[6.25,'Dark']];
  $('marks').replaceChildren();for(const [t,label] of entries){const b=document.createElement('button');b.type='button';b.textContent=label+' · '+t.toFixed(2);b.onclick=()=>seek(t);$('marks').append(b)}
 }
-mode.onchange=()=>{pause();currentMode=mode.value;slider.max=length();time=0;marks();render()};
+mode.onchange=()=>{pause();currentMode=mode.value;slider.max=length();time=0;resetPreviewRun();marks();render()};
 play.onclick=()=>playing?pause():start();$('replay').onclick=()=>{seek(0);start()};$('prev').onclick=()=>seek(time-1/60);$('next').onclick=()=>seek(time+1/60);
 slider.oninput=()=>seek(Number(slider.value));$('joint-toggle').onchange=render;$('glass-toggle').onchange=render;
 $('viewport').onchange=e=>{stage.dataset.viewport=e.target.value;render()};

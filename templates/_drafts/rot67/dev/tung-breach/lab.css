@@ -4,3 +4,5 @@
 .stage[data-mode=breach] #rig{filter:brightness(.95) saturate(.85)}#damage-state{font-variant-numeric:tabular-nums;color:#c5dcd7}
 
 .stage[data-mode=reach] #rig{filter:brightness(.95) saturate(.85)}#rear-reach,#front-reach{overflow:hidden}#debug{z-index:5}
+
+.stage[data-mode=finale] #rig{filter:brightness(.95) saturate(.85)}#hand-cover{position:absolute;inset:-8%;pointer-events:none;background:radial-gradient(ellipse at 51% 54%,#2e1709 0%,#160d06 31%,#080a08 66%,#080a08 100%);opacity:0;z-index:4}#return-card{position:absolute;inset:0;background:#080a08;z-index:6;padding:20px;display:grid;align-content:center;text-align:center;gap:8px}#return-card[hidden]{display:none}.stage[data-mode=finale][data-phase=black] #glass,.stage[data-mode=finale][data-phase=returned] #glass{visibility:hidden!important}
