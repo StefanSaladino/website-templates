@@ -118,45 +118,15 @@
 .final-exit-action:disabled{cursor:default;opacity:.65}.final-exit-action[hidden]{display:none}
 .final-exit-hint{font:400 12px/1.5 Arial,sans-serif;letter-spacing:.12em;color:#a4a6a0;margin:0}
 .final-return-effect{position:fixed;inset:0;z-index:2147483646;pointer-events:none;overflow:hidden;background:#080a08;isolation:isolate}
-.final-return-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#2c2b1d 0,#11140e 42%,#080a08 78%)}
-.final-return-figure{position:absolute;left:50%;bottom:-13%;width:min(86vw,88vh);height:112%;object-fit:contain;object-position:center bottom;transform-origin:50% 76%;filter:brightness(.83) saturate(.7) drop-shadow(0 12px 12px #000a);opacity:0}
-.final-return-effect[data-phase=lunge] .final-return-figure{animation:final-return-lunge .66s cubic-bezier(.2,.72,.28,1) both}
-.final-return-bat{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:68% 48%}
-.final-return-effect[data-phase=lunge] .final-return-bat{animation:final-return-strike .66s ease-in both}
-.final-return-crack{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-.final-return-effect[data-phase=impact] .final-return-crack{opacity:1}
-.final-return-effect[data-phase=impact] .final-return-figure{opacity:1;transform:translate(-50%,9%) scale(2.1) rotate(-7deg);filter:brightness(.48) saturate(.65) blur(3px)}
-.final-return-effect[data-phase=impact] .final-return-scene{animation:final-return-shake .28s ease-out both}
-.final-return-effect[data-phase=black] .final-return-scene,.final-return-effect[data-phase=black] .final-return-crack{visibility:hidden}
-.final-return-effect[data-phase=black]{background:#080a08}
-@keyframes final-return-lunge{0%{opacity:0;transform:translate(44%,8%) scale(.72) rotate(9deg)}13%{opacity:1}43%{transform:translate(-55%,0) scale(1.02) rotate(-5deg)}67%{transform:translate(-48%,-2%) scale(1.09) rotate(8deg)}100%{opacity:1;transform:translate(-50%,9%) scale(2.1) rotate(-7deg)}}
-@keyframes final-return-strike{0%,62%{opacity:0;transform:translate(45%,-45%) rotate(36deg) scale(.55)}70%{opacity:1;transform:translate(22%,-22%) rotate(20deg) scale(.8)}100%{opacity:1;transform:translate(-9%,9%) rotate(-12deg) scale(1.45)}}
-@keyframes final-return-shake{0%{transform:translate(0) scale(1.035)}20%{transform:translate(-9px,5px) scale(1.035)}40%{transform:translate(7px,-4px) scale(1.035)}65%{transform:translate(-3px,2px) scale(1.025)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-effect .final-return-figure,.final-return-effect[data-phase=impact] .final-return-figure{opacity:1;transform:translate(-50%,0) scale(1);filter:brightness(.7) saturate(.7);animation:none}.final-return-effect .final-return-bat{display:none;animation:none}.final-return-effect .final-return-scene{animation:none}.final-exit-action{transition:none}}
-
-/* D07.3f2 — use the original arm and bat as one joint, not a second prop. */
-.final-return-scene{background:radial-gradient(ellipse at 51% 50%,#26241a 0,#11140e 52%,#080a08 86%)}
-.final-return-rig{position:absolute;left:50%;top:49%;width:min(132vw,116vh);height:auto;aspect-ratio:1170/1180;overflow:visible;transform-origin:55% 48%;opacity:0;filter:brightness(.92) saturate(.76) drop-shadow(0 12px 16px #0009);transform:translate(-55%,-48%)}
-.return-arm-joint{transform-origin:548px 490px;transform-box:view-box}
-.final-return-effect[data-phase=lunge] .final-return-rig{animation:return-rig-lunge .76s cubic-bezier(.2,.72,.26,1) both}
-.final-return-effect[data-phase=lunge] .return-arm-joint{animation:return-arm-swing .76s linear both}
-.final-return-effect[data-phase=impact] .final-return-rig{opacity:1;transform:translate(-55%,-48%) scale(1.24) rotate(-3deg);filter:brightness(.72) saturate(.65)}
-.final-return-effect[data-phase=impact] .return-arm-joint{transform:rotate(225deg) scale(.70)}
-.final-return-effect[data-phase=impact] .final-return-scene{animation:final-return-shake .32s ease-out both}
-.final-return-shards{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
-.final-return-shards polygon{fill:#b6d1ce38;stroke:#e2f1e4b0;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:return-shard-fall .62s cubic-bezier(.16,.6,.38,1) both}
-.final-return-effect[data-phase=black] .final-return-shards{visibility:hidden}
-@keyframes return-rig-lunge{0%{opacity:0;transform:translate(28%,-48%) scale(.98) rotate(4deg)}15%{opacity:1}28%{transform:translate(-57%,-48%) scale(1.08) rotate(-4deg)}55%{transform:translate(-55%,-48%) scale(1.08) rotate(6deg)}76%{transform:translate(-55%,-48%) scale(1.12) rotate(3deg)}100%{opacity:1;transform:translate(-55%,-48%) scale(1.24) rotate(-3deg)}}
-@keyframes return-arm-swing{0%,24%{transform:rotate(0)}53%,68%{transform:rotate(118deg);animation-timing-function:cubic-bezier(.55,.03,.92,.55)}100%{transform:rotate(225deg) scale(.70)}}
+.final-return-scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 68% 45%,#2c2b1d 0,#11140e 48%,#080a08 85%)}
+.final-return-rig{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;filter:brightness(.93) saturate(.82) drop-shadow(0 9px 15px #0008)}
+.final-return-effect[data-phase=quiet] .final-return-rig{visibility:hidden}
+.final-return-effect[data-phase=impact] .final-return-rig{filter:brightness(.66) saturate(.74)}
+.final-return-crack,.final-return-shards{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.final-return-crack{opacity:0}.final-return-effect[data-phase=impact] .final-return-crack{opacity:1}
+.final-return-effect[data-phase=impact] .final-return-scene{animation:final-return-shake .25s ease-out both}
+.final-return-shards polygon{fill:#b6d1ce30;stroke:#e2f1e499;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:return-shard-fall .5s cubic-bezier(.16,.6,.38,1) both}
+.final-return-effect[data-phase=black] .final-return-scene,.final-return-effect[data-phase=black] .final-return-crack,.final-return-effect[data-phase=black] .final-return-shards{visibility:hidden}
+@keyframes final-return-shake{0%{transform:scale(1.015)}20%{transform:translate(-7px,4px) scale(1.025)}45%{transform:translate(5px,-3px) scale(1.02)}75%{transform:translate(-2px,1px) scale(1.01)}100%{transform:none}}
 @keyframes return-shard-fall{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-r)) scale(.7)}}
-@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-effect .final-return-rig,.final-return-effect[data-phase=impact] .final-return-rig{opacity:1;transform:translate(-55%,-48%) scale(1);animation:none;filter:brightness(.8)}.final-return-effect .return-arm-joint{transform:none;animation:none}.final-return-shards{display:none}.final-return-effect[data-phase=impact] .final-return-scene{animation:none}}
-
-/* Regression recovery: foreground ambush, not a stationary full-body pose. */
-.final-return-rig{width:max(148vw,125vh);top:68%;transform-origin:55% 38%}
-.final-return-effect[data-phase=lunge] .final-return-rig{animation:return-rig-close .61s cubic-bezier(.22,.76,.3,1) both}
-.final-return-effect[data-phase=lunge] .return-arm-joint{animation:return-arm-close .61s linear both}
-.final-return-effect[data-phase=impact] .final-return-rig{transform:translate(-55%,-48%) scale(1.46) rotate(-5deg);filter:brightness(.52) saturate(.65)}
-.final-return-effect[data-phase=impact] .return-arm-joint{transform:rotate(218deg) scale(.78)}
-@keyframes return-rig-close{0%{opacity:0;transform:translate(22%,-48%) scale(.85) rotate(5deg)}18%{opacity:1}35%{transform:translate(-55%,-48%) scale(1.04) rotate(-4deg)}62%{transform:translate(-55%,-48%) scale(1.08) rotate(5deg)}100%{opacity:1;transform:translate(-55%,-48%) scale(1.46) rotate(-5deg)}}
-@keyframes return-arm-close{0%,20%{transform:rotate(0)}53%,63%{transform:rotate(118deg);animation-timing-function:cubic-bezier(.5,0,.9,.65)}100%{transform:rotate(218deg) scale(.78)}}
-@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-rig{width:min(132vw,116vh);top:49%}.final-return-effect[data-phase=impact] .final-return-rig{transform:translate(-55%,-48%) scale(1)}.final-return-effect[data-phase=impact] .return-arm-joint{transform:none}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-effect[data-phase=impact] .final-return-scene{animation:none}.final-return-shards{display:none}.final-exit-action{transition:none}}

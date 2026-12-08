@@ -297,7 +297,7 @@
   },
   "finale_return": {
     "source": "assets/tung-cutout.webp (previously credited source-derived silhouette)",
-    "method": "Original source-derived body mask and shoulder-pivot arm/bat layer; no independent foreground bat. Procedural glass fracture at transformed bat-tip position, falling fragments and Web Audio impact.",
-    "limits": "Rigid 2D cutout and approximate hand-traced joint; no articulated 3D. Device alignment pending; existing character rights unresolved."
+    "method": "Source-derived body/arm/bat clips, explicit projected shoulder and grip joints on a single animation clock, actual bat-tip centre contact, procedural fracture, recoil and unchanged Web Audio impact.",
+    "limits": "Approximate 2D rig from existing image; no new asset or 3D. Endpoint math verified; browser/device visual alignment pending; character rights unresolved."
   }
 }
