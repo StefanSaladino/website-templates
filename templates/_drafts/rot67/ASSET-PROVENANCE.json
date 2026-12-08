@@ -297,7 +297,7 @@
   },
   "finale_return": {
     "source": "assets/tung-cutout.webp (previously credited source-derived silhouette)",
-    "method": "Original code-only camera/lunge choreography, foreground SVG bat, deterministic canvas screen fracture, and synthesized Web Audio impact. No new generated character asset.",
-    "limits": "Rigid 2D source cutout with independent foreground strike, not a physically articulated 3D swing. Existing underlying character rights remain unresolved."
+    "method": "Original source-derived body mask and shoulder-pivot arm/bat layer; no independent foreground bat. Procedural glass fracture at transformed bat-tip position, falling fragments and Web Audio impact.",
+    "limits": "Rigid 2D cutout and approximate hand-traced joint; no articulated 3D. Device alignment pending; existing character rights unresolved."
   }
 }
