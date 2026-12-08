@@ -12,9 +12,11 @@ for rel in ['index.html','cast/index.html']:
     sequence=section(author,markers[0])+section(author,'<section id="john-pork"')+re.search(r'<div class="pork-exit"[\s\S]*?</div>',author).group(0)
     if markers[0] in previous:
         start=previous.index(markers[0]); end=start+len(section(previous,markers[0]))
-        for marker in markers[1:]:
+        for marker in markers[1:]+['<section id="john-pork"']:
             if marker in previous:
                 pos=previous.index(marker); end=max(end,pos+len(section(previous,marker)))
+        exit_match=re.match(r'<div class="pork-exit"[\s\S]*?</div>',previous[end:])
+        if exit_match: end+=exit_match.end()
         previous=previous[:start]+sequence+previous[end:]
     else:
         marker='<section class="signal-runway"' if rel=='index.html' else '<section class="route-end"'
@@ -39,7 +41,7 @@ for rel in ['now/index.html','pork.css','pork.mjs','feed.css','feed.mjs','huss-r
 for rel,digest in [('assets/huss-party.webp','ab03f739ebb6b904c0853d6720914bb221c7d5089cb1912e2aaf8bce6bc40d5b'),('assets/huss-static.webp','e84d42463d79a9e200977eb084fb03fc1a910fa0009727a92460bdc39c16239f')]:
     assert hashlib.sha256((dest/rel).read_bytes()).hexdigest()==digest,rel
 p=dest/'SECTION-01-PRODUCTION.md';text=p.read_text();feed=(src/'FEED-D07.md').read_text()
-for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a']:
+for phase in ['D07.2','D07.1b','D06.7','D07.1c','D07.1d','D07.1e','D07.2r','D07.1g','D07.1h','D07.1i','D07.1j','D07.2a','D07.2b']:
     header='## '+phase+' —'
     if header not in text:
         entry=feed[feed.index(header):].split('\n## ',1)[0]
