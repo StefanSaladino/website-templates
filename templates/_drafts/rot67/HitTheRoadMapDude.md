@@ -34,3 +34,21 @@ Owner rejected the artificial gravel-road wedge and long cutout approach. Preser
 
 ## D07.3c5 — audio-led arrival and caption-free reframing attempt
 Owner reports the pickup still looks wrong and requests removal of the source POV text. Retire the animated truck sprite and roadside shoulder from all three routes. Cue a 1.25-second offscreen engine approach, retain a brief settle, then reveal the actual pickup in the source confrontation. Frame the upper 54% of the source video to exclude the lower-middle original meme caption, preserving all approved dialogue, caption timing, native scroll and first-play no-Skip behavior. This is presentation cropping, not pixel restoration; full-clip framing and caption exclusion require device review. Existing source rights unchanged.
+
+
+## D07.3d–f — owner-approved finale (locked December 7, 2026)
+
+D07.3c5 is accepted for now. No further truck-arrival redesign before the finale. The final three acts below are approved and supersede earlier proposed ending choreography. Implementation remains pending; do not mark these stages shipped.
+
+### D07.3d — PRIVATE WEBSITE
+On the confrontation's final “HIT THE ROAD, DUDE!” shout, hard-cut to a weathered roadside sign reading “PRIVATE WEBSITE” and “NO TRESPASSING.” Brief uncomfortable silence; continue by native scrolling. Preserve the approved dialogue, first-play no-Skip rule and existing accessibility controls.
+
+### D07.3e — HIT THE ROAD
+Scroll-driven departure along a believable rural road, away from the pond/property. Use a coherent cinematic environment rather than repeating the rejected artificial truck/road compositing. Fade the ambience and picture into darkness.
+
+### D07.3f — TRESPASS AGAIN? (Triple T secret ending)
+A dark exit screen reads “YOU WERE ASKED TO LEAVE.” Show “Trespass again?” and allow ordinary downward scrolling to the footer. No visible Tung silhouette, hint, achievement notification or other spoiler. Two distinct branches:
+- Button activation only: abruptly silence the ambience; Tung Tung Tung Sahur ambushes the viewport and swings his bat directly at the viewer. At the impact point, synchronize a decisive hit, brief camera shake and radial screen fracture/shattered-glass effect. Brief blackout, then reset the experience and return to the top/opening Tung sequence. Trigger at most once per activation; clean up effects and timers on exit/reset.
+- Passive scrolling: no ambush; continue naturally to the bottom of the page/footer. No scroll lock or navigation trap.
+
+Preserve keyboard activation, focus restoration, shared mute preference, and a reduced-motion alternative (brief static impact/crack and transition, no violent shake or flashing). Keep the surprise unadvertised in visitor-facing UI and metadata. Existing approved HUSS and John Pork sequences remain unchanged. The Triple T callback is the final brainrot; do not add another character or encounter. Verify both branches, reset/replay, mobile/desktop, and accessibility before D08 cinematic polish. D09 technical audit and D10 release preparation follow.
