@@ -1,4 +1,4 @@
-name: ROT67 D07.2d John Pork cinematic takeover preview
+name: ROT67 D07.2e John Pork call payoffs and Marimba preview
 on:
   push:
     branches: [rot67-r00-cinema]
@@ -43,6 +43,8 @@ jobs:
           D=/tmp/rot67-preview/templates/_drafts/rot67
           python3 -c "import json,hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); assert hashlib.sha256((p/'assets/huss-intro.mp3').read_bytes()).hexdigest()==json.loads((p/'ASSET-PROVENANCE.json').read_text())['huss_spoken_intro']['sha256']" "$D"
           printf '%s\n' 'ad44b7ec05a42eb3b7737b04f90c5ad2836fe29436e07acde809fe6ecae70d8d  assets/john-pork.webp' | (cd "$D" && sha256sum -c -)
+          python3 -m pip install mutagen==1.47.0
+          python3 templates/_drafts/rot67/package-pork-marimba.py "$D"
           node --check templates/_drafts/rot67/pork.mjs
       - name: Focused HUSS and removed-channel smoke test
         run: |
@@ -56,8 +58,8 @@ jobs:
           test "$(git ls-remote origin refs/heads/rot67-r00-cinema | cut -f1)" = "$GITHUB_SHA"
           cd /tmp/rot67-preview
           git add -f templates/_drafts/rot67/
-          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','pork.css','pork.mjs','assets/john-pork.webp'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
+          git diff --cached --name-only | python3 -c "import sys; p=sys.stdin.read().splitlines(); allowed={'index.html','cast/index.html','now/index.html','feed.css','feed.mjs','FEED-D07.md','SECTION-01-PRODUCTION.md','HitTheRoadMapDude.md','huss-rig.mjs','huss-bridge.mjs','huss-sound.mjs','coast-life.mjs','ASSET-PROVENANCE.json','assets/bombardiro-cutout.webp','assets/huss-original.mp3','assets/huss-intro.mp3','assets/huss-party.webp','assets/huss-static.webp','assets/huss-voice.mp3','pork.css','pork.mjs','assets/john-pork.webp','assets/pork-marimba.mp3'}; assert p and all(x.startswith('templates/_drafts/rot67/') and x.removeprefix('templates/_drafts/rot67/') in allowed for x in p),p"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish ROT67 D07.2d John Pork cinematic takeover"
+          git commit -m "Publish ROT67 D07.2e John Pork call payoffs and Marimba"
           git push origin HEAD:refs/heads/main
