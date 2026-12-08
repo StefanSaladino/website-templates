@@ -47,3 +47,85 @@
 @media(max-width:700px){.feed-frame{width:100%;gap:9px}.feed-stage{padding:74px 5vw 3svh}.feed-rack{width:22%;top:13%;opacity:.55}.feed-rack-left{left:-9%}.feed-rack-right{right:-9%}.feed-title{font-size:clamp(48px,13vw,83px)}.feed-monitor-glass{aspect-ratio:4/3;max-height:47svh}.huss-word{font-size:clamp(44px,13vw,80px)}.feed-screen-caption{bottom:11%;left:7%}.feed-topline,.feed-bottomline,.feed-under{font-size:9px;letter-spacing:0;gap:7px}.feed-reps span{min-width:26px;min-height:27px}.feed-copy p{font-size:13px}.feed-scroll-cue{font-size:9px}.feed-screen-meta{font-size:9px}.feed-monitor{padding:7px}.feed-monitor-bezel{font-size:8px}}
 @media(max-height:550px) and (orientation:landscape){.feed-stage{padding:55px 4vw 12px;min-height:540px}.feed-frame{width:min(650px,88vw)}.feed-monitor-glass{max-height:none;aspect-ratio:16/8}}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.feed-active .feed-runway{height:auto;min-height:0}.feed-active .feed-stage{position:relative;height:auto;min-height:100svh}.feed-coast-bridge,.feed-scroll-cue{display:none!important}.feed-monitor,.huss-camera,.feed-room{transform:none!important}.huss-word{opacity:1;position:static;font-size:clamp(24px,5vw,48px);margin-top:12px}}
+
+/* D07.2 — channel 02. The cabinet stays, the broadcast becomes a domestic mystery. */
+.feed-thermo-runway{position:relative;background:#080b12;color:#e7e9e3;--thermo-scale:1;--thermo-x:0px;--thermo-y:0px;--thermo-noise:0;--trala-alpha:1;--pat-alpha:0;--thermo-tint:0}
+.feed-active .feed-thermo-runway{height:310svh;min-height:1500px}
+.feed-thermo-stage{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:clamp(80px,11svh,125px) 5vw 4svh;background:radial-gradient(ellipse at 50% 43%,#293337,#111820 46%,#070a10 79%);font-family:Arial,Helvetica,sans-serif}
+.feed-active .feed-thermo-stage{position:sticky;top:0;height:100svh;min-height:0}
+.thermo-frame{width:min(790px,72vw);max-width:100%;position:relative;z-index:2;display:grid;gap:clamp(7px,1.3svh,17px)}
+.thermo-title{margin:0;color:#e7e9e3;font-size:clamp(34px,6.5vw,83px);font-weight:800;letter-spacing:-.075em;line-height:.86}.thermo-title span{color:#b8cda7}.thermo-break{display:none}
+.thermo-room{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 16%,#788b9710 16.2% 16.4%,transparent 16.6% 25%)}
+.thermo-rack{position:absolute;top:28%;width:19%;padding:10px;border:1px solid #434b56;background:#0c1119;display:grid;gap:10px;box-shadow:0 20px 50px #0009}
+.thermo-rack.left{left:1%;transform:perspective(600px) rotateY(18deg)}.thermo-rack.right{right:1%;transform:perspective(600px) rotateY(-18deg)}
+.thermo-rack span{font:9px monospace;color:#8ea5ac}.thermo-rack i{height:13svh;border:6px solid #252a35;background:repeating-linear-gradient(0deg,#a1c3b808 0 1px,transparent 1px 4px),radial-gradient(ellipse,#2c4543,#090b10 75%)}
+.thermo-monitor{transform:none;box-shadow:0 26px 70px #000b,inset 0 1px 1px #8b98a1,0 0 18px #b8cda726}
+.thermo-glass{background:#a69d85}
+.thermo-camera{position:absolute;inset:0;transform:translate3d(var(--thermo-x),var(--thermo-y),0) scale(var(--thermo-scale));transform-origin:50% 40%;will-change:transform}
+.thermo-wall{position:absolute;inset:-4%;background:radial-gradient(ellipse at 60% 28%,#c3b8a0 0%,#9e927b 55%,#726b5d 100%);overflow:hidden}
+.thermo-wall-lines{position:absolute;inset:0;background:repeating-linear-gradient(93deg,#645c4f0b 0 1px,transparent 1px 6px),repeating-linear-gradient(0deg,#fff1d808 0 1px,transparent 1px 7px);opacity:.5}
+.thermo-wall-shadow{position:absolute;inset:0;background:linear-gradient(110deg,#362d1f44,transparent 38%,transparent 68%,#342f2650);pointer-events:none}
+.thermo-picture{position:absolute;left:8%;top:18%;width:16%;height:37%;border:7px solid #66533d;background:#d0c3a4;box-shadow:7px 12px 18px #342c2355;transform:rotate(-1deg)}
+.thermo-picture div{position:absolute;inset:10%;background:linear-gradient(155deg,#aebca9 0 45%,#778471 46% 64%,#bda37c 65%);border:2px solid #756955}
+.thermo-switch{position:absolute;right:13%;bottom:16%;width:5%;aspect-ratio:2/3;background:#d6d1be;border-radius:3px;box-shadow:4px 6px 8px #332a1f55;display:grid;place-items:center}.thermo-switch i{width:22%;height:35%;background:#7b7d72;border:1px solid #73746a}
+.thermo-device{position:absolute;left:50%;top:39%;width:24%;aspect-ratio:1.5;transform:translateX(-50%);border:2px solid #a7a798;border-radius:8%;background:linear-gradient(145deg,#efeee2,#c4c6b9 72%,#a6a99f);box-shadow:7px 14px 22px #403d2d70,inset 0 2px 3px #fffff1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;padding:7%;padding:4%}
+.thermo-top{position:absolute;bottom:99%;left:0;right:0;height:100%;pointer-events:none}
+.thermo-figurine{position:absolute;bottom:0;left:50%;width:72%;transform:translateX(-50%);filter:drop-shadow(4px 4px 3px #463e2c70)}
+.thermo-figurine img{width:100%;height:auto;display:block}
+.thermo-trala{opacity:var(--trala-alpha);width:82%}.thermo-trala img{transform:scaleX(-1)}
+.thermo-pat{opacity:var(--pat-alpha);width:65%}.thermo-pat img{transform:scaleX(-1)}
+.thermo-brand{font:700 clamp(5px,.65vw,10px)/1 monospace;color:#535a52;letter-spacing:.04em}
+.thermo-lcd{position:relative;width:95%;height:62%;border:2px solid #7b8b7c;border-radius:5%;background:linear-gradient(145deg,#bec7ad,#a3b4a3);box-shadow:inset 0 2px 5px #51685655;color:#30493c;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2%;font-family:monospace}
+.thermo-mode,.thermo-small{font-size:clamp(4px,.6vw,9px);line-height:1}.thermo-lcd strong{font-size:clamp(17px,4.8vw,58px);line-height:.84;font-weight:400;letter-spacing:-.1em}
+.thermo-controls{display:flex;gap:10px;line-height:1;color:#60675d;font-size:clamp(9px,1.2vw,16px)}.thermo-controls span{border:1px solid #a6ab9c;background:#d9dace;border-radius:3px;padding:0 5px}
+.thermo-vents{position:absolute;right:8%;top:20%;width:4%;height:60%;background:repeating-linear-gradient(0deg,#7d8175 0 1px,transparent 1px 3px);opacity:.5}
+.thermo-caption{position:absolute;z-index:4;left:5%;right:5%;bottom:6%;padding:8px 10px;background:#0c1217da;border-left:2px solid #b8cda7;color:#f0f3e6;text-shadow:0 1px 4px #000}
+.thermo-caption span{font:9px monospace;color:#b8cda7}.thermo-caption p{font-size:clamp(15px,2.6vw,31px);font-weight:750;line-height:1.07;margin:5px 0 0;max-width:28ch}
+.thermo-switch-noise{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:var(--thermo-noise);background:repeating-linear-gradient(0deg,#d2e5d67a 0 1px,#10171d88 2px 4px,transparent 4px 7px),linear-gradient(110deg,#1117219a,transparent,#101519c9)}
+.thermo-under{display:flex;justify-content:space-between;align-items:center;gap:12px}.thermo-under p{font:600 clamp(13px,1.8vw,19px)/1.2 Arial;margin:4px 0;color:#e6e8dc}
+.thermo-evidence{display:flex;gap:5px}.thermo-evidence span{display:grid;place-items:center;min-width:30px;min-height:30px;border:1px solid #56645d;color:#8fa99a;font:10px monospace}.thermo-evidence span[data-found=true]{background:#b8cda7;color:#17231e;border-color:#b8cda7}
+.thermo-scroll-cue{color:#b8cda7;text-align:center}
+@media(max-width:700px){.thermo-frame{width:100%;gap:9px}.feed-thermo-stage{padding:74px 5vw 3svh}.thermo-title{font-size:clamp(34px,10vw,58px)}.thermo-rack{opacity:.55;top:13%}.thermo-rack.left{left:-8%}.thermo-rack.right{right:-8%}.thermo-glass{aspect-ratio:4/3;max-height:47svh}.thermo-device{width:31%;padding:3%}.thermo-picture{left:4%;width:18%;border-width:4px}.thermo-brand{font-size:6px}.thermo-mode,.thermo-small{font-size:6px}.thermo-lcd strong{font-size:clamp(19px,6.5vw,38px)}.thermo-caption p{font-size:clamp(15px,5vw,22px)}.thermo-scroll-cue{font-size:9px}.thermo-evidence span{min-width:26px;min-height:27px}}
+@media(max-height:550px) and (orientation:landscape){.feed-thermo-stage{padding:55px 4vw 12px;min-height:540px}.thermo-frame{width:min(650px,88vw)}.thermo-glass{max-height:none;aspect-ratio:16/8}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.feed-active .feed-thermo-runway{height:auto;min-height:0}.feed-active .feed-thermo-stage{position:relative;height:auto;min-height:100svh}.thermo-camera{transform:none!important}.thermo-scroll-cue{display:none}.thermo-switch-noise{display:none}}
+
+/* D07.1b — keep the live coast held through a fixed, scroll-scored signal hijack. */
+.feed-coast-bridge{display:none!important}
+.huss-hijack{position:fixed;inset:0;width:100%;height:100svh;overflow:hidden;isolation:isolate;z-index:57;pointer-events:none;visibility:hidden;background:#0a101b;--hijack-tear:0;--hijack-static:0;--hijack-controls:1;--hijack-shift:0px}
+.huss-hijack[data-active=true]{visibility:visible}
+.huss-hijack .feed-coast-snapshot{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;opacity:1!important;transform:none!important;pointer-events:none!important}
+.huss-hijack .coast-editorial,.huss-hijack .encounter-card,.huss-hijack .encounter-skip,.huss-hijack .encounter-announcement{visibility:hidden!important}
+.huss-hijack .encounter-replay{opacity:var(--hijack-controls)!important;pointer-events:none!important}
+.huss-hijack .encounter-character,.huss-hijack .air-prop{pointer-events:none!important;animation:none!important}
+.huss-hijack .hijack-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:var(--hijack-static);transform:translateX(var(--hijack-shift)) scale(calc(1 + .035 * var(--hijack-tear)));filter:contrast(1.15) saturate(1.12);z-index:10}
+.huss-hijack .hijack-tear{position:absolute;inset:0;z-index:11;opacity:var(--hijack-tear);background:repeating-linear-gradient(0deg,#030813bb 0 2px,transparent 2px 6px,#abd8ff80 6px 7px,transparent 7px 14px),linear-gradient(95deg,#e74b6f30,#10244220 47%,#28adce35);mix-blend-mode:screen;pointer-events:none}
+.huss-hijack .hijack-band{position:absolute;left:-5%;width:110%;top:var(--band-y);height:var(--band-h);z-index:12;background:linear-gradient(90deg,#10213a,#9c5ab6 35%,#5fe1cf 51%,#0c1429);opacity:calc(var(--hijack-tear)*.67);transform:translateX(calc(var(--hijack-shift)*-2));mix-blend-mode:screen}
+.huss-hijack .hijack-status{position:absolute;z-index:13;top:49%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:10px 14px;color:#f7eeeb;background:#090e17cc;font:600 clamp(11px,1.6vw,17px) monospace;letter-spacing:.13em;opacity:var(--hijack-tear)}
+.huss-camera{transform:translateY(var(--camera-y)) scale(var(--camera-scale));transform-origin:50% 70%}
+.huss-art,.huss-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.huss-pose{visibility:hidden}
+[data-huss-rig=ready] .huss-pose{visibility:visible}
+[data-huss-rig=ready] .huss-art{visibility:hidden}
+.huss-vignette{background:radial-gradient(ellipse,transparent 52%,#05070d55 100%),linear-gradient(0deg,#0508117d,transparent 39%)}
+.feed-screen-caption{inset:auto 6% 7%;background:linear-gradient(90deg,#0b1118b0,transparent);padding:6px 9px}
+.huss-word{bottom:calc(100% + 8px);font-size:clamp(35px,6.7vw,87px)}
+.huss-sound{min-height:44px;border:1px solid #69747d;background:#131b26;color:#e9d8c9;font:inherit;padding:5px 9px;letter-spacing:0;cursor:pointer;white-space:nowrap}
+.huss-sound[aria-pressed=true]{border-color:#e6a16f;color:#f6cda8}
+.huss-sound:focus-visible{outline:2px solid #e6a16f;outline-offset:3px}
+@media(max-width:700px){
+ [data-feed] .feed-monitor-glass{aspect-ratio:16/9;max-height:48svh}
+ [data-feed] .feed-screen-caption{left:4%;right:4%;bottom:5%;padding:4px 6px}
+ .huss-word{font-size:clamp(32px,11vw,68px)}
+ [data-feed] .feed-bottomline{flex-wrap:wrap}
+ .huss-sound{font-size:10px;padding:4px 6px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){
+ .huss-hijack{display:none!important}
+ .huss-pose{visibility:hidden!important}.huss-art{visibility:visible!important}
+ .huss-word{position:static}
+}
+
+/* D06.7: moving source texture, under every character and control. */
+.coast-live-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;z-index:0;display:block}
+@media(max-width:700px){.coast-live-art{object-position:58% 50%}}
+@media(prefers-reduced-motion:reduce){.coast-live-art{display:none!important}}
