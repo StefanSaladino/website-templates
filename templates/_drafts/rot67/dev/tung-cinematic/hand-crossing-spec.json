@@ -1,0 +1,22 @@
+{
+  "begin": 9.2,
+  "aligned": 9.54,
+  "tip": 9.55,
+  "palm": 9.84,
+  "wrist": 10.07,
+  "through": 10.17,
+  "end": 10.34,
+  "upper": 40,
+  "lower": 142,
+  "rotation": 345,
+  "handScale": 0.8,
+  "wristBand": 8,
+  "planeStart": -150,
+  "palmBase": -72,
+  "planeEnd": 8,
+  "posture": {
+    "root": 11,
+    "bob": 9,
+    "lean": 1.7
+  }
+}
