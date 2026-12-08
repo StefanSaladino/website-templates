@@ -1,0 +1,16 @@
+{
+  "begin": 10.34,
+  "arrive": 10.91,
+  "end": 11.14,
+  "forward": [
+    -0.86,
+    -0.510294032886923
+  ],
+  "travel": 0.15,
+  "handWidth": 0.78,
+  "handReferenceWidth": 130,
+  "rootWidthFactor": 0.84,
+  "rotation": 360,
+  "band": 8,
+  "originalScale": 0.8
+}
