@@ -234,5 +234,12 @@
     ],
     "method": "Original Doune Castle selfie, resize and WebP encode only; no character reconstruction.",
     "rights": "Original virtual-influencer artwork; reuse rights not independently cleared. Unlisted fan preview."
+  },
+  "pork_marimba": {
+    "source": "https://www.myinstants.com/media/sounds/marimba.mp3",
+    "source_page": "https://www.myinstants.com/en/instant/marimba-classics-iphonesios/",
+    "duration": 7.56,
+    "sha256": "98239fd827487868b539c694f04859664295b111819cc5e999dc75dd4325ee17",
+    "note": "Community-uploaded recording labeled classic iPhone Marimba. No synthesized replacement. Apple ringtone rights not independently cleared; review before public or commercial release."
   }
 }
