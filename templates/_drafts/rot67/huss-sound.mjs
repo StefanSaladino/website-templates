@@ -1,3 +1,4 @@
+import {sceneAudio} from './scene-audio.mjs?v=reg1';
 // D07.1g — default-on preference, browser gesture unlock, separate spoken intro.
 let context=null,buffer=null,intro=null,pending=null,enabled=true,source=null,introSource=null,segments=[],ready=false;
 try{enabled=sessionStorage.getItem('rot67-sound')!=='off'}catch{}
@@ -25,28 +26,31 @@ function findBreaths(b){
  // If only two groups remain, replay the isolated later cue, never the first.
  if(primary.length===2&&primary[1][0]>.45&&primary[1][1]-primary[1][0]<.85)return [primary[1],primary[1],primary[1]];
  // If no later cue is reliable, suppress audio rather than repeat "me".
- return [];
+ // The approved source lasts 2.351 seconds; use a later window rather than the opening word.
+ const a=Math.min(.92,b.duration*.4),z=Math.min(b.duration,a+.59),c=Math.min(1.66,b.duration*.72),d=Math.min(b.duration,c+.65);
+ return [[a,z],[a,z],[c,d]];
 
 }
 
 const controls=new Set();
 function sync(){
+ ready=!!buffer&&context?.state==='running';
  for(const button of controls){button.setAttribute('aria-pressed',String(enabled));button.textContent=!enabled?'Sound off · enable':ready?'Sound on · mute':'Sound on · tap to unlock'}
- document.documentElement.dataset.rotSound=!enabled?'muted':ready?'ready':'locked';
+ const state=!enabled?'muted':ready?'ready':'locked';if(document.documentElement.dataset.rotSound!==state)document.documentElement.dataset.rotSound=state;
 }
 function stop(node){try{node?.stop()}catch{}}
 function unlock(){
  if(!enabled)return Promise.resolve(false);
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return Promise.resolve(false);
-  context??=new Audio();
+  context=sceneAudio();if(!context)return Promise.resolve(false);context.onstatechange=()=>{ready=context.state==='running'&&!!buffer;sync()};
   const resume=context.resume();
   pending??=Promise.all([fetch(soundUrl).then(r=>{if(!r.ok)throw Error('HUSS cue unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)),fetch(introUrl).then(r=>{if(!r.ok)throw Error('Intro unavailable');return r.arrayBuffer()}).then(b=>context.decodeAudioData(b)).catch(()=>null)]).then(([b,i])=>{buffer=b;intro=i;segments=findBreaths(b)});
   return Promise.all([resume,pending]).then(()=>{ready=context.state==='running'&&!!buffer;sync();return ready}).catch(()=>{pending=null;sync();return false});
  }catch{return Promise.resolve(false)}
 }
 function toggle(){
- if(enabled&&!ready){enabled=false;try{sessionStorage.setItem('rot67-sound','off')}catch{}sync();return}
+ if(enabled&&(!ready||context?.state!=='running')){unlock().then(sync);return}
  enabled=!enabled;try{sessionStorage.setItem('rot67-sound',enabled?'on':'off')}catch{}
  if(!enabled){stop(source);stop(introSource);introSource=null}else unlock();sync();
 }
@@ -61,7 +65,7 @@ export function createHussSound(scene,onReady){
  if(scene.dataset.feedScope!=='now'){
   const global=document.createElement('button');global.type='button';global.className='rot-sound-global';global.setAttribute('aria-label','Site sound');document.body.append(global);register(global);
  }
- const gesture=e=>{if(!enabled||ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock().then(()=>onReady?.())};
+ const gesture=e=>{if(!enabled||context?.state==='running'&&ready||e.target?.closest?.('.huss-sound,.rot-sound-global'))return;unlock().then(()=>onReady?.())};
  addEventListener('pointerup',gesture,{passive:true});addEventListener('keydown',gesture);addEventListener('click',gesture,{passive:true});
  unlock().then(()=>onReady?.()); // where autoplay policy permits, otherwise gesture
  let previous=0,played=0,introPlayed=false;

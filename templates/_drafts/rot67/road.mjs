@@ -1,3 +1,4 @@
+import {sceneAudio} from './scene-audio.mjs?v=reg1';
 // D07.3a — a one-shot cinematic handoff; scroll remains native, no navigation trap.
 const root=document.documentElement;
 const road=document.querySelector('[data-road]'),pork=document.querySelector('[data-pork]');
@@ -101,7 +102,7 @@ if(road&&pork){
   gain.gain.setValueAtTime(0,context.currentTime);gain.gain.linearRampToValueAtTime(.22,context.currentTime+1.1);noise.start();water.start();bed={noise,water,filter,waterFilter,gain};
   road.dataset.ambience='on';chirp();
  }
- function unlock(){if(muted())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context??=new A();context.resume().then(startAmbience).catch(()=>{})}catch{}}
+ function unlock(){if(muted())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context=sceneAudio();if(!context)return;context.resume().then(startAmbience).catch(()=>{})}catch{}}
  function paint(now){
   if(!ctx||!photo.complete||!photo.naturalWidth||!motion()||now-lastPaint<65)return;lastPaint=now;
   const ratio=Math.min(1,960/Math.max(1,stage.clientWidth),960/Math.max(1,stage.clientHeight));
@@ -114,6 +115,7 @@ if(road&&pork){
   for(let y=Math.max(0,Math.floor(oy+sh*k*.53));y<Math.min(H,oy+sh*k*.72);y+=2){const dx=1.1*Math.sin(y*.14+t*1.9)+.6*Math.sin(y*.46-t*2.2),sy=(y-oy)/k;if(sy>=0&&sy+2/k<=sh)ctx.drawImage(photo,0,sy,sw,2/k,ox+dx,y,sw*k,2.2)}
   ctx.restore();road.dataset.rippleFrames=String(Number(road.dataset.rippleFrames||0)+1);
  }
+ let porkIntercepted=false;
  function begin(force=false){
   if(entered)return;entered=true;startedAt=performance.now();clearTimeout(auto);auto=0;
   phaseTo(motion()?'cut':'calm');
@@ -123,7 +125,12 @@ if(road&&pork){
  function draw(now){
   frame=0;const r=road.getBoundingClientRect(),v=vh(),inRange=r.top<=v*.80&&r.bottom>=Math.min(v,stage.clientHeight)*.55;
   active=inRange;
-  if(!entered&&inRange){begin(false);return}
+  if(!entered&&inRange){
+   // One automatic correction at the boundary, never a repeated scroll trap.
+   if(motion()&&!porkIntercepted&&pork.dataset.state!=='ended'&&r.top> -v*1.25){porkIntercepted=true;dispatchEvent(new Event('rot67-pork-intercept'));return}
+   if(pork.dataset.takeover==='true'&&pork.dataset.state!=='ended'){road.dataset.cover='false';return}
+   begin(false);return
+  }
   const elapsed=now-startedAt;
   if(entered&&motion()){
    if(elapsed>=2350)phaseTo('calm');
@@ -153,11 +160,11 @@ if(road&&pork){
  const stateObserver=new MutationObserver(checkEnd);stateObserver.observe(pork,{attributes:true,attributeFilter:['data-state','data-takeover']});
  addEventListener('rot67-road-enter',()=>begin(true));
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});visualViewport?.addEventListener('resize',schedule,{passive:true});
- for(const ev of ['pointerup','keydown'])addEventListener(ev,unlock,{passive:true});
+ for(const ev of ['pointerup','keydown','click'])addEventListener(ev,unlock,{passive:true});
  const soundObserver=new MutationObserver(()=>{video.muted=muted();if(muted()){stopAmbience();stopEngine()}else if(!confronting)unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
  for(const q of [reduced,compact])q.addEventListener('change',()=>{checkEnd();schedule()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopEngine();video.pause();if(confronting&&!finished)showPlay('Resume confrontation')}else{schedule();if(!confronting)unlock()}});
- addEventListener('pagehide',()=>{video.pause();stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context?.close().catch(()=>{});context=null});addEventListener('pageshow',()=>{schedule();unlock()});
+ addEventListener('pagehide',()=>{video.pause();stopEngine();stopAmbience();cancelAnimationFrame(frame);clearTimeout(auto);frame=auto=0;context=null});addEventListener('pageshow',()=>{schedule();unlock()});
 
  // D07.3d1: hand off on genuine playback completion, no input lock.
  const expulsion=document.querySelector('[data-expulsion]');

@@ -150,3 +150,13 @@
 @keyframes return-arm-swing{0%,24%{transform:rotate(0)}53%,68%{transform:rotate(118deg);animation-timing-function:cubic-bezier(.55,.03,.92,.55)}100%{transform:rotate(225deg) scale(.70)}}
 @keyframes return-shard-fall{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-r)) scale(.7)}}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-effect .final-return-rig,.final-return-effect[data-phase=impact] .final-return-rig{opacity:1;transform:translate(-55%,-48%) scale(1);animation:none;filter:brightness(.8)}.final-return-effect .return-arm-joint{transform:none;animation:none}.final-return-shards{display:none}.final-return-effect[data-phase=impact] .final-return-scene{animation:none}}
+
+/* Regression recovery: foreground ambush, not a stationary full-body pose. */
+.final-return-rig{width:max(148vw,125vh);top:68%;transform-origin:55% 38%}
+.final-return-effect[data-phase=lunge] .final-return-rig{animation:return-rig-close .61s cubic-bezier(.22,.76,.3,1) both}
+.final-return-effect[data-phase=lunge] .return-arm-joint{animation:return-arm-close .61s linear both}
+.final-return-effect[data-phase=impact] .final-return-rig{transform:translate(-55%,-48%) scale(1.46) rotate(-5deg);filter:brightness(.52) saturate(.65)}
+.final-return-effect[data-phase=impact] .return-arm-joint{transform:rotate(218deg) scale(.78)}
+@keyframes return-rig-close{0%{opacity:0;transform:translate(22%,-48%) scale(.85) rotate(5deg)}18%{opacity:1}35%{transform:translate(-55%,-48%) scale(1.04) rotate(-4deg)}62%{transform:translate(-55%,-48%) scale(1.08) rotate(5deg)}100%{opacity:1;transform:translate(-55%,-48%) scale(1.46) rotate(-5deg)}}
+@keyframes return-arm-close{0%,20%{transform:rotate(0)}53%,63%{transform:rotate(118deg);animation-timing-function:cubic-bezier(.5,0,.9,.65)}100%{transform:rotate(218deg) scale(.78)}}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.final-return-rig{width:min(132vw,116vh);top:49%}.final-return-effect[data-phase=impact] .final-return-rig{transform:translate(-55%,-48%) scale(1)}.final-return-effect[data-phase=impact] .return-arm-joint{transform:none}}

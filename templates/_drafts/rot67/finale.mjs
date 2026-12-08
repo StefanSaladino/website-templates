@@ -1,3 +1,4 @@
+import {sceneAudio} from './scene-audio.mjs?v=reg1';
 // D07.3f1 — opt-in finale, deliberately separate from all scroll controllers.
 const exit=document.querySelector('[data-final-exit]');
 if(exit){
@@ -10,10 +11,10 @@ if(exit){
  const after=(ms,fn)=>{const id=setTimeout(()=>{timers=timers.filter(x=>x!==id);if(active)fn()},ms);timers.push(id)};
  // Fetch the existing, credited cutout before the reveal, but never put it on screen.
  art=new Image();art.src=button.dataset.figure;art.decode?.().catch(()=>{});
- function closeAudio(){if(audio){try{master?.disconnect();audio.close().catch(()=>{})}catch{}audio=null;master=null}}
+ function closeAudio(){if(audio){try{master?.disconnect()}catch{}audio=null;master=null}}
  function prepareAudio(){
   if(quiet())return;
-  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A();master=audio.createGain();master.gain.value=.55;master.connect(audio.destination);audio.resume().catch(()=>{})}catch{closeAudio()}
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=sceneAudio();if(!audio)return;master=audio.createGain();master.gain.value=.55;master.connect(audio.destination);audio.resume().catch(()=>{})}catch{closeAudio()}
  }
  function sound(kind){
   if(quiet()||!audio||audio.state!=='running'||!master)return;
@@ -67,7 +68,7 @@ if(exit){
   const ns='http://www.w3.org/2000/svg',rig=document.createElementNS(ns,'svg');
   rig.setAttribute('class','final-return-rig');rig.setAttribute('viewBox','0 0 1170 1180');rig.setAttribute('aria-hidden','true');
   // Hand-traced source-space arm/bat region. The body mask removes the same pixels.
-  const armPath='M542 467 L574 478 L570 561 L570 646 L571 710 L565 752 L540 781 L500 850 L447 936 L390 1031 L354 1100 L338 1135 L302 1125 L296 1101 L306 1071 L355 1001 L415 911 L477 817 L512 751 L530 721 L530 667 L537 594 L537 520 Z';
+  const armPath='M530 453 L578 466 L580 550 L579 648 L577 715 L574 755 L548 790 L515 853 L464 944 L409 1040 L366 1114 L348 1147 L293 1145 L280 1107 L291 1060 L342 986 L399 899 L462 806 L502 742 L521 711 L520 660 L529 590 L527 509 Z';
   rig.innerHTML='<defs><clipPath id="return-arm-clip"><path d="'+armPath+'"/></clipPath><mask id="return-body-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1170" height="1180"><rect width="1170" height="1180" fill="white"/><path d="'+armPath+'" fill="black"/></mask></defs><g mask="url(#return-body-mask)"><image class="return-body-image" width="1170" height="1180"/></g><g class="return-arm-joint"><g clip-path="url(#return-arm-clip)"><image class="return-arm-image" width="1170" height="1180"/></g><circle class="return-contact" cx="320" cy="1110" r="1" fill="transparent"/></g>';
   for(const im of rig.querySelectorAll('image')){im.setAttribute('href',art.src);im.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',art.src)}
   scene.append(rig);
@@ -89,7 +90,7 @@ if(exit){
   if(still()){
    hit();after(420,()=>{layer.dataset.phase='black';after(280,reset)});return;
   }
-  after(65,()=>{layer.dataset.phase='lunge';after(410,()=>sound('swing'));after(760,()=>{hit();after(680,()=>{layer.dataset.phase='black';after(200,reset)})})});
+  after(65,()=>{layer.dataset.phase='lunge';after(320,()=>sound('swing'));after(610,()=>{hit();after(480,()=>{layer.dataset.phase='black';after(220,reset)})})});
  }
  button.hidden=false;button.addEventListener('click',begin);
  addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();cleanup(true)}});

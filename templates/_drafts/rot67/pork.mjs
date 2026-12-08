@@ -1,3 +1,4 @@
+import {sceneAudio} from './scene-audio.mjs?v=reg1';
 // D07.2a: finite fictional call; no real calling API, permissions or scroll lock.
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const motion=()=>!reduce.matches&&!compact.matches;
@@ -18,7 +19,7 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  }
  function unlock(){
   if(muted())return;
-  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context??=new A();const c=context;
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;context=sceneAudio();if(!context)return;const c=context;
     ringLoad??=fetch(new URL('./assets/pork-marimba.mp3?v=d072e',import.meta.url)).then(r=>{if(!r.ok)throw Error('Marimba unavailable');return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>{ringBuffer=b;scene.dataset.ringReady='true';startRing()}).catch(()=>{ringLoad=null;scene.dataset.ringReady='false'});
     c.resume().then(startRing).catch(()=>{});
   }catch{}
@@ -99,11 +100,13 @@ for(const scene of document.querySelectorAll('[data-pork]')){
   crt.prepend(copy);
  }
  function begin(){if(started)return;started=true;attempt=0;if(motion()){captureFeed();set('shutdown','');timer=setTimeout(()=>{crt.querySelector('.pork-feed-snapshot')?.remove();call()},1550)}else call()}
+ // A rapid swipe crossing the call boundary must not leave the scene stuck waiting.
+ addEventListener('rot67-pork-intercept',()=>{if(started&&state==='ended')return;const top=scene.getBoundingClientRect().top+scrollY;window.scrollTo({top,behavior:'instant'});visible=true;scene.dataset.takeover='true';if(!started)begin();schedule()});
  function draw(){
   raf=0;const r=scene.getBoundingClientRect(),vh=window.visualViewport?.height||innerHeight;
   // Stable runway geometry, not the sticky stage's transient visible area.
   // Take over as the final HUSS frame leaves its pin, BEFORE a split screen.
-  const takeover=motion()&&r.top<=vh*.98&&r.bottom>=vh*.82;
+  const takeover=motion()&&r.top<=vh*.98&&r.bottom>=vh*.45;
   const overlap=Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0));
   visible=motion()?takeover:overlap>=Math.min(vh,r.height)*.5;
   scene.dataset.takeover=String(takeover);
@@ -114,12 +117,12 @@ for(const scene of document.querySelectorAll('[data-pork]')){
  function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
  scene.addEventListener('click',e=>{const action=e.target.closest('[data-pork-action]')?.dataset.porkAction;if(!action)return;if(action==='answer'&&state==='incoming')answer();else if(action==='decline'&&state==='incoming')decline();else if(action==='end')end();else if(action==='replay'){started=true;attempt=0;call()}else if(action==='skip'){e.preventDefault();end('Call ended');const exit=document.getElementById('pork-exit');if(document.querySelector('[data-road]')&&motion())dispatchEvent(new Event('rot67-road-enter'));else exit.scrollIntoView({behavior:'instant',block:'start'});exit.focus({preventScroll:true})}});
  scene.addEventListener('keydown',e=>{if(e.key==='Escape'&&['incoming','connected','missed','shutdown'].includes(state)){e.preventDefault();end('Call ended')}});
- for(const event of ['pointerup','keydown'])addEventListener(event,unlock,{passive:true});
+ for(const event of ['pointerup','keydown','click'])addEventListener(event,unlock,{passive:true});
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});window.visualViewport?.addEventListener('resize',schedule,{passive:true});
  const observer=new IntersectionObserver(schedule,{threshold:[0,.25,.55,.8,1]});observer.observe(scene);
  for(const q of [reduce,compact])q.addEventListener('change',()=>{root.classList.toggle('pork-motion',motion());schedule()});
  const soundObserver=new MutationObserver(()=>{if(muted())stopRing();else unlock()});soundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
- addEventListener('pagehide',()=>{stopRing();context?.close().catch(()=>{});context=null;ringLoad=null;ringBuffer=null});addEventListener('pageshow',()=>{schedule();unlock()});
+ addEventListener('pagehide',()=>{stopRing();context=null;ringLoad=null;ringBuffer=null});addEventListener('pageshow',()=>{schedule();unlock()});
  if(motion())set('waiting','Incoming video call');else begin();
  unlock();schedule();
 }
