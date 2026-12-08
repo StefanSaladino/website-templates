@@ -5,30 +5,200 @@ export const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul
 const pivot=[0,-1.94,0],shoulder=[-.86,1.67,.12];
 function slerp(a,b,t){a=unit(a);b=unit(b);const angle=Math.acos(clamp(dot(a,b),-1,1));if(angle<.001)return unit(mix(a,b,t));return add(mul(a,Math.sin((1-t)*angle)/Math.sin(angle)),mul(b,Math.sin(t*angle)/Math.sin(angle)))}
 const keys=[
- {t:0,g:[-1.23,-.90,.42],d:[-.32,-.94,.11],r:[0,0,0]},
- {t:.35,g:[-1.65,.12,.35],d:[-.93,-.18,-.32],r:[-.06,0,-2]},
- {t:.77,g:[-1.40,2.20,.53],d:[-.18,.85,-.49],r:[-.16,-.045,-5]},
- {t:.98,g:[-1.40,2.20,.53],d:[-.18,.85,-.49],r:[-.16,-.045,-5]},
- {t:1.20,g:[-.35,.61,2.05],d:[.23,.19,.954],r:[.16,-.06,4]},
- {t:1.27,g:[-.35,.61,2.05],d:[.23,.19,.954],r:[.16,-.06,4]},
- {t:1.54,g:[-1.02,.98,1.16],d:[.05,.64,.76],r:[.04,-.02,1]},
- {t:2.08,g:[-1.23,-.83,.48],d:[-.26,-.94,.20],r:[0,0,0]}
+  {
+    "t": 0,
+    "u": [
+      -0.23,
+      -0.97,
+      0.09
+    ],
+    "l": [
+      -0.26,
+      -0.84,
+      0.47
+    ],
+    "d": [
+      -0.36,
+      -0.925,
+      0.11
+    ],
+    "r": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "t": 0.35,
+    "u": [
+      -0.5,
+      -0.8,
+      0.3
+    ],
+    "l": [
+      -0.25,
+      -0.3,
+      0.92
+    ],
+    "d": [
+      -0.1,
+      -0.12,
+      -0.988
+    ],
+    "r": [
+      -0.06,
+      0,
+      -2
+    ]
+  },
+  {
+    "t": 0.77,
+    "u": [
+      -0.85,
+      -0.4,
+      0.34
+    ],
+    "l": [
+      0.32,
+      0.65,
+      0.69
+    ],
+    "d": [
+      -0.12,
+      0.85,
+      -0.51
+    ],
+    "r": [
+      -0.16,
+      -0.045,
+      -5
+    ]
+  },
+  {
+    "t": 0.98,
+    "u": [
+      -0.85,
+      -0.4,
+      0.34
+    ],
+    "l": [
+      0.32,
+      0.65,
+      0.69
+    ],
+    "d": [
+      -0.12,
+      0.85,
+      -0.51
+    ],
+    "r": [
+      -0.16,
+      -0.045,
+      -5
+    ]
+  },
+  {
+    "t": 1.2,
+    "u": [
+      -0.1640889667702097,
+      -0.15588662839720216,
+      0.9740503940101033
+    ],
+    "l": [
+      0.7752546310337239,
+      -0.28739790239426316,
+      0.5624790687306881
+    ],
+    "d": [
+      0.08723855919427972,
+      0.10091599674224208,
+      0.9910627605713104
+    ],
+    "r": [
+      0.15513815808,
+      -0.05977210116,
+      3.863260696
+    ]
+  },
+  {
+    "t": 1.27,
+    "u": [
+      -0.1640889667702097,
+      -0.15588662839720216,
+      0.9740503940101033
+    ],
+    "l": [
+      0.7752546310337239,
+      -0.28739790239426316,
+      0.5624790687306881
+    ],
+    "d": [
+      0.08723855919427972,
+      0.10091599674224208,
+      0.9910627605713104
+    ],
+    "r": [
+      0.15513815808,
+      -0.05977210116,
+      3.863260696
+    ]
+  },
+  {
+    "t": 1.54,
+    "u": [
+      -0.7,
+      -0.64,
+      0.3
+    ],
+    "l": [
+      0.68,
+      -0.27,
+      0.68
+    ],
+    "d": [
+      0.05,
+      0.64,
+      0.76
+    ],
+    "r": [
+      0.04,
+      -0.02,
+      1
+    ]
+  },
+  {
+    "t": 2.08,
+    "u": [
+      -0.23,
+      -0.97,
+      0.09
+    ],
+    "l": [
+      -0.26,
+      -0.84,
+      0.47
+    ],
+    "d": [
+      -0.36,
+      -0.925,
+      0.11
+    ],
+    "r": [
+      0,
+      0,
+      0
+    ]
+  }
 ];
 function rootPoint(p,r){const v=sub(p,pivot),a=r[2]*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return add(pivot,[c*v[0]-s*v[1]+r[0],s*v[0]+c*v[1]+r[1],v[2]])}
 export function state(t){
  t=clamp(t,0,DURATION);let i=0;while(i<keys.length-2&&t>keys[i+1].t)i++;
- const a=keys[i],b=keys[i+1],u=clamp((t-a.t)/(b.t-a.t)),q=i===3?u*u*(2-u):smooth(u),r=mix(a.r,b.r,q),S=rootPoint(shoulder,r),Y=slerp(a.d,b.d,q),G=mix(a.g,b.g,q);
- // Palm points from wrist toward the grip, perpendicular to the bat's rigid axis.
- let Z=sub(sub(G,S),mul(Y,dot(sub(G,S),Y)));
- if(length(Z)<.2)Z=sub([0,-1,0],mul(Y,dot([0,-1,0],Y)));
- Z=unit(Z);const X=unit(cross(Y,Z));Z=unit(cross(X,Y));
- let W=sub(G,mul(Z,HAND)),v=sub(W,S),d=length(v);
- // Reject unreachable animation keys; do not stretch either bone.
- const dist=clamp(d,.35,UPPER+LOWER-.025);
- if(Math.abs(dist-d)>1e-8){W=add(S,mul(unit(v),dist));G.splice(0,3,...add(W,mul(Z,HAND)));v=sub(W,S);d=length(v)}
- const n=unit(v),along=(UPPER*UPPER-LOWER*LOWER+d*d)/(2*d),height=Math.sqrt(Math.max(0,UPPER*UPPER-along*along));
- const pole=[-1,-.58,.37],bend=unit(sub(pole,mul(n,dot(pole,n)))),E=add(add(S,mul(n,along)),mul(bend,height));
- return {t,S,E,W,G,X,Y,Z,r,upper:length(sub(E,S)),lower:length(sub(W,E)),clamped:Math.abs(dist-length(sub(sub(mix(a.g,b.g,q),mul(Z,HAND)),S)))>1e-7};
+ const a=keys[i],b=keys[i+1],u=clamp((t-a.t)/(b.t-a.t)),q=i===3?u*u*(2-u):smooth(u),r=mix(a.r,b.r,q),S=rootPoint(shoulder,r),Y=slerp(a.d,b.d,q);
+ const upperDirection=slerp(a.u,b.u,q),rawLower=slerp(a.l,b.l,q);
+ const parallel=clamp(dot(rawLower,Y),-.57,.57),perp=unit(sub(rawLower,mul(Y,dot(rawLower,Y))));
+ const lowerDirection=add(mul(perp,Math.sqrt(1-parallel*parallel)),mul(Y,parallel));
+ const Z=perp,X=unit(cross(Y,Z)),E=add(S,mul(upperDirection,UPPER)),W=add(E,mul(lowerDirection,LOWER)),G=add(W,mul(Z,HAND));
+ return {t,S,E,W,G,X,Y,Z,r,upper:length(sub(E,S)),lower:length(sub(W,E)),clamped:false,wristAngle:Math.asin(Math.abs(parallel))*180/Math.PI};
 }
 export function batPoint(p,x,y,z){return add(p.G,add(mul(p.X,x),add(mul(p.Y,y),mul(p.Z,z))))}
 export function support(p){let max=null;for(const [radius,y] of BAT_PROFILE)for(let i=0;i<48;i++){const a=2*Math.PI*i/48,v=batPoint(p,radius*Math.sin(a),y,radius*Math.cos(a));if(!max||v[2]>max[2])max=v}return max}
