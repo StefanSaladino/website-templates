@@ -119,3 +119,7 @@ Owner-approved final act implemented on home, cast and now. Dark exit contains o
 
 ## D07.3f2 — single-bat ambush refinement
 Owner recording confirms sign, departure and reset work, but original Tung was too small/low and the independent SVG bat visibly detached from his hand. Remove the second prop; trace a source-space arm/bat clip and inverse body mask from existing tung-cutout.webp, rotate the arm/bat together from the shoulder, frame the character closer, establish a wind-up and follow-through. Use the transformed bat-tip position for the canvas fracture, add denser radial cracks and falling shard fragments. Preserve button-only activation, footer branch, reduced-motion static impact, mute and reset. No source footage/artwork bytes changed. Rig is a rigid source-derived 2D arm, not 3D; visual alignment and Safari playback remain unverified.
+
+
+## D07.1j — protect approved HUSS cue mapping
+Owner reports “me” during repetitions again. Verified original audio blob identical to D07.1e and controller unchanged by finale. The existing detector repeated the known bad first cue if fewer than three syllables were isolated. Preserve successful 2,2,3 mapping; retry detection when grouping fails, use isolated later short cue if only two groups, otherwise suppress unresolved audio rather than repeat the opening syllable. Original intro, source audio bytes, rig, scroll timing and all ending code unchanged. Browser/device listening verification pending; root cause is plausible, not independently reproduced.

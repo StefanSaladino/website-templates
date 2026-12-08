@@ -6,14 +6,27 @@ const introUrl=new URL('./assets/huss-intro.mp3?v=d071i',import.meta.url).href;
 function findBreaths(b){
  const samples=b.getChannelData(0),rate=b.sampleRate,step=Math.max(1,Math.round(rate*.015)),env=[];
  let peak=0;for(let i=0;i<samples.length;i+=step){let v=0;for(let j=i;j<Math.min(i+step,samples.length);j++)v+=samples[j]*samples[j];v=Math.sqrt(v/step);env.push(v);peak=Math.max(peak,v)}
- const cutoff=peak*.13,groups=[];let start=-1,end=-1;
- for(let i=0;i<env.length;i++)if(env[i]>cutoff){if(start<0)start=i;else if(i-end>Math.ceil(.11*rate/step)){groups.push([start,end]);start=i}end=i}
- if(start>=0)groups.push([start,end]);
- const useful=groups.map(([a,z])=>[Math.max(0,a*step/rate-.025),Math.min(b.duration,(z+1)*step/rate+.065)]).filter(([a,z])=>z-a>.10&&z-a<1.4);
- // A clean three-breath clip is typically about 2.4s. Use its detected
- // syllables; if no reliable gaps exist, use the first third as a single cue.
- if(useful.length>=3)return useful.slice(0,3);
- const a=useful[0]||[0,Math.min(.8,b.duration/3)];return [a,a,a];
+ // The opening syllable is "me"; never substitute it for a repetition.
+ const detect=(fraction,gap)=>{
+  const cutoff=peak*fraction,groups=[];let start=-1,end=-1;
+  if(peak<=0)return [];
+  for(let i=0;i<env.length;i++)if(env[i]>cutoff){if(start<0)start=i;else if(i-end>Math.ceil(gap*rate/step)){groups.push([start,end]);start=i}end=i}
+  if(start>=0)groups.push([start,end]);
+  return groups.map(([a,z])=>[Math.max(0,a*step/rate-.025),Math.min(b.duration,(z+1)*step/rate+.065)]).filter(([a,z])=>z-a>.10&&z-a<1.4);
+ };
+ const primary=detect(.13,.11);
+ // Maintain the owner-approved 2,2,3 mapping whenever normal detection succeeds.
+ if(primary.length>=3)return [primary[1],primary[1],primary[2]];
+ // Retry with narrower gaps and alternative thresholds on decoders that merge breaths.
+ for(const [fraction,gap] of [[.13,.085],[.17,.11],[.17,.085],[.20,.07]]){
+  const alternate=detect(fraction,gap);
+  if(alternate.length===3&&alternate[1][0]>.30&&alternate[2][0]>alternate[1][1]-.04)return [alternate[1],alternate[1],alternate[2]];
+ }
+ // If only two groups remain, replay the isolated later cue, never the first.
+ if(primary.length===2&&primary[1][0]>.45&&primary[1][1]-primary[1][0]<.85)return [primary[1],primary[1],primary[1]];
+ // If no later cue is reliable, suppress audio rather than repeat "me".
+ return [];
+
 }
 
 const controls=new Set();
@@ -74,10 +87,9 @@ export function createHussSound(scene,onReady){
     // A fast scroll must not swallow the first HUSS cue.
     stop(introSource);introSource=null;
     stop(source);
-    const cueIndex=Math.min(segments.length-1,Math.max(1,threshold-1));
-    const [a,z]=segments[cueIndex];source=play(buffer,a,z);
-    scene.dataset.hussCueIndex=String(cueIndex+1);
-    scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1);
+    const cueIndex=Math.min(2,threshold-1),cue=segments[cueIndex];
+    if(cue){const [a,z]=cue;source=play(buffer,a,z);scene.dataset.hussCueIndex=String(cueIndex===2?3:2);scene.dataset.hussAudioPlayed=String(Number(scene.dataset.hussAudioPlayed||0)+1)}
+    scene.dataset.hussCueStatus=cue?'later-cue':'unresolved';
    }
   }
   previous=threshold;
