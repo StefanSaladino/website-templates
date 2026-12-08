@@ -98,3 +98,12 @@
 .expulsion-credit a{color:inherit;text-decoration:underline}
 .expulsion-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.expulsion-runway{min-height:100svh}.expulsion-stage,.expulsion-runway[data-phase=swing] .expulsion-stage{position:relative;height:100svh}.expulsion-swing-layer,.road-runway[data-expulsion-out=true] .road-confrontation{animation:none!important;transform:none;filter:none}}
+
+/* D07.3e — same photographed world, scroll-driven departure and a dark exit. */
+.expulsion-runway{min-height:360svh;background:#080a08}
+.expulsion-world{will-change:transform,width,height}
+.expulsion-sign-object{opacity:var(--departure-sign-fade,1)}
+.expulsion-stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:#080a08;opacity:var(--departure-fade,0)}
+.expulsion-runway[data-phase=dark] .expulsion-world{visibility:hidden}
+.expulsion-credit{background:#080a08}
+@media(prefers-reduced-motion:reduce),(max-height:550px) and (orientation:landscape){.expulsion-runway{min-height:100svh}.expulsion-world{will-change:auto}.expulsion-stage::after{opacity:0!important}.expulsion-sign-object{opacity:1!important}}

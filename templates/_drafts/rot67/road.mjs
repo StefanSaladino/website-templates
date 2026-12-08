@@ -163,19 +163,51 @@ if(road&&pork){
  const expulsion=document.querySelector('[data-expulsion]');
  const expStage=expulsion.querySelector('.expulsion-stage'),expWorld=expulsion.querySelector('.expulsion-world'),expPhoto=expulsion.querySelector('.expulsion-photo');
  let expBusy=false,expTimer=0,expSettle=0,expFrame=0,expAt=0;
+ let departurePrevious=null,departureTime=0,departureBeat=0,departureBus=null;
+ function stopDepartureSound(){
+  if(departureBus&&context){try{departureBus.gain.cancelScheduledValues(context.currentTime);departureBus.gain.setTargetAtTime(0,context.currentTime,.035)}catch{}}
+  departureBeat=0;departurePrevious=null;
+ }
+ function gravelStep(volume){
+  if(muted()||document.hidden||!motion()||!context||context.state!=='running')return;
+  try{
+   const t=context.currentTime,dur=.19,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*dur),context.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<data.length;i++){const p=i/data.length;data[i]=(Math.random()*2-1)*(.4+.6*Math.random())*Math.exp(-p*4.4)}
+   const n=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();n.buffer=buffer;filter.type='bandpass';filter.frequency.value=720+Math.random()*350;filter.Q.value=.65;
+   if(!departureBus||departureBus.context!==context){departureBus=context.createGain();departureBus.gain.value=0;departureBus.connect(context.destination)}
+   departureBus.gain.setTargetAtTime(1,t,.025);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   n.connect(filter);filter.connect(gain);gain.connect(departureBus);n.start(t);n.stop(t+dur);n.onended=()=>{n.disconnect();filter.disconnect();gain.disconnect()};
+  }catch{}
+ }
  function frameExpulsion(){
   expFrame=0;
   const w=expStage.clientWidth,h=expStage.clientHeight;if(!w||!h)return;
-  // A single fixed-ratio photographic plane. Sign and road stay in the same coordinates.
-  const worldW=Math.max(w*1.08,h*1.5*1.08),worldH=worldW/1.5;
-  const rect=expulsion.getBoundingClientRect(),travel=Math.max(1,expulsion.offsetHeight-h);
-  const p=motion()&&expulsion.dataset.phase!=='swing'?ease(clamp((-rect.top/travel-.12)/.58)):0;
-  const targetX=.34+.32*p,targetY=.64+.075*p;
-  const x=Math.min(0,Math.max(w-worldW,w*.5-targetX*worldW));
-  const y=Math.min(0,Math.max(h-worldH,h*.58-targetY*worldH));
+  const rect=expulsion.getBoundingClientRect(),travel=Math.max(1,expulsion.offsetHeight-h),now=performance.now();
+  const visible=rect.top<h&&rect.bottom>0,animated=motion()&&expulsion.dataset.phase!=='swing';
+  const raw=animated?clamp(-rect.top/travel):0;
+  // Warning -> turn toward the photographed bend -> forward walk -> darkness.
+  const turn=ease(clamp((raw-.09)/.24)),walk=clamp((raw-.33)/.55),fade=ease(clamp((raw-.83)/.17));
+  const ratio=expPhoto.naturalWidth&&expPhoto.naturalHeight?expPhoto.naturalWidth/expPhoto.naturalHeight:1.5;
+  const zoom=1+.55*ease(walk);
+  const worldW=Math.max(w*1.08,h*ratio*1.08)*zoom,worldH=worldW/ratio;
+  const targetX=.34+.32*turn+.035*ease(walk),targetY=.64+.145*turn+.028*ease(walk);
+  const stride=walk>0&&walk<1?Math.sin(walk*Math.PI*22):0;
+  const amplitude=Math.min(3,h*.004)*Math.sin(walk*Math.PI);
+  const x=Math.min(0,Math.max(w-worldW,w*.5-targetX*worldW+stride*amplitude*.7));
+  const y=Math.min(0,Math.max(h-worldH,h*.58-targetY*worldH+Math.cos(walk*Math.PI*44)*amplitude));
   expWorld.style.setProperty('--world-w',worldW+'px');expWorld.style.setProperty('--world-h',worldH+'px');
   expWorld.style.setProperty('--camera-x',x+'px');expWorld.style.setProperty('--camera-y',y+'px');
-  if(expulsion.dataset.phase!=='swing')expulsion.dataset.phase=p>.98?'road':p>.01?'redirect':'sign';
+  expStage.style.setProperty('--departure-fade',String(fade));
+  expStage.style.setProperty('--departure-sign-fade',String(1-ease(clamp((walk-.04)/.23))));
+  expulsion.dataset.departureProgress=raw.toFixed(3);
+  if(expulsion.dataset.phase!=='swing')expulsion.dataset.phase=fade>.98?'dark':fade>.01?'fading':walk>0?'departing':turn>.01?'redirect':'sign';
+  if(!visible||!animated||document.hidden||muted()){stopDepartureSound();return}
+  if(departurePrevious!==null&&walk>0&&walk<1&&walk>departurePrevious+.002){
+   // Footsteps are distance-driven and rate-limited; never loop while stationary.
+   departureBeat+=Math.min(.12,walk-departurePrevious);
+   if(departureBeat>=.077&&now-departureTime>220){gravelStep(.09*(1-fade));departureBeat=0;departureTime=now}
+  }else if(walk<departurePrevious||walk===0||walk===1){departureBeat=0}
+  departurePrevious=walk;
  }
  function scheduleExpulsion(){if(!expFrame)expFrame=requestAnimationFrame(frameExpulsion)}
  function whoosh(){
@@ -207,8 +239,11 @@ if(road&&pork){
  expPhoto.addEventListener('error',()=>{expulsion.dataset.photo='unavailable';if(!expPhoto.dataset.fallback){expPhoto.dataset.fallback='true';expPhoto.src=expPhoto.dataset.localFallback}});
  expPhoto.addEventListener('load',()=>{if(!expPhoto.dataset.fallback)expulsion.dataset.photo='ready';scheduleExpulsion()});
  addEventListener('scroll',scheduleExpulsion,{passive:true});addEventListener('resize',scheduleExpulsion,{passive:true});
- addEventListener('pagehide',()=>{releaseExpulsion();cancelAnimationFrame(expFrame);expFrame=0});
- for(const q of [reduced,compact])q.addEventListener('change',()=>{if(expBusy)releaseExpulsion();scheduleExpulsion()});
+ const departureSoundObserver=new MutationObserver(()=>{if(muted())stopDepartureSound()});departureSoundObserver.observe(root,{attributes:true,attributeFilter:['data-rot-sound']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDepartureSound();else scheduleExpulsion()});
+ addEventListener('pagehide',()=>{stopDepartureSound();releaseExpulsion();cancelAnimationFrame(expFrame);expFrame=0});
+ addEventListener('pageshow',scheduleExpulsion);
+ for(const q of [reduced,compact])q.addEventListener('change',()=>{if(expBusy)releaseExpulsion();stopDepartureSound();scheduleExpulsion()});
  scheduleExpulsion();
  unlock();schedule();
 }
