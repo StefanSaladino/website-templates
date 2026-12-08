@@ -108,3 +108,7 @@ Gate: actual site recording, audible cues, reduced-motion and navigation checks,
 
 ## Per-gate evidence / non-negotiable workflow
 Every gate produces one actual playable/rendered deliverable, stills at start/contact/end when applicable, a brief changelog and comparison to last accepted checkpoint. No conceptual diagrams or numbers alone presented as proof. Record what was visually verified, device/browser and any blockers. Ask for explicit approval at the gate; a generic continuation applies only to the next checkpoint, not blanket sign-off. If a render cannot be made accessible for review, don't proceed to the next gate. Preserve each accepted version as a reversible commit. Main remains the single-hit ending until R10 approval. D08 remains deferred.
+
+
+## R00 — first offline look-development test
+See [R00-LOOKDEV.md](./R00-LOOKDEV.md). Actual 3D ray-traced portrait/landscape stills and reproducible C++ source supplied in the conversation. Close framing demonstrated, but character face remains too toy-like; no visual approval presumed. Recommend evaluating pre-rendered cinematic delivery, production engine and asset route not selected. No code or media changed on main, no new dependencies, R01 blocked pending approved likeness.
