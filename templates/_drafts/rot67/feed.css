@@ -124,3 +124,8 @@
  .huss-pose{visibility:hidden!important}.huss-art{visibility:visible!important}
  .huss-word{position:static}
 }
+
+/* D06.7: moving source texture, under every character and control. */
+.coast-live-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;pointer-events:none;z-index:0;display:block}
+@media(max-width:700px){.coast-live-art{object-position:58% 50%}}
+@media(prefers-reduced-motion:reduce){.coast-live-art{display:none!important}}

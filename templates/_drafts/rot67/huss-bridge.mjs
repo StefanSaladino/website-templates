@@ -13,6 +13,7 @@ export function createHussBridge(scene){
  function copyCoast(source){
   snapshot?.remove();snapshot=source.cloneNode(true);snapshot.removeAttribute('id');snapshot.className='coast-scene feed-coast-snapshot';snapshot.inert=true;snapshot.setAttribute('aria-hidden','true');
   for(const el of snapshot.querySelectorAll('[id]'))el.removeAttribute('id');
+  snapshot.querySelectorAll('.coast-live-art').forEach(el=>el.remove());
   // Keep the settled actors and camera framing from the true scene.
   const img=source.querySelector('.coast-art'),copy=snapshot.querySelector('.coast-art');
   if(img&&copy){const css=getComputedStyle(img);copy.style.objectPosition=css.objectPosition;copy.style.transform=css.transform;copy.style.transformOrigin=css.transformOrigin}
