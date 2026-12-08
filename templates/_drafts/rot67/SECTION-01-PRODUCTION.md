@@ -102,3 +102,7 @@ Latest owner recording (10.9s) shows the prior painted block limbs changing the 
 ## D07.1e — HUSS cue and cloud motion correction
 Owner confirmed the last two repetitions sound correct but the first says “me”. Keep the same published recording and timing; map repetitions one and two to source segment two and repetition three to source segment three. Increase cloud drift amplitude/rate in the existing sky mask and remove vertical wobble; wake the ambient renderer on sticky-stage intersection, page restoration and context restoration. Water shader, character rig, layouts, artwork and other animations are unchanged. Verify published audio and aircraft hashes instead of downloading or processing them again. Test the cue mapping for all three repetitions. Visual confirmation of cloud motion on the owner's device remains necessary.
 
+
+## D07.2r — owner-directed lineup revision
+Removed thermostat section on all routes, its CSS and animation loop, and the Frutiger Aero Yams placeholder. No new scenes implemented in this removal pass. The next two chapters are John Pork and Hit the Road, Dude. Approved HUSS and coastal assets, audio cue timing, and motion preserved byte-for-byte except removal of obsolete thermostat code and links. Owner finale line: “Who told you that you could scroll here? This is a priiiiiiivate website.”
+
