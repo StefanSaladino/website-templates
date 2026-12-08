@@ -1,14 +1,14 @@
 import './coast-life.mjs?v=d071e';
 import {createHussRig} from './huss-rig.mjs?v=d071d';
-import {createHussBridge} from './huss-bridge.mjs?v=d071h';
-import {createHussSound} from './huss-sound.mjs?v=d071h';
+import {createHussBridge} from './huss-bridge.mjs?v=d071i';
+import {createHussSound} from './huss-sound.mjs?v=d071i';
 // D07.1: scroll controls three reversible pushup reps, not a perpetual zoom.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),compact=matchMedia('(max-height:550px) and (orientation:landscape)');
 const feeds=[...document.querySelectorAll('[data-feed]')],clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 let raf=0;
 const rigs=new Map(feeds.map(e=>[e,createHussRig(e,()=>schedule())]));
 const bridges=new Map(feeds.map(e=>[e,createHussBridge(e)]));
-const sounds=new Map(feeds.map(e=>[e,createHussSound(e)]));
+const sounds=new Map(feeds.map(e=>[e,createHussSound(e,()=>schedule())]));
 function draw(){
  raf=0;const still=reduce.matches||compact.matches;
  document.documentElement.classList.toggle('feed-active',!still&&feeds.length>0);
@@ -16,7 +16,7 @@ function draw(){
   const stage=e.querySelector('.feed-stage'),r=e.getBoundingClientRect(),length=Math.max(1,e.offsetHeight-stage.offsetHeight);
   const p=still?1:clamp(-r.top/length),hasBridge=e.dataset.feedScope!=='now';
   const hijack=bridges.get(e)(still);
-  sounds.get(e).narration(hijack,still);
+  sounds.get(e).narration(hijack,still,p);
   const transition=1;
   const exercise=still?1:clamp((p-(hasBridge?.26:.14))/(hasBridge?.62:.72));
   const cycle=exercise*3,rep=Math.min(3,Math.floor(cycle+1e-5)),phase=cycle-Math.floor(cycle);

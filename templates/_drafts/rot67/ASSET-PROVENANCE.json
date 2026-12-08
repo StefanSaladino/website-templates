@@ -214,5 +214,13 @@
     "duration": 2.351,
     "sha256": "e00cd3fc2a1ea00f1f636c1c2003d768a94fcfcae620fe4df5cba476b3209a34",
     "note": "Community-uploaded chant attributed to the meme; original recording identity and reuse rights require review. No synthetic audio."
+  },
+  "huss_spoken_intro": {
+    "source": "https://husshusshuss.app/static/huss/gym-soundboard-v1.mp3",
+    "source_page": "https://husshusshuss.app/sound/",
+    "source_duration": 15.024,
+    "trim_end": 2.87,
+    "sha256": "54d8134023a840942feba9444014e93ee445cc7baba43415647e1e97e57fd5ce",
+    "note": "Community soundboard listing matches requested line; exact original voice and automatic trim require listening review. No synthesized speech."
   }
 }
