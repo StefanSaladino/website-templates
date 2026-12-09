@@ -1,0 +1,27 @@
+name: ROT67 R04b final intent micro-pass
+on:
+  push:
+    branches: [rot67-contact-correction]
+    paths:
+      - 'templates/_drafts/rot67/dev/contact-correction/free-arm-intent-*'
+      - '.github/workflows/rot67-free-arm-intent-r04b.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python templates/_drafts/rot67/dev/contact-correction/free-arm-intent-capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r04b-intent-captures
+          path: free-arm-intent-captures/
