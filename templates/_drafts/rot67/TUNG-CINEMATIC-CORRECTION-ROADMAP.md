@@ -1,6 +1,6 @@
 # ROT67 D07.4-R — Contact-first cinematic correction roadmap
 
-**Status: R01–R03c visually approved; R04a hand asset implementation under visual review.**
+**Status: R01–R04a visually approved; R04b free-arm attachment under visual review.**
 Owner feedback: the bat is making contact off-screen and the crack appears far away from that contact. The deployed R10 animatic is rejected on visual grounds; mathematical assertions are not acceptance evidence.
 
 ## Baseline and isolation
@@ -62,7 +62,7 @@ Acceptance thresholds (engineering gates, not substitute for human review):
 ## Immediate next deliverable
 R01a only: one visible bat-contact still and a short diagnostic preview with glass off, correct painted silhouette and marked on-screen target, captured at phone and desktop sizes. Show measured actual-render error and identify root cause if demonstrated. Do not animate fractures, hands or sound until R01a and R01b pass.
 
-**Progress:** R00–R03c approved; R04a implementation under review; R04b–R08 pending. Previous rejected implementations retained for comparison.
+**Progress:** R00–R04a approved; R04b implementation under review; R05a–R08 pending. Previous rejected implementations retained for comparison.
 
 
 ## R01b implementation attempt — continuous arm and separated prop projection
@@ -121,3 +121,10 @@ Source 1acc4cfbc66117814c391e9decb3247e6a82b9b9 inspected: narrow wrist, long ta
 
 ### R04a pass 2 — anatomy and polished wood
 Owner accepted the first hand as a good start but requested refinement. Prior Chromium run 48206930259 succeeded. Preserve original continuous implicit mesh strategy; sculpt tapered asymmetric forearm/wrist, flatter palm, thenar/hypothenar pads, shallow palmar hollow and flexion creases, dorsal tendon definition, joint swell and narrower digit shafts. Thumb now independently abducts and opposes across palm with fixed segment lengths. Original opaque torso grain patch, tone-matched to source free forearm pixels, high-pass grain bump, longitudinal UV blending along digit axes, physical lacquer clearcoat and procedural studio environment; no replacement imagery. Finer mesh sampling and subtle wooden nail plates. 162 pose checks passed, max rigid bone error 1.1102230246251565e-16. Browser workflow verifies actual connected mesh, material properties, three silhouettes, four viewing angles, errors and viewport bounds. This remains an authored reconstruction, not a scanned hand; visual review required before free-arm attachment. R03c locked and all approved fracture/strike files unchanged; no reach, no original route modification.
+
+
+## R04a — APPROVED / locked
+Owner explicitly approved refined hand after 20:56:45 recording. Browser run 48208247893 passed. Frozen hand model ece5644820d91cb5920d7f9ea72c3e89b87fa99b, mesh 19ed0f977028491c13705d3f03c6d112d59698a4, study renderer 656f3c01aeceac950a034af9a133ebe8039b59de, correction commit c8951e4ea46905ec2bf767416711a90c53ffe4da, preview c05d4f1de091ddc1744ffef6fa69cb9ed67d303b. Preserve exact approved hand geometry/material source; source-pose skinning is a new motion approximation subject to review.
+
+## R04b — free arm attachment and raise (implementation, visual gate pending)
+Isolated free-arm study extends locked 7.15s shatter to 9.05s; unchanged original strike, glass and fracture files. Original free-arm pixels remain until 7.15s then local .25s rest-pose handoff, masked torso reconstruction using adjacent original wood pixels (not independently verified visually). Continuous swept arm with fixed 1.34/1.30 world-unit bones, rounded elbow transition, overlaps approved wrist/forearm, approved rest mesh with localized weighted rigid-bone deformation toward approved open pose and attached nails; source-matched clearcoat/material and explicit environment only on free limb. Bat stays held at approved final rest. No crossing glass; max conservative depth 3.5198 vs pane 8.19185. 38020 numerical checks passed, rigid bone error 6.661338147750939e-16. Browser regression compares six locked frames pixel-identically at five viewport sizes and verifies settled breach, actual mesh depth, visible raise, rewind and errors. Handoff and torso fill are approximations; visual/mobile gate required, no R05a until approved. Original route unchanged.
