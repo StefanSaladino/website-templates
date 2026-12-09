@@ -1,6 +1,6 @@
 # ROT67 D07.4-R — Contact-first cinematic correction roadmap
 
-**Status: R01–R04a visually approved; R04b free-arm attachment under visual review.**
+**Status: R01–R04b visually approved; R05a pane crossing under review.**
 Owner feedback: the bat is making contact off-screen and the crack appears far away from that contact. The deployed R10 animatic is rejected on visual grounds; mathematical assertions are not acceptance evidence.
 
 ## Baseline and isolation
@@ -144,3 +144,10 @@ Owner requested one micro-pass after 21:30:21 recording; inspected final frame s
 
 ### R04b pass 5 — last intent micro-pass
 Owner requested final body-language tweak after 21:39:05 recording. No changes to torso fill, shoulder geometry, material, hand scale/anatomy, or locked shatter. Lowered final elbow, brought wrist diagonally inward of elbow, relaxed graduated fingers further toward grip, introduced small forward wrist rotation during final .50s. Original plate handoff uses longer quintic easing with zero endpoint velocity/acceleration, complete before elbow raise. Final elbow angle 78.9 degrees; tip spread 0.563 vs fully open 0.669; projected inward wrist offset 5.2–12.6 CSS px; projected elbow outside torso 19.6–44.6px. 56730 model assertions passed; depth remains behind pane. Prior run 48214485898 failed strict locked-frame equality at 430x932 on 6.25/7.15s (mean channel differences <.0015); other four passed, no runtime errors. Keep strict test; cause not established. New test checks projected inward wrist, elbow height and angle while preserving all remaining gates. Visual approval pending, no R05a yet. Original route untouched.
+
+
+## R04b — visually APPROVED / locked
+Owner explicitly instructed lock and advance after final intent micro-pass. Frozen correction fec0ac85d75810f415f9b804cca2835905e9d4c1, preview 938a66a86a369d7d12752e8fb446b7b8a7556327, motion ba6ca436791beda69b02ff8042d250acc4ddb8cf, rig 3167cc676231cf3e53d118b3b2a97dcabe70f4ea, renderer 53895003a0e01e705eb22e2fedda71840af20ab5. Last browser workflow 48215428439 status at approval: failure. Prior strict locked-frame differences remain unresolved; visual approval is not a claim of full technical pass.
+
+## R05a — physical pane crossing (implementation; visual and browser gate pending)
+Extend exact locked 9.85s pose to 11.65s. Fixed camera, aperture and bone lengths. Forward whole-body approach with bat held down, upper/lower arm extend toward opening, no arm stretch. At actual mesh depth crossing, render rear half with plane clipping into approved glass compositor, near half with opposite clipping into transparent foreground canvas above SVG rim. Same renderer, scene material and environment; no simulated scale-up. Bat maximum depth 7.9247 < pane 8.1919. Wrist ends just behind pane; palm/fingers intended to cross first, not full grab. 12609 new numerical checks plus 56730 locked motion checks passed. Browser tests compare eight locked frames at five sizes, inspect actual triangle-plane intersections every 20ms during crossing for rim clearance, count rendered foreground pixels, test depth/rewind and no console errors. Actual collision clearance and visual playback pending. Foreground canvas copy may have mobile cost; verify. No grab/pull/audio or original route modification.
