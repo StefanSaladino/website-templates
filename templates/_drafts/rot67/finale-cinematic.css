@@ -1,0 +1,6 @@
+/* R10: isolated cinematic finale overlay. No scroll or browser-history interception. */
+.rot67-cinematic-overlay{position:fixed;inset:0;z-index:2147483646;background:#05070a;isolation:isolate;overflow:hidden;outline:none}
+.rot67-cinematic-overlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#05070a}
+.rot67-cinematic-overlay:focus{outline:none}
+
+.rot67-cinematic-cancel{position:absolute;z-index:2;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-width:44px;min-height:44px;padding:8px 12px;color:#f3eee8;background:#10141ac9;border:1px solid #9ca3a9;border-radius:4px;font:12px system-ui;cursor:pointer}.rot67-cinematic-cancel:focus-visible{outline:2px solid white;outline-offset:2px}

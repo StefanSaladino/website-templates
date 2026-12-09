@@ -1,5 +1,5 @@
 # D07.3g — BREAKING THE FOURTH WALL
-Status: proposed implementation roadmap for owner-requested three-hit, breach and grab finale; no runtime changes yet.
+Status: R08 integration authorized following owner approval of R06d visuals and R07 synchronized audio. R09 production-route/device regression remains open.
 Baseline: main 35d2596e8d6e4808840350dc61527c85dd618074 (D07.3f3). Owner confirmed sound restored before this request. Preserve the working audio2 shared context, all approved earlier chapters, media bytes, route navigation and existing first-play confrontation rule. This supersedes the single-hit ending choreography only. Do not begin D08 until the new finale is accepted.
 
 ## Creative contract
@@ -60,3 +60,9 @@ Use one finale-scoped timeline and independent layers: environment/character -> 
 - No detached limbs, duplicate bat, premature reset, disappearing cracks, cracks across hole or hand clipping through intact glass.
 - Approved earlier experience and audio2 remain unchanged. Both interaction branches work, accessibility and cleanup verified.
 - Actual mobile/desktop visual and audible review, owner acceptance, confirmed deployment before D08.
+
+## R08 implementation record
+- Owner approved visual sequence at 46ae1c1 and audio study at 9d91959; runtime 13.78 seconds. Source timing is retained, with the approved 0.50 second anticipation compression. The older proposed timeline above is historical, not the shipped timing.
+- Live home route now loads a finale-only controller and an isolated same-origin WebGL renderer under `finale/rig/`. The approved motion and score modules are byte-identical copies; renderer removes study controls and delegates the clock to the parent. Source asset and Three.js vendor tree match the approved study.
+- Shared audio2, first-play confrontation, earlier chapters and passive footer remain unchanged. Parent owns sound, one home reset, cancellation, mute and page-lifecycle cleanup; reduced motion skips the scare. An unobtrusive Cancel button provides mobile exit after activation. Renderer failure cancels to the exit rather than trapping the visitor.
+- Rollback: previous main 9d91959fb6f71a3b307d8644c2cf342ca30a980c. Do not start D08 until integrated device/route review and deployment are confirmed.
