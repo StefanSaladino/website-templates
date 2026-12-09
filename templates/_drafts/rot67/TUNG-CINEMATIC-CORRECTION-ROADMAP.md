@@ -1,6 +1,6 @@
 # ROT67 D07.4-R — Contact-first cinematic correction roadmap
 
-**Status: R00 evidence review complete; correction implementation not started. R01 is next.**
+**Status: R01–R03c visually approved; R04a hand asset implementation under visual review.**
 Owner feedback: the bat is making contact off-screen and the crack appears far away from that contact. The deployed R10 animatic is rejected on visual grounds; mathematical assertions are not acceptance evidence.
 
 ## Baseline and isolation
@@ -62,7 +62,7 @@ Acceptance thresholds (engineering gates, not substitute for human review):
 ## Immediate next deliverable
 R01a only: one visible bat-contact still and a short diagnostic preview with glass off, correct painted silhouette and marked on-screen target, captured at phone and desktop sizes. Show measured actual-render error and identify root cause if demonstrated. Do not animate fractures, hands or sound until R01a and R01b pass.
 
-**Progress:** R00 planning/evidence reviewed. R01a–R08 pending. Previous R01–R10 implementations retained as rejected reference, not approved gates.
+**Progress:** R00–R03c approved; R04a implementation under review; R04b–R08 pending. Previous rejected implementations retained for comparison.
 
 
 ## R01b implementation attempt — continuous arm and separated prop projection
@@ -110,3 +110,10 @@ Owner rejected instant, symmetric cartoon-like cutout and oversized wireframe fr
 
 ### R03c pass 3 — final optical shatter
 Owner requested one last pass after 20:27:59 recording; prior browser run 48193719119 succeeded. Retain exact 259-cell aperture geometry and release schedule (127ms), approved mechanics 3a64251e913858aa322c236a5bfd19e3735ebfb0 and first two fractures a0538234fbfefe521c3788f77d18db7e78596d71. 13 deterministic high-depth shards accelerate toward viewer with real camera projection and near-plane clipping; remaining fragments retain staggered gravity trajectories. New rasterized projected fragment normal/specular field in pane compositor samples actual rear scene through rotating shards; Fresnel and two directional half-vector specular lobes, sparse edge accents rather than transparent outlined triangles. Optical strain wave begins at collision, only on retained glass, no global flash or preimpact damage. Aperture gradient drives localized edge refraction and reflectance outside opening; stronger variable-thickness directional glints, interior stays transparent. 22984 model assertions passed; maximum forward travel at 6.55s 2.236 normalized units. Browser workflow checks previous approved pixels, contact, opening progression, cleared aperture, real near-camera magnification and glint, optical on/off delta and rewind at five sizes. Moving fragment optical shading is an approximation, not full ray tracing; mobile actual visual/performance gate remains. No hand or sound, original route unchanged.
+
+
+## R03c — APPROVED / locked
+Owner reviewed final optical shatter in 20:35:12 recording and said "This looks pretty damn good", followed by explicit lock/advance instruction. Browser workflow 48205780600 succeeded. Frozen branch commit 55c9090669fae6e55ddcae5a09d48a889e1a1bde, published preview commit 9d4169c54f0afe6de6609af7a62ebbc29dfad7a8; final shatter model 5246b15a50ef7389fe8c5396393ab7fe5ebe7312, renderer 078351b2d4b87a169fc16bf922f74680b427fc12. No further glass or swing modifications authorized.
+
+## R04a — matched free hand asset study (implementation, visual gate pending)
+Source 1acc4cfbc66117814c391e9decb3247e6a82b9b9 inspected: narrow wrist, long tapered four fingers and opposed thumb, brown polished wood grain, subtle carved nail plates. Isolated hand-asset study: source free-side forearm texture crop and reference free-hand inset, continuous implicit volumetric surface with smooth palm/thenar/wrist and tapered articulated three-segment digits, numerical pose constraints, three on-demand generated rest/open/grip meshes with gradient normals and separate subtle dorsal wood nail plates. Rotation views and optional bone guides. 156 pose model checks passed, maximum bone error 1.1102230246251565e-16. The source does not provide actual palm/back views; reconstructed 3D anatomy is an approximation and requires owner approval. Browser test verifies continuous connected surface, finite geometry, visible uncropped silhouettes and distinct rendered poses on five sizes, captures four angles per pose. No change to shatter, existing artwork or original route; no actual reach yet. R04b arm motion then R05a pane crossing only after visual gate.
