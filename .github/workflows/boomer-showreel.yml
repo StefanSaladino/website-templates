@@ -52,7 +52,8 @@ jobs:
               async with sem:
                   ctx=await browser.new_context(viewport={'width':W,'height':H},device_scale_factor=1,is_mobile=False,has_touch=False,reduced_motion='no-preference')
                   page=await ctx.new_page()
-                      try:
+                  try:
+                      await page.clock.install()
                       response=await page.goto(url,wait_until='domcontentloaded',timeout=30000)
                       if response and response.status>=400: raise RuntimeError(f'HTTP {response.status}')
                       await page.evaluate("Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))])")
@@ -68,7 +69,6 @@ jobs:
                       folder=P/'frames'/name
                       folder.mkdir(parents=True,exist_ok=True)
                       await page.evaluate("document.documentElement.style.setProperty('scroll-behavior','auto','important')")
-                      await page.clock.install()
                       await page.clock.pause_at(await page.evaluate('Date.now()')+100)
                       for i in range(count):
                           t=i/FPS
