@@ -1,4 +1,4 @@
-name: Boomer native 60fps showreel capture
+name: Boomer cinematic director cut
 on:
   push:
     branches: ['media/boomer-showreel']
@@ -16,33 +16,33 @@ jobs:
           python-version: '3.12'
       - name: Install capture tools
         run: |
-          pip install playwright
+          pip install playwright opencv-python-headless
           python -m playwright install --with-deps chromium
           sudo apt-get install -y ffmpeg
       - name: Capture and render actual pages
         run: |
           mkdir -p reel-output
           cat > /tmp/reel.py <<'PY'
-          import asyncio, pathlib, subprocess, json, time, threading, http.server, re, base64
+          import asyncio, pathlib, subprocess, json, time, threading, http.server, re, base64, cv2, numpy as np, math
           from playwright.async_api import async_playwright
           P=pathlib.Path('reel-output').resolve()
           B=60/155*8
-          X=.24
+          X=.50
           W,H=1600,900
           FPS=60
           server=http.server.ThreadingHTTPServer(('127.0.0.1',8765),http.server.SimpleHTTPRequestHandler)
           threading.Thread(target=server.serve_forever,daemon=True).start()
           base='http://127.0.0.1:8765/'
           shots=[
-          ('Feds-N-Shences',base+'previews/feds-n-shences/',1.5,1.75,'fadeblack'),
-          ('OLTRE',base+'templates/oltre-dolomiti/',1,.95,'smoothup'),
-          ('White-Forest-Homes','https://www.whiteforesthomes.com/',1,.30,'fade'),
-          ('CALIBRE',base+'templates/calibre-watch/',1,.95,'zoomin'),
-          ('David-Colavita','https://davidcolavita.com/',1,.18,'smoothleft'),
-          ('STICAZZI',base+'templates/sticazzi-coffee/',1,.85,'fadeblack'),
-          ('Longonot','https://longonotgroup.com/',1,.18,'smoothup'),
-          ('APEX',base+'templates/apex-automotive/',1,.32,'smoothleft'),
-          ('ORBIT',base+'templates/orbit-cinema/',1,.95,'fadeblack')]
+          ('Feds-N-Shences',base+'previews/feds-n-shences/',1.75,2.00,'push'),
+          ('OLTRE',base+'templates/oltre-dolomiti/',1.5,1.25,'rise'),
+          ('White-Forest-Homes','https://www.whiteforesthomes.com/',.75,.18,'push'),
+          ('CALIBRE',base+'templates/calibre-watch/',2.5,2.30,'pull'),
+          ('David-Colavita','https://davidcolavita.com/',.75,.12,'sweep'),
+          ('STICAZZI',base+'templates/sticazzi-coffee/',1.5,1.40,'push'),
+          ('Longonot','https://longonotgroup.com/',.75,.12,'sweep'),
+          ('APEX',base+'templates/apex-automotive/',1.25,.80,'sweep'),
+          ('ORBIT',base+'templates/orbit-cinema/',1.75,2.30,'portal')]
           def ff(*args):
               subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',*map(str,args)],check=True)
           def dur(p):
@@ -70,11 +70,27 @@ jobs:
                       folder.mkdir(parents=True,exist_ok=True)
                       await page.evaluate("document.documentElement.style.setProperty('scroll-behavior','auto','important')")
                       await page.clock.pause_at(await page.evaluate('Date.now()')+100)
+                      watch_targets=None
+                      if name=='CALIBRE':
+                          watch_targets=await page.evaluate("['#reveal','#movement','#inspect'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top+scrollY))")
+                          print('CALIBRE chapter offsets',watch_targets,flush=True)
+                      if name=='ORBIT':
+                          scroll=await page.evaluate("document.querySelector('#orbit').getBoundingClientRect().top/innerHeight")
+                      if name=='OLTRE':
+                          scroll=await page.evaluate("document.querySelector('#ascesa').getBoundingClientRect().top/innerHeight")
                       for i in range(count):
                           t=i/FPS
                           u=max(0,min(1,(t-.45)/(sec-.95)))
                           smooth=u*u*u*(10+u*(-15+6*u))
                           target=round(H*scroll*smooth)
+                          if watch_targets:
+                              def ease(x):
+                                  x=max(0,min(1,x)); return x*x*x*(10+x*(-15+6*x))
+                              if t<.95: target=watch_targets[0]
+                              elif t<3.4: target=round(watch_targets[1]*ease((t-.95)/2.45))
+                              elif t<4.3: target=watch_targets[1]
+                              elif t<6.9: target=round(watch_targets[1]+(watch_targets[2]-watch_targets[1])*ease((t-4.3)/2.6))
+                              else: target=watch_targets[2]
                           await page.evaluate("(y)=>window.scrollTo({top:y,behavior:'instant'})",target)
                           await page.clock.run_for(17 if i%3!=2 else 16)
                           await page.screenshot(path=str(folder/f'{i:04d}.jpg'),type='jpeg',quality=92,timeout=15000)
@@ -96,24 +112,58 @@ jobs:
                   await browser.close()
               (P/'capture-report.json').write_text(json.dumps([{'site':s[0],'url':s[1],'error':e} for s,o,e in results],indent=2))
               clips=[(s,o) for s,o,e in results if o]
-              if len(clips)<3: raise RuntimeError('Insufficient valid page captures')
+              if len(clips)!=len(shots): raise RuntimeError('One or more page captures failed; inspect capture report')
               logo=P/'official-logo.png'
               logo.write_bytes(base64.b64decode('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'))
               end=P/'Boomer.mp4'
               ff('-f','lavfi','-i','color=c=0x10100f:s=1600x900:r=60','-loop','1','-i',logo,'-t',round((B+X)*60)/60,'-filter_complex',"[1:v]scale=180:180:flags=lanczos[mark];[0:v][mark]overlay=(W-w)/2:270,drawtext=font=DejaVu Sans:text='BOOMER AUTOMATION':fontcolor=0xe2c18a:fontsize=54:x=(w-tw)/2:y=495,drawtext=font=DejaVu Sans:text='boomerautomation.com':fontcolor=white:fontsize=25:x=(w-tw)/2:y=570,fade=t=in:st=0:d=0.25,setsar=1,format=yuv420p",'-an','-c:v','libx264','-preset','veryfast','-crf','18',end)
-              clips.append((('Boomer','',1,0,'fadeblack'),end))
-              prev=clips[0][1]
-              elapsed=clips[0][0][2]*B
-              for i,(s,o) in enumerate(clips[1:],1):
-                  output=P/f'join-{i}.mp4'
-                  trans=clips[i-1][0][4]
-                  offset=max(0,min(round(elapsed*60)/60,dur(prev)-X-.02))
-                  graph=f'[0:v]fps=60,format=yuv420p,setsar=1,settb=AVTB[a];[1:v]fps=60,format=yuv420p,setsar=1,settb=AVTB[b];[a][b]xfade=transition={trans}:duration={X}:offset={offset:.5f},format=yuv420p[v]'
-                  ff('-i',prev,'-i',o,'-filter_complex_threads','1','-filter_complex',graph,'-map','[v]','-an','-c:v','libx264','-preset','veryfast','-crf','18','-threads','3',output)
-                  prev=output
-                  elapsed+=s[2]*B
-              final=P/'Boomer-Native60-Reel.mp4'
-              ff('-i',prev,'-vf','scale=1920:1080:flags=lanczos','-an','-c:v','libx264','-preset','fast','-crf','19','-movflags','+faststart',final)
+              # Assemble actual captured frames in a single encode. Optical handoffs
+              # are generated from the live page frames; no fabricated site imagery.
+              clips.append((('Boomer','',1,0,'push'),end))
+              ef=P/'frames'/'Boomer'; ef.mkdir(parents=True,exist_ok=True)
+              ff('-i',end,'-q:v','2','-start_number','0',ef/'%04d.jpg')
+              sequence=[(s[0],sorted((P/'frames'/s[0]).glob('*.jpg')),s[4]) for s,o in clips]
+              n=round(X*FPS)
+              final=P/'Boomer-Cinematic-V5.mp4'
+              proc=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','bgr24','-video_size',f'{W}x{H}','-framerate',str(FPS),'-i','-','-an','-vf','scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-movflags','+faststart',str(final)],stdin=subprocess.PIPE)
+              cv2.setNumThreads(2)
+              def read(p):
+                  f=cv2.imread(str(p))
+                  if f is None: raise RuntimeError(f'Missing frame: {p}')
+                  return f
+              def emit(f): proc.stdin.write(f.tobytes())
+              def ease(x):
+                  x=max(0,min(1,x)); return x*x*(3-2*x)
+              def warp(f,z,dx,dy):
+                  m=np.float32([[z,0,(1-z)*W/2+dx],[0,z,(1-z)*H/2+dy]])
+                  return cv2.warpAffine(f,m,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
+              for i,(name,frames,kind) in enumerate(sequence):
+                  begin=0 if i==0 else n
+                  finish=len(frames) if i==len(sequence)-1 else len(frames)-n
+                  for f in frames[begin:finish]: emit(read(f))
+                  if i==len(sequence)-1: break
+                  nextname,nextframes,_=sequence[i+1]
+                  for j in range(n):
+                      p=(j+1)/(n+1); u=ease(p); peak=math.sin(math.pi*p)**2
+                      a=read(frames[finish+j]); b=read(nextframes[j])
+                      za=1+.25*ease(min(1,p*1.6)); zb=1+.25*ease(min(1,(1-p)*1.6))
+                      dx=dy=0
+                      if kind=='sweep': dx=95
+                      elif kind=='rise': dy=65
+                      elif kind=='pull': za=1+.12*ease(p); zb=1+.31*ease(1-p)
+                      a=warp(a,za,-dx*u,-dy*u)
+                      b=warp(b,zb,dx*(1-u),dy*(1-u))
+                      if peak>.03:
+                          sigma=.3+6.0*peak
+                          a=cv2.GaussianBlur(a,(0,0),sigma); b=cv2.GaussianBlur(b,(0,0),sigma)
+                      mix=ease((p-.20)/.60)
+                      out=cv2.addWeighted(a,1-mix,b,mix,0)
+                      if kind=='portal': out=cv2.convertScaleAbs(out,alpha=1-.38*peak)
+                      elif kind=='push': out=cv2.convertScaleAbs(out,alpha=1-.12*peak)
+                      emit(out)
+                  print('OPTICAL TRANSITION',name,'to',nextname,flush=True)
+              proc.stdin.close()
+              if proc.wait()!=0: raise RuntimeError('Final encode failed')
               print('RENDERED',final,dur(final),flush=True)
           asyncio.run(main())
           PY
@@ -122,9 +172,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Boomer-Native60-Reel
+          name: Boomer-Cinematic-V5
           path: |
-            reel-output/Boomer-Native60-Reel.mp4
+            reel-output/Boomer-Cinematic-V5.mp4
             reel-output/capture-report.json
             reel-output/*.png
           if-no-files-found: error
