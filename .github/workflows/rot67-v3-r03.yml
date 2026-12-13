@@ -1,0 +1,52 @@
+name: ROT67 V3 R03 opening and optical transition
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/run_r03.py'
+      - 'media/v3/r03-optical-edl.json'
+      - '.github/workflows/rot67-v3-r03.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16650902402,16650897454'
+          merge-multiple: true
+          path: approved-capture
+          run-id: 49053746853
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16653159832'
+          path: approved-opening
+          run-id: 49060447230
+          github-token: ${{ github.token }}
+      - name: Install editorial dependencies
+        run: |
+          python -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Render complete opening
+        run: |
+          python -m py_compile media/v3/run_r03.py
+          python media/v3/run_r03.py --capture approved-capture --opening approved-opening --out rot67-r03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r03-opening-proof
+          path: |
+            rot67-r03/ROT67-R03-Opening-and-Optical-Transition.mp4
+            rot67-r03/*.jpg
+            rot67-r03/*.json
+          if-no-files-found: warn
