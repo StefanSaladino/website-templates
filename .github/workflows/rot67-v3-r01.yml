@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   proof:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
       ROT67_REVISION: bbac73e7e10850a218949c2a151d26be4ae7ee14
