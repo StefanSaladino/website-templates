@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00–R05 approved for progression; R05 annotated export passed run 49127363373 and contact sheet reviewed. R06 fictional-call capture and candidate notes committed; capture QA pending. R07–R10 planned.
+Status: R00–R05 approved for progression; R06 capture passed run 49130222802, five measured call-state notes committed and editorial proof rendering. R07–R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -108,7 +108,7 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | R03 Tung / 6–7 | Render and automated QA passed | [Run 49062086017](https://github.com/StefanSaladino/website-templates/actions/runs/49062086017), artifact 16654441106 | User liked preview and authorized R04 |
 | R04 coast | Capture and annotated export passed | [Run 49120262902](https://github.com/StefanSaladino/website-templates/actions/runs/49120262902), artifact 16678891997 | Contact sheet reviewed; progression authorized |
 | R05 Huss | Capture and annotated proof passed | [Run 49127363373](https://github.com/StefanSaladino/website-templates/actions/runs/49127363373), artifact 16681876067 | Sampled visual review passed; user authorized progression |
-| R06 John Pork | Capture implementation committed | [Capture](v3/capture_r06.py), [note plan](v3/r06-pork-note-plan.json) | Pending validated capture and measured editorial proof |
+| R06 John Pork | Capture QA passed; annotated proof rendering | [Capture run 49130222802](https://github.com/StefanSaladino/website-templates/actions/runs/49130222802), [measured EDL](v3/r06-pork-edl.json), [assembly](v3/run_r06.py) | Pending annotated preview review; ringtone pending R09 |
 | R07 road / expulsion | Planned | — | — |
 | R08 final breach | Planned | — | — |
 | R09 sound / assembly | Planned | — | — |
