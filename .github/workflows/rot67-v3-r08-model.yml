@@ -1,0 +1,36 @@
+name: ROT67 V3 R08 source model preflight
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/verify_r08_model.mjs'
+      - '.github/workflows/rot67-v3-r08-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      ROT67_REVISION: bbac73e7e10850a218949c2a151d26be4ae7ee14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bbac73e7e10850a218949c2a151d26be4ae7ee14
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate pinned fracture, grasp, camera and score
+        run: |
+          test "$(git -C site rev-parse HEAD)" = "$ROT67_REVISION"
+          node media/v3/verify_r08_model.mjs site/templates/_drafts/rot67/finale/rig r08-model-qa.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r08-source-model-preflight
+          path: r08-model-qa.json
+          if-no-files-found: warn
