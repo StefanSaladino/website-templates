@@ -1,0 +1,110 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49141245289,
+  "review_status": "measured",
+  "notes": [
+    {
+      "id": "R07-pond",
+      "phase": "pond",
+      "frame": 644,
+      "evidence_sha256": "d7e1cc8cd7b0a231ca48c42f6a65ccd30d10ab3b6479cfaf30c64a0b51e57e3d",
+      "focus": [
+        0.015,
+        0.53,
+        0.57,
+        0.18
+      ],
+      "panel": "top",
+      "title": "Localized water simulation",
+      "body": "A clipped Canvas layer remaps the photographed water with two sine waves.",
+      "hold": 4.8,
+      "diagram": null
+    },
+    {
+      "id": "R07-approach",
+      "phase": "approach",
+      "frame": 664,
+      "evidence_sha256": "b2dd0716bed7df551c0a750b06ddb5678835e5be02954c7736770a33ef27ceb3",
+      "focus": [
+        0.63,
+        0.62,
+        0.33,
+        0.29
+      ],
+      "panel": "left-top",
+      "title": "Off-screen arrival",
+      "body": "At 16% scroll progress, a 1.25-second arrival clock starts. Here: 65% complete.",
+      "hold": 5,
+      "diagram": {
+        "type": "events",
+        "labels": [
+          "TRIGGER",
+          "ARRIVE",
+          "PARK"
+        ],
+        "active": 1,
+        "caption": "Timing state; no vehicle sprite"
+      }
+    },
+    {
+      "id": "R07-confrontation",
+      "phase": "confrontation",
+      "frame": 722,
+      "evidence_sha256": "0d34bba899c50deb66e9b3a27273c82b51a92d69b4f365f1677ee6b42e294870",
+      "focus": [
+        0.53,
+        0.15,
+        0.21,
+        0.75
+      ],
+      "panel": "left-top",
+      "title": "Media arbitration",
+      "body": "Chromium selects WebM. The original video reveals the pickup.",
+      "hold": 5,
+      "diagram": null
+    },
+    {
+      "id": "R07-caption",
+      "phase": "caption",
+      "frame": 977,
+      "evidence_sha256": "4b1aaf899ed75aab06c41f0ab0c1645749fdd96171c19fa715555893cb66b4b9",
+      "focus": [
+        0.348,
+        0.77,
+        0.305,
+        0.098
+      ],
+      "panel": "top",
+      "title": "Dialogue synchronization",
+      "body": "Caption intervals follow video currentTime, not scroll position.",
+      "hold": 4.8,
+      "diagram": {
+        "type": "clock",
+        "labels": [
+          "10.328s",
+          "11.301s",
+          "12.380s"
+        ],
+        "active": 1,
+        "caption": "Start / captured time / end"
+      }
+    },
+    {
+      "id": "R07-departure",
+      "phase": "departure",
+      "frame": 1250,
+      "evidence_sha256": "9dce0c8949f52f028b032f8b909206b9889a257d14d6482a0965125f2133102f",
+      "focus": [
+        0.3,
+        0.67,
+        0.43,
+        0.3
+      ],
+      "panel": "top",
+      "title": "Photographic departure",
+      "body": "Scroll progress maps to turn, walk and fade in one photographed world.",
+      "hold": 4.8,
+      "diagram": null
+    }
+  ]
+}
