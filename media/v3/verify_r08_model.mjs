@@ -1,0 +1,44 @@
+// R08 source-only preflight. Imports exact pinned modules, not a reimplementation.
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {writeFileSync} from 'node:fs';
+const dir=resolve(process.argv[2]||'site/templates/_drafts/rot67/finale/rig');
+const load=n=>import(pathToFileURL(resolve(dir,n)).href);
+const strike=await load('three-strike-mechanics.mjs');
+const fracture=await load('organic-fracture-model.mjs');
+const shatter=await load('shatter-final-model.mjs');
+const pace=await load('stance-pacing-motion.mjs');
+const pull=await load('pull-motion.mjs');
+const sound=await load('audio-score.mjs');
+let checks=0;
+const check=(ok,msg)=>{checks++;if(!ok)throw Error(msg)};
+const close=(a,b,eps=1e-8)=>Math.abs(a-b)<eps;
+check(strike.EVENTS.length===3,'exactly three strikes');
+check(strike.EVENTS.every((e,i)=>close(e.time,[1.2,3.59,5.985][i])),'impact markers');
+check(close(shatter.BREAK_TIME,strike.EVENTS[2].time),'third impact is break');
+check(close(pace.END,13.78)&&close(sound.score.duration,pace.END),'duration matches audio');
+check(close(pace.playbackAt(pull.CONTACT_TIME),12.44),'contact retime');
+check(close(sound.SILENCE,13.36),'blackout retime');
+check(shatter.boundary.length===37,'aperture vertices');
+check(shatter.pieces.length===shatter.boundary.length*7,'triangulated pane');
+check(close(shatter.apertureArea,shatter.removedArea),'area conservation');
+let prevStage=0,prevVisible=new Set(),prevRemoved=new Set(),prevSource=0;
+const frameStates=[];
+for(let i=0;i<=Math.ceil(pace.END*30);i++){
+ const t=Math.min(pace.END,i/30),s=pace.sourceAt(t),f=fracture.fractureAt(s),b=shatter.breachAt(s);
+ check(s>=prevSource,'source clock reversal');
+ check(close(pace.playbackAt(s),t),'clock inverse');
+ check(f.stage>=prevStage,'fracture stage reversal');
+ const vis=new Set(f.visible.map(p=>p.id??JSON.stringify(p.p)));
+ const rem=new Set(b.removed.map(p=>p.id));
+ check([...prevVisible].every(id=>vis.has(id)),'persistent crack disappeared');
+ check([...prevRemoved].every(id=>rem.has(id)),'released fragment restored');
+ check((s>=shatter.BREAK_TIME)||(!b.hole&&!b.removed.length),'premature aperture');
+ if(s>=shatter.BREAK_TIME+shatter.releaseEnd)check(b.complete&&close(b.area,shatter.apertureArea),'aperture incomplete');
+ frameStates.push({frame:i,playback:t,source:s,stage:f.stage,cracks:f.visible.length,released:b.removed.length,shards:b.shards.length,apertureArea:b.area,complete:b.complete});
+ prevSource=s;prevStage=f.stage;prevVisible=vis;prevRemoved=rem;
+}
+const stance=pace.verifyStance(),grasp=pull.verify(),audio=sound.verifySound();
+const result={passed:true,checks,sourceRevision:process.env.ROT67_REVISION||null,duration:pace.END,markers:sound.markers,geometry:{vertices:shatter.boundary.length,fragments:shatter.pieces.length,apertureArea:shatter.apertureArea,releaseEnd:shatter.releaseEnd},stance,grasp,audio,frameStates,visualApproval:'pending; source-only checks do not validate rendered pixels'};
+writeFileSync(process.argv[3]||'r08-model-qa.json',JSON.stringify(result,null,2));
+console.log(JSON.stringify({...result,frameStates:undefined},null,2));
