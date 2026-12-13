@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00 evidence audit and manifest implemented; awaiting review. R01–R10 planned. Baseline: V2 commit 92580749f7d2ef16bb5cb6349d0718e49aa10987, successful Actions run 49048265820. Website source: templates/_drafts/rot67/ on main. Production branch: media/rot67-engineering-documentary.
+Status: R00 approved by progression to next checkpoint; R01 capture implementation committed, proof validation pending. R02–R10 planned. Baseline: V2 commit 92580749f7d2ef16bb5cb6349d0718e49aa10987, successful Actions run 49048265820. Website source: templates/_drafts/rot67/ on main. Production branch: media/rot67-engineering-documentary.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -102,8 +102,8 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 ## Progress register
 | Checkpoint | Status | Preview / evidence | Approval |
 | --- | --- | --- | --- |
-| R00 baseline/manifest | Implemented; ready for review | [Evidence audit](v3/R00-EVIDENCE-AUDIT.md), [shot manifest](v3/shot-manifest.json) | Pending |
-| R01 capture engine | Planned | — | — |
+| R00 baseline/manifest | Approved | [Evidence audit](v3/R00-EVIDENCE-AUDIT.md), [shot manifest](v3/shot-manifest.json) | User advanced to R01 |
+| R01 capture engine | Implemented; capture/QA pending | [Entry point](v3/run_r01.py), [capture](v3/capture.py), [assembly](v3/assembly.py), [validation](v3/validate.py) | Pending |
 | R02 annotation engine | Planned | — | — |
 | R03 Tung / 6–7 | Planned | — | — |
 | R04 coast | Planned | — | — |
