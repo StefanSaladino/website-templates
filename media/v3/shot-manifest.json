@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "status": "planned capture; static source audit only",
+  "source": {
+    "repository": "StefanSaladino/website-templates",
+    "revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+    "root": "templates/_drafts/rot67/",
+    "deployment": "https://stefansaladino.github.io/website-templates/templates/_drafts/rot67/",
+    "deployment_revision_verified": false,
+    "policy": "Use pinned local checkout unless deployment revision is proven identical."
+  },
+  "baseline": {
+    "commit": "92580749f7d2ef16bb5cb6349d0718e49aa10987",
+    "run": 49048265820,
+    "artifact": 16647828025,
+    "archive_sha256": "a7b1db166113bf58bfde7f0495843cd3bf8d298b438746f99e95a9fec8336d7a",
+    "mp4_sha256": "1db5ae59c426ca60fe03cd8d9802bff042c41037c3213e1ad094960f6b663d67",
+    "duration_seconds": 191.75,
+    "resolution": [
+      1280,
+      720
+    ],
+    "fps": 24,
+    "annotation_count": 27
+  },
+  "capture_contract": {
+    "desktop": [
+      1920,
+      1080
+    ],
+    "fallback": [
+      1280,
+      720
+    ],
+    "target_fps": 30,
+    "required_log_fields": [
+      "scene_id",
+      "source_revision",
+      "capture_url",
+      "renderer",
+      "browser_version",
+      "viewport",
+      "frame_id",
+      "source_time",
+      "output_frame",
+      "scroll_y",
+      "runtime_state",
+      "focus_geometry"
+    ],
+    "focus_policy": "Normalized [x,y,w,h] measured in capture, not guessed in R00. null = unresolved and blocks overlay render.",
+    "required_assets": "Original project assets; clearance pending for public release.",
+    "timing_policy": "Source time distinct from presentation time. State-based evidence; no guessed timeline."
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "Tung studio",
+      "capture_mode": "stepped-scroll",
+      "trigger": "Wait #awakening-stage renderer=webgl, firstFrame=true; scroll in studio range.",
+      "required_evidence": [
+        "crossing=studio",
+        "distinct cameraZ and keyEdge samples",
+        "foreground/rear text and subject visible"
+      ],
+      "source": [
+        "awakening.mjs:49-54,79-89"
+      ],
+      "notes": [
+        {
+          "id": "S01-A",
+          "claim": "Perspective camera and layered subject / shader environment",
+          "focus": {
+            "anchor": "visible subject and background separately",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "layer schematic"
+        },
+        {
+          "id": "S01-B",
+          "claim": "Scroll-driven camera depth and lateral motion",
+          "focus": {
+            "anchor": "subject silhouette and text parallax",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "camera path schematic"
+        },
+        {
+          "id": "S01-C",
+          "claim": "Visibility-gated rendering and render calls",
+          "focus": {
+            "anchor": "studio viewport; measured drawCalls only if logged",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "render scheduling schematic"
+        }
+      ],
+      "audio": {
+        "cue": "studio ambience if present",
+        "clearance": "pending"
+      },
+      "capture_window": "Full opening; sample from journey 0 to before pupil crossing.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S02",
+      "title": "Optical crossing and 6/7",
+      "capture_mode": "stepped-scroll + realtime",
+      "trigger": "Continue journey through pupil to exhibition; hold visible exhibition for alternating motion.",
+      "required_evidence": [
+        "crossing=pupil then exhibition",
+        "eyeX/eyeY, blackout and hallArrival",
+        "lift6/lift7 opposite phases; both visible"
+      ],
+      "source": [
+        "awakening.mjs:24-28,87",
+        "exhibition.mjs:102"
+      ],
+      "notes": [
+        {
+          "id": "S02-A",
+          "claim": "Projected eye coordinates and blackout handoff",
+          "focus": {
+            "anchor": "projected eye; map coordinate convention before use",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "projection schematic"
+        },
+        {
+          "id": "S02-B",
+          "claim": "Independent numeral lift channels",
+          "focus": {
+            "anchor": "6 and 7 separately at opposite phases",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "measured lift curves"
+        }
+      ],
+      "audio": {
+        "cue": "site ambience if present",
+        "clearance": "pending"
+      },
+      "capture_window": "From pupil entry through >= two visible alternating cycles; do not step wall-clock motion.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S03",
+      "title": "Tralalero",
+      "capture_mode": "realtime",
+      "trigger": "Visible #coast-layer [data-encounter=\"tralalero\"]; trigger at encounter fraction 0; preserve normal scroll lock.",
+      "required_evidence": [
+        "waiting → loading → entering → settled",
+        "actor visible during entrance",
+        "completion reason, elapsed, rig and card state",
+        "prior actor settled where applicable"
+      ],
+      "source": [
+        "encounter.mjs:6,14-26",
+        "encounter.mjs:lock/enter/finish"
+      ],
+      "notes": [
+        {
+          "id": "S03-A",
+          "claim": "Configured 3.2s wall-clock entrance",
+          "focus": {
+            "anchor": "water-to-land entrance",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "event rail"
+        },
+        {
+          "id": "S03-B",
+          "claim": "Marine footwear becomes inspectable only after settled",
+          "focus": {
+            "anchor": "actor/card or lock release",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "state schematic"
+        }
+      ],
+      "audio": {
+        "cue": "entrance audio only if verified",
+        "clearance": "pending"
+      },
+      "capture_window": "Start before triggering; retain complete entrance and settled state; watchdog +750 ms is recovery, not ordinary completion.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S04",
+      "title": "Patapim",
+      "capture_mode": "realtime",
+      "trigger": "Visible #coast-layer [data-encounter=\"patapim\"]; trigger at encounter fraction 0.25; preserve normal scroll lock.",
+      "required_evidence": [
+        "waiting → loading → entering → settled",
+        "actor visible during entrance",
+        "completion reason, elapsed, rig and card state",
+        "prior actor settled where applicable"
+      ],
+      "source": [
+        "encounter.mjs:6,14-26",
+        "encounter.mjs:lock/enter/finish"
+      ],
+      "notes": [
+        {
+          "id": "S04-A",
+          "claim": "Configured 3.6s wall-clock entrance",
+          "focus": {
+            "anchor": "woodland actor entrance",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "event rail"
+        },
+        {
+          "id": "S04-B",
+          "claim": "Prior actor settled; watchdog bounds lock",
+          "focus": {
+            "anchor": "actor/card or lock release",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "state schematic"
+        }
+      ],
+      "audio": {
+        "cue": "entrance audio only if verified",
+        "clearance": "pending"
+      },
+      "capture_window": "Start before triggering; retain complete entrance and settled state; watchdog +750 ms is recovery, not ordinary completion.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S05",
+      "title": "Bombardiro",
+      "capture_mode": "realtime",
+      "trigger": "Visible #coast-layer [data-encounter=\"bombardiro\"]; trigger at encounter fraction 0.5; preserve normal scroll lock.",
+      "required_evidence": [
+        "waiting → loading → entering → settled",
+        "actor visible during entrance",
+        "completion reason, elapsed, rig and card state",
+        "prior actor settled where applicable"
+      ],
+      "source": [
+        "encounter.mjs:6,14-26",
+        "encounter.mjs:lock/enter/finish"
+      ],
+      "notes": [
+        {
+          "id": "S05-A",
+          "claim": "Configured 4.2s wall-clock entrance",
+          "focus": {
+            "anchor": "aircraft entrance",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "event rail"
+        },
+        {
+          "id": "S05-B",
+          "claim": "Actor card enabled after settled",
+          "focus": {
+            "anchor": "actor/card or lock release",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "state schematic"
+        }
+      ],
+      "audio": {
+        "cue": "entrance audio only if verified",
+        "clearance": "pending"
+      },
+      "capture_window": "Start before triggering; retain complete entrance and settled state; watchdog +750 ms is recovery, not ordinary completion.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S06",
+      "title": "Huss biomechanics",
+      "capture_mode": "realtime takeover + stepped-scroll",
+      "trigger": "Capture feed takeover before exercise; verify [data-feed] hussRig=ready; traverse full exercise progress.",
+      "required_evidence": [
+        "hijack coast/interference/static/release",
+        "feedProgress .26–.88 for home exercise",
+        "hussPush extremes and hussRep 0–3",
+        "hussPose, hussShoulderY, hussHandY"
+      ],
+      "source": [
+        "huss-bridge.mjs:23-40",
+        "feed.mjs:17-35",
+        "huss-rig.mjs:20-27",
+        "huss-sound.mjs:81-103"
+      ],
+      "notes": [
+        {
+          "id": "S06-A",
+          "claim": "Three cycles from normalized progress and phase",
+          "focus": {
+            "anchor": "rep indicator and actual pose",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "three-cycle cosine curve"
+        },
+        {
+          "id": "S06-B",
+          "claim": "2D clipped-image body/limb articulation; torso rotation and fixed hand anchors",
+          "focus": {
+            "anchor": "measured shoulder/elbow/hand in canvas coordinates",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "2D rig schematic (not 3D skeleton)"
+        },
+        {
+          "id": "S06-C",
+          "claim": "Shared push value drives rig, room, camera and cues",
+          "focus": {
+            "anchor": "separate pose and rep indicators",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "signal fanout schematic"
+        }
+      ],
+      "audio": {
+        "cue": "Huss intro and rep cues; rights pending",
+        "clearance": "pending"
+      },
+      "capture_window": "Capture takeover then all three reps, plus reverse QA; separate clean audio track if available.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S07",
+      "title": "John Pork",
+      "capture_mode": "realtime",
+      "trigger": "Wait [data-pork] incoming; decline once; wait callback attempt=2; answer; record connected→ended; separate replay if needed.",
+      "required_evidence": [
+        "incoming, missed, callback incoming attempt=2, connected, ended",
+        "ringReady/ringPlaying if audio unlocked",
+        "faceFrames and beat in connected state"
+      ],
+      "source": [
+        "pork.mjs:15-23,59-69",
+        "pork.mjs:answer/begin"
+      ],
+      "notes": [
+        {
+          "id": "S07-A",
+          "claim": "Finite call state controller",
+          "focus": {
+            "anchor": "status and answer/decline buttons",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "state diagram"
+        },
+        {
+          "id": "S07-B",
+          "claim": "Decoded ringtone and 2.2s retry timer",
+          "focus": {
+            "anchor": "missed and callback status",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "timed callback rail"
+        },
+        {
+          "id": "S07-C",
+          "claim": "Timed portrait and dialogue update",
+          "focus": {
+            "anchor": "connected portrait and caption",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "active-state diagram"
+        }
+      ],
+      "audio": {
+        "cue": "Marimba and call cues; rights pending",
+        "clearance": "pending"
+      },
+      "capture_window": "Full first incoming through decline/retry/answer/disconnect; no fixed-sleep substitution.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S08",
+      "title": "Pond and vehicle",
+      "capture_mode": "realtime handoff + stepped-scroll",
+      "trigger": "After actual call ends, follow road takeover; wait calm and normal arrival gate, then progress truck to parked.",
+      "required_evidence": [
+        "phase cut/black/air/reveal/calm",
+        "rippleFrames advances",
+        "truckState approaching then parked",
+        "truckProgress and engine state"
+      ],
+      "source": [
+        "road.mjs:23,56-78,82-149"
+      ],
+      "notes": [
+        {
+          "id": "S08-A",
+          "claim": "Timed environment handoff",
+          "focus": {
+            "anchor": "reveal and pond",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "phase rail"
+        },
+        {
+          "id": "S08-B",
+          "claim": "Scroll-driven truck progress and synthesized engine",
+          "focus": {
+            "anchor": "truck silhouette in distinct approach states",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "progress/oscillator schematic"
+        },
+        {
+          "id": "S08-C",
+          "claim": "Canvas ripples and active ambience",
+          "focus": {
+            "anchor": "water surface",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "canvas layer schematic"
+        }
+      ],
+      "audio": {
+        "cue": "engine and ambience synthesized; verify provenance",
+        "clearance": "pending"
+      },
+      "capture_window": "Begin before cut, include calm, complete approach before dialogue.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S09",
+      "title": "Confrontation",
+      "capture_mode": "realtime media",
+      "trigger": "Wait [data-road] data-dialogue=playing only after parked; record video and captions.",
+      "required_evidence": [
+        "truck parked before dialogue",
+        "playing and advancing video currentTime",
+        "caption interval matches currentTime",
+        "ended"
+      ],
+      "source": [
+        "road.mjs:14-48"
+      ],
+      "notes": [
+        {
+          "id": "S09-A",
+          "claim": "MP4/WebM capability selection and playback recovery",
+          "focus": {
+            "anchor": "video region and measured media selection",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "media decision schematic"
+        },
+        {
+          "id": "S09-B",
+          "claim": "Caption lookup from currentTime",
+          "focus": {
+            "anchor": "actual visible caption and corresponding video frame",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "caption interval rail"
+        }
+      ],
+      "audio": {
+        "cue": "confrontation media rights pending",
+        "clearance": "pending"
+      },
+      "capture_window": "Retain full source clip; select enough dialogue for coherent narrative.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S10",
+      "title": "Expulsion",
+      "capture_mode": "realtime handoff + stepped-scroll",
+      "trigger": "Follow normal confrontation completion; capture [data-expulsion] through final exit button.",
+      "required_evidence": [
+        "sign/redirect/departing/fading/dark as observed",
+        "swing transition",
+        "visible [data-final-return]"
+      ],
+      "source": [
+        "road.mjs:190-241",
+        "index.html"
+      ],
+      "notes": [
+        {
+          "id": "S10-A",
+          "claim": "Timed swing and scroll-linked departure",
+          "focus": {
+            "anchor": "sign then roadway",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "phase rail"
+        },
+        {
+          "id": "S10-B",
+          "claim": "Native navigation and final return prompt",
+          "focus": {
+            "anchor": "visible trespass-again control",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "none"
+        }
+      ],
+      "audio": {
+        "cue": "site audio if present",
+        "clearance": "pending"
+      },
+      "capture_window": "From final confrontation handoff to actual prompt.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    },
+    {
+      "id": "S11",
+      "title": "Final breach",
+      "capture_mode": "realtime reference + verified renderer sampling",
+      "trigger": "Click [data-final-return]; record overlay iframe API ready, then entire run through reset. For deterministic alternate capture compare renderer frames with live reference.",
+      "required_evidence": [
+        "rot67FinaleRenderer.ready=true",
+        "API duration 13.78",
+        "three source impact anchors 1.2/3.59/5.985",
+        "breach boundary and released shards",
+        "approach, reach, grab, blackout, reset"
+      ],
+      "source": [
+        "finale.mjs:13-31",
+        "finale/rig/renderer.mjs:329,416,441-462",
+        "finale/rig/three-strike-mechanics.mjs:2-3",
+        "finale/rig/shatter-final-model.mjs:3,56-57",
+        "finale/rig/grab-refinement-motion.mjs:5",
+        "finale/rig/stance-pacing-motion.mjs:3-13",
+        "finale/rig/audio-score.mjs:7-36"
+      ],
+      "notes": [
+        {
+          "id": "S11-A",
+          "claim": "First impact initiates fracture",
+          "focus": {
+            "anchor": "actual crack origin",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "event marker"
+        },
+        {
+          "id": "S11-B",
+          "claim": "Second impact adds persistent damage",
+          "focus": {
+            "anchor": "new and existing fracture regions",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "damage layers schematic"
+        },
+        {
+          "id": "S11-C",
+          "claim": "Third impact triggers aperture and shard release",
+          "focus": {
+            "anchor": "opening boundary",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "aperture overlay"
+        },
+        {
+          "id": "S11-D",
+          "claim": "Approach uses camera/rig depth",
+          "focus": {
+            "anchor": "Tung silhouette at two distances",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "depth schematic"
+        },
+        {
+          "id": "S11-E",
+          "claim": "Free arm crosses foreground, then grab",
+          "focus": {
+            "anchor": "arm crossing opening and reaching lens",
+            "normalized_rect": null,
+            "resolve": "Measure DOM/canvas projection or approve measured image-space box on actual captured frame; reject unresolved/occluded focus."
+          },
+          "diagram": "occlusion schematic"
+        }
+      ],
+      "audio": {
+        "cue": "source synthesized score; map markers with playbackAt(source seconds)",
+        "clearance": "pending"
+      },
+      "capture_window": "Full 0–13.78 playback seconds after API ready; preserve uninterrupted final grab; validate reset separately.",
+      "failure": "Stop scene; retain diagnostic frames and state log; never substitute an unrelated frame."
+    }
+  ],
+  "finale_clock": {
+    "source_duration": 14.28,
+    "playback_duration": 13.78,
+    "source_impact_seconds": [
+      1.2,
+      3.59,
+      5.985
+    ],
+    "source_grab_seconds": 12.94,
+    "source_blackout_seconds": 13.86,
+    "retime": "Use exported playbackAt(s), never subtract .5 before the retimed interval; impacts precede CUT_START=7.15.",
+    "source_modules": [
+      "finale/rig/three-strike-mechanics.mjs",
+      "finale/rig/stance-pacing-motion.mjs",
+      "finale/rig/audio-score.mjs"
+    ]
+  }
+}
