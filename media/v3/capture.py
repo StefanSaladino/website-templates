@@ -75,7 +75,20 @@ async def realtime(page,cdp,folder,action,kind,rate=.25):
         await page.evaluate("()=>window.__rot67SetRate(1)")
         await cdp.send("Animation.setPlaybackRate",{"playbackRate":1})
     require(len(rows)>5,"No meaningful realtime frames: "+kind)
-    require(all(rows[i]["wall_ms"]>=rows[i-1]["wall_ms"] for i in range(1,len(rows))),"Nonmonotonic screencast timestamps")
+    # CDP can deliver adjacent compositor frames slightly out of timestamp order.
+    # Preserve the arrival-order map; reject substantial clock reversals.
+    reversals=[{"delivery_index":i,"backward_ms":rows[i-1]["wall_ms"]-rows[i]["wall_ms"]} for i in range(1,len(rows)) if rows[i]["wall_ms"]<rows[i-1]["wall_ms"]]
+    if reversals:
+        require(len(reversals)<=max(2,len(rows)//50) and max(x["backward_ms"] for x in reversals)<=20,"Substantial nonmonotonic screencast timestamps")
+        ordered=sorted(rows,key=lambda r:(r["wall_ms"],r["frame_id"]))
+        for row in rows:
+            old=row["frame_id"]; (folder/f"{old:05d}.jpg").rename(folder/f"delivery-{old:05d}.jpg")
+        for i,row in enumerate(ordered):
+            old=row["frame_id"];row["delivery_frame_id"]=old;row["frame_id"]=i
+            (folder/f"delivery-{old:05d}.jpg").rename(folder/f"{i:05d}.jpg")
+        rows=ordered
+        save_json(folder/"frames.json",rows)
+    save_json(folder/"timestamp-order.json",{"reordered":bool(reversals),"reversals":reversals,"policy":"stable sort; at most 20ms adjacent reversal, at most 2% of frames; no new pixels"})
     return {"id":kind,"mode":"realtime","folder":str(folder),"frames":len(rows),"start_wall_ms":start,"end_wall_ms":end,"duration":(end-start)/1000*rate,"clock_rate":rate,"reference_run":49051745551}
 
 async def capture(manifest,url,revision):
