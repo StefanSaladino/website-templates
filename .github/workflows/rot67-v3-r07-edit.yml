@@ -1,19 +1,12 @@
 name: ROT67 V3 R07 road editorial proof
 on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/r07-road-edl.json'
+      - 'media/v3/run_r07.py'
+      - '.github/workflows/rot67-v3-r07-edit.yml'
   workflow_dispatch:
-    inputs:
-      capture_run:
-        description: Passing capture run ID
-        required: true
-        type: string
-      review_artifact:
-        description: Review artifact ID
-        required: true
-        type: string
-      raw_artifact:
-        description: Raw source artifact ID
-        required: true
-        type: string
 permissions:
   contents: read
   actions: read
@@ -30,17 +23,17 @@ jobs:
         run: test -f media/v3/r07-road-edl.json
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ inputs.review_artifact }}
+          artifact-ids: '16687706868'
           merge-multiple: true
           path: road-capture
-          run-id: ${{ inputs.capture_run }}
+          run-id: 49141245289
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ inputs.raw_artifact }}
+          artifact-ids: '16687108519'
           merge-multiple: true
           path: road-raw
-          run-id: ${{ inputs.capture_run }}
+          run-id: 49141245289
           github-token: ${{ github.token }}
       - name: Normalize single-directory source archive
         run: |
