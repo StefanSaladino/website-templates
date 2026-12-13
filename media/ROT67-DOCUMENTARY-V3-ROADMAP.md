@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00–R07 passed for progression; R07 annotated render passed run 49141854048. R08 source-model preflight passed run 49141742712; actual finale and deterministic equivalence capture running. Mandatory finale visual approval remains pending. R09–R10 planned.
+Status: R00–R07 passed for progression. R08 source-model and recovered live equivalence passed run 49145680859; standalone measured climax rendering. Mandatory explicit finale approval remains pending; no cumulative assembly until approval. R09–R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -110,6 +110,6 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | R05 Huss | Capture and annotated proof passed | [Run 49127363373](https://github.com/StefanSaladino/website-templates/actions/runs/49127363373), artifact 16681876067 | Sampled visual review passed; user authorized progression |
 | R06 John Pork | Capture and annotated export passed | [Run 49140603648](https://github.com/StefanSaladino/website-templates/actions/runs/49140603648), artifact 16687183757 | Sampled visual review; ringtone pending R09 |
 | R07 road and expulsion | Capture and annotated export passed | [Run 49141854048](https://github.com/StefanSaladino/website-templates/actions/runs/49141854048), artifact 16688300421 | Sampled visual review passed; source-media rights pending |
-| R08 final breach | Source-model preflight passed; visual capture implemented | [Model run 49141742712](https://github.com/StefanSaladino/website-templates/actions/runs/49141742712), [capture](v3/capture_r08.py) | Mandatory explicit finale approval pending |
+| R08 final breach | Source model and live equivalence passed; annotated standalone proof rendering | [Capture run 49145680859](https://github.com/StefanSaladino/website-templates/actions/runs/49145680859), [EDL](v3/r08-finale-edl.json) | Explicit visual approval pending |
 | R09 sound / assembly | Planned | — | — |
 | R10 final QA | Planned | — | — |
