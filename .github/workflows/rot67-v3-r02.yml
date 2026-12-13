@@ -47,7 +47,8 @@ jobs:
       - name: Install editorial dependencies
         run: |
           python -m pip install Pillow
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
       - name: Render source-bound annotation proof
         run: |
           python media/v3/run_r02.py --capture approved-capture --edl media/v3/r02-opening-edl.json --out rot67-r02
