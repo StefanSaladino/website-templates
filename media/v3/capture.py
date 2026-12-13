@@ -69,7 +69,7 @@ async def capture(manifest,url,revision):
     async with async_playwright() as p:
         browser=await p.chromium.launch(args=["--no-sandbox","--enable-webgl","--use-angle=swiftshader","--enable-unsafe-swiftshader","--autoplay-policy=no-user-gesture-required"])
         ctx=await browser.new_context(viewport={"width":W,"height":H},device_scale_factor=1,reduced_motion="no-preference")
-        await ctx.add_init_script(INIT+"()")
+        await ctx.add_init_script("("+INIT+")()")
         page=await ctx.new_page()
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.on("requestfailed",lambda req:failures.append({"url":req.url,"error":req.failure}))
