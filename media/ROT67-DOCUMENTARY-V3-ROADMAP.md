@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00–R07 passed for progression. R08 source-model and recovered live equivalence passed run 49145680859; standalone measured climax rendering. Mandatory explicit finale approval remains pending; no cumulative assembly until approval. R09–R10 planned.
+Status: R00–R07 passed for progression. R08 standalone annotated proof passed run 49165024487, artifact 16697775830; explicit approval of annotated proof still pending. R09 independent source-score and brand preparation initiated; no cumulative assembly. R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -110,6 +110,6 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | R05 Huss | Capture and annotated proof passed | [Run 49127363373](https://github.com/StefanSaladino/website-templates/actions/runs/49127363373), artifact 16681876067 | Sampled visual review passed; user authorized progression |
 | R06 John Pork | Capture and annotated export passed | [Run 49140603648](https://github.com/StefanSaladino/website-templates/actions/runs/49140603648), artifact 16687183757 | Sampled visual review; ringtone pending R09 |
 | R07 road and expulsion | Capture and annotated export passed | [Run 49141854048](https://github.com/StefanSaladino/website-templates/actions/runs/49141854048), artifact 16688300421 | Sampled visual review passed; source-media rights pending |
-| R08 final breach | Source model and live equivalence passed; annotated standalone proof rendering | [Capture run 49145680859](https://github.com/StefanSaladino/website-templates/actions/runs/49145680859), [EDL](v3/r08-finale-edl.json) | Explicit visual approval pending |
-| R09 sound / assembly | Planned | — | — |
+| R08 final breach | Model, live equivalence, standalone annotated render passed | [Run 49165024487](https://github.com/StefanSaladino/website-templates/actions/runs/49165024487), artifact 16697775830 | Await explicit approval of annotated climax |
+| R09 sound/assembly/brand | Independent source-score proof initiated; original Essence brand frame recovered locally | [Score export](v3/export_r09_finale_audio.mjs) | No assembly until R08 approved; third-party media rights unresolved |
 | R10 final QA | Planned | — | — |
