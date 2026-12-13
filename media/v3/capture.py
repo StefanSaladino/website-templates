@@ -12,7 +12,7 @@ STATE="""() => {const e=document.querySelector('#awakening-stage'), a=document.q
 INIT="""() => {
  window.__rot67CaptureLog=[];let old='';
  // Silent internal review: avoid synchronous startup audio callbacks and record preference.
- try{sessionStorage.setItem('rot67-sound','off')}catch{}
+ try{sessionStorage.setItem('rot67-audio-recovery','2');sessionStorage.setItem('rot67-sound','off')}catch{}
  const nativeNow=performance.now.bind(performance),nativeRAF=window.requestAnimationFrame.bind(window),nativeTimeout=window.setTimeout.bind(window),nativeInterval=window.setInterval.bind(window);
  let rate=1,wall0=nativeNow(),source0=wall0;
  const clock=()=>source0+(nativeNow()-wall0)*rate;
@@ -94,6 +94,7 @@ async def capture(manifest,url,revision):
             response=await page.goto(url,wait_until="load",timeout=45000)
             require(response is not None and response.ok,"Pinned page unavailable")
             await page.evaluate("document.fonts.ready")
+            require(await page.evaluate("sessionStorage.getItem('rot67-sound') === 'off'"),"Silent capture preference was reset")
             await page.wait_for_function("""()=>{let e=document.querySelector('#awakening-stage');return e?.dataset.renderer==='webgl'&&e.dataset.firstFrame==='true'&&Number(e.dataset.storyDistance)>0}""",timeout=45000)
             await page.evaluate("""async()=>{let imgs=[...document.querySelectorAll('#coast-layer img')];await Promise.allSettled(imgs.map(i=>i.decode()))}""")
             geom=await page.evaluate("""()=>{let s=document.querySelector('#awakening-stage'),r=s.closest('.campaign-runway');return {base:r.getBoundingClientRect().top+scrollY,story:+s.dataset.storyDistance,coast:+s.dataset.coastDistance}}""")
