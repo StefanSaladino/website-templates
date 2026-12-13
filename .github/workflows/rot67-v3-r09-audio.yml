@@ -1,0 +1,50 @@
+name: ROT67 V3 R09 source-score proof
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/export_r09_finale_audio.mjs'
+      - '.github/workflows/rot67-v3-r09-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ROT67_REVISION: bbac73e7e10850a218949c2a151d26be4ae7ee14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bbac73e7e10850a218949c2a151d26be4ae7ee14
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16697775830'
+          merge-multiple: true
+          path: approved-proof
+          run-id: 49165024487
+          github-token: ${{ github.token }}
+      - name: Map original procedural score to measured edit
+        run: |
+          test "$(git -C site rev-parse HEAD)" = "$ROT67_REVISION"
+          node media/v3/export_r09_finale_audio.mjs site/templates/_drafts/rot67 approved-proof/r08-evidence.json r09-audio
+          test "$(sha256sum approved-proof/ROT67-R08-Annotated-Finale.mp4 | cut -d' ' -f1)" = "$(node -p "require('./r09-audio/r09-finale-audio-qa.json').video_sha256")"
+      - name: Mux standalone score proof
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -v error -y -i approved-proof/ROT67-R08-Annotated-Finale.mp4 -i r09-audio/finale-editorial-score.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart -shortest r09-audio/ROT67-R08-Finale-With-Source-Score.mp4
+          ffmpeg -v error -xerror -i r09-audio/ROT67-R08-Finale-With-Source-Score.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rot67-r09-source-score-proof
+          path: r09-audio/
+          if-no-files-found: error
