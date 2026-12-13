@@ -1,0 +1,92 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "source": "templates/_drafts/rot67/encounter.mjs",
+  "status": "candidate copy; evidence frame and focus geometry must be measured from successful R04 capture",
+  "scenes": [
+    {
+      "actor": "tralalero",
+      "configured_duration_ms": 3200,
+      "threshold": 0,
+      "notes": [
+        {
+          "id": "S03-A",
+          "phase": "arrival",
+          "title": "Aquatic locomotion",
+          "body": "A 3.2-second entrance coordinates the shoreline rig and locks scrolling.",
+          "diagram": null,
+          "hold": 5.2
+        },
+        {
+          "id": "S03-B",
+          "phase": "settled-card",
+          "title": "Footwear inspection",
+          "body": "The character button unlocks only after the entrance completes.",
+          "diagram": {
+            "type": "states",
+            "labels": [
+              "ENTER",
+              "SETTLED",
+              "OPEN"
+            ],
+            "active": 2
+          },
+          "hold": 5
+        }
+      ]
+    },
+    {
+      "actor": "patapim",
+      "configured_duration_ms": 3600,
+      "threshold": 0.25,
+      "notes": [
+        {
+          "id": "S04-A",
+          "phase": "arrival",
+          "title": "Sequential discovery",
+          "body": "Patapim requires Tralalero to settle and the runway to reach 25%.",
+          "diagram": null,
+          "hold": 5.2
+        },
+        {
+          "id": "S04-B",
+          "phase": "settled-card",
+          "title": "Bounded completion",
+          "body": "Animation end releases the lock. A 750 ms watchdog covers overruns.",
+          "diagram": {
+            "type": "states",
+            "labels": [
+              "ENTER",
+              "END",
+              "UNLOCK"
+            ],
+            "active": 2
+          },
+          "hold": 5.2
+        }
+      ]
+    },
+    {
+      "actor": "bombardiro",
+      "configured_duration_ms": 4200,
+      "threshold": 0.5,
+      "notes": [
+        {
+          "id": "S05-A",
+          "phase": "arrival",
+          "title": "Dedicated flight path",
+          "body": "At 50% of the runway, a 4.2-second aircraft animation takes over.",
+          "diagram": null,
+          "hold": 5.2
+        },
+        {
+          "id": "S05-B",
+          "phase": "settled-card",
+          "title": "Aircraft interaction",
+          "body": "The final arrival enables the character card without interrupting the flight.",
+          "diagram": null,
+          "hold": 5
+        }
+      ]
+    }
+  ]
+}
