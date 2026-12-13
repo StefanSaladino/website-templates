@@ -3,7 +3,10 @@ on:
   push:
     branches: ['media/rot67-engineering-documentary']
     paths:
-      - 'media/v3/*.py'
+      - 'media/v3/capture.py'
+      - 'media/v3/assembly.py'
+      - 'media/v3/validate.py'
+      - 'media/v3/run_r01.py'
       - '.github/workflows/rot67-v3-r01.yml'
   workflow_dispatch:
 permissions:
