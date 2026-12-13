@@ -86,12 +86,12 @@
           "focus": [
             0.2,
             0.3,
-            0.49,
+            0.46,
             0.435
           ],
           "panel": "right-top",
           "title": "Shared displacement",
-          "body": "One push value drives the pose, camera scale and room scale.",
+          "body": "One value drives the pose, camera and room scale.",
           "hold": 5.2,
           "diagram": null
         }
