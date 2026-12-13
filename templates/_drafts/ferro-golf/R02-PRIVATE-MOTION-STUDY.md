@@ -1,0 +1,9 @@
+# R02 — private driver motion study
+
+First motion prototype produced locally as FERRO-motion-study.html (self-contained with supplied GT3 cutout) and a short MP4 review. This is exploratory R02 work in parallel with the still-open R00 asset gate; not a completed or deployed milestone. No proprietary image bytes committed.
+
+- Preserve approved obsidian/graphite/titanium direction and same photographic driver across three continuous compositions: entrance, macro detail, return to address composition. No simulator, generated product art, fake 3D or bag placeholder.
+- Sticky 100svh stage across a 310svh desktop / 290svh mobile scroll track; normal document scroll, no interception. Passive scroll listeners coalesced using requestAnimationFrame; eased interpolation for product translate/scale/planar rotation, independent atmosphere/plane/floor/halo/background type transforms, and copy opacity/translation. Entrance 850ms. Progress line is functional, not a decorative number.
+- Separate mobile positioning and typography; reduced-motion static alternative. Embedded optimized hero image only; no network dependencies. Original branding remains visible in private prototype; no public preview until asset rights and retouch are resolved. Bag not acquired, club switching not implemented.
+- Chromium checks: desktop 1440×900, mobile 390×844, narrow 320×700; image decoded, no horizontal overflow, no JS page errors, reduced-motion opening visible/detail hidden. Desktop and mobile stage screenshots reviewed at macro reveal. No real-device Safari or frame-rate benchmark yet. Video review is sampled at 12fps, not a measure of browser runtime smoothness.
+- Next: approve/refine motion composition; obtain and prepare authorized bag and remaining club images, finish debranding, then implement bag selection. No deployment; existing templates unchanged.
