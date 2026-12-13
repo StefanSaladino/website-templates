@@ -57,6 +57,10 @@ def diagram(draw,box,config,s):
     if t=="cosine":
         points=[(x+i*w/180,y+h-18*s-(h-26*s)*(.5-.5*math.cos(6*math.pi*i/180))**.8) for i in range(181)]
         line([(x,y+h-18*s),(X,y+h-18*s)],MUTED);line(points)
+        if "cycle" in config:
+            c=config["cycle"];push=config["push"];cx=x+w*c/3;cy=y+h-18*s-(h-26*s)*push
+            draw.line((cx,y,cx,y+h-18*s),fill=MUTED,width=max(1,round(s)))
+            rr=4*s;draw.ellipse((cx-rr,cy-rr,cx+rr,cy+rr),fill=WHITE)
         for i in range(3):txt((x+(i+.3)*w/3,Y-18*s),"REP "+str(i+1))
     elif t=="camera" and config.get("samples"):
         vals=config["samples"];lo=min(a["z"] for a in vals);hi=max(a["z"] for a in vals)
