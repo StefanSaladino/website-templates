@@ -49,6 +49,7 @@ jobs:
             rot67-r04/*.mp4
             rot67-r04/*/frames.json
             rot67-r04/*/samples.json
+            rot67-r04/*/timestamp-order.json
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
