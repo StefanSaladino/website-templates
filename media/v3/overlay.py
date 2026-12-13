@@ -29,8 +29,9 @@ def layout(im,n):
     x,y,w,h=n.focus;focus=(round(x*W),round(y*H),round((x+w)*W),round((y+h)*H))
     protected=(focus[0]-gap,focus[1]-gap,focus[2]+gap,focus[3]+gap)
     d=ImageDraw.Draw(im); choices=[]
+    requested=n.panel.removesuffix("-top") if n.panel in ("left-top","right-top") else n.panel
     for side,region in [("left",(margin,margin,focus[0]-gap,H-margin)),("right",(focus[2]+gap,margin,W-margin,H-margin)),("top",(margin,margin,W-margin,focus[1]-gap)),("bottom",(margin,focus[3]+gap,W-margin,H-margin))]:
-        if n.panel!="auto" and n.panel!=side:continue
+        if requested!="auto" and requested!=side:continue
         a,b,c,e=region;pw=min(c-a,round(590*s));ph=e-b
         if pw<round(320*s):continue
         pad=round(22*s); title=wrap(d,n.title,font(36*s,True),pw-2*pad);body=wrap(d,n.body,font(27*s),pw-2*pad)
@@ -39,7 +40,7 @@ def layout(im,n):
         need=round((76+42*len(title)+34*len(body))*s)+diagram_height
         if need>ph:continue
         px=c-pw if side=="right" else a
-        py=e-need if side=="bottom" else b+(ph-need)//2 if side in ("left","right") else b
+        py=e-need if side=="bottom" else b+(ph-need)//2 if side in ("left","right") and not n.panel.endswith("-top") else b
         panel=(px,py,px+pw,py+need)
         if intersects(panel,protected):continue
         choices.append((len(body)+len(title),-pw,panel,title,body))
