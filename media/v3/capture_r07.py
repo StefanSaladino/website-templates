@@ -42,7 +42,14 @@ async def main():
                     # Begin the recording before answer so the automatic post-call timer is
                     # scheduled under the same capture-only clock. Trim pre-road footage in edit.
                     await page.evaluate("""()=>{const v=document.querySelector('[data-road] video');v.defaultPlaybackRate=.25;v.playbackRate=.25}""")
-                    await page.locator('#john-pork [data-pork-action="answer"]').click(timeout=12000)
+                    # Native accessible keyboard activation avoids the overlapping footer hitbox.
+                    answer=page.locator('#john-pork [data-pork-action="answer"]')
+                    require(await answer.is_visible() and await answer.is_enabled(),"Answer control unavailable")
+                    await answer.focus()
+                    require(await answer.evaluate('e=>document.activeElement===e'),"Answer focus failed")
+                    await answer.press('Enter',timeout=12000)
+                    await page.wait_for_function("()=>document.querySelector('#john-pork').dataset.state==='connected'",timeout=10000)
+                    info['call_activation']='native keyboard Enter on focused Answer button'
                     await page.wait_for_function("""()=>document.querySelector('[data-road]').dataset.phase==='calm'""",timeout=65000)
                     await page.wait_for_timeout(3800)
                     geom=await page.evaluate("""()=>{let r=document.querySelector('[data-road]'),s=r.querySelector('.road-stage');return {top:r.getBoundingClientRect().top+scrollY,span:Math.max(1,Math.min(r.offsetHeight-s.clientHeight,s.clientHeight*2.3))}}""")
