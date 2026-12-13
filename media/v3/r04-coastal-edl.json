@@ -1,0 +1,140 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49063558215,
+  "review_status": "measured",
+  "scenes": [
+    {
+      "actor": "tralalero",
+      "notes": [
+        {
+          "id": "S03-A",
+          "phase": "arrival",
+          "title": "Aquatic locomotion",
+          "body": "A 3.2-second entrance coordinates the shoreline rig and locks scrolling.",
+          "diagram": null,
+          "hold": 5.2,
+          "frame": 65,
+          "evidence_sha256": "75814de5be61f7bb934310427e4780a926a534ca162eb7dd6789b645c8a222a5",
+          "focus": [
+            0.109,
+            0.52,
+            0.202,
+            0.282
+          ],
+          "panel": "right-top"
+        },
+        {
+          "id": "S03-B",
+          "phase": "settled-card",
+          "title": "Footwear inspection",
+          "body": "The character button unlocks only after the entrance completes.",
+          "diagram": {
+            "type": "states",
+            "labels": [
+              "ENTER",
+              "SETTLED",
+              "OPEN"
+            ],
+            "active": 2
+          },
+          "hold": 5,
+          "frame": 144,
+          "evidence_sha256": "11932f17f551c36957733e093e20da27133b83fdb02c1cf3d1caab30662f6046",
+          "focus": [
+            0.724,
+            0.444,
+            0.236,
+            0.466
+          ],
+          "panel": "left-top"
+        }
+      ]
+    },
+    {
+      "actor": "patapim",
+      "notes": [
+        {
+          "id": "S04-A",
+          "phase": "arrival",
+          "title": "Sequential discovery",
+          "body": "Patapim requires Tralalero to settle and the runway to reach 25%.",
+          "diagram": null,
+          "hold": 5.2,
+          "frame": 169,
+          "evidence_sha256": "7d83b0cd90d42ea02571943233a801ced35e04ca7d1e67eaf375322214d0fa76",
+          "focus": [
+            0.704,
+            0.32,
+            0.22,
+            0.456
+          ],
+          "panel": "left-top"
+        },
+        {
+          "id": "S04-B",
+          "phase": "settled-card",
+          "title": "Bounded completion",
+          "body": "Animation end releases the lock. A 750 ms watchdog covers overruns.",
+          "diagram": {
+            "type": "states",
+            "labels": [
+              "ENTER",
+              "END",
+              "UNLOCK"
+            ],
+            "active": 2
+          },
+          "hold": 5.2,
+          "frame": 231,
+          "evidence_sha256": "998265351375b300b587950dd9fd53c3fb13d3bdd3d21c1a2a68cc100fc0130f",
+          "focus": [
+            0.044,
+            0.173,
+            0.232,
+            0.467
+          ],
+          "panel": "right-top"
+        }
+      ]
+    },
+    {
+      "actor": "bombardiro",
+      "notes": [
+        {
+          "id": "S05-A",
+          "phase": "arrival",
+          "title": "Dedicated flight path",
+          "body": "At 50% of the runway, a 4.2-second aircraft animation takes over.",
+          "diagram": null,
+          "hold": 5.2,
+          "frame": 199,
+          "evidence_sha256": "15315c82f07859ebd5e36ea2de23b5ed705be2bf424185def2e9c8caeb6490ea",
+          "focus": [
+            0.446,
+            0.126,
+            0.296,
+            0.351
+          ],
+          "panel": "left-top"
+        },
+        {
+          "id": "S05-B",
+          "phase": "settled-card",
+          "title": "Aircraft interaction",
+          "body": "The completed flight unlocks the aircraft's information card.",
+          "diagram": null,
+          "hold": 5,
+          "frame": 266,
+          "evidence_sha256": "ff9ba53d4b66404e60d7582ce0aaa75021789d0933eb9682f6f779c6a5ac2dd6",
+          "focus": [
+            0.386,
+            0.485,
+            0.228,
+            0.455
+          ],
+          "panel": "left-top"
+        }
+      ]
+    }
+  ]
+}
