@@ -1,0 +1,102 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49130222802,
+  "review_status": "measured",
+  "notes": [
+    {
+      "id": "S07-A",
+      "phase": "incoming",
+      "frame": 164,
+      "evidence_sha256": "4d0845cf38f8207ec7e883a4cc50dc53c8ec9633a7c7756875deb783f4d24d24",
+      "focus": [
+        0.398,
+        0.765,
+        0.205,
+        0.145
+      ],
+      "panel": "right-top",
+      "title": "Local state machine",
+      "body": "Four call states, all handled inside the browser.",
+      "diagram": {
+        "type": "states",
+        "labels": [
+          "RING",
+          "MISS",
+          "RING",
+          "LIVE"
+        ],
+        "active": 0,
+        "caption": "Selected interaction path"
+      },
+      "hold": 5.5
+    },
+    {
+      "id": "S07-B",
+      "phase": "missed",
+      "frame": 230,
+      "evidence_sha256": "7a7815ad80a55a46ba7e532efd76efc7ef5ecabc51e2db9c9debd9816ca62468",
+      "focus": [
+        0.343,
+        0.699,
+        0.315,
+        0.077
+      ],
+      "panel": "left-top",
+      "title": "Retry scheduling",
+      "body": "First decline schedules a callback after 2.2 seconds.",
+      "diagram": null,
+      "hold": 4.7
+    },
+    {
+      "id": "S07-C",
+      "phase": "callback",
+      "frame": 277,
+      "evidence_sha256": "c829f442caf403850649eaa3ff4f2ea397e9e5636e0386b4f8e247bdcbdc9bde",
+      "focus": [
+        0.539,
+        0.765,
+        0.064,
+        0.145
+      ],
+      "panel": "right-top",
+      "title": "Branch resolution",
+      "body": "Attempt two returns to incoming. Answer starts the call clock.",
+      "diagram": null,
+      "hold": 5.5
+    },
+    {
+      "id": "S07-D",
+      "phase": "answered",
+      "frame": 427,
+      "evidence_sha256": "5786b0e49fb7d06bdc85f2d3be35028bbf96177e9678cb165e7b5ebb840bd6bd",
+      "focus": [
+        0.537,
+        0.21,
+        0.213,
+        0.43
+      ],
+      "panel": "left-top",
+      "title": "Source-pixel portrait rig",
+      "body": "Two eye patches and one mouth patch deform the original image.",
+      "diagram": null,
+      "hold": 5.5
+    },
+    {
+      "id": "S07-E",
+      "phase": "ended",
+      "frame": 779,
+      "evidence_sha256": "15f8312249c2ec7ac55f4d122edf0ab02b2187d36f13d0c78799a63ea7e6709f",
+      "focus": [
+        0.343,
+        0.699,
+        0.315,
+        0.077
+      ],
+      "panel": "left-top",
+      "title": "Connection terminated",
+      "body": "A 7.4-second score ends the call. No actual pig is contacted.",
+      "diagram": null,
+      "hold": 5
+    }
+  ]
+}
