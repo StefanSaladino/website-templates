@@ -1,0 +1,55 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "source": "templates/_drafts/rot67/pork.mjs",
+  "status": "candidate copy; final focus and hashes must come from passing capture",
+  "notes": [
+    {
+      "id": "S07-A",
+      "phase": "incoming",
+      "title": "Local call simulation",
+      "body": "Incoming, missed, connected and ended states are handled entirely in the browser.",
+      "diagram": {
+        "type": "states",
+        "labels": [
+          "RING",
+          "MISS",
+          "LIVE",
+          "END"
+        ]
+      },
+      "hold": 5.5
+    },
+    {
+      "id": "S07-B",
+      "phase": "missed",
+      "title": "Retry scheduling",
+      "body": "The first decline schedules a callback exactly 2.2 seconds later.",
+      "diagram": null,
+      "hold": 4.7
+    },
+    {
+      "id": "S07-C",
+      "phase": "callback",
+      "title": "Branch resolution",
+      "body": "Attempt two re-enters the incoming state. Answer cancels the callback and starts a separate clock.",
+      "diagram": null,
+      "hold": 5.5
+    },
+    {
+      "id": "S07-D",
+      "phase": "answered",
+      "title": "Source-pixel portrait rig",
+      "body": "Three localized patches animate the eyes and mouth; the original portrait remains the source.",
+      "diagram": null,
+      "hold": 5.5
+    },
+    {
+      "id": "S07-E",
+      "phase": "ended",
+      "title": "Connection terminated",
+      "body": "A 7.4-second score ends the simulation. No actual pig is contacted.",
+      "diagram": null,
+      "hold": 5
+    }
+  ]
+}
