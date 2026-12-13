@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00 approved; R01 automated QA passed; R02 tests and proof passed; R03 export passed and user approved continuation. R04 sequential coastal capture and candidate annotation copy committed; capture/visual gate pending. R05–R10 planned.
+Status: R00–R03 approved for progression; R04 coastal capture passed run 49063558215; six measured annotations committed and editorial proof running. R05–R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -106,7 +106,7 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | R01 capture engine | Automated QA passed | [Run 49053746853](https://github.com/StefanSaladino/website-templates/actions/runs/49053746853); approved-source artifacts 16650902402 / 16650897454 | User authorized continuation; full-motion visual review still recommended |
 | R02 annotation engine | Automated tests and proof passed | [Run 49060447230](https://github.com/StefanSaladino/website-templates/actions/runs/49060447230), artifact 16653159832 | Sampled visual review passed; user authorized continuation |
 | R03 Tung / 6–7 | Render and automated QA passed | [Run 49062086017](https://github.com/StefanSaladino/website-templates/actions/runs/49062086017), artifact 16654441106 | User liked preview and authorized R04 |
-| R04 coast | Capture implementation committed; capture running | [Capture](v3/capture_r04.py), [candidate note plan](v3/r04-coastal-note-plan.json) | Pending validated capture and measured annotations |
+| R04 coast | Capture QA passed; annotated chapter rendering | [Capture run 49063558215](https://github.com/StefanSaladino/website-templates/actions/runs/49063558215), [measured EDL](v3/r04-coastal-edl.json), [assembly](v3/run_r04.py) | Pending annotated preview review |
 | R05 Huss | Planned | — | — |
 | R06 Pork | Planned | — | — |
 | R07 road / expulsion | Planned | — | — |
