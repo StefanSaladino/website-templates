@@ -1,0 +1,35 @@
+name: ROT67 desktop engineering documentary
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install desktop browser and media tooling
+        run: |
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Record and edit actual ROT67 draft
+        run: |
+          python -m http.server 8765 > /tmp/rot67-http.log 2>&1 &
+          python media/rot67_documentary.py
+      - name: Upload documentary and review frames
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-desktop-engineering-documentary
+          path: |
+            rot67-media/Boomer-ROT67-Engineering-Documentary.mp4
+            rot67-media/annotated-*.jpg
+          if-no-files-found: warn
