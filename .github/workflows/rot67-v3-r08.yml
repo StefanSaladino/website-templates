@@ -1,0 +1,70 @@
+name: ROT67 V3 R08 finale visual capture
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/capture_r08.py'
+      - '.github/workflows/rot67-v3-r08.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ROT67_REVISION: bbac73e7e10850a218949c2a151d26be4ae7ee14
+      ROT67_URL: http://127.0.0.1:8765/templates/_drafts/rot67/
+      ROT67_OUT: rot67-r08
+      ROT67_MODEL_QA: approved-model/r08-model-qa.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bbac73e7e10850a218949c2a151d26be4ae7ee14
+          path: site
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16688190157'
+          merge-multiple: true
+          path: approved-model
+          run-id: 49141742712
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned capture environment
+        run: |
+          python -m pip install playwright==1.51.0 Pillow
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Capture actual live finale and deterministic renderer proof
+        run: |
+          test "$(git -C site rev-parse HEAD)" = "$ROT67_REVISION"
+          python -m py_compile media/v3/capture_r08.py
+          python -m http.server 8765 --directory site > /tmp/rot67-r08-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS "$ROT67_URL" >/dev/null && break; sleep 1; done
+          python media/v3/capture_r08.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r08-finale-review
+          path: |
+            rot67-r08/*.json
+            rot67-r08/*.jpg
+            rot67-r08/*.mp4
+            rot67-r08/*/frames.json
+            rot67-r08/*/timestamp-order.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r08-finale-sources
+          path: |
+            rot67-r08/deterministic/
+            rot67-r08/live/
+          retention-days: 30
+          if-no-files-found: warn
