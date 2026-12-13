@@ -1,0 +1,101 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49126542980,
+  "review_status": "measured",
+  "scenes": [
+    {
+      "folder": "bridge",
+      "notes": [
+        {
+          "id": "S06-H",
+          "frame": 34,
+          "evidence_sha256": "cccecaef3a3c41945d878afb42b514dd7bd82c7dc525842c4c5830eed36e3377",
+          "focus": [
+            0.248,
+            0.449,
+            0.508,
+            0.077
+          ],
+          "panel": "top",
+          "title": "Signal takeover",
+          "body": "A frozen coastal scene preserves all three actors beneath the transmission interference.",
+          "hold": 5.2,
+          "diagram": null
+        }
+      ]
+    },
+    {
+      "folder": "exercise",
+      "notes": [
+        {
+          "id": "S06-T",
+          "frame": 0,
+          "evidence_sha256": "f6dc32e788d25b949bd2137e80138dec4fceadda6f1ffe398d40ba0189ce0564",
+          "focus": [
+            0.25,
+            0.48,
+            0.217,
+            0.216
+          ],
+          "panel": "right-top",
+          "title": "Source-image rig",
+          "body": "At full extension, the original image is retained without replacement geometry.",
+          "hold": 5,
+          "diagram": null
+        },
+        {
+          "id": "S06-B",
+          "frame": 34,
+          "evidence_sha256": "88dd51bddd6dca3c6e0545f07c6daf6adb2d9252b44ad55b4edfeec4b2ddd288",
+          "focus": [
+            0.27,
+            0.51,
+            0.22,
+            0.19
+          ],
+          "panel": "right-top",
+          "title": "Planted-hand mechanics",
+          "body": "The torso rotates up to 0.185 rad. Elbow joints solve against fixed hand anchors.",
+          "hold": 5.8,
+          "diagram": null
+        },
+        {
+          "id": "S06-A",
+          "frame": 69,
+          "evidence_sha256": "6eef6b0706384a5776ee2dd1f02c90605702df70c62527e67c2c267cab009503",
+          "focus": [
+            0.723,
+            0.825,
+            0.091,
+            0.061
+          ],
+          "panel": "left-top",
+          "title": "Repetition mathematics",
+          "body": "Integer cycles count reps; fractional phase drives the cosine displacement.",
+          "hold": 6,
+          "diagram": {
+            "type": "cosine",
+            "cycle": 1.0035063113604488,
+            "push": 0.0007365233330850906
+          }
+        },
+        {
+          "id": "S06-C",
+          "frame": 103,
+          "evidence_sha256": "1288f3880f661044a44da0c1afdd7024fc9749e2cbf1dbb05b6e581c1b8ffb97",
+          "focus": [
+            0.2,
+            0.3,
+            0.49,
+            0.435
+          ],
+          "panel": "right-top",
+          "title": "Shared displacement",
+          "body": "One push value drives the pose, camera scale and room scale.",
+          "hold": 5.2,
+          "diagram": null
+        }
+      ]
+    }
+  ]
+}
