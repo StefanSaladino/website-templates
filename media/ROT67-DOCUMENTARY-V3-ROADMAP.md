@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00–R03 approved for progression; R04 capture and annotated proof passed, contact sheet reviewed and user authorized next stage. R05 capture and biomechanical validation implemented; capture pending. R06–R10 planned.
+Status: R00–R04 approved for progression; R05 capture passed run 49126542980, five measured notes and source-derived curve committed, annotated proof rendering. R06–R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -107,7 +107,7 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | R02 annotation engine | Automated tests and proof passed | [Run 49060447230](https://github.com/StefanSaladino/website-templates/actions/runs/49060447230), artifact 16653159832 | Sampled visual review passed; user authorized continuation |
 | R03 Tung / 6–7 | Render and automated QA passed | [Run 49062086017](https://github.com/StefanSaladino/website-templates/actions/runs/49062086017), artifact 16654441106 | User liked preview and authorized R04 |
 | R04 coast | Capture and annotated export passed | [Run 49120262902](https://github.com/StefanSaladino/website-templates/actions/runs/49120262902), artifact 16678891997 | Contact sheet reviewed; progression authorized |
-| R05 Huss Huss Huss | Capture implementation committed | [Capture](v3/capture_r05.py) | Pending validated footage and measured annotation proof |
+| R05 Huss | Capture QA passed; annotated proof rendering | [Capture run 49126542980](https://github.com/StefanSaladino/website-templates/actions/runs/49126542980), [measured EDL](v3/r05-huss-edl.json), [assembly](v3/run_r05.py) | Pending annotated proof review |
 | R06 Pork | Planned | — | — |
 | R07 road / expulsion | Planned | — | — |
 | R08 final breach | Planned | — | — |
