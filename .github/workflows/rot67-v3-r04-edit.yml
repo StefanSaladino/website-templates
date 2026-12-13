@@ -1,0 +1,61 @@
+name: ROT67 V3 R04 coastal editorial proof
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/run_r04.py'
+      - 'media/v3/r04-coastal-edl.json'
+      - '.github/workflows/rot67-v3-r04-edit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16655356070,16655062294'
+          merge-multiple: true
+          path: coastal-capture
+          run-id: 49063558215
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16650902402,16650897454'
+          merge-multiple: true
+          path: approved-coast
+          run-id: 49053746853
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16654441106'
+          merge-multiple: true
+          path: approved-opening
+          run-id: 49062086017
+          github-token: ${{ github.token }}
+      - name: Install editorial dependencies
+        run: |
+          python -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Validate annotation engine and assemble coastal chapter
+        run: |
+          python -m py_compile media/v3/run_r04.py media/v3/overlay.py
+          python media/v3/test_r02.py -v
+          python media/v3/run_r04.py --capture coastal-capture --coast approved-coast --opening approved-opening --edl media/v3/r04-coastal-edl.json --out rot67-r04-edit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r04-annotated-proof
+          path: |
+            rot67-r04-edit/*.mp4
+            rot67-r04-edit/*.jpg
+            rot67-r04-edit/*.json
+          if-no-files-found: warn
