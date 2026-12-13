@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: R00 approved; R01 automated capture QA passed on run 49053746853, progression authorized. R02 unit tests passed; measured three-note visual proof in production. R03–R10 planned.
+Status: R00 approved; R01 automated QA passed; R02 tests and proof render passed, sampled annotation frames reviewed. User authorized continuation to R03; R03 opening/optical proof rendering. R04–R10 planned.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -104,8 +104,8 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 | --- | --- | --- | --- |
 | R00 baseline/manifest | Approved | [Evidence audit](v3/R00-EVIDENCE-AUDIT.md), [shot manifest](v3/shot-manifest.json) | User advanced to R01 |
 | R01 capture engine | Automated QA passed | [Run 49053746853](https://github.com/StefanSaladino/website-templates/actions/runs/49053746853); approved-source artifacts 16650902402 / 16650897454 | User authorized continuation; full-motion visual review still recommended |
-| R02 annotation engine | Unit tests passed; rendering measured visual proof | [EDL](v3/r02-opening-edl.json), [tests](v3/test_r02.py), [proof assembler](v3/run_r02.py) | Pending visual review |
-| R03 Tung / 6–7 | Planned | — | — |
+| R02 annotation engine | Automated tests and proof passed | [Run 49060447230](https://github.com/StefanSaladino/website-templates/actions/runs/49060447230), artifact 16653159832 | Sampled visual review passed; user authorized continuation |
+| R03 Tung / 6–7 | Implementation committed; rendering | [Optical EDL](v3/r03-optical-edl.json), [assembler](v3/run_r03.py) | Pending proof review |
 | R04 coast | Planned | — | — |
 | R05 Huss | Planned | — | — |
 | R06 Pork | Planned | — | — |
