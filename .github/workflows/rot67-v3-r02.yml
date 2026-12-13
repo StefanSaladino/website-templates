@@ -7,10 +7,12 @@ on:
       - 'media/v3/overlay.py'
       - 'media/v3/run_r02.py'
       - 'media/v3/test_r02.py'
+      - 'media/v3/r02-opening-edl.json'
       - '.github/workflows/rot67-v3-r02.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   unit:
     runs-on: ubuntu-24.04
@@ -26,3 +28,35 @@ jobs:
       - run: |
           python -m py_compile media/v3/edl.py media/v3/overlay.py media/v3/run_r02.py
           python media/v3/test_r02.py -v
+  proof:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16650902402,16650897454'
+          merge-multiple: true
+          path: approved-capture
+          run-id: 49053746853
+          github-token: ${{ github.token }}
+      - name: Install editorial dependencies
+        run: |
+          python -m pip install Pillow
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Render source-bound annotation proof
+        run: |
+          python media/v3/run_r02.py --capture approved-capture --edl media/v3/r02-opening-edl.json --out rot67-r02
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r02-annotation-proof
+          path: |
+            rot67-r02/*.mp4
+            rot67-r02/*.jpg
+            rot67-r02/*.json
+          if-no-files-found: warn
