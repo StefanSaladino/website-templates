@@ -2,6 +2,9 @@ name: ROT67 desktop engineering documentary
 on:
   push:
     branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/rot67_documentary.py'
+      - '.github/workflows/rot67-documentary.yml'
   workflow_dispatch:
 permissions:
   contents: read
