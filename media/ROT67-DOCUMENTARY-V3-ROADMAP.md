@@ -1,5 +1,5 @@
 # ROT67 — Engineering Documentary V3
-Status: planned; all checkpoints open. Baseline: V2 commit 92580749f7d2ef16bb5cb6349d0718e49aa10987, successful Actions run 49048265820. Website source: templates/_drafts/rot67/ on main. Production branch: media/rot67-engineering-documentary.
+Status: R00 evidence audit and manifest implemented; awaiting review. R01–R10 planned. Baseline: V2 commit 92580749f7d2ef16bb5cb6349d0718e49aa10987, successful Actions run 49048265820. Website source: templates/_drafts/rot67/ on main. Production branch: media/rot67-engineering-documentary.
 
 ## Creative brief
 A completely straight-faced, high-production engineering documentary about an absurd website. The engineering must be real; the absurdity should emerge naturally from the subject. V2 proved the concept, but reused identical frames for successive notes, highlighted whole scenes rather than components, sometimes recorded the wrong state, omitted crucial motion (especially the final breach), and used silent audio. V3 must demonstrate each claim in actual desktop footage before explaining it. Do not simply add more text.
@@ -13,11 +13,11 @@ A completely straight-faced, high-production engineering documentary about an ab
 - Target editorial duration about 2:45–4:00; prioritize clarity and the complete finale over an arbitrary length. Each text hold is calculated from reading length and tested on phone playback. Silent review export acceptable during intermediate passes, not the final intended cut.
 
 ## R00 — Baseline, inventory and evidence manifest
-- [ ] Preserve V2 video, script and run as immutable comparison references.
-- [ ] Audit the V2 review recording and existing source modules: awakening, encounter, coast-life, feed, huss rig/sound, pork, road, finale and finale/rig.
-- [ ] Record the exact source revision used by each capture. Establish a shot manifest with scene ID, trigger, source file/function, expected DOM/renderer state, capture interval, annotation IDs, focal box normalized coordinates, audio cue and failure behavior.
-- [ ] Create a source-backed evidence sheet. Distinguish real runtime values from explanatory schematic diagrams. Avoid claiming a real skeleton, camera path, or exact geometry where the underlying implementation uses composited art instead.
-- Gate: manifest reviewed, all eleven sequences mapped, original site unchanged; no footage render required.
+- [x] Preserve V2 video, script and run as immutable comparison references.
+- [x] Audit the V2 review recording and existing source modules: awakening, encounter, coast-life, feed, huss rig/sound, pork, road, finale and finale/rig.
+- [x] Record the exact source revision used by each capture. Establish a shot manifest with scene ID, trigger, source file/function, expected DOM/renderer state, capture interval, annotation IDs, focal box normalized coordinates, audio cue and failure behavior.
+- [x] Create a source-backed evidence sheet. Distinguish real runtime values from explanatory schematic diagrams. Avoid claiming a real skeleton, camera path, or exact geometry where the underlying implementation uses composited art instead.
+- Gate: static review completed, eleven sequences mapped, original site unchanged; user approval pending. Focus coordinates and deployment identity remain explicitly unresolved until R01 capture. No footage render required.
 
 ## R01 — Capture engine and repeatable timing
 - [ ] Split V2 monolithic script into capture, evidence/manifest, overlay, assembly and validation stages; retain a single reproducible entry point.
@@ -102,7 +102,7 @@ R00 → R01 → R02 → R03 → R04 → R05 → R06 → R07 → R08 → R09 → 
 ## Progress register
 | Checkpoint | Status | Preview / evidence | Approval |
 | --- | --- | --- | --- |
-| R00 baseline/manifest | Planned | — | — |
+| R00 baseline/manifest | Implemented; ready for review | [Evidence audit](v3/R00-EVIDENCE-AUDIT.md), [shot manifest](v3/shot-manifest.json) | Pending |
 | R01 capture engine | Planned | — | — |
 | R02 annotation engine | Planned | — | — |
 | R03 Tung / 6–7 | Planned | — | — |
