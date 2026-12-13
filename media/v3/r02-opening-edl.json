@@ -1,0 +1,81 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "source_folder": "studio",
+  "fps": 30,
+  "review_status": "measured",
+  "start": 0,
+  "end": 179,
+  "notes": [
+    {
+      "id": "S01-A",
+      "frame": 40,
+      "evidence_sha256": "e03728199ea75f7904803d09456d0caff7a3d13b96c2841ca3bfad80e38a5141",
+      "focus": [
+        0.49,
+        0.065,
+        0.145,
+        0.61
+      ],
+      "title": "Layered scene",
+      "body": "Subject, lighting and rear typography occupy separate render layers.",
+      "diagram": {
+        "type": "layers",
+        "labels": [
+          "BACKGROUND",
+          "SUBJECT",
+          "TEXT"
+        ]
+      },
+      "hold": 4.3,
+      "panel": "left"
+    },
+    {
+      "id": "S01-B",
+      "frame": 100,
+      "evidence_sha256": "36626d2e04bb48186aaa8c7b75a7b96ba307b70e80b6f62e73d8ca3fd4e35ba7",
+      "focus": [
+        0.455,
+        0.055,
+        0.165,
+        0.79
+      ],
+      "title": "Camera choreography",
+      "body": "Camera Z moves from 6.00 to 3.81. The text passes in front of Tung.",
+      "diagram": {
+        "type": "camera",
+        "samples": [
+          {
+            "frame": 0,
+            "z": 6
+          },
+          {
+            "frame": 40,
+            "z": 5.708
+          },
+          {
+            "frame": 100,
+            "z": 3.806
+          }
+        ]
+      },
+      "hold": 5.2,
+      "panel": "left"
+    },
+    {
+      "id": "S01-C",
+      "frame": 145,
+      "evidence_sha256": "3ebc3d4f12f7fc06f025429ab2a8ddb13d4961643af09088971b1281a0f30b43",
+      "focus": [
+        0.55,
+        0.035,
+        0.4,
+        0.86
+      ],
+      "title": "Three draw calls",
+      "body": "Both text planes are hidden. WebGL now issues three draw calls, down from four.",
+      "diagram": null,
+      "hold": 5.3,
+      "panel": "left"
+    }
+  ]
+}
