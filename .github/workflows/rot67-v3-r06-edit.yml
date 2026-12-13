@@ -4,6 +4,8 @@ on:
     branches: ['media/rot67-engineering-documentary']
     paths:
       - 'media/v3/r06-pork-edl.json'
+      - '.github/workflows/rot67-v3-r06-edit.yml'
+      - 'media/v3/run_r06.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,11 +23,38 @@ jobs:
         run: test -f media/v3/r06-pork-edl.json
       - uses: actions/download-artifact@v4
         with:
-          pattern: rot67-r06-pork-*
+          artifact-ids: '16682852817'
           merge-multiple: true
           path: pork-capture
           run-id: 49130222802
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16682743594'
+          merge-multiple: true
+          path: pork-raw
+          run-id: 49130222802
+          github-token: ${{ github.token }}
+      - name: Normalize single-directory source archive
+        run: |
+          mkdir -p pork-capture/call
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          raw=Path('pork-raw'); dest=Path('pork-capture/call')
+          files=list(raw.rglob('*.jpg')); assert files,'Missing captured frames'
+          for f in files:
+              assert f.stem.isdigit(),f
+              target=dest/f.name
+              assert not target.exists(),target
+              shutil.move(f,target)
+          for name in ('frames.json','samples.json','timestamp-order.json'):
+              paths=list(raw.rglob(name))
+              if paths:
+                  assert len(paths)==1
+                  shutil.copy2(paths[0],dest/name)
+          print('Normalized',len(files),'raw frames')
+          PY
       - uses: actions/download-artifact@v4
         with:
           artifact-ids: '16681876067'
