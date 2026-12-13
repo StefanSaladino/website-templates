@@ -1,0 +1,102 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49145680859,
+  "review_status": "measured",
+  "fps": 30,
+  "notes": [
+    {
+      "id": "R08-1",
+      "phase": "initial-fracture",
+      "frame": 44,
+      "evidence_sha256": "99d18a7a52a026e359042d6cad376924b22c3bf65273de81fb676bed69a25b73",
+      "focus": [
+        0.48,
+        0.4,
+        0.18,
+        0.22
+      ],
+      "panel": "left-top",
+      "title": "Impact-driven fracture",
+      "body": "The first event reveals 17 crack paths from the contact region.",
+      "hold": 4.8,
+      "diagram": null
+    },
+    {
+      "id": "R08-2",
+      "phase": "cumulative-fracture",
+      "frame": 118,
+      "evidence_sha256": "fddde4bd33725b888f10f2e3490586a454a1b161804e23f024bb4e8bbe41cd2c",
+      "focus": [
+        0.54,
+        0.19,
+        0.29,
+        0.54
+      ],
+      "panel": "left-top",
+      "title": "Persistent damage",
+      "body": "The second impact extends the existing network to 37 visible paths.",
+      "hold": 4.8,
+      "diagram": {
+        "type": "events",
+        "labels": [
+          "17",
+          "37",
+          "46"
+        ],
+        "active": 1,
+        "caption": "Paths at measured frames"
+      }
+    },
+    {
+      "id": "R08-3",
+      "phase": "breach",
+      "frame": 188,
+      "evidence_sha256": "0dea9e04d92e3857b2cf858d2809ce07163a92ecfd353322caa5a4a0a2fb8659",
+      "focus": [
+        0.57,
+        0.16,
+        0.22,
+        0.62
+      ],
+      "panel": "left-top",
+      "title": "Aperture formation",
+      "body": "259 released triangles form the irregular 37-vertex opening.",
+      "hold": 5.2,
+      "diagram": null
+    },
+    {
+      "id": "R08-4",
+      "phase": "approach",
+      "frame": 303,
+      "evidence_sha256": "799424c7039c3af1c60b0cbe5f029f5b56b1a8f548119b864d2664ae365c7cc7",
+      "focus": [
+        0.39,
+        0.09,
+        0.23,
+        0.88
+      ],
+      "panel": "left-top",
+      "title": "Perspective approach",
+      "body": "A world-space depth change brings the rig toward the fixed lens.",
+      "hold": 4.8,
+      "diagram": null
+    },
+    {
+      "id": "R08-5",
+      "phase": "reach",
+      "frame": 361,
+      "evidence_sha256": "e0b4ee5666926b831a16351836e74f2013d224d7f88803dd828e4526be1d4d74",
+      "focus": [
+        0.435,
+        0.34,
+        0.37,
+        0.49
+      ],
+      "panel": "left-top",
+      "title": "Foreground occlusion",
+      "body": "The reaching hand crosses the pane into a separate foreground layer.",
+      "hold": 5.2,
+      "diagram": null
+    }
+  ]
+}
