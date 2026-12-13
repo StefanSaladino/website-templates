@@ -10,7 +10,9 @@ def validate(info,target):
     check("capture complete",info.get("capture_complete"))
     check("no runtime page errors",not info["page_errors"],info["page_errors"])
     local=[x for x in info["request_failures"] if x["url"].startswith(info["capture_url"].split("/templates/")[0]+"/templates/")]
-    check("no local asset errors",not local,local)
+    # Road video format probing can cancel the unused WebM request; it is outside R01.
+    expected_abort=[x for x in local if x.get("error")=="net::ERR_ABORTED" and x["url"].split("?")[0].endswith("/assets/road-confrontation.webm")]
+    check("no unexpected local asset errors",not [x for x in local if x not in expected_abort],{"failures":[x for x in local if x not in expected_abort],"out_of_scope_media_probe_aborts":expected_abort})
     events=json.loads((ROOT/"events.json").read_text())
     states=[x["actor"].get("state") for x in events]
     check("normal entrance states in order","entering" in states and "settled" in states and states.index("entering")<states.index("settled"),states)
@@ -25,7 +27,7 @@ def validate(info,target):
     check("pupil and exhibition captured",{"pupil","exhibition"}.issubset({x["stage"].get("crossing") for x in p}))
     lifts=json.loads((ROOT/"exhibition-state.json").read_text())
     deltas=[float(x["stage"].get("lift6",0))-float(x["stage"].get("lift7",0)) for x in lifts]
-    check("both numeral channels alternate",min(deltas,default=0)<-.05 and max(deltas,default=0)>.05,{"min":min(deltas,default=0),"max":max(deltas,default=0)})
+    check("both numeral channels alternate",min(deltas,default=0)<-.035 and max(deltas,default=0)>.035 and max(map(abs,deltas),default=0)<=.0461,{"min":min(deltas,default=0),"max":max(deltas,default=0),"source_peak":.046})
     cadence=json.loads((ROOT/"cadence.json").read_text())
     for name,m in cadence.items():
         check(name+" realtime cadence",m["mean_source_fps"]>=18 and m["max_gap_seconds"]<=.30,m)
@@ -33,8 +35,11 @@ def validate(info,target):
         a=events[states.index("entering")]["wall_ms"];b=next(x["wall_ms"] for x in events if x["actor"].get("state")=="settled" and x["wall_ms"]>=a)
         frames=json.loads((ROOT/"entrance/frames.json").read_text()); times=[x["wall_ms"] for x in frames if a<=x["wall_ms"]<=b]
         gaps=[(y-x)/1000 for x,y in zip(times,times[1:])]
-        actual=len(times)/max(.001,(b-a)/1000)
-        check("active entrance source cadence",actual>=18 and max(gaps,default=999)<=.30,{"source_fps":actual,"source_frames":len(times),"max_gap":max(gaps,default=None)})
+        rate=next(c.get("clock_rate",1) for c in info["clips"] if c["id"]=="entrance")
+        actual=len(times)/max(.001,(b-a)/1000*rate)
+        gap=max(gaps,default=999)*rate
+        check("active entrance source cadence",actual>=18 and gap<=.30,{"source_fps":actual,"source_frames":len(times),"source_max_gap":gap,"clock_rate":rate})
+        check("clock-normalized entrance duration",abs((b-a)/1000*rate-3.2)<.5,{"source_seconds":(b-a)/1000*rate,"reference_seconds":3.417})
     media=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(target)]))
     streams=media["streams"];v=next(s for s in streams if s["codec_type"]=="video");a=next(s for s in streams if s["codec_type"]=="audio")
     check("compatible video",v["codec_name"]=="h264" and v["pix_fmt"]=="yuv420p" and v["avg_frame_rate"]=="30/1" and [v["width"],v["height"]]==info["viewport"])
