@@ -1,0 +1,54 @@
+name: ROT67 V3 R06 John Pork editorial proof
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/r06-pork-edl.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify measured edit exists
+        run: test -f media/v3/r06-pork-edl.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rot67-r06-pork-*
+          merge-multiple: true
+          path: pork-capture
+          run-id: 49130222802
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '16681876067'
+          merge-multiple: true
+          path: approved-opening
+          run-id: 49127363373
+          github-token: ${{ github.token }}
+      - name: Install editorial dependencies
+        run: |
+          python -m pip install Pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Validate and assemble John Pork chapter
+        run: |
+          python -m py_compile media/v3/run_r06.py media/v3/overlay.py
+          python media/v3/test_r02.py -v
+          python media/v3/run_r06.py --capture pork-capture --opening approved-opening --edl media/v3/r06-pork-edl.json --out rot67-r06-edit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rot67-r06-annotated-proof
+          path: |
+            rot67-r06-edit/*.mp4
+            rot67-r06-edit/*.jpg
+            rot67-r06-edit/*.json
+          if-no-files-found: warn
