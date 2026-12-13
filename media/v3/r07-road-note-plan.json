@@ -1,0 +1,48 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "source": "templates/_drafts/rot67/road.mjs",
+  "status": "candidate copy; measured frames and focus pending successful capture",
+  "notes": [
+    {
+      "id": "R07-pond",
+      "phase": "pond",
+      "title": "Localized water simulation",
+      "body": "A clipped Canvas layer remaps the photographed water with two sine waves.",
+      "hold": 4.8
+    },
+    {
+      "id": "R07-approach",
+      "phase": "approach",
+      "title": "Off-screen arrival",
+      "body": "At 16% runway progress, a 1.25-second arrival clock starts.",
+      "hold": 4.6
+    },
+    {
+      "id": "R07-confrontation",
+      "phase": "confrontation",
+      "title": "Media arbitration",
+      "body": "The browser selects a compatible video format. The real footage reveals the pickup.",
+      "hold": 5
+    },
+    {
+      "id": "R07-caption",
+      "phase": "caption",
+      "title": "Dialogue synchronization",
+      "body": "Caption intervals follow media currentTime, not scroll position.",
+      "hold": 4.5
+    },
+    {
+      "id": "R07-departure",
+      "phase": "departure",
+      "title": "Photographic departure",
+      "body": "Scroll progress maps to turn, walk and fade in one photographed world.",
+      "hold": 4.6
+    }
+  ],
+  "constraints": [
+    "Keep the actual pond before the confrontation. No synthetic truck, no claim of measured engine audio during muted capture.",
+    "Preserve natural playback completion, sign, departure and final return prompt.",
+    "Do not include an extra hold at the final return prompt; R08 follows directly.",
+    "Public use of the confrontation source remains subject to rights clearance."
+  ]
+}
