@@ -1,0 +1,68 @@
+{
+  "source_revision": "bbac73e7e10850a218949c2a151d26be4ae7ee14",
+  "capture_run": 49053746853,
+  "opening_run": 49060447230,
+  "fps": 30,
+  "scenes": [
+    {
+      "folder": "pupil",
+      "notes": [
+        {
+          "id": "S02-A",
+          "frame": 24,
+          "evidence_sha256": "230b3b504b95d06ea4fe968bf0f3af01b908231014a771194ca0b8fe074db3aa",
+          "focus": [
+            0.475,
+            0.345,
+            0.13,
+            0.245
+          ],
+          "title": "Optical targeting",
+          "body": "The camera tracks the projected pupil, then dollies into darkness.",
+          "diagram": null,
+          "hold": 4.8,
+          "panel": "left"
+        }
+      ]
+    },
+    {
+      "folder": "exhibition",
+      "notes": [
+        {
+          "id": "S02-B-7",
+          "frame": 10,
+          "evidence_sha256": "4edfbf37c3b372c9ea4b56be4909b4ad3cbac35f73409a5af02827a75ed48ab2",
+          "focus": [
+            0.64,
+            0.18,
+            0.28,
+            0.59
+          ],
+          "title": "Channel 7",
+          "body": "Seven rises while six rests. The channels alternate.",
+          "diagram": null,
+          "hold": 4.3,
+          "panel": "left",
+          "expected_active": "7"
+        },
+        {
+          "id": "S02-B-6",
+          "frame": 30,
+          "evidence_sha256": "8982e2b107c0ed50e8489d367aefb27c83df563fe5e5f36b7424ce6b04bd97cd",
+          "focus": [
+            0.31,
+            0.19,
+            0.31,
+            0.57
+          ],
+          "title": "Channel 6",
+          "body": "A two-channel system for a two-number problem.",
+          "diagram": null,
+          "hold": 4.8,
+          "panel": "right",
+          "expected_active": "6"
+        }
+      ]
+    }
+  ]
+}
