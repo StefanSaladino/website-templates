@@ -11,11 +11,21 @@ ACTOR='#coast-layer [data-encounter="tralalero"]'
 STATE="""() => {const e=document.querySelector('#awakening-stage'), a=document.querySelector('#coast-layer [data-encounter="tralalero"]');return {wall_ms:Date.now(),scroll_y:scrollY,stage:e?{...e.dataset}:{},actor:a?{...a.dataset}:{},locked:document.documentElement.classList.contains('encounter-lock'),viewport:[innerWidth,innerHeight],actor_box:a?.getBoundingClientRect()?.toJSON()??null}}"""
 INIT="""() => {
  window.__rot67CaptureLog=[];let old='';
+ // Silent internal review: avoid synchronous startup audio callbacks and record preference.
+ try{sessionStorage.setItem('rot67-sound','off')}catch{}
+ const nativeNow=performance.now.bind(performance),nativeRAF=window.requestAnimationFrame.bind(window),nativeTimeout=window.setTimeout.bind(window),nativeInterval=window.setInterval.bind(window);
+ let rate=1,wall0=nativeNow(),source0=wall0;
+ const clock=()=>source0+(nativeNow()-wall0)*rate;
+ window.__rot67SetRate=r=>{source0=clock();wall0=nativeNow();rate=r;return {rate,source0,wall0}};
+ Object.defineProperty(performance,'now',{value:clock,configurable:true});
+ window.requestAnimationFrame=cb=>nativeRAF(()=>cb(clock()));
+ window.setTimeout=(cb,ms=0,...args)=>nativeTimeout(cb,Number(ms)/rate,...args);
+ window.setInterval=(cb,ms=0,...args)=>nativeInterval(cb,Number(ms)/rate,...args);
  const record=()=>{const e=document.querySelector('#awakening-stage'),a=document.querySelector('#coast-layer [data-encounter="tralalero"]');if(!e||!a)return;
  const state={wall_ms:Date.now(),scroll_y:scrollY,journey:e.dataset.journey,coast:e.dataset.coastProgress,crossing:e.dataset.crossing,lift6:e.dataset.lift6,lift7:e.dataset.lift7,actor:{...a.dataset},locked:document.documentElement.classList.contains('encounter-lock')};
  const key=JSON.stringify([state.actor.state,state.actor.completion,state.locked]);if(key!==old){old=key;window.__rot67CaptureLog.push(state)}};
- new MutationObserver(record).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-state','data-completion','class']});
- window.addEventListener('DOMContentLoaded',record);
+ const observe=()=>{new MutationObserver(record).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['data-state','data-completion','class']});record()};
+ if(document.documentElement)observe();else window.addEventListener('DOMContentLoaded',observe,{once:true});
 }"""
 def save_json(path,obj): path.write_text(json.dumps(obj,indent=2)+"\n")
 def eased(t): return t*t*(3-2*t)
@@ -39,7 +49,7 @@ async def sample_scroll(page,folder,start,end,seconds,kind):
     require(len({round(float(x["stage"].get("cameraZ",0)),2) for x in rows})>3 or kind=="coast","No camera change during "+kind)
     return {"id":kind,"mode":"stepped","folder":str(folder),"frames":count,"duration":count/FPS,"start":start,"end":end}
 
-async def realtime(page,cdp,folder,action,kind):
+async def realtime(page,cdp,folder,action,kind,rate=.25):
     folder.mkdir(parents=True,exist_ok=True); rows=[]; tasks=set()
     async def ack(event):
         await cdp.send("Page.screencastFrameAck",{"sessionId":event["sessionId"]})
@@ -49,6 +59,9 @@ async def realtime(page,cdp,folder,action,kind):
         if timestamp is None:return
         i=len(rows); (folder/f"{i:05d}.jpg").write_bytes(base64.b64decode(event["data"]))
         rows.append({"frame_id":i,"wall_ms":timestamp*1000})
+    await cdp.send("Animation.enable")
+    await cdp.send("Animation.setPlaybackRate",{"playbackRate":rate})
+    await page.evaluate("r=>window.__rot67SetRate(r)",rate)
     cdp.on("Page.screencastFrame",onframe)
     await cdp.send("Page.startScreencast",{"format":"jpeg","quality":91,"maxWidth":W,"maxHeight":H,"everyNthFrame":1})
     start=time.time()*1000
@@ -59,22 +72,24 @@ async def realtime(page,cdp,folder,action,kind):
         cdp.remove_listener("Page.screencastFrame",onframe)
         if tasks:await asyncio.gather(*tasks,return_exceptions=True)
         save_json(folder/"frames.json",rows)
+        await page.evaluate("()=>window.__rot67SetRate(1)")
+        await cdp.send("Animation.setPlaybackRate",{"playbackRate":1})
     require(len(rows)>5,"No meaningful realtime frames: "+kind)
     require(all(rows[i]["wall_ms"]>=rows[i-1]["wall_ms"] for i in range(1,len(rows))),"Nonmonotonic screencast timestamps")
-    return {"id":kind,"mode":"realtime","folder":str(folder),"frames":len(rows),"start_wall_ms":start,"end_wall_ms":end,"duration":(end-start)/1000}
+    return {"id":kind,"mode":"realtime","folder":str(folder),"frames":len(rows),"start_wall_ms":start,"end_wall_ms":end,"duration":(end-start)/1000*rate,"clock_rate":rate,"reference_run":49051745551}
 
 async def capture(manifest,url,revision):
     ROOT.mkdir(exist_ok=True,parents=True); clips=[]; errors=[]; failures=[]
     require(revision==manifest["source"]["revision"],"Source revision mismatch")
     async with async_playwright() as p:
-        browser=await p.chromium.launch(args=["--no-sandbox","--enable-webgl","--use-angle=swiftshader","--enable-unsafe-swiftshader","--autoplay-policy=no-user-gesture-required"])
+        browser=await p.chromium.launch(args=["--no-sandbox","--enable-webgl","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
         ctx=await browser.new_context(viewport={"width":W,"height":H},device_scale_factor=1,reduced_motion="no-preference")
         await ctx.add_init_script("("+INIT+")()")
         page=await ctx.new_page()
-        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.on("pageerror",lambda e:errors.append({"message":str(e),"stack":getattr(e,"stack",None)}))
         page.on("requestfailed",lambda req:failures.append({"url":req.url,"error":req.failure}))
         page.on("response",lambda r:failures.append({"url":r.url,"status":r.status}) if r.status>=400 else None)
-        info={"source_revision":revision,"capture_url":url,"browser_version":browser.version,"viewport":[W,H],"target_fps":FPS,"audio":"silent review only","source_mode":"pinned local checkout"}
+        info={"source_revision":revision,"capture_url":url,"browser_version":browser.version,"viewport":[W,H],"target_fps":FPS,"audio":"silent review only; muted in capture session","timed_capture":"capture-only 0.25x JS clock + native CSS playback rate; retain prior unmodified real-time reference","source_mode":"pinned local checkout"}
         try:
             response=await page.goto(url,wait_until="load",timeout=45000)
             require(response is not None and response.ok,"Pinned page unavailable")
@@ -90,7 +105,7 @@ async def capture(manifest,url,revision):
             lifts=[]
             async def exhibition():
                 t=time.monotonic()
-                while time.monotonic()-t<5.2:
+                while time.monotonic()-t<20.8:
                     st=await page.evaluate(STATE);lifts.append(st);await asyncio.sleep(.10)
             clips.append(await realtime(page,cdp,ROOT/"exhibition",exhibition,"exhibition"))
             save_json(ROOT/"exhibition-state.json",lifts)
@@ -98,9 +113,9 @@ async def capture(manifest,url,revision):
             clips.append(await sample_scroll(page,ROOT/"coast",b+.99*d,b+d+.80*c,3,"coast"))
             async def entrance():
                 await page.evaluate("""async ([end])=>{let y=scrollY,t=performance.now();await new Promise(r=>{function step(n){let p=Math.min(1,(n-t)/1600);scrollTo({top:y+(end-y)*p*p*(3-2*p),behavior:'instant'});if(p<1&&!document.documentElement.classList.contains('encounter-lock'))requestAnimationFrame(step);else r()}requestAnimationFrame(step)})}""",[b+d+c+3])
-                await page.wait_for_function("""()=>document.querySelector('#coast-layer [data-encounter="tralalero"]')?.dataset.state==='entering'""",timeout=12000)
-                await page.wait_for_function("""()=>{let a=document.querySelector('#coast-layer [data-encounter="tralalero"]');return a?.dataset.state==='settled'&&!document.documentElement.classList.contains('encounter-lock')}""",timeout=9000)
-                await page.wait_for_timeout(650)
+                await page.wait_for_function("""()=>document.querySelector('#coast-layer [data-encounter="tralalero"]')?.dataset.state==='entering'""",timeout=24000)
+                await page.wait_for_function("""()=>{let a=document.querySelector('#coast-layer [data-encounter="tralalero"]');return a?.dataset.state==='settled'&&!document.documentElement.classList.contains('encounter-lock')}""",timeout=24000)
+                await page.wait_for_timeout(2600)
             clips.append(await realtime(page,cdp,ROOT/"entrance",entrance,"entrance"))
             state=await page.evaluate(STATE)
             require(state["actor"].get("completion")=="complete","Entrance did not complete normally: "+str(state["actor"]))
