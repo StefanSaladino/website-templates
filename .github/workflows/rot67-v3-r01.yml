@@ -1,0 +1,70 @@
+name: ROT67 V3 R01 desktop capture proof
+on:
+  push:
+    branches: ['media/rot67-engineering-documentary']
+    paths:
+      - 'media/v3/*.py'
+      - '.github/workflows/rot67-v3-r01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      ROT67_REVISION: bbac73e7e10850a218949c2a151d26be4ae7ee14
+      ROT67_URL: http://127.0.0.1:8765/templates/_drafts/rot67/
+      ROT67_OUT: rot67-r01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bbac73e7e10850a218949c2a151d26be4ae7ee14
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install capture dependencies
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Validate pinned source and run desktop proof
+        run: |
+          test "$(git -C site rev-parse HEAD)" = "$ROT67_REVISION"
+          python -m py_compile media/v3/*.py
+          python -m http.server 8765 --directory site > /tmp/rot67-r01-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS "$ROT67_URL" >/dev/null && break; sleep 1; done
+          python media/v3/run_r01.py
+      - name: Upload proof and QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rot67-r01-desktop-proof
+          path: |
+            rot67-r01/ROT67-R01-Desktop-Proof.mp4
+            rot67-r01/*.json
+            rot67-r01/*/frames.json
+            rot67-r01/diagnostic.jpg
+          if-no-files-found: warn
+      - name: Preserve clean capture sources
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rot67-r01-clean-sources
+          path: |
+            rot67-r01/studio/
+            rot67-r01/pupil/
+            rot67-r01/exhibition/
+            rot67-r01/coast/
+            rot67-r01/entrance/
+            rot67-r01/studio.mp4
+            rot67-r01/pupil.mp4
+            rot67-r01/exhibition.mp4
+            rot67-r01/coast.mp4
+            rot67-r01/entrance.mp4
+          retention-days: 30
+          if-no-files-found: warn
