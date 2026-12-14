@@ -55,7 +55,7 @@ article{position:relative;z-index:1}
 figure img{mask-image:none;clip-path:polygon(37.6% 8%,38.3% 7.4%,41% 7%,48% 6.8%,55% 7%,65% 7.7%,71% 8.5%,76% 9.8%,77% 10.7%,76% 13%,77.6% 15.7%,77.5% 17.7%,64.6% 84.9%,62% 87%,60% 87.6%,53% 87.5%,39% 86.6%,26% 85.3%,23% 84.7%,21.2% 82%,21.5% 80%,32.7% 13.5%,37% 10%)}
 .close figure img{clip-path:none}
 .stage{z-index:0;left:28%;top:48%;transform:translate(-50%,-50%);width:min(55vw,86svh);aspect-ratio:1}
-.stage video,.stage .orbit{position:absolute;inset:0;width:100%;height:100%;mask-image:radial-gradient(ellipse,black 66%,transparent 76%);transition:opacity .32s}
+.stage video,.stage .orbit{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,black 7% 93%,transparent),linear-gradient(transparent,black 8% 92%,transparent);mask-composite:intersect;transition:opacity .32s}
 .stage video{opacity:0;pointer-events:none}
 .stage .fruit{position:absolute;width:73.5294%;top:9.49%;left:17.647%;animation:none;transform:rotate(-1.834deg);mask-image:none}
 .stage .light{animation:none}
@@ -99,3 +99,5 @@ main figure,main.close figure{width:25svh;top:calc(55px + 21svh)}
 @media(orientation:landscape) and (max-height:520px){
 .words h1,:lang(it) .words h1{font-size:11svh}
 }
+main{background:radial-gradient(ellipse at 28% 44%,#fff2d9 0% 44%,#ffe4c2 88%)}
+@media(max-aspect-ratio:1/1){main{background:linear-gradient(#fff2d9 56%,#ffe6c8)}}
