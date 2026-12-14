@@ -12,6 +12,7 @@ export OMP_NUM_THREADS=${OMP_NUM_THREADS:-6}
   -vf 'scale=960:960:flags=lanczos:out_color_matrix=bt709,format=yuv420p' -an -vcodec libx264 -threads 4 -preset medium -crf 20 \
   -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart "$tmp/master.mp4"
 ffmpeg -v error -y -i "$tmp/master.mp4" -vcodec libx264 -threads 7 -preset medium -crf 23 -movflags +faststart transform.mp4
-for frame in 0 374; do
-  ffmpeg -v error -y -i transform.mp4 -vf "select=eq(n\\,$frame)" -frames:v 1 -c:v libwebp -quality 93 "still-$frame.webp"
-done
+ffmpeg -v error -y -i transform.mp4 -frames:v 1 -c:v libwebp -quality 93 still-0.webp
+# Render the end still at the label artwork's native resolution for zoom.
+"$tmp/render" 1664 1 60 6.233333 "$tmp" | ffmpeg -v error -y -f rawvideo -pixel_format rgb24 -s 1664x1664 -i pipe:0 \
+  -frames:v 1 -c:v libwebp -quality 95 still-374.webp
