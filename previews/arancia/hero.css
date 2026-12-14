@@ -21,7 +21,7 @@ nav{display:flex;margin-right:-10px}
 [aria-pressed=false]{opacity:.68}
 .stage{
   position:absolute;left:28%;top:47%;width:var(--stage);aspect-ratio:1;transform:translate(-50%,-50%);
-  pointer-events:none
+  display:block;cursor:pointer;min-height:0;min-width:0
 }
 .camera{position:absolute;inset:0;transition:transform 1.05s cubic-bezier(.2,.68,.15,1)}
 .camera>*{
@@ -31,8 +31,12 @@ nav{display:flex;margin-right:-10px}
   mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 5% 97%,transparent);
   mask-composite:intersect
 }
-.camera video,.camera .can{opacity:0}
-[data-scene=film] video,[data-scene=can] .can{opacity:1}
+.camera{pointer-events:none}
+.camera video{z-index:0}
+.camera .fruit{z-index:1}
+.camera canvas{z-index:2;opacity:0}
+.camera .can{z-index:3;opacity:0}
+[data-scene=film].frames canvas,[data-scene=can] .can{opacity:1}
 [data-scene=film] .fruit,[data-scene=can] .fruit{opacity:0}
 .close .camera{transform:scale(2.14) translate(4.8%,-6%)}
 article{position:relative;margin:12svh 2% 10svh 55%;width:43%;z-index:1}
@@ -62,7 +66,7 @@ p{font-size:clamp(16px,1.23vw,22px);line-height:1.5;margin:0 0 1.45em;color:#653
 .rail{height:1px;width:clamp(78px,9vw,148px);background:#68170d36}
 .rail span{display:block;width:100%;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0)}
 [data-scene=film] .rail span{transition:transform .26s linear}
-[data-scene=can] .rail,.static .rail{display:none}
+[data-scene=can] .rail,.waiting .rail{display:none}
 .close .controls{visibility:hidden}
 @media(max-aspect-ratio:1/1){
   :root{--stage:min(100vw,51svh,calc(100svh - 329px))}
@@ -108,4 +112,11 @@ p{font-size:clamp(16px,1.23vw,22px);line-height:1.5;margin:0 0 1.45em;color:#653
   mask-image:linear-gradient(90deg,transparent 23%,#000 30% 70%,transparent 77%),linear-gradient(transparent,#000 5% 97%,transparent)
 }
 [data-scene=can] .can{transition:opacity .22s ease-out}
-[data-scene=can] video,[data-scene=can] .fruit{transition:opacity 0s .22s}
+[data-scene=can] canvas,[data-scene=can] .fruit{transition:opacity 0s .22s}
+.stage:focus-visible{outline-offset:-5px}
+[data-scene=fruit] .rail{display:none}
+[data-scene=fruit] .controls{gap:22px}
+[data-scene=fruit] #motion{text-decoration:underline;text-underline-offset:4px}
+.stage{appearance:none;-webkit-appearance:none}
+[data-scene=can] video{opacity:0;transition:opacity 0s .22s}
+[data-scene=film].frames video{opacity:0}

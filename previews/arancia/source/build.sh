@@ -16,3 +16,4 @@ ffmpeg -v error -y -i transform.mp4 -frames:v 1 -c:v libwebp -quality 93 still-0
 # Render the end still at the label artwork's native resolution for zoom.
 "$tmp/render" 1664 1 60 6.233333 "$tmp" | ffmpeg -v error -y -f rawvideo -pixel_format rgb24 -s 1664x1664 -i pipe:0 \
   -frames:v 1 -c:v libwebp -quality 95 still-374.webp
+bash source/frames.sh

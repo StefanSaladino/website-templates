@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fff2d9">
 <title>ARANCIA — Sparkling Blood Orange</title>
-<link rel="stylesheet" href="hero.css?v=341">
+<link rel="stylesheet" href="hero.css?v=342">
 </head>
 <body>
 <main>
@@ -17,13 +17,14 @@
       <button type="button" lang="it" aria-label="Italiano" aria-pressed="false">IT</button>
     </nav>
   </header>
-  <div class="stage" role="img" aria-label="A fresh blood orange glistening with dew">
-    <div class="camera">
+  <button type="button" class="stage" aria-label="A fresh blood orange glistening with dew">
+    <span class="camera">
       <img class="fruit" fetchpriority="high" src="still-0.webp" width="960" height="960" alt="">
-      <video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <video poster="still-0.webp" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <canvas width="512" height="512" aria-hidden="true"></canvas>
       <img class="can" src="still-374.webp?v=341" width="1664" height="1664" alt="">
-    </div>
-  </div>
+    </span>
+  </button>
   <article>
     <div class="words">
       <section>
@@ -40,7 +41,7 @@
     <button id="detail" aria-expanded="false">Explore the label</button>
   </article>
   <div class="controls" role="group" aria-label="Film controls">
-    <button id="motion">Pause</button>
+    <button id="motion">Play</button>
     <span aria-hidden="true" class="rail"><span></span></span>
     <button id="skip">Skip</button>
   </div>
@@ -51,7 +52,7 @@ const copy = {
     hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Explore the label'],
     detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
-    viewCan:'View can', viewFruit:'View fruit',
+    viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
     fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a swirl of sparkling juice reveals a chilled can.',
     can:'Chilled Arancia Rossa can with a coastal village and sliced blood orange'
   },
@@ -59,7 +60,7 @@ const copy = {
     hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
     detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
-    viewCan:'Vedi la lattina', viewFruit:'Torna al frutto',
+    viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
     fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e un vortice di succo frizzante rivela una lattina ghiacciata.',
     can:'Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa'
   }
@@ -67,9 +68,13 @@ const copy = {
 const $=selector=>document.querySelector(selector)
 const main=$('main'), film=$('video'), motion=$('#motion'), skip=$('#skip'), detail=$('#detail')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let lang='en', scene='fruit', zoom=false, paused=false, failed=false, timer, attempt=0
+const stage=$('.stage'), canvas=$('canvas')
+const duration=6.25, sheets=new Map()
+const manualFrames=new URLSearchParams(location.search).get('frames')==='1'
+let scene='fruit', lang='en', zoom=false, active=false, moving=false, busy=false
+let current=0, generation=0, timer, watch, raf, lastTick, lastFrame=-1, resumeWhenVisible=false
+let promptPlay=reduced.matches, useFrames=manualFrames, drawn=false, retry=false
 try { if(localStorage.getItem('arancia.language')==='it')lang='it' } catch {}
-const staticOnly=()=>reduced.matches||failed
 function language(){
   const c=copy[lang]
   document.documentElement.lang=lang
@@ -87,99 +92,200 @@ function language(){
   render()
 }
 function progress(){
-  const fraction=scene==='can'?1:scene==='film'&&film.duration?film.currentTime/film.duration:0
+  const fraction=scene==='can'?1:Math.min(1,current/duration)
   $('.rail span').style.transform='scaleX('+fraction+')'
 }
 function render(){
   const c=copy[lang], done=scene==='can'
   main.dataset.scene=scene
   main.classList.toggle('close',zoom)
-  main.classList.toggle('static',staticOnly())
-  $('.stage').setAttribute('aria-label',c[scene])
+  main.classList.toggle('frames',drawn)
+  main.classList.toggle('waiting',busy)
+  const action=done?c.replay:moving?c.pause:current>0?c.resume:c.play
+  stage.setAttribute('aria-label',(zoom?c.detail[4]:action)+' — '+c[scene])
   document.querySelectorAll('section').forEach((s,i)=>s.setAttribute('aria-hidden',Boolean(i)!==zoom))
   detail.setAttribute('aria-expanded',zoom)
-  detail.textContent=(zoom?c.detail:c.hero)[4]
-  motion.textContent=staticOnly()?(done?c.viewFruit:c.viewCan):done?c.replay:paused?(scene==='fruit'?c.play:c.resume):c.pause
-  skip.hidden=staticOnly()||done
-  skip.textContent=c.skip
+  detail.textContent=zoom?c.detail[4]:promptPlay&&!done&&!moving?(retry?c.retry:c.watch):c.hero[4]
+  motion.textContent=busy?c.loading:action
+  skip.hidden=done
+  skip.textContent=scene==='fruit'&&!moving?c.viewCan:c.skip
   progress()
 }
-function settle(target='can',close=false){
+function stop(){
+  ++generation
   clearTimeout(timer)
-  attempt++
+  clearTimeout(watch)
+  cancelAnimationFrame(raf)
+  active=moving=busy=resumeWhenVisible=false
   film.pause()
-  scene=target
-  paused=false
+}
+function settle(close=false){
+  stop()
+  scene='can'
+  current=duration
+  promptPlay=false
   zoom=close
+  sheets.clear()
   render()
+}
+function pause(){
+  stop()
+  promptPlay=scene==='fruit'
+  render()
+}
+function started(){
+  scene='film'
+  promptPlay=retry=busy=false
+  moving=true
+  render()
+}
+
+// The alternate player uses the same shot without requiring video decoding.
+// Keep only the current sheet and a small read-ahead buffer in memory.
+function sheet(n){
+  if(!sheets.has(n)){
+    const image=new Image()
+    const entry={image,ready:false,failed:false}
+    sheets.set(n,entry)
+    image.onload=()=>{entry.ready=true}
+    image.onerror=()=>{entry.failed=true}
+    image.src='frames/'+n+'.webp?v=342'
+  }
+  return sheets.get(n)
+}
+function tick(time){
+  if(!active||!useFrames)return
+  const delta=lastTick===undefined?0:Math.min(.067,(time-lastTick)/1000)
+  lastTick=time
+  const next=current+delta
+  if(next>=duration){settle();return}
+  const frame=Math.floor(next*30), index=Math.floor(frame/16)
+  const entry=sheet(index)
+  if(entry.failed){
+    sheets.clear()
+    stop()
+    retry=promptPlay=true
+    render()
+    return
+  }
+  if(entry.ready){
+    current=next
+    if(lastFrame!==frame){
+      canvas.getContext('2d').drawImage(entry.image,(frame%4)*512,Math.floor(frame%16/4)*512,512,512,0,0,512,512)
+      lastFrame=frame
+      progress()
+    }
+    drawn=true
+    if(!moving||busy)started()
+    if(index<11)sheet(index+1)
+    if(index<10)sheet(index+2)
+    sheets.delete(index-1)
+  }else if(!busy){
+    busy=true
+    render()
+  }
+  raf=requestAnimationFrame(tick)
+}
+function alternate(){
+  if(!active)return
+  clearTimeout(watch)
+  useFrames=true
+  ++generation
+  film.pause()
+  lastTick=undefined
+  cancelAnimationFrame(raf)
+  raf=requestAnimationFrame(tick)
 }
 function load(){
-  if(!staticOnly()&&!film.getAttribute('src')){
-    film.muted=true
-    film.src='transform.mp4?v=34'
-  }
+  if(useFrames||film.getAttribute('src'))return
+  film.muted=film.defaultMuted=film.playsInline=true
+  film.src='transform.mp4?v=342'
+  film.load()
 }
-function play(){
-  clearTimeout(timer)
-  if(staticOnly()){settle();return}
-  load()
-  const pending=++attempt
-  if(scene==='can'||film.ended){
-    film.currentTime=0
+function play(user=false){
+  if(document.hidden)return
+  stop()
+  const id=generation
+  if(scene==='can'){
+    zoom=drawn=false
     scene='fruit'
-    zoom=false
+    current=0
+    lastFrame=-1
+    if(film.readyState>0)film.currentTime=0
   }
-  paused=false
+  active=true
+  retry=false
   render()
-  film.play().catch(()=>{
-    if(pending!==attempt||document.hidden)return
-    paused=true
-    render()
-  })
+  if(useFrames){alternate();return}
+  load()
+  // Request playback directly, including on the first tap. Some browsers
+  // will only buffer metadata until play() has actually been called.
+  function blocked(error){
+    if(id!==generation||!active)return
+    if(!user&&error?.name==='NotAllowedError'){pause();return}
+    alternate()
+  }
+  function monitor(){
+    if(id!==generation||!active||useFrames)return
+    const before=film.currentTime
+    watch=setTimeout(()=>{
+      if(id!==generation||!active)return
+      if(film.currentTime<=before+.01)alternate()
+      else monitor()
+    },2500)
+  }
+  monitor()
+  timer=setTimeout(()=>{
+    if(id===generation&&active&&!moving){busy=promptPlay=true;render()}
+  },700)
+  try { film.play()?.catch(blocked) } catch(error){blocked(error)}
 }
-function schedule(){
-  if(staticOnly()||paused||document.hidden||scene!=='fruit'||film.readyState<3)return
-  clearTimeout(timer)
-  timer=setTimeout(play,900)
+function updateFilm(event){
+  if(useFrames||!active||film.paused||(film.currentTime<=0&&event.type!=="playing"))return
+  current=film.currentTime
+  if(!moving||busy)started()
+  else progress()
 }
-film.addEventListener('canplay',schedule,{once:true})
-film.addEventListener('playing',()=>{
-  if(film.paused||scene==='can')return
-  scene='film'
-  render()
-})
-film.addEventListener('timeupdate',progress)
-film.addEventListener('ended',()=>settle())
+film.addEventListener('playing',updateFilm)
+film.addEventListener('timeupdate',updateFilm)
+film.addEventListener('ended',()=>{if(!useFrames&&active)settle()})
 film.addEventListener('error',()=>{
-  failed=true
-  settle(scene==='fruit'?'fruit':'can',zoom)
+  if(useFrames)return
+  useFrames=true
+  if(active)alternate()
 })
+function schedule(){
+  if(document.hidden&&!reduced.matches&&scene==="fruit"){resumeWhenVisible=true;return}
+  if(reduced.matches||document.hidden||active||scene!=='fruit')return
+  load()
+  clearTimeout(timer)
+  timer=setTimeout(()=>play(),550)
+}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
-    clearTimeout(timer)
-    attempt++
-    film.pause()
-  }else if(!paused&&scene==='film')play()
-  else schedule()
+    const resume=active||(!promptPlay&&scene==='fruit')
+    stop()
+    resumeWhenVisible=resume
+  }else if(resumeWhenVisible)play()
 })
 reduced.addEventListener('change',()=>{
-  if(reduced.matches)settle(scene==='fruit'?'fruit':'can',zoom)
-  else {load();render();schedule()}
+  if(reduced.matches)pause()
+  else schedule()
 })
-motion.onclick=()=>{
-  if(staticOnly()){settle(scene==='can'?'fruit':'can');return}
-  if(paused||scene==='can'){play();return}
-  clearTimeout(timer)
-  attempt++
-  paused=true
-  film.pause()
-  render()
+function toggle(){
+  if(zoom){settle();return}
+  if(moving){pause();return}
+  play(true)
 }
+motion.onclick=stage.onclick=toggle
 skip.onclick=()=>{
   settle()
   motion.focus({preventScroll:true})
 }
-detail.onclick=()=>settle('can',!zoom)
+detail.onclick=()=>{
+  if(promptPlay&&scene!=='can'&&!moving)play(true)
+  else settle(!zoom)
+}
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&zoom){settle();detail.focus({preventScroll:true})}
 })
@@ -189,7 +295,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   language()
 })
 language()
-load()
+schedule()
 </script>
 </body>
 </html>
