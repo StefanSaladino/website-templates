@@ -72,7 +72,7 @@ const stage=$('.stage'), canvas=$('canvas')
 const duration=6.25, sheets=new Map()
 const manualFrames=new URLSearchParams(location.search).get('frames')==='1'
 let scene='fruit', lang='en', zoom=false, active=false, moving=false, busy=false
-let current=0, generation=0, timer, watch, raf, lastTick, lastFrame=-1, resumeWhenVisible=false
+let pendingFrame=0, current=0, generation=0, timer, watch, frameTimer, lastTick, lastFrame=-1, resumeWhenVisible=false
 let promptPlay=reduced.matches, useFrames=manualFrames, drawn=false, retry=false
 try { if(localStorage.getItem('arancia.language')==='it')lang='it' } catch {}
 function language(){
@@ -115,7 +115,7 @@ function stop(){
   ++generation
   clearTimeout(timer)
   clearTimeout(watch)
-  cancelAnimationFrame(raf)
+  clearTimeout(frameTimer)
   active=moving=busy=resumeWhenVisible=false
   film.pause()
 }
@@ -155,12 +155,16 @@ function sheet(n){
 }
 function tick(time){
   if(!active||!useFrames)return
-  const delta=lastTick===undefined?0:Math.min(.067,(time-lastTick)/1000)
+  const delta=lastTick===undefined||busy?0:Math.max(0,time-lastTick)/1000
   lastTick=time
-  const next=current+delta
+  // Freeze on a sheet boundary only while the next image is downloading.
+  const next=busy?pendingFrame:current+delta
   if(next>=duration){settle();return}
   const frame=Math.floor(next*30), index=Math.floor(frame/16)
   const entry=sheet(index)
+  if(index<11)sheet(index+1)
+  if(index<10)sheet(index+2)
+  for(const n of sheets.keys())if(n<index)sheets.delete(n)
   if(entry.failed){
     sheets.clear()
     stop()
@@ -177,14 +181,16 @@ function tick(time){
     }
     drawn=true
     if(!moving||busy)started()
-    if(index<11)sheet(index+1)
-    if(index<10)sheet(index+2)
-    sheets.delete(index-1)
+
   }else if(!busy){
+    pendingFrame=next
     busy=true
     render()
   }
-  raf=requestAnimationFrame(tick)
+  // Aim for the next 30 fps sample. Clock time keeps the film on pace
+  // when the browser throttles rendering callbacks.
+  const delay=busy?32:Math.max(4,((frame+1)/30-current)*1000-(performance.now()-time))
+  frameTimer=setTimeout(()=>tick(performance.now()),delay)
 }
 function alternate(){
   if(!active)return
@@ -193,8 +199,9 @@ function alternate(){
   ++generation
   film.pause()
   lastTick=undefined
-  cancelAnimationFrame(raf)
-  raf=requestAnimationFrame(tick)
+  busy=false
+  clearTimeout(frameTimer)
+  tick(performance.now())
 }
 function load(){
   if(useFrames||film.getAttribute('src'))return
