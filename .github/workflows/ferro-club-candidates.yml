@@ -1,0 +1,50 @@
+name: FERRO club photographic candidates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ferro-club-candidates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Retrieve actual product photographs for visual review
+        run: |
+          mkdir -p /tmp/ferro-clubs
+          python -m pip install --quiet requests pillow
+          python - <<'PY'
+          import requests, json, io
+          from PIL import Image
+          from pathlib import Path
+          root='https://www.niagaragolfwarehouse.com/products/'
+          products={'wood':'titleist-gt2-fairway-wood','iron':'titleist-t100-4g-iron-set-with-steel-shafts','wedge':'titleist-sm11-nickel-wedge-with-steel-shaft','putter':'scotty-cameron-studio-select-2025-newport-2-putter'}
+          session=requests.Session()
+          session.headers['User-Agent']='Mozilla/5.0'
+          manifest={}
+          for key,slug in products.items():
+              try:
+                  r=session.get(root+slug+'.js',timeout=15);r.raise_for_status();p=r.json()
+                  manifest[key]={'title':p['title'],'page':root+slug,'images':[]}
+                  for i,src in enumerate(p.get('images',[])[:8]):
+                      try:
+                          url='https:'+src if src.startswith('//') else src
+                          r=session.get(url,timeout=15);r.raise_for_status()
+                          im=Image.open(io.BytesIO(r.content)).convert('RGB')
+                          if min(im.size)<320: continue
+                          im.thumbnail((850,850))
+                          name=f'{key}-{i}.jpg';im.save('/tmp/ferro-clubs/'+name,quality=94)
+                          manifest[key]['images'].append({'file':name,'source':url,'size':im.size})
+                      except Exception as e: print(key,i,str(e))
+              except Exception as e: print(key,str(e))
+          Path('/tmp/ferro-clubs/manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(json.dumps({k:len(v['images']) for k,v in manifest.items()}))
+          assert any(v['images'] for v in manifest.values()), 'No valid product photos'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ferro-club-photographs
+          path: /tmp/ferro-clubs/
+          retention-days: 7
