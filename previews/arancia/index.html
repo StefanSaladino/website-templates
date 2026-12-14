@@ -37,15 +37,15 @@ p{margin:12px auto 0;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="hero.css?v=3">
+<link rel="stylesheet" href="hero.css?v=32">
 <main>
 <header><strong>ARANCIA</strong><nav aria-label="Language"><button lang="en" aria-label="English">EN</button><button lang="it" aria-label="Italiano">IT</button></nav></header>
-<div class="stage"><div class="orbit"><div class="shade"></div><div class="light"><img class="fruit" fetchpriority="high" src="fruit.webp" alt=""></div></div><canvas hidden aria-hidden="true"></canvas></div>
+<div class="stage"><div class="orbit"><div class="light"><img class="fruit" fetchpriority="high" src="fruit.webp" alt=""></div></div><video muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video><div class="shade"></div></div>
 <figure aria-hidden="true"><img fetchpriority="low" src="rossa.webp" alt="Arancia Rossa"></figure>
-<article aria-live="polite"><small></small><h1></h1><p></p><button id="detail"></button><button id="back" hidden></button></article>
+<article aria-live="polite"><small></small><div class="words"><section><h1></h1><p></p></section><section><h1></h1><p></p></section></div><button id="detail"></button><button id="back" hidden></button></article>
 <button id="motion"></button>
 </main>
-<script src="pour.js?v=31"></script>
+
 <script>
 const copy={
 en:['Sparkling blood orange','Arancia','Rossa.','A bright fizz, a burst of blood orange and a bittersweet finish. Serve ice cold.','Explore the label','The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can','Chilled Arancia Rossa can with a coastal village and sliced blood orange','Language'],
@@ -66,8 +66,8 @@ el('figure').setAttribute('aria-hidden',String(!can))
 el('.stage').setAttribute('aria-hidden',String(can))
 el('.fruit').alt=hero[lang][8]
 el('#back').hidden=!can||playing
-el('#back').textContent=reduced.matches?hero[lang][5]:(lang==='it'?'Rivedi':'Replay')
-el('#motion').hidden=can&&!playing
+el('#back').textContent=reduced.matches||failed?hero[lang][5]:(lang==='it'?'Rivedi':'Replay')
+el('#motion').hidden=failed||(can&&!playing)
 el('#motion').textContent=hero[lang][paused?7:6]
 el('main').classList.toggle('paused',paused)
 document.documentElement.lang=lang
@@ -76,8 +76,13 @@ el('nav').ariaLabel=copy[lang][11]
 el('figure img').alt=copy[lang][10]
 el('main').classList.toggle('close',zoom)
 el('small').textContent=c[i]
-el('h1').innerHTML=c[i+1]+'<br><i>'+c[i+2]+'</i>'
-el('p').textContent=c[i+3]
+document.querySelectorAll('.words section').forEach((section,n)=>{
+ const a=n?copy[lang]:hero[lang],j=n?i:0
+ section.setAttribute('aria-hidden',Boolean(n)!==can)
+ const caption=a[j+1]+'<br><i>'+a[j+2]+'</i>'
+ if(section.querySelector('h1').innerHTML!==caption)section.querySelector('h1').innerHTML=caption
+ section.querySelector('p').textContent=a[j+3]
+})
 el('#detail').textContent=playing?(lang==='it'?'Salta animazione':'Skip animation'):c[i+4]
 document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.lang===lang))
 }
@@ -86,90 +91,94 @@ lang=b.lang
 try{localStorage.setItem('arancia.language',lang)}catch{}
 render()
 })
-const stage=el('.stage'),canvas=el('canvas'),ctx=canvas.getContext('2d')
-const fruit=el('.fruit'),figure=el('figure'),atlas=new Image()
-atlas.src='splash.webp'
+const film=el('video'),stage=el('.stage')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let playing=false,ready=false,elapsed=0,prev=0,frame=0,view,auto
-const drops=particles()
-function measure(){
- const s=stage.getBoundingClientRect(),box=figure.getBoundingClientRect()
- const side=s.width,px=Math.min(760,Math.ceil(side*devicePixelRatio))
- canvas.width=Math.round(1.8*px);canvas.height=Math.round(2.04*px)
- ctx.setTransform(px,0,0,px,.4*px,.52*px)
- view={phone:matchMedia('(max-aspect-ratio:1/1)').matches,x:(box.left+box.width*.5-s.left)/side,y:(box.top+box.height*.473-s.top)/side,w:.44*box.width/side,h:box.height*.82/side}
-}
-function draw(){
- ctx.clearRect(-.41,-.53,1.82,2.06)
- const p=shoot(ctx,fruit,atlas,elapsed,view,pose,drops)
- figure.style.setProperty('--cover',(100-92*p)+'%')
- if(p>0&&!can){can=true;render()}
-}
-function finish(){
- cancelAnimationFrame(frame);playing=false;can=true;paused=false
- el('main').classList.remove('playing')
- canvas.hidden=true
- figure.style.removeProperty('--cover')
- render()
-}
-function tick(now){
- if(!playing||paused||document.hidden)return
- elapsed+=prev?(now-prev)/1000:0
- prev=now
- if(elapsed>=4.16){finish();return}
- draw()
- frame=requestAnimationFrame(tick)
-}
-let pose
-function start(){
+let playing=false,auto,failed=false,manual=false
+const root=el('main')
+function finish(still=false){
  clearTimeout(auto)
- if(playing)return
- if(!ready||!ctx||reduced.matches){finish();return}
- can=zoom=paused=false;playing=true;elapsed=prev=0
- el('main').classList.add('playing')
+ playing=false;paused=false;can=true;zoom=false
+ film.pause()
+ root.classList.remove('playing')
+ root.classList.toggle('still',still)
  render()
- canvas.hidden=false
- measure()
- const m=new DOMMatrix(getComputedStyle(fruit).transform)
- pose={x:0,y:m.f/fruit.offsetWidth,angle:Math.atan2(m.b,m.a)}
- draw();frame=requestAnimationFrame(tick)
 }
-function resume(){
- cancelAnimationFrame(frame);prev=0
- if(playing&&!paused&&!document.hidden)frame=requestAnimationFrame(tick)
+function start(user=false){
+ clearTimeout(auto)
+ if(reduced.matches||failed){finish(true);return}
+ if(!film.getAttribute('src'))film.src='transform.mp4'
+ if(!user&&(document.hidden||paused||can||manual))return
+ if(user)manual=true
+ if(film.ended||can)film.currentTime=0
+ zoom=can=paused=false;playing=true
+ root.classList.remove('still')
+ root.classList.add('playing')
+ render()
+ film.muted=true
+ film.play().catch(()=>{
+  if(!playing||paused)return
+  if(user){finish(true);return}
+  playing=false;root.classList.remove('playing');render()
+ })
 }
-document.addEventListener('visibilitychange',resume)
-window.addEventListener('resize',()=>{if(playing){measure();draw()}})
-reduced.addEventListener('change',()=>{if(reduced.matches){clearTimeout(auto);if(playing)finish()}})
+function cue(){
+ if(playing&&!can&&film.currentTime>=2.6){
+  can=true;render()
+ }
+}
+film.addEventListener('timeupdate',cue)
+film.addEventListener('ended',()=>finish())
+film.addEventListener('error',()=>{
+ failed=true
+ if(playing)finish(true)
+})
+function schedule(){
+ if(reduced.matches||manual||document.hidden||playing||can||paused||failed)return
+ clearTimeout(auto)
+ auto=setTimeout(()=>start(),1350)
+}
+film.addEventListener('loadeddata',()=>root.classList.add('loaded'))
+film.addEventListener('canplaythrough',schedule,{once:true})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(auto);if(playing)film.pause()}
+ else if(playing&&!paused)film.play().catch(()=>{paused=true;render()})
+ else schedule()
+})
+reduced.addEventListener('change',()=>{
+ if(reduced.matches){clearTimeout(auto);if(playing)finish(true)}
+ else schedule()
+ render()
+})
 el('#detail').onclick=()=>{
- clearTimeout(auto)
- if(playing){finish();return}
- if(!can){start();return}
+ manual=true;clearTimeout(auto)
+ if(playing){finish(true);return}
+ if(!can){start(true);return}
  zoom=!zoom;render()
 }
 el('#back').onclick=()=>{
- zoom=false;can=false;render()
+ manual=true
+ if(reduced.matches||failed){
+  zoom=can=false;root.classList.remove('still','loaded');render()
+ }else start(true)
  el('#detail').focus({preventScroll:true})
- if(!reduced.matches)start()
 }
 el('#motion').onclick=()=>{
- clearTimeout(auto);paused=!paused;render();resume()
+ manual=true;clearTimeout(auto)
+ if(paused){
+  if(!playing){start(true);return}
+  paused=false;render();film.play().catch(()=>{paused=true;render()});return
+ }
+ paused=true;film.pause();render()
 }
 document.addEventListener('pointermove',e=>{
- if(paused||can||playing||e.pointerType!=='mouse')return
- stage.style.setProperty('--x',((e.clientX/innerWidth-.5)*24)+'px')
- stage.style.setProperty('--y',((e.clientY/innerHeight-.5)*14)+'px')
+ if(paused||playing||zoom||reduced.matches||e.pointerType!=='mouse')return
+ stage.style.setProperty('--x',((e.clientX/innerWidth-.5)*14)+'px')
+ stage.style.setProperty('--y',((e.clientY/innerHeight-.5)*9)+'px')
 })
 render()
-Promise.all([fruit,atlas,el('figure img')].map(img=>img.decode())).then(()=>{
- ready=true
- function schedule(){
-  if(document.hidden)return
-  document.removeEventListener('visibilitychange',schedule)
-  if(!reduced.matches&&!can&&!paused)auto=setTimeout(()=>{if(!document.hidden&&!paused&&!can)start()},2050)
- }
- if(document.hidden)document.addEventListener('visibilitychange',schedule)
- else schedule()
-}).catch(()=>{ready=false})
+if(!reduced.matches){
+ film.src='transform.mp4'
+ film.load()
+}
 </script>
 </html>
