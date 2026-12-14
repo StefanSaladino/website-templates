@@ -3,7 +3,7 @@
 ;(()=>{
 'use strict'
 const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritual')
-const again=$('#again'), follow=$('#follow'), runner=$('#runner'), bead=$('#bead')
+const again=$('.second-controls'), follow=$('#follow'), runner=$('#runner'), bead=$('#bead')
 const dropMovie=$('#returnFilm'), backup=$('#poolBackup')
 const wash=$('.wash')
 const portrait=matchMedia('(max-aspect-ratio:1/1)')
@@ -103,6 +103,11 @@ function measure(){
   goal={x:box.left+box.width*.5,y:box.top+box.width*.83456,size:box.width}
 }
 function resize(){
+  if(phase==='voyage'||phase==='sea'){
+    measure()
+    voyage.resize(goal)
+    return
+  }
   if(phase==='top'||phase==='rest')measure()
   else {
     // Restore the untransformed gate briefly, within one paint.
@@ -256,6 +261,7 @@ function finish(){
   halt()
   stopDrips()
   phase='rest'
+  voyage.warm()
   wash.hidden=true
   main.style.visibility='hidden'
   cellar.style.visibility='visible'
@@ -306,7 +312,9 @@ function tickCamera(now){
   const dt=then?Math.min(.25,Math.max(0,(now-then)/1000)):0
   then=now
   clock+=dt
-  if(phase==='top'){
+  if(phase==='voyage'){
+    if(voyage.frame(clock)){arrive();return}
+  }else if(phase==='top'){
     if(reduced.matches||zoom||scene!=='can')return
     drip()
   }else if(phase==='dive')descend()
@@ -323,6 +331,7 @@ function goDown(focus=false){
   let a=live?trail(clock):{u:.527,v:.775,r:.006,stretch:1.19}
   if(a.fall)a=airborne(a)
   bottom=true
+  voyage.warm()
   phase='dive'
   focusNext=focus
   if(scene!=='can'||zoom)settle()
@@ -367,60 +376,132 @@ function goUp(focus=false,replay=false){
   resetClock()
   if(focus)follow.focus({preventScroll:true})
 }
-function jump(down,focus=false){
-  if(down)goDown(focus)
-  else goUp(focus)
-  anchor=down?extent():0
-  scrollTo({top:anchor,behavior:'instant'})
+// A native scroll step starts one shot. Inertial events never advance a
+// second chapter during the same gesture, and a reverse swipe can cancel.
+const coast=$('#coast'),credit=$('#credit')
+const voyage=makeSea(coast,reduced)
+let at=0,anchor=0,parking=0,inTouch=false,locked=false,range=0
+function extent(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
+function offset(){return Math.round(at*extent()/2)}
+function align(){
+  anchor=offset()
+  if(Math.abs(scrollY-anchor)>1)scrollTo({top:anchor,behavior:'instant'})
 }
-follow.onclick=()=>jump(true,true)
-$('#back').onclick=()=>jump(false,true)
-again.onclick=()=>{
+function arrive(){
+  phase='sea'
+  voyage.complete()
+  cellar.style.visibility='hidden'
+  coast.inert=false
+  coast.setAttribute('aria-hidden','false')
+  $('meta[name="theme-color"]').content='#103647'
+  if(focusNext)$('#salute').focus({preventScroll:true})
+  focusNext=false
+}
+function sail(focus){
+  halt()
+  stopDrips()
+  measure()
+  phase='voyage'
+  focusNext=focus
+  cellar.inert=true
+  cellar.setAttribute('aria-hidden','true')
+  coast.hidden=false
+  voyage.begin(goal)
+  if(reduced.matches){arrive();return}
+  resetClock()
+}
+function ashore(focus,instant=false){
+  voyage.stop()
+  coast.inert=true
+  coast.hidden=true
+  coast.setAttribute('aria-hidden','true')
+  cellar.style.visibility='visible'
+  cellar.style.opacity=''
+  bottom=true
+  focusNext=false
+  finish()
+  if(!instant&&!reduced.matches)cellar.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
+  if(focus)$('#travel').focus({preventScroll:true})
+}
+function visit(dest,focus=false){
+  if(dest===at||dest<0||dest>2)return
+  const old=at
+  at=dest
+  if(old===2)ashore(focus&&dest===1,dest===0)
+  if(dest===0)goUp(focus)
+  else if(dest===1&&old===0)goDown(focus)
+  else if(dest===2)sail(focus)
+}
+function jump(dest,focus=true){
+  visit(dest,focus)
+  align()
+  park()
+}
+follow.onclick=()=>jump(1)
+$('#back').onclick=()=>jump(0)
+again.querySelector('#again').onclick=()=>{
   goUp(false,true)
   goDown(true)
 }
-// Let the native scroll gesture finish, then park the scroll position at
-// its destination. A short swipe cannot be undone by automatic snap-back.
-// Measure displacement separately from any browser toolbar height changes.
-let anchor=scrollY,parking=0,inTouch=false,range=0
-function extent(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
+$('#travel').onclick=()=>jump(2)
+$('#return').onclick=()=>jump(1)
+$('#wave').onclick=()=>{
+  ashore(false,true)
+  sail(true)
+}
+$('#restart').onclick=()=>{
+  jump(0,false)
+  if(!reduced.matches)play(true)
+  else{
+    scene='fruit'
+    current=0
+    promptPlay=true
+    render()
+  }
+  motion.focus({preventScroll:true})
+}
+$('#photo').onclick=()=>credit.showModal()
 function park(){
   clearTimeout(parking)
   if(inTouch)return
   parking=setTimeout(()=>{
     if(inTouch)return
-    const end=bottom?extent():0
-    anchor=end
-    if(Math.abs(scrollY-end)>1)scrollTo({top:end,behavior:'instant'})
-  },160)
+    locked=false
+    align()
+  },165)
 }
 function scroll(){
   const span=extent()
-  if(!span)return
-  const pos=Math.max(0,Math.min(scrollY,span))
-  if(range!==span){
-    range=span
-    anchor=bottom?Math.min(anchor,range):Math.max(0,anchor)
+  if(!span||credit.open)return
+  const pos=clamp(scrollY/span)*span
+  if(range!==span){range=span;anchor=offset()}
+  if(!locked){
+    const distance=pos-anchor,down=distance>0
+    if(Math.abs(distance)>=Math.min(down?22:34,span*.024)){
+      const next=at+(down?1:-1)
+      if(next!==2||phase==='rest'){
+        visit(next)
+        anchor=pos
+      }
+      locked=true
+    }
   }
-  if(!bottom){
-    anchor=Math.min(anchor,pos)
-    if(pos-anchor>=Math.min(21,span*.045)||pos>=span-1)goDown()
-  }else{
-    anchor=Math.max(anchor,pos)
-    if(anchor-pos>=Math.min(34,span*.067)||pos<=1)goUp()
-  }
-  anchor=bottom?Math.max(anchor,pos):Math.min(anchor,pos)
   park()
 }
 window.addEventListener('scroll',scroll,{passive:true})
-window.addEventListener('touchstart',()=>{inTouch=true;clearTimeout(parking)},{passive:true})
+window.addEventListener('touchstart',()=>{
+  inTouch=true
+  locked=false
+  anchor=scrollY
+  clearTimeout(parking)
+},{passive:true})
 function release(){inTouch=false;park()}
 window.addEventListener('touchend',release,{passive:true})
 window.addEventListener('touchcancel',release,{passive:true})
 window.addEventListener('resize',()=>{resize();park()},{passive:true})
 window.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return
-  if(bottom&&event.key==='Escape'){event.preventDefault();jump(false,true)}
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||credit.open)return
+  if(at&&event.key==='Escape'){event.preventDefault();jump(at-1)}
 })
 document.addEventListener('visibilitychange',()=>{
   then=0
@@ -443,10 +524,17 @@ window.onHeroState=(done,close)=>{
   resetClock()
 }
 reduced.addEventListener('change',()=>{
-  if(bottom&&reduced.matches)finish()
+  if(reduced.matches){
+    if(at===2)arrive()
+    else if(bottom)finish()
+  }
   window.onHeroState(scene==='can',zoom)
 })
 cellar.style.visibility='hidden'
 window.onHeroState(scene==='can',zoom)
-if(scrollY>innerHeight*.45)goDown()
+if(scrollY>innerHeight*.45){
+  visit(1)
+  if(scrollY>innerHeight*1.5){finish();visit(2)}
+  align()
+}
 })()

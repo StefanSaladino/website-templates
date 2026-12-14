@@ -6,10 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fff2d9">
 <title>ARANCIA — Sparkling Blood Orange</title>
-<link rel="stylesheet" href="hero.css?v=351">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular_Italic.woff2">
+<link rel="stylesheet" href="hero.css?v=400">
 </head>
 <body>
-<div class="stops" aria-hidden="true"><div></div><div></div></div>
+<div class="stops" aria-hidden="true"><div></div><div></div><div></div></div>
 <div class="screen">
   <header>
     <strong>ARANCIA</strong>
@@ -34,7 +36,7 @@
       <section>
         <small>Sparkling blood orange</small>
         <h1>Summer<br><i>in a sip.</i></h1>
-        <p>The bite of blood orange, a fine sparkle and a hint of bitter peel.</p>
+        <p>The bite of blood orange, fine bubbles and a hint of bitter peel.</p>
       </section>
       <section aria-hidden="true">
         <small>The illustration</small>
@@ -64,19 +66,43 @@
     <small></small>
     <h2 id="ritual" tabindex="-1"><span></span><br><i></i></h2>
     <p></p>
-    <button id="back"></button>
+    <button id="travel"></button>
   </div>
-  <button id="again"></button>
+  <div class="second-controls">
+    <button id="back"></button>
+    <button id="again"></button>
+  </div>
+</div>
+<div id="coast" role="region" aria-labelledby="salute" inert aria-hidden="true" hidden>
+  <img id="shore" alt="" width="3315" height="2163" decoding="async" fetchpriority="low" src="cefalu.jpg">
+  <video hidden id="seaFilm" playsinline webkit-playsinline muted disablepictureinpicture aria-hidden="true" preload="none"></video>
+  <canvas id="tide" aria-hidden="true"></canvas>
+  <div class="closing">
+    <h2 id="salute" tabindex="-1"><span></span><br><i></i></h2>
+    <button id="restart"></button>
+  </div>
+  <div class="coast-controls">
+    <button id="return"></button>
+    <button id="wave"></button>
+    <button id="photo" aria-haspopup="dialog"></button>
+  </div>
+  <dialog id="credit" aria-labelledby="location">
+    <h3 id="location">Cefalù</h3>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Sunset_on_Cefalu_1.jpg" rel="noopener" target="_blank">Sunset on Cefalu 1</a><br>Ghost-in-the-Shell · <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener" target="_blank">CC BY 2.0</a></p>
+    <p id="production"></p>
+    <form method="dialog"><button id="dismiss"></button></form>
+  </dialog>
 </div>
 <canvas id="bead" width="224" height="224" aria-hidden="true" hidden></canvas>
 </div>
 <script>
 const copy = {
   en: {
-    hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Explore the label'],
+    hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, fine bubbles and a hint of bitter peel.','Explore the label'],
     detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
-    ritual:['The serving ritual','Best served','ice cold.','Chill the glass, pour slowly over ice and finish with a twist of blood orange peel.','Back to the orange'],
+    ritual:['The serving ritual','Best served','ice cold.','Pour slowly over ice in a chilled glass. Finish with a twist of blood orange peel.','Back to the orange'],
     pool:'A bead of condensation splashes into a pool. The water draws together to form a chilled can.',
+    coast:['Take me to the coast','From Sicily,','with love.','Start again','Back to the can','Replay the wave','Photo credits','The waterfront of Cefalù, Sicily, seen from the sea.','Adapted with animated water, colour grading and a responsive crop.','Close'],
     again:'Replay the drop', onward:'Scroll to follow a drop', still:'Serving suggestion',
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
     viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
@@ -86,8 +112,9 @@ const copy = {
   it: {
     hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
     detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
-    ritual:['Il rituale','Da servire','ben fredda.','Raffredda il bicchiere, versa lentamente sul ghiaccio e aggiungi una scorza di arancia rossa.','Torna all’arancia'],
+    ritual:['Il rituale','Da servire','ben fredda.','Versa sul ghiaccio in un bicchiere freddo. Aggiungi una scorza d’arancia rossa.','Torna all’arancia'],
     pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. L’acqua si raccoglie e prende la forma di una lattina ghiacciata.',
+    coast:['Portami al mare','Dalla Sicilia,','con amore.','Ricomincia','Torna alla lattina','Rivedi l’onda','Crediti foto','Il lungomare di Cefalù, in Sicilia, visto dal mare.','Fotografia adattata con acqua animata, correzione del colore e inquadratura variabile.','Chiudi'],
     again:'Rivedi la goccia', onward:'Scorri per seguire una goccia', still:'Come servirla',
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
     viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
@@ -116,6 +143,17 @@ function language(){
   $('.ritual p').textContent=lines[3]
   $('#back').textContent=lines[4]
   $('#again').textContent=c.again
+  const [travel,first,second,start,back,wave,credits,alt,production,dismiss]=c.coast
+  $('#travel').textContent=travel
+  $('#salute span').textContent=first
+  $('#salute i').textContent=second
+  $('#restart').textContent=start
+  $('#return').textContent=back
+  $('#wave').textContent=wave
+  $('#photo').textContent=credits
+  $('#shore').alt=alt
+  $('#production').textContent=production
+  $('#dismiss').textContent=dismiss
   $('.table').setAttribute('aria-label',c.pool)
   $('nav').setAttribute('aria-label',c.language)
   $('.controls').setAttribute('aria-label',c.controls)
@@ -345,6 +383,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 language()
 schedule()
 </script>
-<script src="condensation.js?v=360"></script>
+<script src="sea.js?v=400"></script>
+<script src="condensation.js?v=400"></script>
 </body>
 </html>
