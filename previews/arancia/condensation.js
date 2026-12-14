@@ -1,0 +1,415 @@
+// ARANCIA | The drop. Native page scrolling selects a destination. The
+// camera, the pendant bead and the two film players each keep their own time.
+;(()=>{
+'use strict'
+const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritual')
+const again=$('#again'), follow=$('#follow'), runner=$('#runner'), bead=$('#bead')
+const dropMovie=$('#returnFilm'), backup=$('#poolBackup')
+const portrait=matchMedia('(max-aspect-ratio:1/1)')
+const clamp=x=>Math.max(0,Math.min(1,x))
+const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
+const lerp=(a,b,x)=>a+(b-a)*x
+const bell=x=>Math.exp(-x*x)
+const move=(x,y)=>'translate3d('+x+'px,'+y+'px,0)'
+const opacity=(el,a)=>el.style.opacity=clamp(a)
+const tau=Math.PI*2
+let phase='top',bottom=false,frameId=0,then=0,clock=0,cycle=0,period=4.3,followStart
+let rect,goal,width,height,tracking=false,focusNext=false
+// Project a location on the cylindrical label into the rendered film gate.
+function project(x,y,cold=false){
+  const [c,s,dy]=cold?[1,0,-.056]:[.99339,.11475,.02]
+  return [.5+(x*c-y*s)/1.36,.5+(x*s+y*c+dy)/1.36]
+}
+function texture(source){
+  const c=document.createElement('canvas')
+  c.width=c.height=960
+  const ctx=c.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(source,0,0,960,960)
+  return ctx.getImageData(0,0,960,960).data
+}
+// Trace a spherical cap into the printed artwork. Pin-light on the upper
+// left, a reflected softbox, dark contact line and focused light at the foot.
+function lens(pixels,width,cx,cy,radius,tall,tex,u,v,macro=0){
+  const size=pixels.length/(width*4)
+  for(let j=Math.max(0,Math.floor(cy-radius*tall));j<=Math.min(size-1,cy+radius*tall);j++){
+    for(let i=Math.max(0,Math.floor(cx-radius));i<=Math.min(width-1,cx+radius);i++){
+      const x=(i+.5-cx)/radius,y=(j+.5-cy)/(radius*tall),d=x*x+y*y
+      if(d>=1)continue
+      const z=Math.sqrt(1-d),k=(j*width+i)*4
+      const mx=x*(1.3*z+.24),my=y*(1.3*z+.24)
+      const scale=macro?.335:radius/width*1.56
+      const sx=Math.floor(959*clamp(u-scale*mx)),sy=Math.floor(959*clamp(v-scale*my))
+      const off=4*(sx+960*sy)
+      const glint=bell((x+.31)*7)*bell((y+.53)*11)+.87*bell((x+.53)*21)*bell((y+.39)*17)
+      const strip=bell((x+.71-.35*y*y)*17)*ease(.62,.21,Math.abs(y+.24))
+      const rim=bell((z-.34)*14)*(.52+.42*x-.14*y)+.84*bell((z-.22)*16)*Math.max(0,-y)
+      const foot=bell((y-.66+.64*x*x)*10)*ease(.87,.35,Math.abs(x-.12))
+      const light=clamp(.91*strip+1.55*glint+rim+.84*foot+.12*bell((my+.69)*9))
+      const shade=clamp(.79+.16*y-.35*bell((z-.46)*7)-.39*bell((z-.18)*15))
+      const alpha=clamp((1-d)*radius*.7)*(.86+light*.14)
+      for(let channel=0;channel<3;channel++){
+        const base=tex?tex[off+channel]:[211,145,75][channel]
+        const sky=[255,230,193][channel]*(.88+.10*y)
+        let tone=lerp(base,sky,.12+.39*macro)
+        if(macro) tone=lerp(tone,[103,19,8][channel],.66*ease(.18,.59,-my)*ease(.91,.78,-my))
+        pixels[k+channel]=lerp(tone*shade,255,light)
+      }
+      pixels[k+3]=255*alpha
+    }
+  }
+}
+function wetLabel(img,target,cold){
+  let data
+  try{data=texture(img)}catch{}
+  const n=target.width,ctx=target.getContext('2d'),layer=ctx.createImageData(n,n)
+  let seed=6936
+  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+  const sites=[]
+  for(let i=0;i<354;i++){
+    const a=2*rand()-1, y=-.451+.918*rand(),x=.17*a
+    const [u,v]=project(x,y,cold),r=(.0019+.005*rand()**4+(.004*rand())*(i%12===0))*(1-.38*a*a)
+    if(sites.some(([p,q,k])=>(p-u)**2+(q-v)**2<(r+k)**2*1.4))continue
+    sites.push([u,v,r])
+    lens(layer.data,n,u*n,v*n,n*r,1+.48*rand()**2,data,u,v)
+  }
+  ctx.putImageData(layer,0,0)
+  if(!cold)buildBeads(data)
+}
+function buildBeads(data){
+  const paint=(c,big)=>{
+    const w=c.width,ctx=c.getContext('2d'),layer=ctx.createImageData(w,w)
+    lens(layer.data,w,w/2,w/2,w*.48,1,data,.495,.55,big)
+    ctx.putImageData(layer,0,0)
+  }
+  paint(runner,0)
+  paint(bead,1)
+}
+buildBeads(null)
+for(const [img,canvas,cold] of [[$('.can'),$('#dew'),false],[$('.cold'),$('#coldDew'),true]]){
+  const ready=()=>wetLabel(img,canvas,cold)
+  if(img.complete&&img.naturalWidth)ready()
+  else img.addEventListener('load',ready,{once:true})
+}
+function sphere(el,x,y,r,stretch){
+  const w=r*2.08,h=w*stretch
+  el.style.transform=move(x-w*.5,y-h*.5)+' scale('+w/el.width+','+h/el.height+')'
+}
+function measure(){
+  width=screen.clientWidth;height=screen.clientHeight
+  rect=stage.getBoundingClientRect()
+  table.style.transform=''
+  const box=table.getBoundingClientRect()
+  goal={x:box.left+box.width*.5,y:box.top+box.width*.83456,size:box.width}
+}
+function resize(){
+  if(phase==='top'||phase==='rest')measure()
+  else {
+    // Restore the untransformed gate briefly, within one paint.
+    const old=stage.style.translate
+    stage.style.translate='none'
+    measure()
+    stage.style.translate=old
+    positionPool(phase==='rise'?shotTime:0)
+  }
+}
+function stopDrips(){
+  bead.hidden=true
+  runner.style.opacity=0
+}
+function nextFrame(){
+  if(!frameId&&!document.hidden)frameId=requestAnimationFrame(tickCamera)
+}
+function resetClock(){
+  then=0
+  clock=0
+  nextFrame()
+}
+// The droplet creeps, collects smaller beads and stretches under the seam.
+// Its detached part accelerates all the way past the viewport bottom.
+const lanes=[.059,-.070,.116,-.021,.086]
+function trail(t){
+  const lane=lanes[cycle%lanes.length],p=clamp(t/1.72)
+  const slip=.6*p+.4*ease(.31,1,p)+.016*Math.sin(4*Math.PI*p)
+  let y=lerp(-.035+.105*(cycle%3),.504,slip)
+  const x=lane+.051*(1-p)+.004*Math.sin(19*p)*(1-p)
+  const r=(.006+.007*p+.004*ease(1.69,2.08,t))*ease(0,.42,t)
+  const [u,v]=project(x,y)
+  const fall=clamp((t-2.08)/.89)
+  return {u,v:v+.011*ease(1.7,2.1,t),r,stretch:1.19+.29*Math.sin(9*p)**2+.43*ease(1.79,2.1,t),fall}
+}
+function drip(){
+  if(clock>=period){cycle++;clock=0;period=4.3+1.4*Math.abs(Math.sin(cycle*82.6))}
+  const a=trail(clock)
+  if(a.fall===0){
+    bead.hidden=true
+    opacity(runner,1)
+    sphere(runner,a.u*rect.width,a.v*rect.width,a.r*rect.width,a.stretch)
+  }else{
+    opacity(runner,0)
+    const f=a.fall
+    bead.hidden=f===1
+    if(!bead.hidden){
+      const y=rect.top+a.v*rect.width
+      sphere(bead,rect.left+(a.u+.006*f)*rect.width,lerp(y,height+44,f*f),a.r*rect.width,
+             1.12+.58*Math.exp(-8*f)+.11*Math.cos(f*17))
+    }
+  }
+}
+
+// Independent decoder and sheet fallback for the second shot. No seeking on
+// scroll. Never await a canplay event before requesting inline playback.
+const poolSheets=new Map()
+let sheetMode=manualFrames,shotTime=0,token=0,stall=0,painted=-1,loading=0
+function getSheet(n){
+  if(!poolSheets.has(n)){
+    const img=new Image(),record={img}
+    poolSheets.set(n,record)
+    img.onload=()=>record.ready=true
+    img.onerror=()=>record.bad=true
+    img.src='frames/pool-'+n+'.webp?v=350'
+  }
+  return poolSheets.get(n)
+}
+function warm(){
+  if(reduced.matches)return
+  if(useFrames||sheetMode){sheetMode=true;getSheet(0);getSheet(1);return}
+  if(!dropMovie.getAttribute('src')){
+    dropMovie.preload='auto'
+    dropMovie.muted=dropMovie.defaultMuted=dropMovie.playsInline=true
+    dropMovie.src='pool.mp4?v=350'
+    dropMovie.load()
+  }
+}
+function halt(){
+  token++
+  dropMovie.pause()
+  poolSheets.clear()
+}
+function fallback(id){
+  if(id!==token||phase!=='rise'||sheetMode)return
+  dropMovie.pause()
+  sheetMode=true
+  getSheet(Math.min(7,Math.floor(shotTime*30/16)))
+}
+function playPool(){
+  const id=++token
+  stall=loading=0
+  if(sheetMode)return
+  try{dropMovie.play()?.catch(()=>fallback(id))}catch{fallback(id)}
+}
+dropMovie.addEventListener('error',()=>{
+  if(phase==='rise')fallback(token)
+  else sheetMode=true
+})
+function readShot(dt){
+  if(!sheetMode){
+    const now=dropMovie.currentTime
+    stall=now>shotTime?0:stall+dt
+    shotTime=Math.max(shotTime,now)
+    if(now>.001)table.dataset.view='video'
+    if(dropMovie.ended)return true
+    if(stall>.82)fallback(token)
+  }
+  if(sheetMode){
+    const next=shotTime+dt
+    if(next>=4.25)return true
+    const f=Math.floor(next*30),n=f>>4
+    const tile=getSheet(n)
+    if(n<7)getSheet(n+1)
+    if(n<6)getSheet(n+2)
+    for(const key of poolSheets.keys())if(key<n)poolSheets.delete(key)
+    if(!tile.ready){
+      loading+=dt
+      return tile.bad||loading>4
+    }
+    loading=0
+    shotTime=next
+    if(f!==painted){
+      backup.getContext('2d').drawImage(tile.img,(f%4)*512,((f%16)>>2)*512,512,512,0,0,512,512)
+      painted=f
+      table.dataset.view='frames'
+    }
+  }
+  return shotTime>=4.24
+}
+// Optical axis is the impact point, 83.456% down the square plate.
+// Keep it under the bead at impact, then pull back to reveal the print.
+function positionPool(time){
+  const up=ease(.65,3.1,time)
+  const x=lerp(width*.5,goal.x,up),y=lerp(height*.667,goal.y,up)
+  const zoom=lerp(portrait.matches?1.09:1.26,1,up)
+  table.style.transform=(portrait.matches?'':'translate(-50%,-50%) ')+move(x-goal.x,y-goal.y)+' scale('+zoom+')'
+  type.style.transform=move(0,28*(1-ease(2.03,3.42,time)))
+  opacity(type,ease(2.03,3.42,time))
+  opacity(again,ease(3.42,4.17,time))
+}
+function setDark(dark){
+  screen.classList.toggle('dark',dark)
+  $('meta[name="theme-color"]').content=dark?'#610e13':'#fff2d9'
+}
+function finish(){
+  halt()
+  stopDrips()
+  phase='rest'
+  main.style.visibility='hidden'
+  cellar.style.visibility='visible'
+  setDark(true)
+  opacity(table,1)
+  table.dataset.view='still'
+  positionPool(4.25)
+  cellar.inert=false
+  cellar.setAttribute('aria-hidden','false')
+  if(focusNext)$('#ritual').focus({preventScroll:true})
+  focusNext=false
+}
+function descend(){
+  const p=clamp((clock-.54)/1.54),g=ease(0,.54,clock)
+  const leave=ease(.04,.64,p),pan=ease(.04,.79,p)
+  const fate=followStart
+  const x=rect.left+rect.width*lerp(fate.u,fate.footX,g)
+  const y=rect.top+rect.height*lerp(fate.v,fate.footY,g)
+  const radius=rect.width*lerp(fate.r,.021,g)
+  // Camera catches up with the bead, holds it in macro, then lets it
+  // accelerate into the table. The background moves through the focal plane.
+  const mid=height*.447,hit=height*.667
+  const yScreen=lerp(y+height*.095*ease(0,.31,p),mid,pan)+(hit-mid)*Math.pow(clamp((p-.68)/.32),2)
+  const zoom=ease(.06,.49,p)*(1-ease(.68,1,p))
+  const r=lerp(lerp(radius,goal.size*(portrait.matches?.042:.048),ease(.65,.99,p)),Math.min(width*.095,height*.076,76),zoom)
+  const shape=1.16+.61*ease(.32,.54,clock)*Math.exp(-12*p)+.09*Math.sin(p*tau*3)+.18*ease(.77,.99,p)
+  bead.hidden=false
+  sphere(bead,lerp(x,width*.5,pan),yScreen,r,shape)
+  stage.style.translate='0 '+(-height*.92*leave)+'px'
+  main.style.opacity=1-ease(.08,.58,p)
+  $('article').style.opacity=1-ease(0,.25,p)
+  $('.controls').style.opacity=1-ease(0,.19,p)
+  opacity(table,ease(.42,.89,p))
+  if(p>.35&&!screen.classList.contains('dark'))setDark(true)
+  if(p>=1){
+    phase='rise'
+    main.style.visibility='hidden'
+    playPool()
+  }
+}
+function tickCamera(now){
+  frameId=0
+  const dt=then?Math.min(.085,Math.max(0,(now-then)/1000)):0
+  then=now
+  clock+=dt
+  if(phase==='top'){
+    if(reduced.matches||zoom||scene!=='can')return
+    drip()
+  }else if(phase==='dive')descend()
+  else if(phase==='rise'){
+    if(readShot(dt)){finish();return}
+    positionPool(shotTime)
+    if(shotTime>0)bead.hidden=true
+  }else return
+  nextFrame()
+}
+function goDown(focus=false){
+  if(bottom)return
+  const live=scene==='can'&&!zoom&&!reduced.matches&&clock>.22&&clock<=2.08
+  const a=live?trail(clock):{u:.527,v:.775,r:.006}
+  bottom=true
+  phase='dive'
+  focusNext=focus
+  if(scene!=='can'||zoom)settle()
+  stopDrips()
+  main.inert=true
+  main.setAttribute('aria-hidden','true')
+  measure()
+  const [footX,footY]=project((a.u-.5)*1.29+.042,.503)
+  followStart={...a,footX,footY:footY+.015}
+  table.dataset.view=''
+  opacity(table,0)
+  cellar.style.visibility='visible'
+  if(reduced.matches){finish();return}
+  warm()
+  shotTime=0
+  painted=-1
+  if(dropMovie.readyState>0)dropMovie.currentTime=0
+  positionPool(0)
+  resetClock()
+}
+function goUp(focus=false){
+  if(!bottom)return
+  bottom=false
+  phase='top'
+  halt()
+  setDark(false)
+  stopDrips()
+  main.inert=false
+  main.setAttribute('aria-hidden','false')
+  cellar.inert=true
+  cellar.setAttribute('aria-hidden','true')
+  main.style.visibility='visible'
+  main.style.opacity=''
+  stage.style.translate=''
+  $('article').style.opacity=''
+  $('.controls').style.opacity=''
+  measure()
+  if(!reduced.matches)main.animate([{opacity:0,transform:'translateY(-6%)'},{opacity:1,transform:'none'}],{duration:530,easing:'ease-out'})
+  resetClock()
+  if(focus)follow.focus({preventScroll:true})
+}
+function jump(down,focus=false){
+  if(down)goDown(focus)
+  else goUp(focus)
+  scrollTo({top:down?document.documentElement.scrollHeight:0,behavior:'instant'})
+}
+follow.onclick=()=>jump(true,true)
+$('#back').onclick=()=>jump(false,true)
+again.onclick=()=>{
+  goUp()
+  goDown(true)
+}
+// Use the browser's native scroll surface, including keyboard, trackpad and
+// momentum swipes. Latch once per direction. No wheel/touch interception.
+let anchor=scrollY
+function scroll(){
+  const pos=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
+  const extent=document.documentElement.scrollHeight-innerHeight
+  if(extent<=0)return
+  if(!bottom){
+    anchor=Math.min(anchor,pos)
+    if(pos-anchor>=Math.min(21,extent*.045)||pos>=extent-1)goDown()
+  }else{
+    anchor=Math.max(anchor,pos)
+    if(anchor-pos>=Math.min(30,extent*.064)&&pos<extent*.91)goUp()
+  }
+  anchor=bottom?Math.max(anchor,pos):Math.min(anchor,pos)
+}
+window.addEventListener('scroll',scroll,{passive:true})
+window.addEventListener('resize',resize,{passive:true})
+window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return
+  if(bottom&&event.key==='Escape'){event.preventDefault();jump(false,true)}
+})
+document.addEventListener('visibilitychange',()=>{
+  then=0
+  if(document.hidden){
+    cancelAnimationFrame(frameId)
+    frameId=0
+    if(phase==='rise')dropMovie.pause()
+  }else{
+    if(phase==='rise')playPool()
+    nextFrame()
+  }
+})
+window.onHeroState=(done,close)=>{
+  if(phase!=='top')return
+  if(!done||close||reduced.matches){stopDrips();tracking=false;return}
+  if(tracking){measure();return}
+  tracking=true
+  measure()
+  warm()
+  resetClock()
+}
+reduced.addEventListener('change',()=>{
+  if(bottom&&reduced.matches)finish()
+  window.onHeroState(scene==='can',zoom)
+})
+cellar.style.visibility='hidden'
+window.onHeroState(scene==='can',zoom)
+if(scrollY>innerHeight*.45)goDown()
+})()

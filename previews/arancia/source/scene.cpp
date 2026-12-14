@@ -66,7 +66,7 @@ struct Scene{
     void pose(float time){
         t=time;open=e(.34f,1.64f);fall=e(1.47f,2.56f);
         bloom=e(.89f,1.82f);form=e(1.62f,2.91f);
-        flush=e(2.73f,5.07f);land=e(4.51f,5.74f);
+        flush=e(2.58f,5.04f);land=e(4.51f,5.74f);
         roll=-.034f-.092f*e(0,1.34f)+.34f*e(1.24f,3.47f)-.14f*e(3.35f,5.23f)+.041f*e(5.14f,6.12f);
         rise=-.035f*sinf(pi*e(0,1.45f))+.038f*open-.074f*form+.069f*e(4.03f,5.39f)-.013f*e(5.35f,6.17f);
         turn=Rotation(roll);inv=Rotation(-roll);
@@ -189,7 +189,8 @@ struct Scene{
         if(t<.76f||t>=5.46f)return;
         float burst=e(.76f,1.28f),close=e(4.78f,5.46f),full=e(1.53f,2.65f);
         float curl=e(1.13f,1.85f)*(1-e(2.11f,2.95f));
-        float body=.324f*burst-.102f*form;
+        float thin=e(2.20f,3.54f);
+        float body=.324f*burst-.105f*form-.021f*thin;
         float time=t-1.04f;
         surface(464,156,true,[&](float u,float v)->Vertex{
             float a=tau*u;
@@ -202,28 +203,32 @@ struct Scene{
             float spill=a-.52f*time;
             float thread=powf(.5f+.5f*cosf(5*spill+.89f*sinf(3*spill)+.4f*time),9);
             float edge=.123f*sinf(spill+.7f)+.088f*cosf(2*spill+.51f*time)+.047f*sinf(3*spill-1.41f)+.023f*sinf(7*spill+time);
-            float travel=flush*1.217f+(.80f*edge-.158f*thread+.022f*cosf(9*spill))*
-                         e(2.87f,3.68f)*(1-e(4.39f,5.07f));
+            float travel=flush*1.19f+(.91f*edge-.144f*thread+.028f*cosf(9*spill))*
+                         e(2.73f,3.41f)*(1-e(4.39f,5.07f));
             upper+=max(-.012f,travel);
             upper=min(upper,lower-.008f);
             lower+=.06f*close;upper+=.06f*close;
             float f=.5f-.5f*cosf(pi*v);
             float y=mix(upper,lower,f);
-            float phase=q-y*4.7f+.19f*sinf(4*q-9*y+time);
+            float phase=q-y*3.1f+.19f*sinf(4*q-9*y+time);
             float turbulence=.8f*sinf(2*q+9*y-time)+.47f*sinf(7*q+24*y+time);
             
             float rip=.016f*sinf(3*phase-4*y+turbulence)+.006f*cosf(5*phase-8*y+time+2*turbulence)+
                       .004f*sinf(12*q+48*y+2.6f*sinf(3*phase)-time);
             rip+=.0018f*sinf(18*q-71*y+2*sinf(4*phase+time))+.0012f*cosf(31*q+110*y+3*sinf(8*q+5*y));
             float rim=powf(1-f,7)+.7f*powf(f,9);
-            float base=body+burst*rip*(1.2f-.46f*form+.32f*rim);
+            // Downward acceleration shears the hollow spinning sheet into rivulets.
+            float spin=q+3.58f*y-.63f*sq(time-1)+.21f*sinf(3*q+6*y);
+            float bands=sinf(3*spin)+.48f*sinf(7*spin+5*y+time)+.21f*sinf(11*spin-4*y);
+            float lane=s(.05f,1.45f,bands);
+            float base=body+burst*rip*(1.2f-.72f*form+.32f*rim)+thin*(.056f*lane-.011f);
             float spread=bell((y+.04f+.11f*sinf(phase))/.16f);
             float r=base+.082f*curl*spread+.009f*rim;
             float roundness=s(.31f,.58f,fabsf(y))*(1-s(2.46f,2.90f,t));
             r-=.075f*roundness;
             r+=.021f*curl*sinf(phase*2+time);
-            r+=.035f*bell((f-.14f)*8)*e(3,3.5f)*(1-e(4.35f,4.79f));
-            r-=.016f*form*s(.38f,.54f,fabsf(y));
+            r+=.023f*bell((f-.14f)*8)*e(3,3.5f)*(1-e(4.35f,4.79f));
+            r-=.010f*form*s(.38f,.54f,fabsf(y));
             // Round the two free edges instead of trimming the surface flat.
             r-=.034f*(bell(v*23)+bell((1-v)*23))*burst;
             r+=.012f*burst*bell((f-.08f)*19)*(.67f+.3f*sinf(3*q+time));
@@ -231,7 +236,8 @@ struct Scene{
             r*=1-.49f*close;
             y+=.036f*close;
             y+=.024f*close*s(.042f,.008f,lower-upper);
-            float depth=(.50f+.27f*cosf(4*phase-3*y)+.18f*sinf(7*phase+time))*(1-.65f*close);
+            float depth=(.50f+.27f*cosf(4*phase-3*y)+.18f*sinf(7*phase+time));
+            depth=mix(depth,.09f+.16f*depth+.5f*lane+.13f*rim,thin)*(1-.65f*close);
             return {screen({r*sinf(a),y,r*cosf(a)}),{},depth};
         });
     }
@@ -265,6 +271,7 @@ struct Scene{
                 r*=.65f+.35f*s(0,.28f,age);
                 if(last)y-=.064f*(1-s(.61f,.90f,age));
                 float shrink=s(.7f,1,age);
+                if(last)r+=.126f*shrink;
                 r-=.072f*shrink;
                 return {screen({r*sinf(a),y,r*cosf(a)}),{},mix(.42f,.11f,h)*lane};
             };
@@ -292,6 +299,31 @@ struct Scene{
                         bead(drop,r*.45f,0,1);
                     }
                 }
+            }
+        }
+    }
+    // Thin sheets torn away by rotation during the wrap. Each segment runs
+    // over part of the circumference and ends in a thick, beaded free edge.
+    void tails(){
+        for(int k=0;k<3;k++){
+            float age=(t-1.89f-.32f*k)/1.47f;
+            if(age<=0||age>=1)continue;
+            float power=s(0,.34f,age)*s(1,.54f,age);
+            auto spiral=[&](float u,float v)->Vertex{
+                float a=3.24f*u+3.01f*k+2.89f*age-.93f;
+                float width=s(0,.26f,u)*s(1,.73f,u)*power;
+                float q=u*7+age+k;
+                float r=mix(.27f,.17f,form)+width*(.042f+v*(.069f+.014f*cosf(7*q)+.019f*sinf(3*q))+.006f*sinf(q*8+v*5));
+                float y=(-.26f+.36f*age*age+.145f*k+.32f*(u-.5f))+.06f*cosf(1.4f*q);
+                y+=width*(.085f*(v-.5f)+.016f*sinf(q*6+v*3)+.013f*sinf(q*10));
+                return {screen({r*sinf(a),y,r*cosf(a)}),{},.09f+.26f*sq(v)};
+            };
+            surface(236,28,false,spiral);
+            for(int i=0;i<42;i++){
+                float u=.02f+.96f*i/42,h=.5f+.5f*sinf(i*47.f);
+                V origin=spiral(u,1).p;
+                V dir=unit(spiral(u,1).p-spiral(u,.89f).p);
+                bead(origin+dir*(power*(.011f+.057f*h)),(.002f+.009f*h*h)*power,0,1);
             }
         }
     }
@@ -325,10 +357,10 @@ struct Scene{
             float vy=(late?-.45f:-.64f)+.74f*a;
             float x0=late?.21f:.25f+.11f*h;
             float y0=late?min(.48f,-.5f+1.15f*s(2.73f,5.07f,time)):(h-.5f)*.14f;
-            float vx=side*v*(late?.56f:1.f);
-            V p=screen({side*x0,y0,z});p.x+=vx*dt;p.y+=dt*(vy+.43f*dt);
-            float r=rad*s(0,.125f,u)*s(5.92f,5.35f,t)*s(1,.55f,u)*s(.677f,.549f,max(fabsf(p.x),fabsf(p.y)));
-            float vel=vy+.86f*dt;
+            float vx=side*v*(late?.72f:1.f);
+            V p=screen({side*x0,y0,z});p.x+=vx*dt;p.y+=dt*(vy+(late?.72f:.43f)*dt);
+            float r=rad*s(0,.125f,u)*s(5.92f,5.35f,t)*s(1,.55f,u)*s(.655f,.52f,max(fabsf(p.x),fabsf(p.y)));
+            float vel=vy+(late?1.44f:.86f)*dt;
             bead(p,r,atan2f(vel,vx)+.17f*sinf(ang+dt*7),1+.74f*sq(1-u));
         }
     }
@@ -352,10 +384,10 @@ struct Scene{
         if(n.z<0)n=n*(-1);
         V r=n*(2*n.z)-V{0,0,1};
         float thick=sat(a.depth+.08f+.17f*(1-n.z));
-        float amount=.026f+.043f*thick;
+        float amount=.007f+.049f*thick*thick;
         int ii=clamp(i-int(n.x*amount*scale),0,w-1),jj=clamp(j-int(n.y*amount*scale),0,w-1);
         V through=base[jj*w+ii];
-        float reveal=e(2.52f,3.48f);
+        float reveal=e(2.55f,3.40f);
         float cover=e(2.10f,2.48f)*(1-reveal);
         through=mix(through,cream,cover);
         float stripe=bell((r.y+.32f+.24f*r.x)*3);
@@ -369,7 +401,7 @@ struct Scene{
         float box=bell((r.x+.66f)*23)*s(.88f,.58f,fabsf(r.y+.15f))*s(-.3f,.3f,r.z);
         float rim=bell((r.x-.91f)*20)*s(.55f,.38f,fabsf(r.y))+.6f*bell((r.x+.97f)*25);
         float spot=bell((r.y+.49f+.19f*r.x)*38)*s(.75f,.34f,fabsf(r.x+.14f));
-        float spec=.115f*top+.79f*box+.33f*rim+.76f*spot;
+        float spec=.097f*top+.91f*box+.44f*rim+.76f*spot;
         float dark=bell((r.y-.31f)*5)*(.11f+.22f*s(-.65f,.62f,r.x));
         // Small scale highlights from the macro juice plate, advected in
         // cylindrical space with the same spin and shear as the liquid.
@@ -380,15 +412,17 @@ struct Scene{
         float v=17*y-3*angle+.4f*cosf(8*angle+11*y-t);
         float alpha;
         V texture=atlas.sample(640+410*sinf(u)+14*sinf(v*3),970+57*cosf(v)+20*sinf(7*u+v),&alpha);
-        juice=mix(juice,texture,.25f*alpha);
+        juice=mix(juice,texture,.135f*alpha);
         float flash=s(172,235,texture.y);
         juice=mix(juice,white,.32f*flash*alpha);
         float clear=s(.4f,.06f,thick);
-        juice=mix(juice,through,clear*.47f);
+        juice=mix(juice,through,.04f+clear*.55f);
         // The print resolves under a thinning coat of juice before it clears.
         if(solid[k]>-.01f){
-            float hint=reveal*sat(.8f-.54f*thick+.16f*sinf(v));
-            V label=mix(base[k],through,.47f)*V{1.06f,.65f,.32f};
+            // Light transmitted through the syrup rises exponentially as it drains.
+            float film=sat(.76f*thick+.36f*(1-reveal)+.05f*sinf(v));
+            float hint=reveal*expf(-1.9f*film*film);
+            V label=mix(base[k],through,.64f)*V{1.04f,1-.54f*film,1-.92f*film};
             juice=mix(juice,label,hint);
         }
         float caustic=bell((r.y+.58f*sinf(v*2+u)) * 5.2f);
@@ -401,7 +435,9 @@ struct Scene{
         float density=s(-.52f,.52f,cosf(v*.6f+u)+.52f*cosf(3*angle+y*15));
         juice=mix(juice,foam<0?V{109,5,0}:white,sat(fabsf(foam)*(.38f+1.5f*density)));
         // Subpixel spray at the extreme edges goes out of focus.
-        float edge=s(.674f,.625f,max(fabsf(coord(i)),fabsf(coord(j))));
+        float edge=s(.67f,.61f,max(fabsf(coord(i)),fabsf(coord(j))));
+        // Clear the liquid into the defocused foreground before the lower matte.
+        edge*=1-e(4.72f,5.28f)*s(.515f,.616f,coord(j));
         return mix(base[k],juice,edge);
     }
     void draw(float time, unsigned char *dest){
@@ -414,7 +450,7 @@ struct Scene{
         }
         if(t<2.55f){orange(-1);orange(1);}
         else package();
-        juice();fans();spray();
+        juice();fans();tails();spray();
         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
             int k=j*w+i;V c=wet[k].z>-1?glass(i,j):base[k];
             *dest++=clamp(c.x+.5f,0.f,255.f);
@@ -423,6 +459,7 @@ struct Scene{
         }
     }
 };
+#ifndef ARANCIA_SHARED
 int main(int argc,char **argv){
     if(argc<6)return 1;
     int w=atoi(argv[1]),frames=atoi(argv[2]);
@@ -448,3 +485,4 @@ int main(int argc,char **argv){
         }
     }
 }
+#endif
