@@ -45,7 +45,7 @@ p{margin:12px auto 0;font-size:15px}
 <article aria-live="polite"><small></small><h1></h1><p></p><button id="detail"></button><button id="back" hidden></button></article>
 <button id="motion"></button>
 </main>
-<script src="pour.js?v=3"></script>
+<script src="pour.js?v=31"></script>
 <script>
 const copy={
 en:['Sparkling blood orange','Arancia','Rossa.','A bright fizz, a burst of blood orange and a bittersweet finish. Serve ice cold.','Explore the label','The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can','Chilled Arancia Rossa can with a coastal village and sliced blood orange','Language'],
@@ -94,10 +94,10 @@ let playing=false,ready=false,elapsed=0,prev=0,frame=0,view,auto
 const drops=particles()
 function measure(){
  const s=stage.getBoundingClientRect(),box=figure.getBoundingClientRect()
- const side=s.width,px=Math.min(880,Math.ceil(side*devicePixelRatio))
+ const side=s.width,px=Math.min(760,Math.ceil(side*devicePixelRatio))
  canvas.width=Math.round(1.8*px);canvas.height=Math.round(2.04*px)
  ctx.setTransform(px,0,0,px,.4*px,.52*px)
- view={x:(box.left+box.width*.5-s.left)/side,y:(box.top+box.height*.473-s.top)/side,w:.44*box.width/side,h:box.height*.82/side}
+ view={phone:matchMedia('(max-aspect-ratio:1/1)').matches,x:(box.left+box.width*.5-s.left)/side,y:(box.top+box.height*.473-s.top)/side,w:.44*box.width/side,h:box.height*.82/side}
 }
 function draw(){
  ctx.clearRect(-.41,-.53,1.82,2.06)
@@ -114,7 +114,7 @@ function finish(){
 }
 function tick(now){
  if(!playing||paused||document.hidden)return
- elapsed+=prev?Math.min(.08,(now-prev)/1000):0
+ elapsed+=prev?(now-prev)/1000:0
  prev=now
  if(elapsed>=4.16){finish();return}
  draw()
@@ -163,7 +163,13 @@ document.addEventListener('pointermove',e=>{
 render()
 Promise.all([fruit,atlas,el('figure img')].map(img=>img.decode())).then(()=>{
  ready=true
- if(!reduced.matches&&!can&&!paused)auto=setTimeout(()=>{if(!document.hidden&&!paused&&!can)start()},2050)
+ function schedule(){
+  if(document.hidden)return
+  document.removeEventListener('visibilitychange',schedule)
+  if(!reduced.matches&&!can&&!paused)auto=setTimeout(()=>{if(!document.hidden&&!paused&&!can)start()},2050)
+ }
+ if(document.hidden)document.addEventListener('visibilitychange',schedule)
+ else schedule()
 }).catch(()=>{ready=false})
 </script>
 </html>
