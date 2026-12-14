@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>FERRO — V23 development preview</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#090a0c;color:#e9e9e7;font:16px/1.5 system-ui,sans-serif}body{overflow:hidden}main{height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 72% 20%,#30343a,transparent 58%)}section{max-width:540px;width:100%}h1{font-size:clamp(64px,14vw,108px);line-height:.9;letter-spacing:-.08em;margin:12px 0 24px}small{letter-spacing:.13em;text-transform:uppercase;color:#aaaeb4}p{color:#c3c6ca}label{display:inline-flex;min-height:48px;align-items:center;padding:0 22px;background:#e9e9e7;color:#141517;font-weight:650;cursor:pointer}input{position:absolute;width:1px;height:1px;opacity:0}label:focus-within{outline:2px solid white;outline-offset:5px}#status{min-height:1.5em;font-size:14px}iframe{display:block;border:0;width:100%;height:100%;position:fixed;inset:0;background:#090a0c}iframe[hidden],main[hidden]{display:none}#exit{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));background:#121316;color:white;border:1px solid #67696d;font:12px system-ui;padding:9px;cursor:pointer}#exit[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="setup"><section><small>Development preview / V23</small><h1>FERRO</h1><p>Open the self-contained <strong>FERRO-review-v23.html</strong> file supplied for private review. The interactive website will run inside this browser, with scroll-driven animation enabled.</p><label for="file">Open V23 preview file<input id="file" type="file" accept=".html,.htm,text/html"></label><p id="status" role="status" aria-live="polite">The file stays on your device; nothing is uploaded.</p><p><small>Development only · not the public template gallery</small></p></section></main>
+<iframe id="preview" title="FERRO interactive driver experience" sandbox="allow-scripts allow-downloads" hidden></iframe>
+<button id="exit" type="button" hidden>Change file</button>
+<script>
+const file=document.getElementById('file'),setup=document.getElementById('setup'),frame=document.getElementById('preview'),exit=document.getElementById('exit'),status=document.getElementById('status');
+let objectURL=null;
+file.addEventListener('change',async()=>{const chosen=file.files[0];if(!chosen)return;try{if(chosen.size>20*1024*1024)throw Error('Choose the self-contained HTML, not a large archive.');const source=await chosen.text();if(!/<html[\s>]/i.test(source)||!/<script[\s>]/i.test(source)||!source.includes('FERRO'))throw Error('Please select the FERRO standalone HTML file, not the ZIP or video.');if(objectURL)URL.revokeObjectURL(objectURL);const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">';const protectedSource=source.replace(/<head(?:\s[^>]*)?>/i,m=>m+csp);if(protectedSource===source)throw Error('The file is missing its HTML head.');objectURL=URL.createObjectURL(new Blob([protectedSource],{type:'text/html'}));frame.src=objectURL;setup.hidden=true;frame.hidden=false;exit.hidden=false;status.textContent='Preview opened locally.';frame.focus();}catch(e){status.textContent=e.message||'Unable to open the preview.';}});
+exit.addEventListener('click',()=>{frame.src='about:blank';frame.hidden=true;exit.hidden=true;setup.hidden=false;if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null;}file.value='';file.focus();});
+</script>
+</body>
+</html>
