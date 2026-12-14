@@ -1,184 +1,195 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fff2d9">
 <title>ARANCIA — Sparkling Blood Orange</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#ffe5c4;color:#771c10;font:16px Arial,sans-serif}
-main{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:linear-gradient(115deg,#fff2da,#ffdfb9)}
-header{position:absolute;inset:0 5% auto;display:flex;justify-content:space-between;align-items:center;height:12svh;min-height:64px;z-index:2}
-strong{font:bold 35px 'Times New Roman',serif;letter-spacing:-.075em;transform:scaleX(.76);transform-origin:left}
-button{font:600 12px Arial;letter-spacing:.11em;color:inherit;background:none;border:none;cursor:pointer;min-width:44px;min-height:44px}
-[aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}
-figure{margin:0;position:absolute;width:min(61vw,62svh);left:29%;top:50%;transform:translate(-50%,-50%);z-index:-1;animation:arrive 1.5s cubic-bezier(.17,.77,.19,1) both}
-img{display:block;width:100%;mask-image:linear-gradient(90deg,transparent,#000 19% 81%,transparent),linear-gradient(transparent,#000 6% 97%,transparent);mask-composite:intersect;transition:transform 1.1s cubic-bezier(.22,.68,.19,1)}
-article{margin:12vh 2% 10vh 54%;animation:intro 1.2s ease both}
-small{font:bold clamp(10px,.87vw,15px) Arial;letter-spacing:.2em;text-transform:uppercase}
-h1{font:normal min(7.3vw,13vh)/.95 'Times New Roman',serif;letter-spacing:-.068em;margin:.24em 0}
-i{color:#bc3815}
-p{max-width:32ch;font:normal clamp(16px,1.28vw,22px)/1.5 Arial;color:#653324}
-#detail{margin-top:1em;border:1px solid;border-radius:30px;padding:0 24px}
-#detail:hover{background:#771c10;color:#fff2da}
-.close img{transform:scale(2.45) translateY(-13%);mask-image:linear-gradient(90deg,transparent,black 19% 62%,transparent 80%)}
-.close figure{clip-path:inset(-50vh -24% -50vh -60%);width:min(61vw,62svh)}
-@keyframes arrive{from{opacity:0;transform:translate(-50%,-40%) rotate(-11deg)}}
-@keyframes intro{from{opacity:0;translate:0 14px}}
-@media(max-aspect-ratio: 1/1){
-main{flex-direction:column;justify-content:center;padding: max(68px,9svh) 0 4svh}
-header{height:9svh}
-figure,.close figure{position:relative;top:auto;left:auto;transform:none;width:min(85vw,31svh);animation-name:intro;clip-path:none;mask-image:none}
-.close img{transform:scale(1.65) translateY(-13%);mask-image:linear-gradient(black 78%,transparent 91%),linear-gradient(90deg,transparent,black 19% 81%,transparent);mask-composite:intersect}
-article{margin:2svh auto 0;text-align:center;padding:0 14px}
-h1{font-size:min(14vw,7.7svh);margin:.18em 0}
-p{margin:12px auto 0;font-size:15px}
-#detail{margin-top:14px}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<link rel="stylesheet" href="hero.css?v=33">
+<link rel="stylesheet" href="hero.css?v=34">
+</head>
+<body>
 <main>
-<header><strong>ARANCIA</strong><nav aria-label="Language"><button lang="en" aria-label="English">EN</button><button lang="it" aria-label="Italiano">IT</button></nav></header>
-<div class="stage"><div class="orbit"><div class="light"><img class="fruit" fetchpriority="high" src="fruit.webp" alt=""></div></div><video muted playsinline preload="auto" aria-hidden="true" disablepictureinpicture></video><div class="shade"></div></div>
-<figure aria-hidden="true"><img fetchpriority="low" src="rossa.webp" alt="Arancia Rossa"></figure>
-<article aria-live="polite"><small></small><div class="words"><section><h1></h1><p></p></section><section><h1></h1><p></p></section></div><button id="detail"></button><button id="back" hidden></button></article>
-<button id="motion"></button>
+  <header>
+    <strong>ARANCIA</strong>
+    <nav aria-label="Language">
+      <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" lang="it" aria-label="Italiano" aria-pressed="false">IT</button>
+    </nav>
+  </header>
+  <div class="stage" role="img" aria-label="A fresh blood orange glistening with dew">
+    <div class="camera">
+      <img class="fruit" fetchpriority="high" src="still-0.webp" width="960" height="960" alt="">
+      <video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="can" src="still-374.webp" width="960" height="960" alt="">
+    </div>
+  </div>
+  <article>
+    <div class="words">
+      <section>
+        <small>Sparkling blood orange</small>
+        <h1>Summer<br><i>in a sip.</i></h1>
+        <p>The bite of blood orange, a fine sparkle and a hint of bitter peel.</p>
+      </section>
+      <section aria-hidden="true">
+        <small>The illustration</small>
+        <h2>The coast<br><i>up close.</i></h2>
+        <p>Follow the arches along the water to the little church tucked into the hillside.</p>
+      </section>
+    </div>
+    <button id="detail" aria-expanded="false">Explore the label</button>
+  </article>
+  <div class="controls" role="group" aria-label="Film controls">
+    <button id="motion">Pause</button>
+    <span aria-hidden="true" class="rail"><span></span></span>
+    <button id="skip">Skip</button>
+  </div>
 </main>
-
 <script>
-const copy={
-en:['Sparkling blood orange','Arancia','Rossa.','A bright fizz, a burst of blood orange and a bittersweet finish. Serve ice cold.','Explore the label','The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can','Chilled Arancia Rossa can with a coastal village and sliced blood orange','Language'],
-it:['Aranciata rossa frizzante','Arancia','Rossa.','Bollicine vivaci, il gusto intenso dell’arancia rossa e un finale amarognolo. Da bere ghiacciata.','Scopri l’etichetta','L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina','Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa','Lingua']
+const copy = {
+  en: {
+    hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Explore the label'],
+    detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
+    language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
+    viewCan:'View can', viewFruit:'View fruit',
+    fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a swirl of sparkling juice reveals a chilled can.',
+    can:'Chilled Arancia Rossa can with a coastal village and sliced blood orange'
+  },
+  it: {
+    hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
+    detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
+    language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
+    viewCan:'Vedi la lattina', viewFruit:'Torna al frutto',
+    fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e un vortice di succo frizzante rivela una lattina ghiacciata.',
+    can:'Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa'
+  }
 }
-const hero={
- en:['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Discover the can','Back to fruit','Pause motion','Resume motion','A fresh blood orange beaded with water'],
- it:['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri la lattina','Torna al frutto','Pausa','Riprendi','Un’arancia rossa coperta di gocce d’acqua']
-}
-let can=false,paused=false
-let lang='en',zoom=false
-try{if(localStorage.getItem('arancia.language')==='it')lang='it'}catch{}
-const el=s=>document.querySelector(s)
-function render(){
-const c=can?copy[lang]:hero[lang],i=zoom?5:0
-el('main').classList.toggle('packaged',can)
-el('figure').setAttribute('aria-hidden',String(!can))
-el('.stage').setAttribute('aria-hidden',String(can))
-el('.fruit').alt=hero[lang][8]
-el('#back').hidden=!can||playing
-el('#back').textContent=reduced.matches||failed?hero[lang][5]:(lang==='it'?'Rivedi':'Replay')
-el('#motion').hidden=failed||(can&&!playing)
-el('#motion').textContent=hero[lang][paused?7:6]
-el('main').classList.toggle('paused',paused)
-document.documentElement.lang=lang
-document.title='ARANCIA — '+c[0]
-el('nav').ariaLabel=copy[lang][11]
-el('figure img').alt=copy[lang][10]
-el('main').classList.toggle('close',zoom)
-el('small').textContent=c[i]
-document.querySelectorAll('.words section').forEach((section,n)=>{
- const a=n?copy[lang]:hero[lang],j=n?i:0
- section.setAttribute('aria-hidden',Boolean(n)!==can)
- const caption=a[j+1]+'<br><i>'+a[j+2]+'</i>'
- if(section.querySelector('h1').innerHTML!==caption)section.querySelector('h1').innerHTML=caption
- section.querySelector('p').textContent=a[j+3]
-})
-el('#detail').textContent=playing?(lang==='it'?'Salta animazione':'Skip animation'):c[i+4]
-document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.lang===lang))
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-lang=b.lang
-try{localStorage.setItem('arancia.language',lang)}catch{}
-render()
-})
-const film=el('video'),stage=el('.stage')
+const $=selector=>document.querySelector(selector)
+const main=$('main'), film=$('video'), motion=$('#motion'), skip=$('#skip'), detail=$('#detail')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let playing=false,auto,failed=false,manual=false
-const root=el('main')
-function finish(still=false){
- clearTimeout(auto)
- playing=false;paused=false;can=true;zoom=false
- film.pause()
- root.classList.remove('playing')
- root.classList.toggle('still',still)
- render()
+let lang='en', scene='fruit', zoom=false, paused=false, failed=false, timer, attempt=0
+try { if(localStorage.getItem('arancia.language')==='it')lang='it' } catch {}
+const staticOnly=()=>reduced.matches||failed
+function language(){
+  const c=copy[lang]
+  document.documentElement.lang=lang
+  document.title='ARANCIA — '+c.hero[0]
+  $('nav').setAttribute('aria-label',c.language)
+  $('.controls').setAttribute('aria-label',c.controls)
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.lang===lang))
+  document.querySelectorAll('section').forEach((section,i)=>{
+    const lines=i?c.detail:c.hero
+    section.querySelector('small').textContent=lines[0]
+    section.querySelector('h1,h2').firstChild.nodeValue=lines[1]
+    section.querySelector('i').textContent=lines[2]
+    section.querySelector('p').textContent=lines[3]
+  })
+  render()
 }
-function start(user=false){
- clearTimeout(auto)
- if(reduced.matches||failed){finish(true);return}
- if(!film.getAttribute('src'))film.src='transform.mp4'
- if(!user&&(document.hidden||paused||can||manual))return
- if(user)manual=true
- if(film.ended||can)film.currentTime=0
- zoom=can=paused=false;playing=true
- root.classList.remove('still')
- root.classList.add('playing')
- render()
- film.muted=true
- film.play().catch(()=>{
-  if(!playing||paused)return
-  if(user){finish(true);return}
-  playing=false;root.classList.remove('playing');render()
- })
+function progress(){
+  const fraction=scene==='can'?1:scene==='film'&&film.duration?film.currentTime/film.duration:0
+  $('.rail span').style.transform='scaleX('+fraction+')'
 }
-function cue(){
- if(playing&&!can&&film.currentTime>=2.6){
-  can=true;render()
- }
+function render(){
+  const c=copy[lang], done=scene==='can'
+  main.dataset.scene=scene
+  main.classList.toggle('close',zoom)
+  main.classList.toggle('static',staticOnly())
+  $('.stage').setAttribute('aria-label',c[scene])
+  document.querySelectorAll('section').forEach((s,i)=>s.setAttribute('aria-hidden',Boolean(i)!==zoom))
+  detail.setAttribute('aria-expanded',zoom)
+  detail.textContent=(zoom?c.detail:c.hero)[4]
+  motion.textContent=staticOnly()?(done?c.viewFruit:c.viewCan):done?c.replay:paused?(scene==='fruit'?c.play:c.resume):c.pause
+  skip.hidden=staticOnly()||done
+  skip.textContent=c.skip
+  progress()
 }
-film.addEventListener('timeupdate',cue)
-film.addEventListener('ended',()=>finish())
-film.addEventListener('error',()=>{
- failed=true
- if(playing)finish(true)
-})
+function settle(target='can',close=false){
+  clearTimeout(timer)
+  attempt++
+  film.pause()
+  scene=target
+  paused=false
+  zoom=close
+  render()
+}
+function load(){
+  if(!staticOnly()&&!film.getAttribute('src')){
+    film.muted=true
+    film.src='transform.mp4?v=34'
+  }
+}
+function play(){
+  clearTimeout(timer)
+  if(staticOnly()){settle();return}
+  load()
+  const pending=++attempt
+  if(scene==='can'||film.ended){
+    film.currentTime=0
+    scene='fruit'
+    zoom=false
+  }
+  paused=false
+  render()
+  film.play().catch(()=>{
+    if(pending!==attempt||document.hidden)return
+    paused=true
+    render()
+  })
+}
 function schedule(){
- if(reduced.matches||manual||document.hidden||playing||can||paused||failed)return
- clearTimeout(auto)
- auto=setTimeout(()=>start(),1350)
+  if(staticOnly()||paused||document.hidden||scene!=='fruit'||film.readyState<3)return
+  clearTimeout(timer)
+  timer=setTimeout(play,900)
 }
-film.addEventListener('loadeddata',()=>root.classList.add('loaded'))
-film.addEventListener('canplaythrough',schedule,{once:true})
+film.addEventListener('canplay',schedule,{once:true})
+film.addEventListener('playing',()=>{
+  if(film.paused||scene==='can')return
+  scene='film'
+  render()
+})
+film.addEventListener('timeupdate',progress)
+film.addEventListener('ended',()=>settle())
+film.addEventListener('error',()=>{
+  failed=true
+  settle(scene==='fruit'?'fruit':'can',zoom)
+})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){clearTimeout(auto);if(playing)film.pause()}
- else if(playing&&!paused)film.play().catch(()=>{paused=true;render()})
- else schedule()
+  if(document.hidden){
+    clearTimeout(timer)
+    attempt++
+    film.pause()
+  }else if(!paused&&scene==='film')play()
+  else schedule()
 })
 reduced.addEventListener('change',()=>{
- if(reduced.matches){clearTimeout(auto);if(playing)finish(true)}
- else schedule()
- render()
+  if(reduced.matches)settle(scene==='fruit'?'fruit':'can',zoom)
+  else {load();render();schedule()}
 })
-el('#detail').onclick=()=>{
- manual=true;clearTimeout(auto)
- if(playing){finish(true);return}
- if(!can){start(true);return}
- zoom=!zoom;render()
+motion.onclick=()=>{
+  if(staticOnly()){settle(scene==='can'?'fruit':'can');return}
+  if(paused||scene==='can'){play();return}
+  clearTimeout(timer)
+  attempt++
+  paused=true
+  film.pause()
+  render()
 }
-el('#back').onclick=()=>{
- manual=true
- if(reduced.matches||failed){
-  zoom=can=false;root.classList.remove('still','loaded');render()
- }else start(true)
- el('#detail').focus({preventScroll:true})
+skip.onclick=()=>{
+  settle()
+  motion.focus({preventScroll:true})
 }
-el('#motion').onclick=()=>{
- manual=true;clearTimeout(auto)
- if(paused){
-  if(!playing){start(true);return}
-  paused=false;render();film.play().catch(()=>{paused=true;render()});return
- }
- paused=true;film.pause();render()
-}
-document.addEventListener('pointermove',e=>{
- if(paused||playing||zoom||reduced.matches||e.pointerType!=='mouse')return
- stage.style.setProperty('--x',((e.clientX/innerWidth-.5)*14)+'px')
- stage.style.setProperty('--y',((e.clientY/innerHeight-.5)*9)+'px')
+detail.onclick=()=>settle('can',!zoom)
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&zoom){settle();detail.focus({preventScroll:true})}
 })
-render()
-if(!reduced.matches){
- film.src='transform.mp4'
- film.load()
-}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  lang=b.lang
+  try{localStorage.setItem('arancia.language',lang)}catch{}
+  language()
+})
+language()
+load()
 </script>
+</body>
 </html>
