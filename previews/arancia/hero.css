@@ -49,3 +49,21 @@ h1,:lang(it) h1,.packaged h1{font-size:11svh;margin:.15em 0}#detail{min-height:4
 .stage{width:32svh;margin-bottom:6svh}
 figure,.close figure{width:24svh;top:calc(68px + 18svh)}
 }
+/* A03 */
+.stage{z-index:0}
+article{position:relative;z-index:1}
+figure img{mask-image:none;clip-path:polygon(37.6% 8%,38.3% 7.4%,41% 7%,48% 6.8%,55% 7%,65% 7.7%,71% 8.5%,76% 9.8%,77% 10.7%,76% 13%,77.6% 15.7%,77.5% 17.7%,64.6% 84.9%,62% 87%,60% 87.6%,53% 87.5%,39% 86.6%,26% 85.3%,23% 84.7%,21.2% 82%,21.5% 80%,32.7% 13.5%,37% 10%)}
+.close figure img{clip-path:none}
+.stage canvas{position:absolute;left:-40%;top:-52%;width:180%;height:204%;pointer-events:none}
+.playing .light{visibility:hidden}
+.playing .orbit,.playing figure,.playing .stage{transition:none}
+.playing .orbit{opacity:1;transform:none}
+main.playing figure{visibility:visible;opacity:1;scale:1;clip-path:inset(0 0 var(--cover,100%) 0)}
+.playing .fruit,.playing .shade,.playing .light{animation-play-state:paused}
+.playing #detail{cursor:pointer}
+main.packaged:not(.playing):not(.close) .orbit{opacity:1;transform:none}
+.packaged .light{visibility:hidden}
+.packaged .shade{opacity:.6;animation:none;transform:scaleX(.72)}
+.close .shade{visibility:hidden}
+#motion{z-index:2}
+@media(prefers-reduced-motion:reduce){.packaged .shade{display:block}}
