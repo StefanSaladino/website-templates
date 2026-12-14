@@ -11,40 +11,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - name: Retrieve actual product photographs for visual review
+      - name: Prepare visually selected product angles
         run: |
           mkdir -p /tmp/ferro-clubs
-          python -m pip install --quiet requests pillow
+          python -m pip install --quiet requests pillow opencv-python-headless
           python - <<'PY'
-          import requests, json, io
+          import requests,io,json,base64,hashlib,cv2,numpy as np
           from PIL import Image
           from pathlib import Path
           root='https://www.niagaragolfwarehouse.com/products/'
-          products={'wood':'titleist-gt2-fairway-wood','iron':'titleist-t100-4g-iron-set-with-steel-shafts','wedge':'titleist-sm11-nickel-wedge-with-steel-shaft','putter':'scotty-cameron-studio-select-2025-newport-2-putter'}
-          session=requests.Session()
-          session.headers['User-Agent']='Mozilla/5.0'
+          items={'wood':('titleist-gt2-fairway-wood',[1,2]),'iron':('titleist-t100-4g-iron-set-with-steel-shafts',[2,3]),'wedge':('titleist-sm11-nickel-wedge-with-steel-shaft',[1]),'putter':('scotty-cameron-studio-select-2025-newport-2-putter',[2])}
+          session=requests.Session();session.headers['User-Agent']='Mozilla/5.0'
           manifest={}
-          for key,slug in products.items():
-              try:
-                  r=session.get(root+slug+'.js',timeout=15);r.raise_for_status();p=r.json()
-                  manifest[key]={'title':p['title'],'page':root+slug,'images':[]}
-                  for i,src in enumerate(p.get('images',[])[:8]):
-                      try:
-                          url='https:'+src if src.startswith('//') else src
-                          r=session.get(url,timeout=15);r.raise_for_status()
-                          im=Image.open(io.BytesIO(r.content)).convert('RGB')
-                          if min(im.size)<320: continue
-                          im.thumbnail((850,850))
-                          name=f'{key}-{i}.jpg';im.save('/tmp/ferro-clubs/'+name,quality=94)
-                          manifest[key]['images'].append({'file':name,'source':url,'size':im.size})
-                      except Exception as e: print(key,i,str(e))
-              except Exception as e: print(key,str(e))
+          for key,(slug,indices) in items.items():
+              r=session.get(root+slug+'.js',timeout=20);r.raise_for_status();p=r.json();manifest[key]=[]
+              for slot,i in enumerate(indices):
+                  src=p['images'][i];url='https:'+src if src.startswith('//') else src
+                  r=session.get(url,timeout=20);r.raise_for_status()
+                  im=Image.open(io.BytesIO(r.content)).convert('RGB');im.thumbnail((850,850));a=np.array(im)
+                  lo=a.min(2);hi=a.max(2)
+                  bg=((hi<25) if key=='putter' else ((lo>234)&((hi-lo)<18))).astype('uint8')
+                  n,lab=cv2.connectedComponents(bg,connectivity=8);ids=np.unique(np.concatenate((lab[0],lab[-1],lab[:,0],lab[:,-1])));ids=ids[ids!=0];outside=np.isin(lab,ids)
+                  alpha=np.where(outside,0,255).astype('uint8')
+                  # Drop disconnected studio dust; preserve the photographed shaft and club silhouette.
+                  n,labels,stats,_=cv2.connectedComponentsWithStats((alpha>0).astype('uint8'));largest=1+np.argmax(stats[1:,4]);alpha[labels!=largest]=0
+                  out=Image.fromarray(np.dstack((a,alpha)));out=out.crop(out.getbbox());out.thumbnail((500,680),Image.Resampling.LANCZOS)
+                  name=f'{key}-{slot}';file='/tmp/ferro-clubs/'+name+'.webp';out.save(file,quality=83,method=6)
+                  b=Path(file).read_bytes();s=base64.b64encode(b).decode();print('FERRO_ASSET '+name+' '+str(len(s))+' '+hashlib.sha256(b).hexdigest())
+                  for k in range(0,len(s),800):print('FERRO_CHUNK '+name+' '+str(k//800).zfill(4)+' '+s[k:k+800])
+                  manifest[key].append({'file':name+'.webp','source':url,'dimensions':out.size})
           Path('/tmp/ferro-clubs/manifest.json').write_text(json.dumps(manifest,indent=2))
-          print(json.dumps({k:len(v['images']) for k,v in manifest.items()}))
-          assert any(v['images'] for v in manifest.values()), 'No valid product photos'
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ferro-club-photographs
+          name: ferro-club-cutouts
           path: /tmp/ferro-clubs/
           retention-days: 7
