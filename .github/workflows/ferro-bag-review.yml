@@ -1,0 +1,48 @@
+name: FERRO bag photographic asset review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ferro-bag-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acquire source photograph
+        run: |
+          curl --fail --location --retry 2 --max-time 40 -A 'Mozilla/5.0' 'https://www.titleist.ca/dw/image/v2/AAZW_PRD/on/demandware.static/-/Sites-titleist-master/default/dwb0af901d/TB26SX2-200_03.png?sfrm=png&sh=650&sm=fit&sw=650' -o /tmp/ferro-bag.png
+      - name: Prepare photographic cutout for small navigation dock
+        run: |
+          python -m pip install --quiet pillow opencv-python-headless
+          python - <<'PY'
+          import base64, hashlib
+          from PIL import Image
+          import cv2, numpy as np
+          im=Image.open('/tmp/ferro-bag.png').convert('RGBA')
+          assert im.size == (650,650), im.size
+          a=np.array(im)
+          assert a[:,:,3].min() == 0, 'Expected transparent source'
+          # Mark the visible dark side logo and tiny side label on this exact photograph.
+          mask=np.zeros((650,650),np.uint8)
+          mask[376:483,307:343]=255
+          mask[124:143,372:386]=255
+          rgb=cv2.inpaint(a[:,:,:3].copy(),mask,4,cv2.INPAINT_TELEA)
+          out=Image.fromarray(np.dstack([rgb,a[:,:,3]]))
+          out=out.crop(out.getbbox())
+          out.thumbnail((320,480),Image.Resampling.LANCZOS)
+          out.save('/tmp/ferro-bag.webp',quality=88,method=6)
+          b=open('/tmp/ferro-bag.webp','rb').read()
+          print('BAG_SHA256='+hashlib.sha256(b).hexdigest())
+          print('BAG_SIZE='+str(len(b)))
+          # Output small chunks for transfer to the review commit.
+          s=base64.b64encode(b).decode()
+          for i in range(0,len(s),1000): print('BAG_CHUNK_'+str(i//1000).zfill(3)+'='+s[i:i+1000])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ferro-bag-photo-review
+          path: /tmp/ferro-bag.webp
+          retention-days: 7
