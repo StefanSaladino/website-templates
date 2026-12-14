@@ -11,32 +11,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Acquire Shopify retail source photographs
+      - name: Prepare approved upright photographic angle
         run: |
-          mkdir -p /tmp/bags /tmp/review
-          curl -fL --max-time 15 'https://www.niagaragolfwarehouse.com/cdn/shop/files/TB26SX2-200_01.avif?v=1773776129' -o /tmp/bags/niagara.avif || true
-          for n in 1 2 3; do
-            curl -fL --max-time 15 "https://www.function18.com/cdn/shop/files/Titleist-Players-S4-StaDry-Stand-Golf-Bag-TB26SX2-200-$n.jpg?width=650" -o "/tmp/bags/function-$n.jpg" || true
-          done
-      - name: Validate and prepare candidates
-        run: |
-          python -m pip install --quiet pillow pillow-avif-plugin
+          curl -fL --max-time 25 'https://www.function18.com/cdn/shop/files/Titleist-Players-S4-StaDry-Stand-Golf-Bag-TB26SX2-200-2.jpg?width=650' -o /tmp/bag.jpg
+          python -m pip install --quiet pillow opencv-python-headless
           python - <<'PY'
           from PIL import Image
-          import pillow_avif
-          from pathlib import Path
-          for f in Path('/tmp/bags').glob('*'):
-              try:
-                  im=Image.open(f).convert('RGBA')
-                  print(f.name,im.size)
-                  if min(im.size)<400: continue
-                  im.thumbnail((650,650))
-                  im.save(Path('/tmp/review')/(f.stem+'.png'))
-              except Exception as e: print(f.name,e)
-          assert list(Path('/tmp/review').glob('*.png')), 'No valid full-size photographs'
+          import cv2,numpy as np,base64,hashlib
+          im=Image.open('/tmp/bag.jpg').convert('RGB'); a=np.array(im); assert im.size==(650,650)
+          lo=a.min(2); hi=a.max(2); bg=((lo>175)&((hi-lo)<35)).astype(np.uint8)
+          n,lab=cv2.connectedComponents(bg,connectivity=8); ids=np.unique(np.concatenate((lab[0],lab[-1],lab[:,0],lab[:,-1]))); ids=ids[ids!=0]; outside=np.isin(lab,ids)
+          alpha=np.where((outside)|(lo>175)|((np.indices(lo.shape)[0]>602)&(lo>130)),0,255).astype('uint8')
+          n,labels,stats,_=cv2.connectedComponentsWithStats((alpha>0).astype('uint8')); largest=1+np.argmax(stats[1:,4]); alpha[labels!=largest]=0
+          mask=np.zeros((650,650),np.uint8); cv2.fillPoly(mask,[np.array([[304,381],[340,382],[342,505],[299,505]],np.int32),np.array([[379,91],[389,92],[389,112],[379,112]],np.int32)],255)
+          rgb=cv2.inpaint(a,mask,4,cv2.INPAINT_TELEA)
+          out=Image.fromarray(np.dstack((rgb,alpha)));out=out.crop(out.getbbox());out.thumbnail((320,480),Image.Resampling.LANCZOS);out.save('/tmp/ferro-bag.webp',quality=87,method=6)
+          b=open('/tmp/ferro-bag.webp','rb').read()
+          print('BAG_SHA256='+hashlib.sha256(b).hexdigest())
+          s=base64.b64encode(b).decode()
+          for i in range(0,len(s),800): print('BAG_CHUNK_'+str(i//800).zfill(3)+'='+s[i:i+800])
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ferro-bag-source-candidates
-          path: /tmp/review/*.png
+          name: ferro-bag-cutout
+          path: /tmp/ferro-bag.webp
           retention-days: 7
