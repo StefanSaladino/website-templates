@@ -15,7 +15,7 @@ struct Pool : Scene {
     void prepare(float time){
         clock=time;
         impact=k(0,.075f);gather=k(.68f,1.5f);grow=k(1.07f,2.88f);
-        release=k(2.68f,3.72f);calm=k(3.22f,4.15f);
+        release=k(2.68f,3.72f);calm=k(2.12f,3.52f);
         pose(4.32f+1.91f*k(1.13f,3.7f));
         roll=0;turn=inv=Rotation(roll);rise=floorY-.511f;
         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
@@ -23,10 +23,11 @@ struct Pool : Scene {
             float vignette=s(.678f,.47f,max(fabsf(x),fabsf(y)));
             float halo=bell((x+.078f)*2.34f)*bell((y-.095f)*1.63f);
             float glow=bell(x*2.14f)*bell(d*6.11f);
-            float shadow=(.18f+.54f*gather)*bell(x*4)*bell(d*27);
+            float shadow=(.18f+.45f*gather)*bell(x*4)*bell(d*27);
+            float contact=k(1.3f,2.45f)*s(.212f,.137f,fabsf(x))*bell((d+.004f)*104);
             float floor=bell((d-.039f)*21)*bell((x+.19f)*3.1f);
             V c=wine+V{96,22,4}*halo+V{34,6,8}*glow+V{39,21,11}*floor;
-            c=c*(1-shadow);
+            c=c*((1-shadow)*(1-.64f*contact));
             base[j*w+i]=mix(wine,c,vignette);
         }
         if(gather>0){
@@ -41,24 +42,44 @@ struct Pool : Scene {
                 float print=k(1.27f,1.57f)*s(line+.014f,line-.076f,h);
                 float edge=s(.11f,.188f,fabsf(x));
                 V light=base[id]*V{1,.99f,.95f}+V{55,14,0}*edge+gold*(.21f*bell((x-.172f)*90));
+                light=light*(.49f+.51f*s(0,.012f,h));
                 base[id]=mix(plate[id],light,print);
                 if(print<.02f)solid[id]=-2;
                 else solid[id]*=print;
             }
-            // The label reflects in the lacquer. Compress the ripples in depth.
-            for(int j=idx(floorY);j<w;j++)for(int i=idx(-.26f);i<=idx(.26f);i++){
+            // The lacquer stays after the water draws in. Its roughness
+            // softens the image more with distance from the contact line.
+            int foot=idx(floorY),left=idx(-.26f),right=idx(.26f);
+            for(int j=foot;j<w;j++)for(int i=left;i<=right;i++){
                 float y=coord(j)-floorY,x=coord(i);
                 float wobble=sin(135*y+12*x-5*clock)*sin(75*y+38*x-8*clock)*(1-calm);
-                float key=gather*.42f*s(.201f,.016f,y);
-                int id=j*w+i;
-                V mir=base[idx(floorY-1.08f*y-.013f*wobble)*w+idx(x+.006f*wobble)];
-                base[id]=mix(base[id],mir*V{1,.72f,.62f},key);
+                plate[j*w+i]=base[idx(floorY-max(.001f,1.15f*y+.013f*wobble))*w+idx(x+.006f*wobble)];
+            }
+            vector<V> blurred((w-foot)*w);
+            for(int j=foot;j<w;j++)for(int i=left;i<=right;i++){
+                int radius=max(1,int(scale*(.004f+.22f*(coord(j)-floorY))));
+                V mir{};
+                for(int tap=-radius;tap<=radius;tap++)
+                    mir=mir+plate[j*w+clamp(i+tap,left,right)]*(radius+1-abs(tap));
+                blurred[(j-foot)*w+i]=mir*(1/sq(radius+1));
+            }
+            for(int j=foot;j<w;j++)for(int i=left;i<=right;i++){
+                float y=coord(j)-floorY,x=coord(i);
+                float key=gather*.36f*bell(y*11.8f)*s(0,.012f,y)*s(.24f,.14f,abs(x));
+                int radius=max(1,int(scale*(.006f+.29f*y)));
+                V mir{};
+                for(int tap=-radius;tap<=radius;tap++)
+                    mir=mir+blurred[(clamp(j+tap,foot,w-1)-foot)*w+i]*(radius+1-abs(tap));
+                base[j*w+i]=mix(base[j*w+i],mir*V{1,.74f,.63f}*(1/sq(radius+1)),key);
             }
         }
     }
     void pool(){
+        if(clock>=3.49f)return;
         float a=min(clock,4.15f);
-        float reach=.054f+.49f*(1-expf(-5.2f*a))+.035f*bell((a-.54f)*6)-.285f*k(1.22f,3.74f);
+        // Draw the entire rim into the rising column. The last film runs
+        // under the foot and loses its highlights as it thins out.
+        float reach=.054f+.49f*(1-expf(-5.2f*a))+.035f*bell((a-.54f)*6)-.36f*k(1.18f,3.3f)-.097f*k(2.93f,3.49f);
         float wave=k(0,.24f)*(1-k(.45f,1.13f));
         float ridge=.133f+.273f*(1-expf(-3.37f*a));
         float settled=1-calm;
@@ -73,9 +94,10 @@ struct Pool : Scene {
             y+=(.22f+.78f*settled)*f*(1-f)*4.35f*rip;
             y+=.004f*sin(109*d-21*a+4*sinf(3*q+2*r))*f*(1-f)*2.2f*settled;
             y+=.023f*wave*bell(26*(r-ridge+.08f))+.079f*bell((a-.89f)*8)*bell(r*8);
-            y+=.044f*(1-calm)*gather*bell((r-.19f)*19);
+            y+=.044f*sq(1-calm)*gather*bell((r-.19f)*19);
             y+=.045f*(1-k(0,.13f))*bell(22*r);
-            return {project(r,q,y),{},.58f};
+            float thin=s(3.48f,2.88f,a+.045f*sinf(5*q)+.02f*cosf(q*7));
+            return {project(r,q,y*thin),{},.58f,thin};
         });
         // Rim of the ejecta sheet. Each finger stretches and sheds a bead.
         if(a<1.15f){
@@ -128,7 +150,7 @@ struct Pool : Scene {
             r*=(1-.119f*s(.74f,1.f,h))*gather*(1-.50f*cur*k(1.42f,2.66f))*(1-release);
             r*=sqrtf(max(0.f,1-sq(sat((v-.748f-.185f*grow)/(.252f-.185f*grow)))));
             r+=activity*(1-cap)*v*v*.009f*cosf(27*q+13*v-a);
-            return {project(r,q,h),{},.24f+.17f*lip+.22f*cur};
+            return {project(r,q,h),{},.24f+.17f*lip+.22f*cur,1-k(2.42f,2.92f)*(1-s(.02f,.08f,h))};
         });
     }
     void particles(){
@@ -183,7 +205,7 @@ struct Pool : Scene {
         float spec=.91f*box+.72f*light+sun+.31f*glancing;
         spec+=flat*(.65f*bell((n.z-.235f)*98)+.63f*bell((n.z-.114f)*132))*s(-.41f,.38f,sinf(70*x+14*y)+.39f);
         c=mix(c,white,sat(spec));
-        return mix(base[id],c,(1-.21f*s(.39f,.11f,y)*(1-s(.26f,.51f,float(ray.depth))))*s(.675f,.60f,max(fabsf(x),fabsf(y))));
+        return mix(base[id],c,ray.coverage*(1-.21f*s(.39f,.11f,y)*(1-s(.26f,.51f,float(ray.depth))))*s(.675f,.60f,max(fabsf(x),fabsf(y))));
     }
     void render(float time,unsigned char *out){
         prepare(max(0.f,time));if(time>=0){pool();column();particles();}

@@ -21,10 +21,10 @@
 <main>
   <button type="button" class="stage" aria-label="A fresh blood orange glistening with dew">
     <span class="camera">
-      <img class="fruit" fetchpriority="high" src="still-0.webp" width="960" height="960" alt="">
-      <video poster="still-0.webp" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="fruit" fetchpriority="high" src="still-0.webp?v=360" width="960" height="960" alt="">
+      <video poster="still-0.webp?v=360" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <canvas id="backup" width="512" height="512" aria-hidden="true"></canvas>
-      <img class="can" src="still-374.webp?v=341" width="1664" height="1664" alt="">
+      <img class="can" src="still-374.webp?v=360" width="1664" height="1664" alt="">
       <canvas id="dew" width="1152" height="1152" aria-hidden="true"></canvas>
       <canvas id="runner" width="100" height="100" aria-hidden="true"></canvas>
     </span>
@@ -57,7 +57,7 @@
     <img src="surface.webp" class="surface" alt="" width="640" height="640">
     <video id="returnFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
     <canvas id="poolBackup" width="512" height="512" aria-hidden="true"></canvas>
-    <img src="ice.webp" class="cold" alt="" width="1408" height="1408" fetchpriority="low">
+    <img src="ice.webp?v=360" class="cold" alt="" width="1408" height="1408" fetchpriority="low">
     <canvas id="coldDew" width="1152" height="1152" aria-hidden="true"></canvas>
   </div>
   <div class="ritual">
@@ -76,7 +76,7 @@ const copy = {
     hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Explore the label'],
     detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
     ritual:['The serving ritual','Best served','ice cold.','Chill the glass, pour slowly over ice and finish with a twist of blood orange peel.','Back to the orange'],
-    pool:'A bead of condensation falls and spreads into a pool of water. The chilled can rises from its reflection.',
+    pool:'A bead of condensation splashes into a pool. The water draws together to form a chilled can.',
     again:'Replay the drop', onward:'Scroll to follow a drop', still:'Serving suggestion',
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
     viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
@@ -87,7 +87,7 @@ const copy = {
     hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
     detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
     ritual:['Il rituale','Da servire','ben fredda.','Raffredda il bicchiere, versa lentamente sul ghiaccio e aggiungi una scorza di arancia rossa.','Torna all’arancia'],
-    pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. Dal riflesso riaffiora la lattina ghiacciata.',
+    pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. L’acqua si raccoglie e prende la forma di una lattina ghiacciata.',
     again:'Rivedi la goccia', onward:'Scorri per seguire una goccia', still:'Come servirla',
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
     viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
@@ -190,7 +190,7 @@ function sheet(n){
     sheets.set(n,entry)
     image.onload=()=>{entry.ready=true}
     image.onerror=()=>{entry.failed=true}
-    image.src='frames/'+n+'.webp?v=350'
+    image.src='frames/'+n+'.webp?v=360'
   }
   return sheets.get(n)
 }
@@ -247,7 +247,7 @@ function alternate(){
 function load(){
   if(useFrames||film.getAttribute('src'))return
   film.muted=film.defaultMuted=film.playsInline=true
-  film.src='transform.mp4?v=350'
+  film.src='transform.mp4?v=360'
   film.load()
 }
 function play(user=false){
@@ -345,6 +345,6 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 language()
 schedule()
 </script>
-<script src="condensation.js?v=351"></script>
+<script src="condensation.js?v=360"></script>
 </body>
 </html>

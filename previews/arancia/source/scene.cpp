@@ -49,7 +49,7 @@ struct Image{
     }
 } fruit,atlas,can;
 constexpr V cream{255,242,217}, white{255,251,238};
-struct Ray{float z=-2;V normal;float depth=0;};
+struct Ray{float z=-2;V normal;float depth=0,coverage=1;};
 struct Scene{
     int w;
     float pix,scale,t,open,fall,bloom,form,flush,land,roll,rise;
@@ -63,12 +63,18 @@ struct Scene{
     float coord(int a)const{return (a+.5f-w*.5f)*pix;}
     int idx(float x)const{return clamp(int(x*scale+w*.5f),0,w-1);}
     float e(float a,float b){return s(a,b,t);}
+    static float tilt(float t){
+        auto ramp=[&](float a,float b){return s(a,b,t);};
+        return -.034f-.092f*ramp(0,1.34f)+.34f*ramp(1.24f,3.47f)-.14f*ramp(3.35f,5.23f)+.041f*ramp(5.14f,6.12f);
+    }
+    static float height(float t){
+        return -.035f*sinf(pi*s(0,1.45f,t))+.038f*s(.34f,1.64f,t)-.074f*s(1.62f,2.91f,t)+.069f*s(4.03f,5.39f,t)-.013f*s(5.35f,6.17f,t);
+    }
     void pose(float time){
         t=time;open=e(.34f,1.64f);fall=e(1.47f,2.56f);
         bloom=e(.89f,1.82f);form=e(1.62f,2.91f);
         flush=e(2.58f,5.04f);land=e(4.51f,5.74f);
-        roll=-.034f-.092f*e(0,1.34f)+.34f*e(1.24f,3.47f)-.14f*e(3.35f,5.23f)+.041f*e(5.14f,6.12f);
-        rise=-.035f*sinf(pi*e(0,1.45f))+.038f*open-.074f*form+.069f*e(4.03f,5.39f)-.013f*e(5.35f,6.17f);
+        roll=tilt(t);rise=height(t);
         turn=Rotation(roll);inv=Rotation(-roll);
         fill(solid.begin(),solid.end(),-2);fill(wet.begin(),wet.end(),Ray{});
     }
@@ -147,7 +153,7 @@ struct Scene{
             solid[k]=.181f*z*sizeFactor*(1-.25f*s(.445f,.515f,fabsf(y)));
         }
     }
-    struct Vertex{V p,n;float d;};
+    struct Vertex{V p,n;float d,coverage=1;};
     void tri(Vertex a,Vertex b,Vertex c){
         V u=b.p-a.p,v=c.p-a.p;
         float det=u.x*v.y-v.x*u.y;
@@ -163,8 +169,10 @@ struct Scene{
                 if(f<-.00001f||g<-.00001f||f+g>1.00001f)continue;
                 int k=j*w+i;
                 float z=a.p.z+u.z*f+v.z*g;
-                if(z>wet[k].z&&z>solid[k]-.001f)
-                    wet[k]={z,a.n+dn*f+en*g,a.d+(b.d-a.d)*f+(c.d-a.d)*g};
+                if(z>wet[k].z&&z>solid[k]-.001f){
+                    float mask=a.coverage+f*(b.coverage-a.coverage)+g*(c.coverage-a.coverage);
+                    if(mask>.001f)wet[k]={z,a.n+dn*f+en*g,a.d+(b.d-a.d)*f+(c.d-a.d)*g,mask};
+                }
             }
         }
     }
@@ -186,8 +194,8 @@ struct Scene{
     // The liquid skin expands from the cut, carries a bank of travelling
     // capillary waves, then collects in a crown and separates into drops.
     void juice(){
-        if(t<.76f||t>=5.46f)return;
-        float burst=e(.76f,1.28f),close=e(4.78f,5.46f),full=e(1.53f,2.65f);
+        if(t<.76f||t>=4.79f)return;
+        float burst=e(.76f,1.28f),drain=e(3.18f,4.51f),full=e(1.53f,2.65f);
         float curl=e(1.13f,1.85f)*(1-e(2.11f,2.95f));
         float thin=e(2.20f,3.54f);
         float body=.324f*burst-.105f*form-.021f*thin;
@@ -206,8 +214,14 @@ struct Scene{
             float travel=flush*1.19f+(.91f*edge-.144f*thread+.028f*cosf(9*spill))*
                          e(2.73f,3.41f)*(1-e(4.39f,5.07f));
             upper+=max(-.012f,travel);
-            upper=min(upper,lower-.008f);
-            lower+=.06f*close;upper+=.06f*close;
+            // Let the juice follow the rolled bottom seam. At its leading
+            // edge the film pinches off in lobes, never a flat disk.
+            lower-=.043f*e(2.64f,3.32f);
+            lower+=drain*(.026f*sinf(3*spill+time)+.016f*cosf(6*q)+.014f*thread);
+            lower-=.026f*drain;
+            float width=lower-upper;
+            float film=s(.004f,.073f,width)*(1-e(4.48f,4.79f));
+            upper=min(upper,lower);
             float f=.5f-.5f*cosf(pi*v);
             float y=mix(upper,lower,f);
             float phase=q-y*3.1f+.19f*sinf(4*q-9*y+time);
@@ -232,46 +246,43 @@ struct Scene{
             // Round the two free edges instead of trimming the surface flat.
             r-=.034f*(bell(v*23)+bell((1-v)*23))*burst;
             r+=.012f*burst*bell((f-.08f)*19)*(.67f+.3f*sinf(3*q+time));
-            r+=e(4.22f,5.01f)*.073f*(1+.48f*cosf(5*phase)+.31f*sinf(9*q))*sq(f);
-            r*=1-.49f*close;
-            y+=.036f*close;
-            y+=.024f*close*s(.042f,.008f,lower-upper);
+            float cuff=s(.36f,.53f,y)*thin;
+            r-=cuff*(.023f+.036f*sq(f))+.025f*drain*s(.38f,.474f,y);
+            r+=drain*(.021f+.013f*cosf(5*phase))*sin(pi*f)*film;
+            y-=cuff*(.018f*sq(f)+.008f*cosf(4*q+6*f));
+            r*=mix(.69f,1,film);
             float depth=(.50f+.27f*cosf(4*phase-3*y)+.18f*sinf(7*phase+time));
-            depth=mix(depth,.09f+.16f*depth+.5f*lane+.13f*rim,thin)*(1-.65f*close);
-            return {screen({r*sinf(a),y,r*cosf(a)}),{},depth};
+            depth=mix(depth,.09f+.16f*depth+.5f*lane+.13f*rim,thin)*film;
+            return {screen({r*sinf(a),y,r*cosf(a)}),{},depth,film};
         });
     }
     // Three-dimensional ribbons thrown off the rotating core. The large
     // lateral fans stretch, curl and thin as the rim catches up to them.
     void fans(){
-        for(int layer=0;layer<3;layer++){
-            bool last=layer==2;
-            float start=last?3.82f:.89f+layer*.24f;
-            float end=last?5.65f:2.86f+layer*.43f;
+        for(int layer=0;layer<2;layer++){
+            float start=.89f+layer*.24f;
+            float end=2.86f+layer*.43f;
             if(t<=start||t>=end)continue;
             float age=(t-start)/(end-start),k=s(0,.44f,age)*(1-s(.52f,1,age));
             float reach=s(0,.52f,age)*(1-s(.51f,1,age));
-            float pitch=last?.04f:layer==0?-.151f:.124f;
-            float lift=last?.49f-.19f*(1-s(0,.5f,age))+.215f*s(.56f,1,age):layer==0?-.04f:-.04f+.28f*s(.23f,.89f,age);
+            float pitch=layer==0?-.151f:.124f;
+            float lift=layer==0?-.04f:-.04f+.28f*s(.23f,.89f,age);
             auto sheet=[&](float u,float v)->Vertex{
                 float d=2*u-1;
-                float a=d*2.85f+(age-.45f)*(last?2.7f:3.98f)+(layer==1?2.91f:-.39f);
+                float a=d*2.85f+(age-.45f)*3.98f+(layer==1?2.91f:-.39f);
                 float q=d*2.85f+1.31f*layer;
                 float crest=.5f+.5f*sinf(7*q+1.42f*sinf(3*q+age)+2*age);
                 float lane=s(1,.63f,fabsf(d))*(.8f+.19f*sinf(5*q-.8f)+.11f*sinf(3*q+age));
                 float h=sin(pi*.5f*v);
                 float r=mix(layer==0?.314f:.3f,.202f,form)+k*lane*(.029f+.015f*cosf(4*q+age));
-                r+=reach*lane*((last?.222f:.20f)+.056f*powf(crest,4)+.022f*sinf(12*q+age))*h;
+                r+=reach*lane*(.20f+.056f*powf(crest,4)+.022f*sinf(12*q+age))*h;
                 r+=.013f*k*sinf(14*q+7*h+3*sinf(3*q+age))+.006f*k*cosf(27*q-11*h+2*age);
                 float scallop=.084f*sinf(2*q+age*4)+.037f*cosf(5*q-.9f)+.097f*powf(crest,7);
                 float y=lift+pitch*d+(.06f*sinf(3*q+2*age)+.016f*sinf(9*q))*k;
-                if(last)y-=.054f*k;
                 y+=lane*k*(.06f*sinf(pi*v)-h*h*(scallop+.04f)+.008f*cosf(10*q+v*4));
                 y+=.006f*k*cosf(21*q+2*sinf(4*q)+v*9);
                 r*=.65f+.35f*s(0,.28f,age);
-                if(last)y-=.064f*(1-s(.61f,.90f,age));
                 float shrink=s(.7f,1,age);
-                if(last)r+=.126f*shrink;
                 r-=.072f*shrink;
                 return {screen({r*sinf(a),y,r*cosf(a)}),{},mix(.42f,.11f,h)*lane};
             };
@@ -299,6 +310,118 @@ struct Scene{
                         bead(drop,r*.45f,0,1);
                     }
                 }
+            }
+        }
+    }
+    // The last spiral spills over one shoulder of the wrap, then the other.
+    // The lip keeps moving outward as the trailing edge catches it.
+    void release(){
+        if(t<=3.435f||t>=5.85f)return;
+        for(int side:{-1,1}){
+            float start=side<0?3.435f:3.87f;
+            float dt=t-start;
+            if(dt<=0||dt>=1.96f)continue;
+            auto wing=[&](float u,float v,float age)->Vertex{
+                float push=s(0,.69f,age),turn=s(.11f,1.18f,age);
+                float peel=s(.63f,1.28f,age);
+                float q=3.96f*u+.71f*side;
+                float energy=s(0,.31f,u)*s(1,.67f,u);
+                float crest=.5f+.5f*cosf(8*q+1.2f*sinf(6*q+age)+1.7f*age);
+                float tip=powf(crest,6);
+                float speed=(.221f+.025f*side)+.058f*sinf(4*q)+.032f*cosf(6*q+age)+.044f*tip;
+                float a=.18f+2.69f*u+side*(turn-.6f)*.79f+(.41f+.15f*sinf(q*3))*(v-.5f);
+                float f=.86f*v+.14f*sin(pi*.5f*v);
+                float wide=energy*speed*push*age;
+                float r=.143f+.046f*push+wide*mix(.95f*peel,1,f);
+                float texture=.014f*sinf(q*13-v*5)+.008f*cosf(17*q+9*v+age)+.004f*sinf(31*q+v*7+3*sinf(7*q-4*v));
+                r+=push*(.014f*sinf(6*q+age)+texture+.032f*energy*sin(pi*v)*cosf(7*q));
+                float arc=.041f*sinf(3*q+.8f*age)+.021f*sinf(6*q)+.012f*cosf(10*q+age);
+                float rim=(side<0?.084f:.049f)+.057f*sinf(q*4+age)+.031f*cosf(7*q-.4f)+.074f*tip;
+                float lift=side<0?.29f+.101f*turn:.38f-.074f*turn;
+                float tuck=1-.84f*peel;
+                float y=lift+side*.14f*(u-.5f)+push*(arc+texture+.036f*sinf(pi*v)*tuck);
+                y-=energy*push*(rim*sq(v)*tuck+.049f*f+.093f*(side<0?powf(v,3):.23f)*tuck);
+                float high=side<0?.39f:.59f;
+                float roll=bell(5*(u-high-.07f*sinf(age*5)));
+                float curl=push*roll*(v*.63f+.37f*sq(v))*(1-.44f*peel);
+                y-=curl*(side<0?.025f:.07f);
+                r+=curl*(.057f+.019f*cosf(q*11));
+                y+=push*energy*(.027f*sinf(5*q-4*v+age)+.009f*sinf(q*13-7*v)
+                              +.004f*sinf(q*31+21*v+2*sinf(12*q+v*12)));
+                y+=.024f*turn*(1-energy);
+                // A stronger curl at the trailing tip and an opening in the
+                // thinnest part of the sheet keep the label unobstructed.
+                float thinning=sin(pi*v)*s(.34f,.87f,age);
+                if(side>0){
+                    y+=push*(.032f*sinf(q*5+v*5+age)+.008f*sinf(q*15+v*11+cosf(v*4-q)));
+                    r+=push*(.016f*sinf(q*7-v*6)+.011f*cosf(q*11+v*4));
+                }
+                y+=.46f*sq(max(0.f,age-.7f))*(.83f+.26f*cosf(3*q));
+                float neck=.55f+.2f*sinf(10*q+v*7+age)+.14f*cosf(18*q-8*v)+.11f*sinf(q*24+4*v);
+                float stretch=sin(pi*v)*(.78f+.31f*sinf(q*7+v*9)+.19f*cosf(q*21+v*6));
+                float life=.72f+.29f*neck+.132f*sq(v)+.08f*energy+.051f*tip-.161f*stretch;
+                float curlLight=bell((life-age-.021f)*35.f);
+                r+=.007f*curlLight;
+                float crease=sinf(22*q-17*v+2.3f*sinf(q*7-6*v+age*2));
+                r+=push*energy*(.006f*crease+.003f*cosf(39*q+11*v+3*crease));
+                y+=push*(.004f*sinf(24*q-15*v+3*cosf(6*q+5*v+age))
+                        +.002f*cosf(41*q+26*v+2*crease));
+                float inner=mix(s(.469f,.365f,y),s(.525f,.45f,y),s(.19f,.25f,r*sinf(a)));
+                float lace=s(.92f,.47f,thinning*(.79f+.28f*sinf(q*8+v*6)+.21f*cosf(15*q+v*5)));
+                float mask=s(0,.24f,age)*s(0,.32f,energy)*s(life+.045f,life-.025f,age)*inner*lace;
+                float depth=.143f+.19f*sq(1-v)+.095f*tip+.13f*bell(13*(1-v))+.086f*sinf(q*6+v*7)+.14f*curlLight;
+                float time=start+age;
+                V point=Rotation(tilt(time))({side*r*sinf(a),y,r*cosf(a)})+V{0,height(time),0};
+                return {point,{},depth,mask};
+            };
+            if(dt<1.4f)surface(388,60,false,[&](float u,float v){return wing(u,v,dt);});
+            // Small beads from the thin wall between the ribs. Seed them
+            // on the actual film so there is no jump at separation.
+            mt19937 rng(925+side);
+            auto randf=[&](){return float(rng())/rng.max();};
+            for(int i=0;i<76;i++){
+                float u=.22f+.51f*randf(),v=randf();
+                float birth=.68f+.36f*randf();
+                float g=dt-birth;
+                float r=.0014f+.009f*powf(randf(),3);
+                float speed=.08f+.24f*randf(),vy=-.22f+.46f*randf();
+                if(g<0||g>.67f)continue;
+                V p=wing(u,v,birth).p;
+                V velocity=(p-wing(u,v,birth-.02f).p)*16.f+V{side*speed,vy,0};
+                p=p+velocity*g+V{0,.59f*g*g,0};
+                float weight=s(.0f,.085f,g)*s(.67f,.28f,g)*s(.62f,.49f,max(fabsf(p.x),fabsf(p.y)));
+                bead(p,r*weight,atan2f(velocity.y+1.18f*g,velocity.x),1+.31f*s(.31f,0,g));
+            }
+            // Each finger stretches, pinches and hands its velocity to the
+            // detached bead. Once free, the bead moves in camera space.
+            for(int strand=0;strand<76;strand++){
+                float u=(strand+.5f+.42f*cosf(37.f*strand))/76;
+                float seed=23.91f*strand+side;
+                float power=.5f+.5f*sinf(3.17f*seed);
+                float launch=.57f+.4f*power;
+                float g=max(0.f,dt-launch);
+                float weight=s(.11f,.32f,u)*s(.81f,.62f,u);
+                float length=(.016f+.108f*sq(power))*weight*s(.17f,.82f,min(dt,launch));
+                V p=wing(u,1,dt).p;
+                V dir=unit(V{side*(.65f+.34f*cosf(seed)),-.53f-.51f*sinf(seed*2),.21f*cosf(31*seed)});
+                float scale=s(.16f,.59f,dt)*weight;
+                float rad=(.0017f+.0046f*sq(cosf(1.9f*seed)))*scale;
+                if(dt<1.2f){
+                    for(int b=0;b<=21;b++){
+                        float x=b/21.f;
+                        float pinch=1-s(.56f,.96f,dt)*s(.13f,.52f,x)*s(.96f,.64f,x);
+                        V pos=p+dir*(length*x)+V{side*.07f*g*x,.16f*g*g*x,0};
+                        float width=rad*pinch*(.8f+.43f*cosf(tau*x)+.49f*power*bell((1-x)*9));
+                        bead(pos,width*s(1.2f,.91f,dt),0,1);
+                    }
+                }
+                V origin=wing(u,1,min(launch,dt)).p;
+                V tangent=(origin-wing(u,1,min(launch,dt)-.015f).p)*(1/.015f);
+                V velocity=tangent*.38f+dir*(.068f+.19f*power)+V{side*.058f,-.132f+.36f*cosf(seed),0};
+                velocity.x=side*max(.075f,velocity.x*side);
+                V drop=origin+dir*(length*(1.08f+.45f*sinf(seed)))+velocity*g+V{0,.72f*g*g,0};
+                float fade=s(.643f,.50f,max(fabsf(drop.x),fabsf(drop.y)))*s(.96f,.45f,g);
+                bead(drop,rad*(.69f+1.62f*powf(power,5))*fade,atan2f(velocity.y+1.44f*g,velocity.x),1.16f+.21f*g);
             }
         }
     }
@@ -359,7 +482,7 @@ struct Scene{
             float y0=late?min(.48f,-.5f+1.15f*s(2.73f,5.07f,time)):(h-.5f)*.14f;
             float vx=side*v*(late?.72f:1.f);
             V p=screen({side*x0,y0,z});p.x+=vx*dt;p.y+=dt*(vy+(late?.72f:.43f)*dt);
-            float r=rad*s(0,.125f,u)*s(5.92f,5.35f,t)*s(1,.55f,u)*s(.655f,.52f,max(fabsf(p.x),fabsf(p.y)));
+            float r=rad*(late?s(4.47f,3.78f,time):1.f)*s(0,.125f,u)*s(5.92f,5.35f,t)*s(1,.55f,u)*s(.655f,.52f,max(fabsf(p.x),fabsf(p.y)));
             float vel=vy+(late?1.44f:.86f)*dt;
             bead(p,r,atan2f(vel,vx)+.17f*sinf(ang+dt*7),1+.74f*sq(1-u));
         }
@@ -436,9 +559,7 @@ struct Scene{
         juice=mix(juice,foam<0?V{109,5,0}:white,sat(fabsf(foam)*(.38f+1.5f*density)));
         // Subpixel spray at the extreme edges goes out of focus.
         float edge=s(.67f,.61f,max(fabsf(coord(i)),fabsf(coord(j))));
-        // Clear the liquid into the defocused foreground before the lower matte.
-        edge*=1-e(4.72f,5.28f)*s(.515f,.616f,coord(j));
-        return mix(base[k],juice,edge);
+        return mix(base[k],juice,edge*a.coverage);
     }
     void draw(float time, unsigned char *dest){
         pose(time);
@@ -450,7 +571,7 @@ struct Scene{
         }
         if(t<2.55f){orange(-1);orange(1);}
         else package();
-        juice();fans();tails();spray();
+        juice();fans();tails();release();spray();
         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
             int k=j*w+i;V c=wet[k].z>-1?glass(i,j):base[k];
             *dest++=clamp(c.x+.5f,0.f,255.f);

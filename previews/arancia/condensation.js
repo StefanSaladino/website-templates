@@ -171,7 +171,7 @@ function getSheet(n){
     poolSheets.set(n,record)
     img.onload=()=>record.ready=true
     img.onerror=()=>record.bad=true
-    img.src='frames/pool-'+n+'.webp?v=350'
+    img.src='frames/pool-'+n+'.webp?v=360'
   }
   return poolSheets.get(n)
 }
@@ -181,7 +181,7 @@ function warm(){
   if(!dropMovie.getAttribute('src')){
     dropMovie.preload='auto'
     dropMovie.muted=dropMovie.defaultMuted=dropMovie.playsInline=true
-    dropMovie.src='pool.mp4?v=350'
+    dropMovie.src='pool.mp4?v=360'
     dropMovie.load()
   }
 }

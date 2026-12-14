@@ -14,4 +14,4 @@ still(){
 }
 still 640 -1 surface
 still 1408 4.233 ice
-ffmpeg -loglevel error -y -i pool.mp4 -vf 'select=not(mod(n\,2)),scale=512:512:flags=lanczos,tile=4x4' -fps_mode passthrough -c:v libwebp -quality 81 -start_number 0 frames/pool-%d.webp
+ffmpeg -loglevel error -y -i pool.mp4 -vf 'select=not(mod(n\,2)),scale=512:512:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,tile=4x4' -fps_mode passthrough -c:v libwebp -quality 81 -start_number 0 frames/pool-%d.webp
