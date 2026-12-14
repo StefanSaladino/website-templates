@@ -37,25 +37,42 @@ p{margin:12px auto 0;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="hero.css">
 <main>
 <header><strong>ARANCIA</strong><nav aria-label="Language"><button lang="en" aria-label="English">EN</button><button lang="it" aria-label="Italiano">IT</button></nav></header>
-<figure><img fetchpriority="high" src="rossa.webp" alt="Arancia Rossa"></figure>
-<article><small></small><h1></h1><p></p><button id="detail"></button></article>
+<div class="stage"><div class="orbit"><div class="shade"></div><div class="light"><img class="fruit" fetchpriority="high" src="fruit.webp" alt=""></div></div></div>
+<figure aria-hidden="true"><img fetchpriority="low" src="rossa.webp" alt="Arancia Rossa"></figure>
+<article aria-live="polite"><small></small><h1></h1><p></p><button id="detail"></button><button id="back" hidden></button></article>
+<button id="motion"></button>
 </main>
 <script>
 const copy={
-en:['Sparkling blood orange','Summer','in a sip.','A bright fizz, a burst of blood orange and a bittersweet finish. Serve ice cold.','Explore the label','The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can','Chilled Arancia Rossa can with a coastal village and sliced blood orange','Language'],
-it:['Aranciata rossa frizzante','L’estate','in un sorso.','Bollicine vivaci, il gusto intenso dell’arancia rossa e un finale amarognolo. Da bere ghiacciata.','Scopri l’etichetta','L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina','Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa','Lingua']
+en:['Sparkling blood orange','Arancia','Rossa.','A bright fizz, a burst of blood orange and a bittersweet finish. Serve ice cold.','Explore the label','The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can','Chilled Arancia Rossa can with a coastal village and sliced blood orange','Language'],
+it:['Aranciata rossa frizzante','Arancia','Rossa.','Bollicine vivaci, il gusto intenso dell’arancia rossa e un finale amarognolo. Da bere ghiacciata.','Scopri l’etichetta','L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina','Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa','Lingua']
 }
+const hero={
+ en:['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, a fine sparkle and a hint of bitter peel.','Discover the can','Back to fruit','Pause motion','Resume motion','A fresh blood orange beaded with water'],
+ it:['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri la lattina','Torna al frutto','Pausa','Riprendi','Un’arancia rossa coperta di gocce d’acqua']
+}
+let can=false,paused=false
 let lang='en',zoom=false
 try{if(localStorage.getItem('arancia.language')==='it')lang='it'}catch{}
 const el=s=>document.querySelector(s)
 function render(){
-const c=copy[lang],i=zoom?5:0
+const c=can?copy[lang]:hero[lang],i=zoom?5:0
+el('main').classList.toggle('packaged',can)
+el('figure').setAttribute('aria-hidden',String(!can))
+el('.stage').setAttribute('aria-hidden',String(can))
+el('.fruit').alt=hero[lang][8]
+el('#back').hidden=!can
+el('#back').textContent=hero[lang][5]
+el('#motion').hidden=can
+el('#motion').textContent=hero[lang][paused?7:6]
+el('main').classList.toggle('paused',paused)
 document.documentElement.lang=lang
 document.title='ARANCIA — '+c[0]
-el('nav').ariaLabel=c[11]
-el('img').alt=c[10]
+el('nav').ariaLabel=copy[lang][11]
+el('figure img').alt=copy[lang][10]
 el('main').classList.toggle('close',zoom)
 el('small').textContent=c[i]
 el('h1').innerHTML=c[i+1]+'<br><i>'+c[i+2]+'</i>'
@@ -66,9 +83,23 @@ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed'
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 lang=b.lang
 try{localStorage.setItem('arancia.language',lang)}catch{}
+const stage=el(".stage")
+document.addEventListener("pointermove",e=>{
+ if(paused||can||e.pointerType!=="mouse")return
+ stage.style.setProperty("--x",((e.clientX/innerWidth-.5)*24)+"px")
+ stage.style.setProperty("--y",((e.clientY/innerHeight-.5)*14)+"px")
+})
 render()
 })
-el('#detail').onclick=()=>{zoom=!zoom;render()}
+el('#detail').onclick=()=>{if(can)zoom=!zoom;else can=true;render()}
+el('#back').onclick=()=>{can=zoom=false;render();el('#detail').focus({preventScroll:true})}
+el('#motion').onclick=()=>{paused=!paused;render()}
+const stage=el(".stage")
+document.addEventListener("pointermove",e=>{
+ if(paused||can||e.pointerType!=="mouse")return
+ stage.style.setProperty("--x",((e.clientX/innerWidth-.5)*24)+"px")
+ stage.style.setProperty("--y",((e.clientY/innerHeight-.5)*14)+"px")
+})
 render()
 </script>
 </html>
