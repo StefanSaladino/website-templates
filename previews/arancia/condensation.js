@@ -5,6 +5,7 @@
 const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritual')
 const again=$('#again'), follow=$('#follow'), runner=$('#runner'), bead=$('#bead')
 const dropMovie=$('#returnFilm'), backup=$('#poolBackup')
+const wash=$('.wash')
 const portrait=matchMedia('(max-aspect-ratio:1/1)')
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
@@ -137,6 +138,11 @@ function trail(t){
   const fall=clamp((t-2.08)/.89)
   return {u,v:v+.011*ease(1.7,2.1,t),r,stretch:1.19+.29*Math.sin(9*p)**2+.43*ease(1.79,2.1,t),fall}
 }
+function airborne(a){
+  const f=a.fall,y=rect.top+a.v*rect.width
+  return {u:a.u+.006*f,v:(lerp(y,height+44,f*f)-rect.top)/rect.width,
+    r:a.r,stretch:1.12+.58*Math.exp(-8*f)+.11*Math.cos(f*17),fall:f}
+}
 function drip(){
   if(clock>=period){cycle++;clock=0;period=4.3+1.4*Math.abs(Math.sin(cycle*82.6))}
   const a=trail(clock)
@@ -149,9 +155,8 @@ function drip(){
     const f=a.fall
     bead.hidden=f===1
     if(!bead.hidden){
-      const y=rect.top+a.v*rect.width
-      sphere(bead,rect.left+(a.u+.006*f)*rect.width,lerp(y,height+44,f*f),a.r*rect.width,
-             1.12+.58*Math.exp(-8*f)+.11*Math.cos(f*17))
+      const b=airborne(a)
+      sphere(bead,rect.left+b.u*rect.width,rect.top+b.v*rect.width,b.r*rect.width,b.stretch)
     }
   }
 }
@@ -251,6 +256,7 @@ function finish(){
   halt()
   stopDrips()
   phase='rest'
+  wash.hidden=true
   main.style.visibility='hidden'
   cellar.style.visibility='visible'
   setDark(true)
@@ -263,7 +269,8 @@ function finish(){
   focusNext=false
 }
 function descend(){
-  const p=clamp((clock-.54)/1.54),g=ease(0,.54,clock)
+  const pause=followStart.fall?0:.54
+  const p=clamp((clock-pause)/1.54),g=pause?ease(0,pause,clock):0
   const leave=ease(.04,.64,p),pan=ease(.04,.79,p)
   const fate=followStart
   const x=rect.left+rect.width*lerp(fate.u,fate.footX,g)
@@ -275,24 +282,28 @@ function descend(){
   const yScreen=lerp(y+height*.095*ease(0,.31,p),mid,pan)+(hit-mid)*Math.pow(clamp((p-.68)/.32),2)
   const zoom=ease(.06,.49,p)*(1-ease(.68,1,p))
   const r=lerp(lerp(radius,goal.size*(portrait.matches?.042:.048),ease(.65,.99,p)),Math.min(width*.095,height*.076,76),zoom)
-  const shape=1.16+.61*ease(.32,.54,clock)*Math.exp(-12*p)+.09*Math.sin(p*tau*3)+.18*ease(.77,.99,p)
+  const shape=lerp(fate.stretch,1.16+.61*ease(.32,.54,clock)*Math.exp(-12*p)
+      +.09*Math.sin(p*tau*3)+.18*ease(.77,.99,p),ease(0,.26,clock))
   bead.hidden=false
   sphere(bead,lerp(x,width*.5,pan),yScreen,r,shape)
   stage.style.translate='0 '+(-height*.92*leave)+'px'
-  main.style.opacity=1-ease(.08,.58,p)
+  // Warm light passes upwards across the screen during the camera move.
+  wash.style.transform=move(0,-height*1.4*ease(.05,.74,p))
+  main.style.opacity=1-ease(.04,.46,p)
   $('article').style.opacity=1-ease(0,.25,p)
   $('.controls').style.opacity=1-ease(0,.19,p)
-  opacity(table,ease(.42,.89,p))
-  if(p>.35&&!screen.classList.contains('dark'))setDark(true)
+  opacity(table,ease(.46,.88,p))
+  if(p>.39&&!screen.classList.contains('dark'))setDark(true)
   if(p>=1){
     phase='rise'
+    wash.hidden=true
     main.style.visibility='hidden'
     playPool()
   }
 }
 function tickCamera(now){
   frameId=0
-  const dt=then?Math.min(.085,Math.max(0,(now-then)/1000)):0
+  const dt=then?Math.min(.25,Math.max(0,(now-then)/1000)):0
   then=now
   clock+=dt
   if(phase==='top'){
@@ -308,8 +319,9 @@ function tickCamera(now){
 }
 function goDown(focus=false){
   if(bottom)return
-  const live=scene==='can'&&!zoom&&!reduced.matches&&clock>.22&&clock<=2.08
-  const a=live?trail(clock):{u:.527,v:.775,r:.006}
+  const live=scene==='can'&&!zoom&&!reduced.matches&&clock>.22&&clock<2.83
+  let a=live?trail(clock):{u:.527,v:.775,r:.006,stretch:1.19}
+  if(a.fall)a=airborne(a)
   bottom=true
   phase='dive'
   focusNext=focus
@@ -318,12 +330,14 @@ function goDown(focus=false){
   main.inert=true
   main.setAttribute('aria-hidden','true')
   measure()
-  const [footX,footY]=project((a.u-.5)*1.29+.042,.503)
+  const [footX,footY]=project(Math.min(.127,(a.u-.5)*1.29+.042),.503)
   followStart={...a,footX,footY:footY+.015}
   table.dataset.view=''
   opacity(table,0)
   cellar.style.visibility='visible'
   if(reduced.matches){finish();return}
+  wash.hidden=false
+  wash.style.transform='none'
   warm()
   shotTime=0
   painted=-1
@@ -331,10 +345,11 @@ function goDown(focus=false){
   positionPool(0)
   resetClock()
 }
-function goUp(focus=false){
+function goUp(focus=false,replay=false){
   if(!bottom)return
   bottom=false
   phase='top'
+  wash.hidden=true
   halt()
   setDark(false)
   stopDrips()
@@ -348,39 +363,61 @@ function goUp(focus=false){
   $('article').style.opacity=''
   $('.controls').style.opacity=''
   measure()
-  if(!reduced.matches)main.animate([{opacity:0,transform:'translateY(-6%)'},{opacity:1,transform:'none'}],{duration:530,easing:'ease-out'})
+  if(!reduced.matches)main.animate([{opacity:0},{opacity:1}],{duration:replay?270:480,easing:'ease-out'})
   resetClock()
   if(focus)follow.focus({preventScroll:true})
 }
 function jump(down,focus=false){
   if(down)goDown(focus)
   else goUp(focus)
-  scrollTo({top:down?document.documentElement.scrollHeight:0,behavior:'instant'})
+  anchor=down?extent():0
+  scrollTo({top:anchor,behavior:'instant'})
 }
 follow.onclick=()=>jump(true,true)
 $('#back').onclick=()=>jump(false,true)
 again.onclick=()=>{
-  goUp()
+  goUp(false,true)
   goDown(true)
 }
-// Use the browser's native scroll surface, including keyboard, trackpad and
-// momentum swipes. Latch once per direction. No wheel/touch interception.
-let anchor=scrollY
+// Let the native scroll gesture finish, then park the scroll position at
+// its destination. A short swipe cannot be undone by automatic snap-back.
+// Measure displacement separately from any browser toolbar height changes.
+let anchor=scrollY,parking=0,inTouch=false,range=0
+function extent(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
+function park(){
+  clearTimeout(parking)
+  if(inTouch)return
+  parking=setTimeout(()=>{
+    if(inTouch)return
+    const end=bottom?extent():0
+    anchor=end
+    if(Math.abs(scrollY-end)>1)scrollTo({top:end,behavior:'instant'})
+  },160)
+}
 function scroll(){
-  const pos=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
-  const extent=document.documentElement.scrollHeight-innerHeight
-  if(extent<=0)return
+  const span=extent()
+  if(!span)return
+  const pos=Math.max(0,Math.min(scrollY,span))
+  if(range!==span){
+    range=span
+    anchor=bottom?Math.min(anchor,range):Math.max(0,anchor)
+  }
   if(!bottom){
     anchor=Math.min(anchor,pos)
-    if(pos-anchor>=Math.min(21,extent*.045)||pos>=extent-1)goDown()
+    if(pos-anchor>=Math.min(21,span*.045)||pos>=span-1)goDown()
   }else{
     anchor=Math.max(anchor,pos)
-    if(anchor-pos>=Math.min(30,extent*.064)&&pos<extent*.91)goUp()
+    if(anchor-pos>=Math.min(34,span*.067)||pos<=1)goUp()
   }
   anchor=bottom?Math.max(anchor,pos):Math.min(anchor,pos)
+  park()
 }
 window.addEventListener('scroll',scroll,{passive:true})
-window.addEventListener('resize',resize,{passive:true})
+window.addEventListener('touchstart',()=>{inTouch=true;clearTimeout(parking)},{passive:true})
+function release(){inTouch=false;park()}
+window.addEventListener('touchend',release,{passive:true})
+window.addEventListener('touchcancel',release,{passive:true})
+window.addEventListener('resize',()=>{resize();park()},{passive:true})
 window.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return
   if(bottom&&event.key==='Escape'){event.preventDefault();jump(false,true)}

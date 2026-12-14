@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fff2d9">
 <title>ARANCIA — Sparkling Blood Orange</title>
-<link rel="stylesheet" href="hero.css?v=350">
+<link rel="stylesheet" href="hero.css?v=351">
 </head>
 <body>
 <div class="stops" aria-hidden="true"><div></div><div></div></div>
@@ -52,6 +52,7 @@
   </div>
 </main>
 <div class="cellar" role="region" aria-labelledby="ritual" aria-hidden="true" inert>
+  <div class="wash" hidden aria-hidden="true"></div>
   <div class="table" role="img">
     <img src="surface.webp" class="surface" alt="" width="640" height="640">
     <video id="returnFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
@@ -76,7 +77,7 @@ const copy = {
     detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
     ritual:['The serving ritual','Best served','ice cold.','Chill the glass, pour slowly over ice and finish with a twist of blood orange peel.','Back to the orange'],
     pool:'A bead of condensation falls and spreads into a pool of water. The chilled can rises from its reflection.',
-    follow:'Follow the drop', again:'Replay the drop', onward:'Scroll to follow a drop', still:'Serving suggestion',
+    again:'Replay the drop', onward:'Scroll to follow a drop', still:'Serving suggestion',
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
     viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
     fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a swirl of sparkling juice reveals a chilled can.',
@@ -87,7 +88,7 @@ const copy = {
     detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
     ritual:['Il rituale','Da servire','ben fredda.','Raffredda il bicchiere, versa lentamente sul ghiaccio e aggiungi una scorza di arancia rossa.','Torna all’arancia'],
     pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. Dal riflesso riaffiora la lattina ghiacciata.',
-    follow:'Segui la goccia', again:'Rivedi la goccia', onward:'Scorri per seguire una goccia', still:'Come servirla',
+    again:'Rivedi la goccia', onward:'Scorri per seguire una goccia', still:'Come servirla',
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
     viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
     fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e un vortice di succo frizzante rivela una lattina ghiacciata.',
@@ -344,6 +345,6 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 language()
 schedule()
 </script>
-<script src="condensation.js?v=350"></script>
+<script src="condensation.js?v=351"></script>
 </body>
 </html>
