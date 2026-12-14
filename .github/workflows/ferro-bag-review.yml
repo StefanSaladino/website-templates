@@ -11,27 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Acquire retail source photographs
+      - name: Acquire Shopify retail source photographs
         run: |
-          mkdir -p /tmp/bags
-          for angle in hero side_1; do
-            curl --fail --location --max-time 15 -A 'Mozilla/5.0' "https://www.snaintongolf.co.uk/media/catalog/product/t/i/titleist-players-s4-stadry-waterproof-golf-stand-bag-tb26sx2-200-$angle.jpg" -o "/tmp/bags/$angle.jpg" || true
+          mkdir -p /tmp/bags /tmp/review
+          curl -fL --max-time 15 'https://www.niagaragolfwarehouse.com/cdn/shop/files/TB26SX2-200_01.avif?v=1773776129' -o /tmp/bags/niagara.avif || true
+          for n in 1 2 3; do
+            curl -fL --max-time 15 "https://www.function18.com/cdn/shop/files/Titleist-Players-S4-StaDry-Stand-Golf-Bag-TB26SX2-200-$n.jpg?width=650" -o "/tmp/bags/function-$n.jpg" || true
           done
-          test -s /tmp/bags/hero.jpg || test -s /tmp/bags/side_1.jpg
-      - name: Prepare photo candidates
+      - name: Validate and prepare candidates
         run: |
-          python -m pip install --quiet pillow
+          python -m pip install --quiet pillow pillow-avif-plugin
           python - <<'PY'
           from PIL import Image
+          import pillow_avif
           from pathlib import Path
-          for f in Path('/tmp/bags').glob('*.jpg'):
-              im=Image.open(f).convert('RGB')
-              print(f.name, im.size)
-              im.thumbnail((650,650))
-              im.save(f.with_suffix('.png'))
+          for f in Path('/tmp/bags').glob('*'):
+              try:
+                  im=Image.open(f).convert('RGBA')
+                  print(f.name,im.size)
+                  if min(im.size)<400: continue
+                  im.thumbnail((650,650))
+                  im.save(Path('/tmp/review')/(f.stem+'.png'))
+              except Exception as e: print(f.name,e)
+          assert list(Path('/tmp/review').glob('*.png')), 'No valid full-size photographs'
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: ferro-bag-source-candidates
-          path: /tmp/bags/*.png
+          path: /tmp/review/*.png
           retention-days: 7
