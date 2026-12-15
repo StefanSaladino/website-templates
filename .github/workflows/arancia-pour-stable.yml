@@ -1,0 +1,76 @@
+name: ARANCIA A05.3 stable recessed-ice pour
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-pour-stable.yml','templates/arancia/source/fluid-pour-stable.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bake:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [short, extended]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender-official-archive
+          key: arancia-blender-4.2.22-linux-x64-verified-v1
+      - name: Install and verify official solver build only
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/blender-official-archive /tmp/arancia-blender
+          cd /tmp/blender-official-archive
+          if ! test -s "$archive" || ! test -s checksums || ! (grep -F "$archive" checksums | sha256sum -c -); then
+            rm -f "$archive" checksums
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 240 --max-time 180 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --max-time 30 "$base/blender-$version.sha256" -o checksums
+          fi
+          grep -F "$archive" checksums | sha256sum -c -
+          tar -xf "$archive" -C /tmp/arancia-blender
+          echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Bake isolated diagnostic
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p /tmp/arancia-next
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-pour-stable.py -- --out /tmp/arancia-next --variant "$VARIANT"
+          cat /tmp/arancia-next/fluid-checks.json
+      - name: Evaluate pour retention and leakage
+        run: |
+          python - <<'PY'
+          import json,pathlib,math
+          p=pathlib.Path('/tmp/arancia-next')
+          j=json.loads((p/'fluid-checks.json').read_text());s=j['mesh_counts']
+          stop=s[str(j['inflow_stop_frame'])];last=s[str(j['frames'])]
+          valid=all(x['closed_mesh'] and x['vertices']>8 and isinstance(x['estimated_mesh_volume_ml'],(int,float)) and math.isfinite(x['estimated_mesh_volume_ml']) for x in s.values()) and j['mesh_cache_files']>=j['frames']
+          v0=stop['estimated_mesh_volume_ml'];vf=last['estimated_mesh_volume_ml']
+          ratio=vf/max(v0,1e-9) if valid else None
+          floor=max(x['vertices_below_floor']/max(1,x['vertices']) for x in s.values())
+          wall=max(x['sampled_vertices_outside_inner_radius']/max(1,x['vertices_below_rim']) for x in s.values())
+          outside=max(last['external_centroid_component_volume_ml'],last['below_floor_centroid_component_volume_ml'])/max(vf,1e-9) if valid else None
+          result={'variant':j['variant'],'all_samples_valid':valid,'stop_ml':v0,'final_ml':vf,'final_to_stop_ratio':ratio,'max_below_floor_fraction':floor,'max_outside_fraction':wall,'final_external_component_fraction':outside}
+          result['screening_pass']=valid and vf>=10 and .75<=ratio<=1.3 and floor<=.01 and wall<=.02 and outside<=.03
+          (p/'pour-gate.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-stable-pour-${{ matrix.variant }}
+          path: /tmp/arancia-next/
+          retention-days: 14
