@@ -1,0 +1,59 @@
+name: ARANCIA A05.3 resting pool and recessed ice diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-pool-diagnostic.yml','templates/arancia/source/fluid-pool-diagnostic.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bake:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [pool, recessed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender-official-archive
+          key: arancia-blender-4.2.22-linux-x64-verified-v1
+      - name: Install and verify official solver build only
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/blender-official-archive /tmp/arancia-blender
+          cd /tmp/blender-official-archive
+          if ! test -s "$archive" || ! test -s checksums || ! (grep -F "$archive" checksums | sha256sum -c -); then
+            rm -f "$archive" checksums
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 240 --max-time 180 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --max-time 30 "$base/blender-$version.sha256" -o checksums
+          fi
+          grep -F "$archive" checksums | sha256sum -c -
+          tar -xf "$archive" -C /tmp/arancia-blender
+          echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Bake isolated diagnostic
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          mkdir -p /tmp/arancia-next
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-pool-diagnostic.py -- --out /tmp/arancia-next --mode "$MODE"
+          cat /tmp/arancia-next/fluid-checks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-pool-test-${{ matrix.mode }}
+          path: /tmp/arancia-next/
+          retention-days: 14
