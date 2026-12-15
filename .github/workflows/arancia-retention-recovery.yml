@@ -1,0 +1,86 @@
+name: ARANCIA A05.3 solver recovery and strip-light look development
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-retention-recovery.yml','templates/arancia/source/optical-lighting.py']
+  workflow_dispatch:
+    inputs:
+      bake_mode:
+        type: choice
+        options: [control, ice]
+        default: control
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender-official-archive
+          key: arancia-blender-4.2.22-linux-x64-verified-v1
+      - name: Install and verify official solver build only
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/blender-official-archive /tmp/arancia-blender
+          cd /tmp/blender-official-archive
+          if ! test -s "$archive" || ! test -s checksums || ! (grep -F "$archive" checksums | sha256sum -c -); then
+            rm -f "$archive" checksums
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 240 --max-time 180 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --max-time 30 "$base/blender-$version.sha256" -o checksums
+          fi
+          grep -F "$archive" checksums | sha256sum -c -
+          tar -xf "$archive" -C /tmp/arancia-blender
+          echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Rerun failed retention control
+        env:
+          MODE: ${{ inputs.bake_mode || 'control' }}
+        run: |
+          mkdir -p /tmp/arancia-next
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-retention.py -- --out /tmp/arancia-next --mode "$MODE"
+          cat /tmp/arancia-next/fluid-checks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-recovered-${{ inputs.bake_mode || 'control' }}
+          path: /tmp/arancia-next/
+          retention-days: 14
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-next-optics
+          path: /tmp/arancia-optics
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49466845680'
+      - name: Install known compatible still renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+      - name: Render two controlled strip-light variants
+        run: |
+          mkdir -p /tmp/arancia-lighting
+          blender -b /tmp/arancia-optics/optical-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/optical-lighting.py -- --out /tmp/arancia-lighting --no-denoise
+          cat /tmp/arancia-lighting/lighting-checks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-strip-lighting
+          path: /tmp/arancia-lighting/
+          retention-days: 14
