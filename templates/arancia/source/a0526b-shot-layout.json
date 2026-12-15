@@ -1,0 +1,37 @@
+{
+  "proof_canvas_px": [
+    768,
+    768
+  ],
+  "proof_glass_bounds_px": [
+    269,
+    151,
+    230,
+    520
+  ],
+  "proof_nozzle_px": [
+    339.6030303030303,
+    60.63191114149015
+  ],
+  "inlet_mm": [
+    -14,
+    173.61439973560275,
+    0
+  ],
+  "proposed_brand_canvas_px": [
+    960,
+    960
+  ],
+  "proposed_transform": {
+    "scale": 0.95,
+    "translate_px": [
+      260,
+      190
+    ]
+  },
+  "proposed_nozzle_px": [
+    582.62,
+    247.6
+  ],
+  "status": "Proposed layout only; original can plate not composited or visually validated."
+}
