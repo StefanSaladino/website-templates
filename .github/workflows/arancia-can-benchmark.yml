@@ -1,0 +1,67 @@
+name: ARANCIA A05.3 shared studio can validation
+on:
+  workflow_run:
+    workflows: ['ARANCIA A05.3 Cycles studio benchmarks']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      studio_run_id:
+        description: Successful studio benchmark run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  can:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-studio-benchmarks
+          path: /tmp/arancia-studio
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id || inputs.studio_run_id }}
+      - name: Install Blender matching studio version where possible
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/arancia-blender
+          cd /tmp/arancia-blender
+          if curl --fail --location --retry 2 --max-time 150 "$base/$archive" -o "$archive" && curl --fail --location --retry 2 --max-time 30 "$base/blender-$version.sha256" -o checksums && grep -F "$archive" checksums | sha256sum -c - && tar -xf "$archive"; then
+            echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y blender
+            echo "BLENDER_BIN=/usr/bin/blender" >> "$GITHUB_ENV"
+          fi
+      - name: Render can poses and validate nozzle
+        run: |
+          mkdir -p /tmp/arancia-can
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b /tmp/arancia-studio/studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/can-benchmark.py -- --out /tmp/arancia-can --samples 96
+          python - <<'PY'
+          import json,pathlib,struct
+          p=pathlib.Path('/tmp/arancia-can')
+          for name in ['can-upright','can-pour-pose']:
+              data=(p/(name+'.png')).read_bytes()
+              assert data[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',data[16:24])==(768,768)
+          j=json.loads((p/'can-checks.json').read_text())
+          assert j['alignment_error_mm']<.001
+          assert j['predicted_first_ice']=='upper'
+          assert (p/'can-studio.blend').stat().st_size>10000
+          print(json.dumps(j,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can/
+          retention-days: 14
