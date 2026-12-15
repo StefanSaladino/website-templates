@@ -460,7 +460,7 @@ function makeSea(coast,reduced,render=false){
   function preload(){
     if(ready||render||reduced.matches||!film)return
     const portrait=innerWidth<innerHeight*.88
-    const src=portrait?'swell-tall.mp4?v=502':'swell-wide.mp4?v=502'
+    const src=portrait?'swell-tall.mp4?v=503':'swell-wide.mp4?v=503'
     if(track===src)return
     tall=portrait
     track=src

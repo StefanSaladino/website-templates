@@ -27,3 +27,7 @@ NODE_PATH=../../components/node_modules node source/sea.cjs
 [Sunset on Cefalu 1](https://commons.wikimedia.org/wiki/File:Sunset_on_Cefalu_1.jpg) by Ghost-in-the-Shell is used under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The photograph is cropped, colour graded and sampled for animated water and reflections. The page includes the credit in both languages.
 
 The orange, splash and can artwork are generated concept illustrations. The glass, ice, pour, drop and liquid animation use custom rendering code. The opening thumbnail is an in-browser capture. Bodoni Moda and DM Sans are bundled with their Open Font License files in `type/`.
+
+## A05.1 — continuous studio pour
+
+The reference footage is for studying liquid motion only, not embedded in the experience. The serving shot remains in the branded studio with the original ARANCIA can. The taller highball, integrated flow envelope, gravity-driven jet, local impact depression, ripples, ice runoff and foam are rendered together. Serving shot: 8.5 seconds. The glass still and both sea transition films are rebuilt from the same final plate. Visual approval remains pending.
