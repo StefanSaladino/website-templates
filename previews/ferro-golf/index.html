@@ -609,7 +609,7 @@ function woodRender(p){
  const crownWidth=Math.min(W*(m?.45:.28),H*.48),cs=crownWidth/260;
  // Real crown silhouette extends below the frame, as in a product commercial.
  woodPose(wCrown,W*(m?.43:.59)-crownWidth*.48+W*.12*(1-u),H*(m?.09:.02)+H*.06*(1-u),cs*(.92+.08*u),-11+8*u);
- setO(wCrown,(.26+.74*u)*(1-address)+finale*.85);
+ setO(wCrown,(.26+.74*u)*(1-address));
  // The face photograph is 440 x 422. Its leading toe is on the left at about 3%, 87%.
  // Anchor that point against the ball, without inventing or deforming club geometry.
  const fw=Math.min(W*(m?.78:.48),H*.73),fs=fw/440;
@@ -623,7 +623,7 @@ function woodRender(p){
  woodPose(wFace,fx,fy,fs*(1-.12*finale),L(rot*180/Math.PI,-8,finale));
  setO(wFace,address*(1-K(p,.64,.70))+.94*finale);
  const bsize=D*(1-.78*K(p,.57,.79)),x=bx-W*.40*flight,y=by-H*.22*flight+H*.08*flight*flight;
- woodPose(wBall,x-bsize/2,y-bsize/2,bsize/384,-flight*260);
+ wBall.style.transformOrigin='50% 50%';woodPose(wBall,x-192,y-192,bsize/384,-flight*260);
  setO(wBall,address*(1-K(p,.72,.79)));
  setO(wRoom,K(p,.58,.68)*(1-.65*finale));
  setO(wWord,.7+.3*u);
