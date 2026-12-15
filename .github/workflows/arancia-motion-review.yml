@@ -1,0 +1,71 @@
+name: ARANCIA A05.3 continuous corrected pour review
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-motion-review.yml','templates/arancia/source/fluid-motion-review.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-stable-pour-short
+          path: /tmp/arancia-next
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49585631605'
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender-official-archive
+          key: arancia-blender-4.2.22-linux-x64-verified-v1
+      - name: Install and verify official solver build only
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/blender-official-archive /tmp/arancia-blender
+          cd /tmp/blender-official-archive
+          if ! test -s "$archive" || ! test -s checksums || ! (grep -F "$archive" checksums | sha256sum -c -); then
+            rm -f "$archive" checksums
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 240 --max-time 180 "$base/$archive" -o "$archive"
+            curl --fail --location --retry 3 --retry-all-errors --retry-max-time 120 --max-time 30 "$base/blender-$version.sha256" -o checksums
+          fi
+          grep -F "$archive" checksums | sha256sum -c -
+          tar -xf "$archive" -C /tmp/arancia-blender
+          echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Render every consecutive corrected cache frame
+        run: |
+          mkdir -p /tmp/arancia-motion
+          "$BLENDER_BIN" -b /tmp/arancia-next/fluid-smoke.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-motion-review.py -- --mode extract --meshes /tmp/arancia-meshes --out /tmp/arancia-motion
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-motion-review.py -- --mode render --meshes /tmp/arancia-meshes --out /tmp/arancia-motion
+          cat /tmp/arancia-motion/render-review.json
+      - name: Encode actual 30fps review
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          test "$(find /tmp/arancia-motion/frames -name '*.png' | wc -l)" -eq 36
+          ffmpeg -hide_banner -loglevel error -framerate 30 -start_number 1 -i /tmp/arancia-motion/frames/%03d.png -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart /tmp/arancia-motion/preview.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames,r_frame_rate,duration -of json /tmp/arancia-motion/preview.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-motion-review
+          path: |
+            /tmp/arancia-motion/*.mp4
+            /tmp/arancia-motion/*.json
+            /tmp/arancia-motion/frames/001.png
+            /tmp/arancia-motion/frames/025.png
+            /tmp/arancia-motion/frames/036.png
+          retention-days: 14
