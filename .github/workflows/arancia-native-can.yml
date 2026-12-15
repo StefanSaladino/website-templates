@@ -1,0 +1,64 @@
+name: ARANCIA native can plate validation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-native-can.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native can pass
+        run: |
+          cd templates/arancia
+          command -v convert && command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y imagemagick ffmpeg)
+          mkdir -p /tmp/arancia-can
+          convert rossa.webp -depth 8 rgba:/tmp/arancia-can/rossa.rgba
+          test "$(stat -c %s /tmp/arancia-can/rossa.rgba)" = 6291456
+          g++ -std=c++17 -fopenmp -O3 source/native-can.cpp -o /tmp/arancia-can/render
+      - name: Render and inspect alpha frames
+        run: |
+          cd /tmp/arancia-can
+          mkdir review
+          OMP_NUM_THREADS=2 ./render 720 1 0 . > review/open.rgba
+          OMP_NUM_THREADS=2 ./render 720 1 105 . > review/pour.rgba
+          OMP_NUM_THREADS=2 ./render 720 1 329 . > review/end.rgba
+          python - <<'PY'
+          import json,pathlib
+          result={}
+          for name in ['open','pour','end']:
+              p=pathlib.Path('review/'+name+'.rgba')
+              data=p.read_bytes()
+              assert len(data)==720*720*4
+              alpha=data[3::4]
+              filled=sum(x!=0 for x in alpha)
+              result[name]={'opaque_pixels':filled}
+              if name=='end': assert filled==0
+              else:
+                  assert filled>10000
+                  if name=='pour':
+                      pts=[i for i,x in enumerate(alpha) if x]
+                      bounds=[min(i%720 for i in pts),min(i//720 for i in pts),max(i%720 for i in pts),max(i//720 for i in pts)]
+                      assert bounds[0]>0 and bounds[1]>0 and bounds[2]<719 and bounds[3]<719,bounds
+                      result[name]['bounds']=bounds
+          pathlib.Path('review/checks.json').write_text(json.dumps(result,indent=2))
+          PY
+          for n in open pour end; do
+            ffmpeg -v error -f rawvideo -pixel_format rgba -video_size 720x720 -i "review/$n.rgba" -frames:v 1 "review/$n.png"
+            rm "review/$n.rgba"
+          done
+      - name: Render full native transparent can sequence
+        run: |
+          cd /tmp/arancia-can
+          OMP_NUM_THREADS=3 ./render 720 330 0 . | ffmpeg -v error -f rawvideo -pixel_format rgba -video_size 720x720 -framerate 30 -i - -an -c:v ffv1 -pix_fmt bgra review/native-can.mkv
+          ffprobe -v error -show_entries stream=width,height,nb_frames,pix_fmt -of json review/native-can.mkv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-native-can-a0526de
+          path: /tmp/arancia-can/review/
+          retention-days: 14
