@@ -86,7 +86,17 @@ def bake():
  ds.use_diffusion=False
  ds.surface_tension=0.0
  ds.flip_ratio=.90
- settings={k:getattr(ds,k) for k in ('simulation_method','use_fractions','use_diffusion','surface_tension','flip_ratio','particle_number','particle_minimum','particle_maximum','particle_radius','resolution_max','timesteps_min','timesteps_max')}
+ # Read effective required settings, then record optional version-specific
+ # RNA properties separately so a logging alias cannot abort a valid bake.
+ required=('simulation_method','use_fractions','use_diffusion','surface_tension','flip_ratio','resolution_max','timesteps_min','timesteps_max')
+ settings={k:getattr(ds,k) for k in required}
+ optional=('particle_number','particle_min','particle_max','particle_radius','particle_randomness','particle_band_width','mesh_particle_radius','mesh_smoothen_pos','mesh_smoothen_neg','time_scale','cfl_condition')
+ available={prop.identifier for prop in ds.bl_rna.properties}
+ settings.update({k:getattr(ds,k) for k in optional if k in available})
+ settings['unavailable_optional_properties']=[k for k in optional if k not in available]
+ assert settings['simulation_method']==('APIC' if a.variant=='apic-zero' else 'FLIP')
+ assert settings['use_fractions']==(a.variant!='flip-no-fractions')
+ assert settings['surface_tension']==0.0 and not settings['use_diffusion']
  print('Effective solver configuration:',json.dumps(settings),flush=True)
  scene.frame_set(1);active(domain);save('fluid-smoke.blend')
  result=bpy.ops.fluid.bake_all()

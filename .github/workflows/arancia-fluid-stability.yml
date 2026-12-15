@@ -59,8 +59,11 @@ jobs:
           j=json.loads((p/'fluid-checks.json').read_text())
           s=j['mesh_counts']
           v1=s['1']['estimated_mesh_volume_ml'];v3=s['3']['estimated_mesh_volume_ml'];v36=s['36']['estimated_mesh_volume_ml']
-          result={'variant':j['variant'],'first_ml':v1,'frame3_ml':v3,'final_ml':v36,'final_to_first_ratio':v36/max(v1,1e-9),'final_to_authored_ratio':v36/j['authored_initial_ml'],'max_below_floor_fraction':max(x['vertices_below_floor']/max(1,x['vertices']) for x in s.values()),'max_outside_fraction':max(x['sampled_vertices_outside_inner_radius']/max(1,x['vertices_below_rim']) for x in s.values())}
-          result['screening_pass']=result['final_to_first_ratio']>=.8 and result['final_to_authored_ratio']>=.7 and result['max_below_floor_fraction']<=.01 and result['max_outside_fraction']<=.02
+          valid=all(x['closed_mesh'] and x['vertices']>8 and isinstance(x['estimated_mesh_volume_ml'],(int,float)) for x in s.values()) and j['mesh_cache_files']>=36
+          ratio=v36/max(v1,1e-9) if valid else None
+          authored=v36/j['authored_initial_ml'] if valid else None
+          result={'variant':j['variant'],'first_ml':v1,'frame3_ml':v3,'final_ml':v36,'all_samples_valid':valid,'final_to_first_ratio':ratio,'final_to_authored_ratio':authored,'max_below_floor_fraction':max(x['vertices_below_floor']/max(1,x['vertices']) for x in s.values()),'max_outside_fraction':max(x['sampled_vertices_outside_inner_radius']/max(1,x['vertices_below_rim']) for x in s.values())}
+          result['screening_pass']=valid and result['final_to_first_ratio']>=.8 and result['final_to_authored_ratio']>=.7 and result['max_below_floor_fraction']<=.01 and result['max_outside_fraction']<=.02
           (p/'stability-gate.json').write_text(json.dumps(result,indent=2))
           print(json.dumps(result,indent=2))
           PY
