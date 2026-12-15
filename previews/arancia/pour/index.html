@@ -21,7 +21,7 @@ if(pourEntry){
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../../../templates/arancia/type/BodoniModa_400Regular.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../../../templates/arancia/type/BodoniModa_400Regular_Italic.woff2">
 <link rel="stylesheet" href="../../../templates/arancia/hero.css?v=503">
-<link rel="stylesheet" href="preview.css?v=534u">
+<link rel="stylesheet" href="preview.css?v=d0-1">
 </head>
 <body>
 <div class="stops" aria-hidden="true"><div></div><div></div><div></div></div>
@@ -72,8 +72,6 @@ if(pourEntry){
     <img src="../../../templates/arancia/surface.webp" class="surface" alt="" width="640" height="640">
     <video id="returnFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
     <video id="serveFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
-    <img src="first.webp" class="first" alt="" width="480" height="480">
-    <img src="glass.webp" class="glass" alt="" width="480" height="480">
     <canvas id="poolBackup" width="512" height="512" aria-hidden="true"></canvas>
     <img src="../../../templates/arancia/ice.webp?v=360" class="cold" alt="" width="1408" height="1408" fetchpriority="low">
     <canvas id="coldDew" width="1152" height="1152" aria-hidden="true"></canvas>
@@ -83,6 +81,7 @@ if(pourEntry){
     <h2 id="ritual" tabindex="-1"><span></span><br><i></i></h2>
     <p></p>
     <button id="travel"></button>
+    <span id="liftNotice" role="status" aria-live="polite"></span>
   </div>
   <div class="second-controls">
     <button id="back"></button>
@@ -182,6 +181,7 @@ function language(){
     section.querySelector('i').textContent=lines[2]
     section.querySelector('p').textContent=lines[3]
   })
+  window.onRitualLanguage?.()
   render()
 }
 function progress(){
@@ -402,7 +402,6 @@ language()
 if(pourEntry)settle()
 else schedule()
 </script>
-<script src="sea.js?v=534u"></script>
-<script src="condensation.js?v=534u"></script>
+<script src="condensation.js?v=d0-1"></script>
 </body>
 </html>
