@@ -6,8 +6,8 @@ const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritu
 const again=$('.second-controls'), follow=$('#follow'), bead=$('#bead')
 const poolMovie=$('#returnFilm'), pourMovie=$('#serveFilm'), backup=$('#poolBackup')
 let dropMovie=poolMovie
-// D0: temporary original gallery timing proxy, before emission.
-const DRY_FRAME=67, DRY_SAMPLE=33, DRY_END=DRY_FRAME/48
+// D1: a dedicated dry-only render; the complete movie ends before any emission.
+const DRY_FRAME=84, DRY_SAMPLE=42, DRY_END=DRY_FRAME/48
 const gallery='../../../templates/arancia/'
 let dryFailed=false
 const inFlight=()=>phase==='rise'||phase==='pour'
@@ -167,7 +167,7 @@ function getSheet(n){
     poolSheets.set(n,record)
     img.onload=()=>record.ready=true
     img.onerror=()=>record.bad=true
-    img.src=(dropMovie===pourMovie?gallery+'frames/serve-':'../../../templates/arancia/frames/pool-')+n+'.webp'
+    img.src=(dropMovie===pourMovie?'frames/dry-lift-':'../../../templates/arancia/frames/pool-')+n+'.webp'
   }
   return poolSheets.get(n)
 }
@@ -180,7 +180,7 @@ function preload(movie){
   if(movie.getAttribute('src'))return
   movie.preload='auto'
   movie.muted=movie.defaultMuted=movie.playsInline=true
-  movie.src=movie===pourMovie?gallery+'serve.mp4':'../../../templates/arancia/pool.mp4?v=360'
+  movie.src=movie===pourMovie?'dry-lift.mp4':'../../../templates/arancia/pool.mp4?v=360'
   movie.load()
 }
 function cue(movie){
@@ -226,7 +226,7 @@ function readShot(dt){
       dropMovie.currentTime=DRY_END
       return true
     }
-    if(dropMovie.ended){if(serving)dryFailed=true;return true}
+    if(dropMovie.ended){if(serving&&now<end-.04)dryFailed=true;return true}
     if(stall>.82)fallback(token)
   }
   if(sheetMode){
