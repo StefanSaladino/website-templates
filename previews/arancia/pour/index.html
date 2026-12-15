@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-arancia-template>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script>
+const pourEntry=new URLSearchParams(location.search).get('pour')==='1'
+if(pourEntry){
+  document.documentElement.classList.add('pour-entry')
+  if('scrollRestoration' in history)history.scrollRestoration='manual'
+}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Follow a sparkling blood orange from the first cut to an ice-cold glass on the coast of Cefalù. A bilingual design concept by Boomer Automation.">
+<meta property="og:title" content="ARANCIA — Summer in a sip">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://stefansaladino.github.io/website-templates/templates/arancia/gallery-opening.webp">
+<link rel="icon" href="../../../templates/arancia/still-0.webp" type="image/webp">
+<meta name="theme-color" content="#fff2d9">
+<title>ARANCIA — Serving ritual preview</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../../templates/arancia/type/BodoniModa_400Regular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../../templates/arancia/type/BodoniModa_400Regular_Italic.woff2">
+<link rel="stylesheet" href="../../../templates/arancia/hero.css?v=503">
+<link rel="stylesheet" href="preview.css?v=534u">
+</head>
+<body>
+<div class="stops" aria-hidden="true"><div></div><div></div><div></div></div>
+<div class="screen">
+  <a class="skip-link" href="#experience">Skip to content</a>
+  <header>
+    <strong>ARANCIA</strong>
+    <nav aria-label="Language">
+      <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <button type="button" lang="it" aria-label="Italiano" aria-pressed="false">IT</button>
+    </nav>
+  </header>
+<main id="experience" tabindex="-1">
+  <button type="button" class="stage" aria-label="A fresh blood orange glistening with dew">
+    <span class="camera">
+      <img class="fruit" fetchpriority="high" src="../../../templates/arancia/still-0.webp?v=410" width="960" height="960" alt="">
+      <video poster="../../../templates/arancia/still-0.webp?v=410" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <canvas id="backup" width="512" height="512" aria-hidden="true"></canvas>
+      <img class="can" src="../../../templates/arancia/still-374.webp?v=360" width="1664" height="1664" alt="">
+      <canvas id="dew" width="1152" height="1152" aria-hidden="true"></canvas>
+    </span>
+  </button>
+  <article>
+    <div class="words">
+      <section>
+        <small>Sparkling blood orange</small>
+        <h1>Summer<br><i>in a sip.</i></h1>
+        <p>The bite of blood orange, fine bubbles and a hint of bitter peel.</p>
+      </section>
+      <section aria-hidden="true">
+        <small>The illustration</small>
+        <h2>The coast<br><i>up close.</i></h2>
+        <p>Follow the arches along the water to the little church tucked into the hillside.</p>
+      </section>
+    </div>
+    <button id="detail" aria-expanded="false">Explore the label</button>
+  </article>
+  <div class="controls" role="group" aria-label="Film controls">
+    <button id="motion">Play</button>
+    <span aria-hidden="true" class="rail"><span></span></span>
+    <button id="skip">Skip</button>
+    <button id="follow" hidden>Follow the drop</button>
+  </div>
+</main>
+<div class="cellar" role="region" aria-labelledby="ritual" aria-hidden="true" inert>
+  <div class="wash" hidden aria-hidden="true"></div>
+  <div class="table" role="img">
+    <img src="../../../templates/arancia/surface.webp" class="surface" alt="" width="640" height="640">
+    <video id="returnFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
+    <video id="serveFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
+    <img src="first.webp" class="first" alt="" width="480" height="480">
+    <img src="glass.webp" class="glass" alt="" width="480" height="480">
+    <canvas id="poolBackup" width="512" height="512" aria-hidden="true"></canvas>
+    <img src="../../../templates/arancia/ice.webp?v=360" class="cold" alt="" width="1408" height="1408" fetchpriority="low">
+    <canvas id="coldDew" width="1152" height="1152" aria-hidden="true"></canvas>
+  </div>
+  <div class="ritual">
+    <small></small>
+    <h2 id="ritual" tabindex="-1"><span></span><br><i></i></h2>
+    <p></p>
+    <button id="travel"></button>
+  </div>
+  <div class="second-controls">
+    <button id="back"></button>
+    <button id="again"></button>
+  </div>
+</div>
+<div id="coast" role="region" aria-labelledby="salute" inert aria-hidden="true" hidden>
+  <img id="shore" alt="" width="3315" height="2163" decoding="async" fetchpriority="low" src="../../../templates/arancia/cefalu.jpg">
+  <video hidden id="seaFilm" playsinline webkit-playsinline muted disablepictureinpicture aria-hidden="true" preload="none"></video>
+  <canvas id="tide" aria-hidden="true"></canvas>
+  <div class="closing">
+    <h2 id="salute" tabindex="-1"><span></span><br><i></i></h2>
+    <button id="restart"></button>
+  </div>
+  <div class="coast-controls">
+    <button id="return"></button>
+    <button id="wave"></button>
+    <button id="photo" aria-haspopup="dialog"></button>
+  </div>
+  <dialog id="credit" aria-labelledby="location">
+    <h3 id="location">Cefalù</h3>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Sunset_on_Cefalu_1.jpg" rel="noopener" target="_blank">Sunset on Cefalu 1</a><br>Ghost-in-the-Shell · <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener" target="_blank">CC BY 2.0</a></p>
+    <p id="production"></p>
+    <form method="dialog"><button id="dismiss"></button></form>
+  </dialog>
+</div>
+<canvas id="bead" width="224" height="224" aria-hidden="true" hidden></canvas>
+</div>
+<script>
+const copy = {
+  en: {
+    hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, fine bubbles and a hint of bitter peel.','Explore the label'],
+    detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
+    ritual:['The serving ritual','Best served','ice cold.','Pour slowly over ice in a chilled glass. Let the bubbles rise.','Back to the orange'],
+    pool:'A bead of condensation splashes into a pool. The water draws together to form a chilled can that pours sparkling blood orange over ice.',
+    coast:['Take me to the coast','From Sicily,','with love.','Start again','Back to the glass','Replay the wave','Photo credits','The waterfront of Cefalù, Sicily, seen from the sea.','Adapted with animated water, colour grading and a responsive crop.','Close'],
+    again:'Replay the ritual', pourAgain:'Replay pour', queued:'To the coast after the pour', skipLink:'Skip to content', onward:'Scroll to follow a drop', still:'Serving suggestion',
+    language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
+    viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
+    fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a splash of sparkling juice reveals a chilled can.',
+    can:'Chilled Arancia Rossa can with a coastal village and sliced blood orange'
+  },
+  it: {
+    hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
+    detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
+    ritual:['Il rituale','Da servire','ben fredda.','Versa lentamente sul ghiaccio e lascia salire le bollicine.','Torna all’arancia'],
+    pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. L’acqua si raccoglie e prende la forma di una lattina ghiacciata. L’aranciata scende nel bicchiere colmo di ghiaccio.',
+    coast:['Portami al mare','Dalla Sicilia,','con amore.','Ricomincia','Torna al bicchiere','Rivedi l’onda','Crediti foto','Il lungomare di Cefalù, in Sicilia, visto dal mare.','Fotografia adattata con acqua animata, correzione del colore e inquadratura variabile.','Chiudi'],
+    again:'Rivedi il rituale', pourAgain:'Rivedi la mescita', queued:'Al mare dopo il brindisi', skipLink:'Vai al contenuto', onward:'Scorri per seguire una goccia', still:'Come servirla',
+    language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
+    viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
+    fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e uno spruzzo di succo frizzante rivela una lattina ghiacciata.',
+    can:'Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa'
+  }
+}
+const $=selector=>document.querySelector(selector)
+const main=$('main'), film=$('video'), motion=$('#motion'), skip=$('#skip'), detail=$('#detail')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const stage=$('.stage'), canvas=$('canvas')
+const duration=6.25, sheets=new Map()
+const manualFrames=new URLSearchParams(location.search).get('frames')==='1'
+let scene='fruit', lang='en', zoom=false, active=false, moving=false, busy=false
+let pendingFrame=0, current=0, generation=0, timer, watch, frameTimer, lastTick, lastFrame=-1, resumeWhenVisible=false
+let promptPlay=reduced.matches, useFrames=manualFrames, drawn=false, retry=false
+try { if(localStorage.getItem('arancia.language')==='it')lang='it' } catch {}
+function language(){
+  const c=copy[lang]
+  document.documentElement.lang=lang
+  document.title='ARANCIA — '+c.hero[0]+' · '+(lang==='it'?'Anteprima':'Preview')
+  const lines=c.ritual
+  $('.ritual small').textContent=lines[0]
+  $('#ritual span').textContent=lines[1]
+  $('#ritual i').textContent=lines[2]
+  $('.ritual p').textContent=lines[3]
+  $('#back').textContent=lines[4]
+  $('#again').textContent=!pourEntry?c.again:reduced.matches?(lang==='it'?'Guarda il rituale':'Play pour'):c.pourAgain
+  const [travel,first,second,start,back,wave,credits,alt,production,dismiss]=c.coast
+  $('.skip-link').textContent=c.skipLink
+  $('#travel').textContent=$('#travel').hasAttribute('data-queued')?c.queued:travel
+  $('#salute span').textContent=first
+  $('#salute i').textContent=second
+  $('#restart').textContent=start
+  $('#return').textContent=back
+  $('#wave').textContent=wave
+  $('#photo').textContent=credits
+  $('#shore').alt=alt
+  $('#production').textContent=production
+  $('#dismiss').textContent=dismiss
+  $('.table').setAttribute('aria-label',pourEntry?lines[3]:c.pool)
+  $('nav').setAttribute('aria-label',c.language)
+  $('.controls').setAttribute('aria-label',c.controls)
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.lang===lang))
+  document.querySelectorAll('section').forEach((section,i)=>{
+    const lines=i?c.detail:c.hero
+    section.querySelector('small').textContent=lines[0]
+    section.querySelector('h1,h2').firstChild.nodeValue=lines[1]
+    section.querySelector('i').textContent=lines[2]
+    section.querySelector('p').textContent=lines[3]
+  })
+  render()
+}
+function progress(){
+  const fraction=scene==='can'?1:Math.min(1,current/duration)
+  $('.rail span').style.transform='scaleX('+fraction+')'
+}
+function render(){
+  const c=copy[lang], done=scene==='can'
+  main.dataset.scene=scene
+  main.classList.toggle('close',zoom)
+  main.classList.toggle('frames',drawn)
+  main.classList.toggle('waiting',busy)
+  const action=done?c.replay:moving?c.pause:current>0?c.resume:c.play
+  stage.setAttribute('aria-label',(zoom?c.detail[4]:action)+' — '+c[scene])
+  document.querySelectorAll('section').forEach((s,i)=>s.setAttribute('aria-hidden',Boolean(i)!==zoom))
+  detail.setAttribute('aria-expanded',zoom)
+  detail.textContent=zoom?c.detail[4]:promptPlay&&!done&&!moving?(retry?c.retry:c.watch):c.hero[4]
+  motion.textContent=busy?c.loading:action
+  $('#follow').hidden=!done
+  $('#follow').textContent=reduced.matches?c.still:c.onward
+  skip.hidden=done
+  skip.textContent=scene==='fruit'&&!moving?c.viewCan:c.skip
+  progress()
+  window.onHeroState?.(done,zoom)
+}
+function stop(){
+  ++generation
+  clearTimeout(timer)
+  clearTimeout(watch)
+  clearTimeout(frameTimer)
+  active=moving=busy=resumeWhenVisible=false
+  film.pause()
+}
+function settle(close=false){
+  stop()
+  scene='can'
+  current=duration
+  promptPlay=false
+  zoom=close
+  sheets.clear()
+  render()
+}
+function pause(){
+  stop()
+  promptPlay=scene==='fruit'
+  render()
+}
+function started(){
+  scene='film'
+  promptPlay=retry=busy=false
+  moving=true
+  render()
+}
+
+// The alternate player uses the same shot without requiring video decoding.
+// Keep only the current sheet and a small read-ahead buffer in memory.
+function sheet(n){
+  if(!sheets.has(n)){
+    const image=new Image()
+    const entry={image,ready:false,failed:false}
+    sheets.set(n,entry)
+    image.onload=()=>{entry.ready=true}
+    image.onerror=()=>{entry.failed=true}
+    image.src='../../../templates/arancia/frames/'+n+'.webp?v=410'
+  }
+  return sheets.get(n)
+}
+function tick(time){
+  if(!active||!useFrames)return
+  const delta=lastTick===undefined||busy?0:Math.max(0,time-lastTick)/1000
+  lastTick=time
+  // Freeze on a sheet boundary only while the next image is downloading.
+  const next=busy?pendingFrame:current+delta
+  if(next>=duration){settle();return}
+  const frame=Math.floor(next*30), index=Math.floor(frame/16)
+  const entry=sheet(index)
+  if(index<11)sheet(index+1)
+  if(index<10)sheet(index+2)
+  for(const n of sheets.keys())if(n<index)sheets.delete(n)
+  if(entry.failed){
+    sheets.clear()
+    stop()
+    retry=promptPlay=true
+    render()
+    return
+  }
+  if(entry.ready){
+    current=next
+    if(lastFrame!==frame){
+      canvas.getContext('2d').drawImage(entry.image,(frame%4)*512,Math.floor(frame%16/4)*512,512,512,0,0,512,512)
+      lastFrame=frame
+      progress()
+    }
+    drawn=true
+    if(!moving||busy)started()
+
+  }else if(!busy){
+    pendingFrame=next
+    busy=true
+    render()
+  }
+  // Aim for the next 30 fps sample. Clock time keeps the film on pace
+  // when the browser throttles rendering callbacks.
+  const delay=busy?32:Math.max(4,((frame+1)/30-current)*1000-(performance.now()-time))
+  frameTimer=setTimeout(()=>tick(performance.now()),delay)
+}
+function alternate(){
+  if(!active)return
+  clearTimeout(watch)
+  useFrames=true
+  ++generation
+  film.pause()
+  lastTick=undefined
+  busy=false
+  clearTimeout(frameTimer)
+  tick(performance.now())
+}
+function load(){
+  if(useFrames||film.getAttribute('src'))return
+  film.muted=film.defaultMuted=film.playsInline=true
+  film.src='../../../templates/arancia/transform.mp4?v=410'
+  film.load()
+}
+function play(user=false){
+  if(document.hidden)return
+  stop()
+  const id=generation
+  if(scene==='can'){
+    zoom=drawn=false
+    scene='fruit'
+    current=0
+    lastFrame=-1
+    if(film.readyState>0)film.currentTime=0
+  }
+  active=true
+  retry=false
+  render()
+  if(useFrames){alternate();return}
+  load()
+  // Request playback directly, including on the first tap. Some browsers
+  // will only buffer metadata until play() has actually been called.
+  function blocked(error){
+    if(id!==generation||!active)return
+    if(!user&&error?.name==='NotAllowedError'){pause();return}
+    alternate()
+  }
+  function monitor(){
+    if(id!==generation||!active||useFrames)return
+    const before=film.currentTime
+    watch=setTimeout(()=>{
+      if(id!==generation||!active)return
+      if(film.currentTime<=before+.01)alternate()
+      else monitor()
+    },2500)
+  }
+  monitor()
+  timer=setTimeout(()=>{
+    if(id===generation&&active&&!moving){busy=promptPlay=true;render()}
+  },700)
+  try { film.play()?.catch(blocked) } catch(error){blocked(error)}
+}
+function updateFilm(event){
+  if(useFrames||!active||film.paused||(film.currentTime<=0&&event.type!=="playing"))return
+  current=film.currentTime
+  if(!moving||busy)started()
+  else progress()
+}
+film.addEventListener('playing',updateFilm)
+film.addEventListener('timeupdate',updateFilm)
+film.addEventListener('ended',()=>{if(!useFrames&&active)settle()})
+film.addEventListener('error',()=>{
+  if(useFrames)return
+  useFrames=true
+  if(active)alternate()
+})
+function schedule(){
+  if(document.hidden&&!reduced.matches&&scene==="fruit"){resumeWhenVisible=true;return}
+  if(reduced.matches||document.hidden||active||scene!=='fruit')return
+  load()
+  clearTimeout(timer)
+  timer=setTimeout(()=>play(),550)
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    const resume=active||(!promptPlay&&scene==='fruit')
+    stop()
+    resumeWhenVisible=resume
+  }else if(resumeWhenVisible)play()
+})
+reduced.addEventListener('change',()=>{
+  language()
+  if(reduced.matches)pause()
+  else schedule()
+})
+function toggle(){
+  if(zoom){settle();return}
+  if(moving){pause();return}
+  play(true)
+}
+motion.onclick=stage.onclick=toggle
+skip.onclick=()=>{
+  settle()
+  motion.focus({preventScroll:true})
+}
+detail.onclick=()=>{
+  if(promptPlay&&scene!=='can'&&!moving)play(true)
+  else settle(!zoom)
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&zoom){settle();detail.focus({preventScroll:true})}
+})
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  lang=b.lang
+  try{localStorage.setItem('arancia.language',lang)}catch{}
+  language()
+})
+language()
+if(pourEntry)settle()
+else schedule()
+</script>
+<script src="sea.js?v=534u"></script>
+<script src="condensation.js?v=534u"></script>
+</body>
+</html>

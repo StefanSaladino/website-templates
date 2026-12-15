@@ -1,0 +1,21 @@
+/* Blend the square render into the studio, keeping the label and the base sharp. */
+.pour-entry .screen, .cellar.studio, #coast {background:#260304}
+.pour-entry main:not([aria-hidden=false]) {visibility:hidden}
+.cellar.studio .surface {opacity:0}
+.table[data-view=first] .first {opacity:1}
+.cellar.studio .table::before {
+  content:"";position:absolute;inset:-18% -27%;
+  background:radial-gradient(ellipse closest-side at 49% 55%,#480602 32%,#380302 68%,transparent);
+}
+.cellar.studio .table>* {
+  --soft-edge:linear-gradient(90deg,transparent,#000 14% 81%,transparent),
+     linear-gradient(transparent,#000 9% 92%,transparent),
+     linear-gradient(42deg,transparent 10%,#000 32% 81%,transparent 94%);
+  -webkit-mask-image:var(--soft-edge);
+  mask-image:var(--soft-edge)
+}
+.cellar.studio .table[data-view=glass] .glass {
+  --soft-edge:radial-gradient(ellipse 48% 57% at 50% 53%,#000 77%,transparent 100%),
+     linear-gradient(transparent,#000 14% 91%,transparent)
+}
+@media(prefers-reduced-motion:reduce){.pour-entry #again{display:block}}
