@@ -34,66 +34,89 @@ function makeSea(coast,reduced,render=false){
     }`
   const ocean=`
     out vec4 pixel;
-    // Ray direction through the water plane determines the scale and speed
-    // of the capillary waves. Projected texture detail fades at the horizon.
+    // Surface first, then tilt up. During the crossing the entire lens
+    // looks down into the water in the photograph, below the harbour wall.
     vec3 coastView(vec2 st){
-      float travel=S(2.26,5.18,T);
+      float rise=S(2.58,5.18,T);
+      float push=1.-rise;
       float aspect=size.x/size.y;
-      float focal=max(1.018,aspect*.668)*mix(1.28,1.,travel);
-      float tide=.506-.29*(1.-travel)+.0018*sin(clock*1.44);
-      vec2 uv=vec2(.5+.044*S(1.56,.49,aspect),.618)
-        +vec2((st.x-.5)*aspect*.6525,st.y-tide)/focal;
-      uv.x+=.004*sin(.31*clock)+.033*(1.-travel);
-      vec3 town=texture(landscape,vec2(clamp(uv.x,.008,.989),max(uv.y,.005))).rgb;
+      float scale=mix(.258,1./max(1.018,aspect*.668),rise);
+      float settle=push*.015*sin(6.7*T+.4);
+      vec2 uv=vec2(.5+.044*S(1.56,.49,aspect)+.004*sin(.31*clock)-.064*push,
+                   mix(.826,.618,rise)+settle)
+           +vec2((st.x-.5)*aspect*.6525,st.y-.506-.0011*sin(clock*1.44))*scale;
+      // Hold the original coastline and the swimmers steady. Advance
+      // through progressively larger ripples towards the camera.
       float d=uv.y-.616;
-      vec3 c=town;
-      if(d>0.){
-        float z=1./(.115+d);
-        vec2 p=vec2((uv.x-.5)*z,-z);
+      float depth=S(.018,.134,d);
+      uv.y-=.141*S(.733,1.125,uv.y)*rise;
+      uv=clamp(uv,vec2(.008,.005),vec2(.989,.981));
+      vec3 c;
+      if(d>.018){
         float t=clock;
-        vec4 a=field(p*vec2(4.,8.)+vec2(.23,.83)*t);
-        vec4 b=field(p*vec2(9.,19.)+vec2(-.67,1.42)*t+.48*a.xy);
-        vec4 r=field(p*vec2(21.,44.)+vec2(.45,1.34)*t+.6*b.xy);
-        float h1=dot(a,vec4(1.,.63,.44,.48))+.37*sin(p.y*18.+p.x*4.+2.3*t+2.*a.x);
-        float h2=b.x+.75*b.y+.24*sin(38.*p.y-8.*p.x+3.1*t+b.z*3.);
-        float slope=h1+.54*h2+.39*r.z;
-        float surf=S(.019,.097,d);
-        vec2 shift=vec2(.0045*(a.w+b.z+.3*r.x),.014*slope)*surf;
-        float v=uv.y-.118*S(.74,1.155,uv.y);
-        vec2 seaUV=vec2(uv.x,min(.974,v))+shift;
-        vec3 filmed=texture(landscape,seaUV).rgb;
-        // Sample sky and the actual sunlit facades along the reflection ray.
-        float reflection=.57-.51*abs(slope-.085);
-        vec3 bounced=texture(landscape,vec2(uv.x+.041*(a.y+b.w),max(.035,reflection))).rgb;
-        vec3 deep=vec3(.002,.17,.22);
-        vec3 sea=mix(deep,bounced*vec3(.78,.87,1.02),.18+.36*S(-.65,.8,slope));
-        sea=mix(filmed,sea,.33+.41*S(.072,.46,d));
-        float spark=spot((slope+.13*r.w-.97)*6.)*S(-.18,.48,b.z+r.y)*S(.025,.09,d);
-        sea+=spark*sun*(.08+.86*spot((uv.x-.45)*5.1));
-        c=mix(town,sea,surf);
-      }
+        float z=1./(.079+d);
+        vec2 p=vec2((uv.x-.5)*z,-z);
+        vec4 a=field(p*vec2(3.4,8.2)+vec2(-.23,-.8)*t);
+        vec4 b=field(p*vec2(7.7,18.)+vec2(.37,-1.14)*t+a.xy*.73);
+        vec4 h=field(p*vec2(14.,36.)+vec2(-.64,.73)*t+.48*b.wz);
+        float swell=.57*sin(11.*p.y+1.54*t+1.58*p.x+1.81*a.y)
+                   +.32*sin(23.*p.y+1.9*t-4.*p.x+2.6*b.w);
+        float capillary=b.y+.37*h.y+.27*sin(36.*p.y-3.2*t+6.45*p.x+2.3*a.w);
+        float pulse=depth*(.47+.56*S(.04,.32,d))*(1.+.79*push);
+        vec2 delta=vec2(.0028*(a.z+b.x+.45*h.x),.0038*(swell+.53*a.x+.39*capillary))*pulse;
+        vec2 q=uv+delta;
+        // Retain the scanned silver and amber highlights. Shift them by
+        // the local slope instead of covering them with a second ocean.
+        c=texture(landscape,q).rgb;
+        vec3 reflected=texture(landscape,q+vec2(.0008,.0018)*capillary*pulse).rgb;
+        c=mix(c,reflected,.29*depth);
+        float bright=S(.17,.61,dot(c,vec3(.34,.52,.14)));
+        c*=1.+pulse*(.13*capillary+.098*a.x+.05*swell);
+        c+=sun*bright*pulse*(.13*S(.39,.89,capillary+.42*a.y)+.095*spot((swell-.51)*6.));
+        c+=vec3(.002,.021,.025)*depth*(1.-bright);
+      }else c=texture(landscape,uv).rgb;
       vec3 warm=c*vec3(1.12,1.035,.93)+vec3(.046,.004,.002);
       vec3 cool=c*vec3(.93,1.2,1.03)+vec3(.012,.029,.032);
-      c=mix(cool,warm,S(.04,.5,c.r+.15*(c.r-c.b)));
-      c*=1.-.18*dot(st-.5,st-.5);
-      return c;
+      c=mix(cool,warm,S(.04,.50,c.r+.15*(c.r-c.b)));
+      return c*(1.-.18*dot(st-.5,st-.5));
     }
+    // Look up through the underside of the same water. The changing
+    // grazing angle compresses the real sunset reflections into the swell.
     vec3 below(vec2 st){
-      vec2 p=(st-vec2(.37,-.39))*vec2(size.x/size.y,1.);
+      float lift=S(1.38,2.99,T);
+      vec2 p=(st-vec2(.38,-.34))*vec2(size.x/size.y,1.);
       float a=atan(p.x,p.y);
       float depth=length(p);
-      vec4 silk=field(vec2(8.*a+T*.4,depth*.43-T*.91));
-      vec4 fine=field(vec2(33.*a+T*.66,depth*.71+T*.4));
-      float rays=.36+silk.x*.32+fine.y*.19+.14*field(vec2(a*93.+T*.66,T*.39)).x;
+      vec4 silk=field(vec2(9.*a+T*.4,depth*.62-T*.59));
+      vec4 fine=field(vec2(32.*a+T*.46,depth*.8-T*.44));
+      float rays=.34+silk.x*.29+fine.y*.15+.098*field(vec2(a*91.+T*.66,T*.39)).x;
       vec4 mist=field(vec2(p.x*3.,p.y*4.-T*.65));
-      rays+=mist.z*.19+.08*field(14.*p+mist.xy+T*.23).g;
-      float gleam=spot(a*1.7)*exp(-1.75*(depth-.4));
-      vec3 c=mix(vec3(.003,.097,.162),vec3(.045,.50,.60),rays*.86+gleam*.78);
-      c+=sun*gleam*(.27+.73*rays);
-      vec2 q=p*vec2(6.,15.);
-      vec4 top=field(q+vec2(.15,T)*1.11);
-      vec4 caustic=field(q*1.9+top.xy+T*.55);
-      c+=S(.41,.0,st.y)*(.6+top.w)*(.14+.39*spot((caustic.z+top.g)*7.))*paper;
+      float gleam=spot((a+.08)*1.72)*exp(-1.88*(depth-.34));
+      vec3 c=mix(vec3(.009,.059,.091),vec3(.072,.328,.37),rays+.49*gleam);
+      c+=vec3(.69,.73,.58)*gleam*rays*.84;
+      c+=.028*mist.x+.008*field(18.*p+mist.xy+T*.31).y;
+      float slope=1./max(.54,1.64-st.y*.81);
+      vec2 panel=vec2(p.x*slope,st.y*slope);
+      vec4 n=field(panel*vec2(5.,14.)+vec2(.41,-1.03)*T);
+      vec4 n2=field(panel*vec2(11.,27.)-.56*n.zy+vec2(-.27,-1.35)*T);
+      float ripple=n.x+.46*n2.y+.28*sin(44.*panel.y+3.7*panel.x-4.3*T+2.2*n.w);
+      vec2 reflected=vec2(.48+.39*panel.x+.019*n.y,.714+.22*panel.y+.024*ripple);
+      reflected+=.008*field(4.3*panel*vec2(5.,11.)+2.1*n.zw+T*1.3).xy;
+      vec3 glints=textureLod(landscape,clamp(reflected,vec2(.011,.644),vec2(.982,.973)),2.8).rgb;
+      float surface=S(.58+.31*lift,-.14,st.y+.09*ripple);
+      c+=glints*vec3(.49,.55,.45)*surface*(.58+.62*lift);
+      vec4 facets=field(panel*vec2(35.,62.)+n.xy+n2.zw+vec2(.77,-2.04)*T);
+      float sunlit=S(.06,.52,n.y+.56*n2.w+.14*facets.z);
+      float sparkle=spot((ripple+.23*n2.w+.135*facets.y)*5.7);
+      c+=vec3(1.,.88,.59)*sunlit*(.15+.39*sparkle)*surface*gleam;
+      c+=vec3(.12,.22,.21)*gleam*(.36*silk.z+.42*fine.w);
+      float nearing=S(2.05,2.74,T);
+      vec2 at=clamp(vec2(.416,.824)+vec2((st.x-.5)*size.x/size.y*.169,(st.y-.51)*.258)
+                 +vec2(.013*n.z,.021*ripple),vec2(.018,.651),vec2(.98,.98));
+      vec3 through=textureLod(landscape,at,3.2).rgb;
+      c=mix(c,through*vec3(.93,1.11,1.16),nearing*(.22+.47*surface));
+      c+=sun*surface*gleam*.11*spot((ripple-.146)*9.);
+      c*=1.-.35*dot(st-.5,st-.5);
       // Air shaken loose just below the crest.
       for(int i=0;i<3;i++){
         float layer=float(i);
@@ -102,51 +125,61 @@ function makeSea(coast,reduced,render=false){
         h.x+=.19*sin(T*6.+h.y*.69);
         vec2 cell=floor(h);
         vec4 jitter=field(cell+.5);
-        float size=(.012+.086*pow(jitter.w+.5,3.));
+        float size=(.014+.083*pow(jitter.w+.5,3.));
+        size*=1.+.55*S(1.96,1.25,T);
         vec2 offset=(fract(h)-.5-.66*jitter.xy)/size;
         float radius=length(offset);
-        float wet=S(1.15,.88,radius)*S(-.14,.3,jitter.z);
+        float wet=S(1.15,.88,radius)*S(-.24,.3,jitter.z)*S(3.02,2.45,T);
         c=mix(c,c*.64+.38*paper*spot((radius-.78)*6.)+paper*spot(length(offset-vec2(.39,-.51))*3.),wet);
       }
       return c;
     }
     void main(){
       vec2 st=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
-      if(T<1.9){
+      if(T<1.39){
         vec3 c=label(st);
         vec2 p=(st-gate.xy)*vec2(size.x/size.y,4.9);
         float d=length(p);
-        float ripple=d-.135-.54*max(0.,T-.04);
+        vec4 floorNoise=field(p*vec2(8.,12.)-vec2(0.,1.87)*T);
+        float ripple=d-.135-.54*max(0.,T-.04)+.011*floorNoise.x+.006*sin(23.*p.x+7.*p.y);
         float k=S(.02,.29,T)*S(1.13,.58,T)*S(.14,.19,d)*S(.82,.4,d);
         if(p.y>0.||abs(p.x)>.14){
           float r=spot(ripple*12.)*sin(ripple*93.+p.x*6.);
           c=mix(c,label(st+vec2(0.,.02*r)),k);
-          c+=sun*k*.32*(spot((ripple-.008)*187.)+.34*spot((ripple+.052)*126.));
+          if(p.y>0.){
+            vec2 mirror=vec2(st.x,2.*gate.y-st.y)+.021*floorNoise.xy+vec2(.009*r,.013*floorNoise.z);
+            float wet=S(.015,.19,p.y)*S(.67,.29,p.y)*S(.17,.091,abs(p.x));
+            c=mix(c,label(mirror)*vec3(.89,.56,.38),k*.44*wet);
+          }
+          c+=sun*k*(.14+.14*floorNoise.z)*(spot((ripple-.008)*129.)+.29*spot((ripple+.052)*92.));
         }
-        if(T>1.1)c=mix(c,below(st),S(1.1,1.28,T));
+        if(T>1.093)c=mix(c,below(st),S(1.093,1.285,T));
         pixel=vec4(c,1.);
         return;
       }
-      if(T>4.13){pixel=vec4(coastView(st),1.);return;}
-      float t=S(2.28,4.14,T);
-      float wave=T*2.08;
+      if(T>=3.12){pixel=vec4(coastView(st),1.);return;}
+      if(T<=2.29){pixel=vec4(below(st),1.);return;}
+      // The lens crosses a shallow, choppy surface. Refract over just
+      // the wet edge and lose the waterline before land enters frame.
       float x=(st.x-.5)*size.x/size.y;
-      float crest=.073*sin(5.4*x+wave)+.037*sin(11.*x-wave)+.021*cos(19.*x+wave);
-      vec4 foam=field(vec2(x*15.+T,T*2.1));
-      float y=st.y-mix(-.29,1.31,t)-crest-.025*foam.x-.012*foam.w-.009*field(vec2(47.*x,T*4.)).x;
+      float crossTime=S(2.29,3.12,T);
+      float lift=mix(-.29,1.29,crossTime);
+      vec4 wave=field(vec2(6.5*x-1.12*T,3.17*T));
+      vec4 fine=field(vec2(29.*x+2.41*T,5.3*T)+wave.xy*.85);
+      float level=.055*sin(5.6*x+T*3.12)+.031*sin(12.2*x-2.8*T)+.014*sin(22.*x-4.04*T);
+      float y=st.y-lift-level-.049*wave.x-.021*fine.y;
       vec3 c;
-      if(y<-.066)c=coastView(st);
+      if(y<-.078)c=coastView(st);
+      else if(y>.16)c=below(st);
       else{
-        vec3 water=below(vec2(st.x,max(-.13,y)));
-        float caustics=spot((y-.015)*17.);
-        c=water+sun*caustics*(.2+.38*foam.z);
-        if(y<.14){
-          float rim=spot((y+.002)*83.);
-          vec2 offset=vec2(foam.y*.08,-.061+.064*foam.w)*spot(y*14.);
-          vec3 view=coastView(st+offset);
-          c=mix(c,view,S(.097,-.056,y));
-          c+=paper*(rim*(.33+foam.z)+.27*spot((y+.025)*135.));
-        }
+        float bend=spot((y-.011)*22.);
+        vec2 lens=st+vec2(.048*wave.y+.012*fine.x,.035+.038*wave.w-.033*sin(54.*y+wave.z))*bend;
+        vec3 air=coastView(lens);
+        vec3 wet=below(st+vec2(.021*wave.x,.13)*bend);
+        c=mix(air,wet,S(-.009,.092,y+.012*wave.y));
+        c*=1.-.34*spot((y-.008)*102.);
+        c+=air*(.29+.28*fine.w)*spot((y+.016)*83.);
+        c+=sun*(.12+.37*S(-.23,.42,wave.x+fine.x))*spot((y+.005)*191.);
       }
       pixel=vec4(c,1.);
     }
@@ -241,7 +274,11 @@ function makeSea(coast,reduced,render=false){
     out vec4 pixel;
     void main(){
       vec2 st=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
-      if(pos.z<0.&&abs(st.x-gate.x)*size.x/size.y<.135*gate.z&&st.y>gate.y-.749*gate.z)discard;
+      if(pos.z<0.){
+        vec2 occluder=(st-gate.xy)*vec2(size.x/size.y,1.)/gate.z;
+        float canRadius=.136-.015*S(.67,.735,-occluder.y)-.014*S(-.043,-.005,occluder.y);
+        if(abs(occluder.x)<canRadius&&occluder.y>-.744&&occluder.y<.002)discard;
+      }
       vec3 n;
       float density;
       #ifdef DROPS
@@ -257,7 +294,8 @@ function makeSea(coast,reduced,render=false){
         vec4 a=field(uv);
         vec4 b=field(uv*3.2+a.xy*.58);
         vec4 rim=field(uv*7.4+b.zw+.7*a.yz);
-        n=normalize(geo+.27*a.xyz+.13*b.xyz+.05*rim.xyz);
+        vec4 detail=field(uv*18.+1.47*b.zw+rim.xy);
+        n=normalize(geo+.28*a.xyz+.14*b.xyz+.065*rim.xyz+.032*detail.xyz);
         density=.55+.23*sin(uv.x+uv.y*2.5+a.z)+.24*a.w+.09*b.z;
       #endif
       if(n.z<0.)n=-n;
@@ -266,25 +304,33 @@ function makeSea(coast,reduced,render=false){
       float dye=S(.69,1.56,T+.19*pos.x+.18*pos.y+.23*density);
       vec2 q=st-n.xy*vec2(size.y/size.x,1.)*(.025+.126*density);
       vec3 light=textureLod(landscape,vec2(.5,.39)+vec2(.47,.39)*r.xy,3.5).rgb;
-      vec3 wine=mix(label(q),vec3(.024,.33,.407),S(1.035,1.324,T));
-      vec3 sea=mix(vec3(.001,.092,.17),vec3(.036,.786,.85),.54+.47*r.y);
-      vec3 transmission=mix(wine*vec3(1.08,.84,.79),sea,.78*dye+.19);
+      vec3 wine=mix(label(q),vec3(.041,.168,.176),S(.99,1.225,T));
+      vec3 sea=mix(vec3(.008,.054,.087),vec3(.12,.295,.32),.53+.47*r.y);
+      vec2 sampleUV=vec2(.48+.166*(q.x-.5),.824+.176*(q.y-.5))+.042*r.xy;
+      vec3 gold=textureLod(landscape,clamp(sampleUV,vec2(.01,.648),vec2(.98,.975)),1.8).rgb;
+      sea+=gold*vec3(.54,.52,.39);
+      vec3 transmission=mix(wine*vec3(1.07,.92,.91),sea,.76*dye+.137);
       vec3 c=mix(transmission,light*vec3(1.12,1.04,1.),.12+.12*dye+.37*fr);
       c=mix(c,wine*vec3(1.,.91,.8),.43*(1.-dye));
-      c+=mix(vec3(.64,.16,.023),vec3(.035,.25,.24),dye)*density*.52;
+      c+=mix(vec3(.64,.16,.023),vec3(.035,.088,.067),dye)*density*.52;
       c*=1.-.46*spot((r.y-.38)*4.);
       float strip=spot((r.x+.74)*24.)+spot((r.x-.86)*34.);
       float key=spot((r.y+.62+r.x*.16)*29.)+.46*spot((r.y-.24)*42.);
       float glint=pow(max(0.,dot(r,normalize(vec3(-.43,-.67,.57)))),66.);
-      c+=paper*(.44*strip+.75*key+1.5*glint+.27*fr);
-      c+=sun*.25*spot((r.y+.85)*7.);
+      c+=paper*(.20*strip+.37*key+1.37*glint+.16*fr)*(1.-.68*S(.98,1.35,T));
+      c+=sun*.12*spot((r.y+.85)*7.);
       #ifndef DROPS
         c=mix(c,light*sun,.12);
-        c+=.35*paper*spot((flow.y-.996)*136.);
-        c+=.31*paper*S(.64,.87,a.z+b.y)*S(.077,.4,flow.y);
+        c+=.22*paper*spot((flow.y-.996)*136.);
+        c+=.19*paper*S(.62,.88,a.z+b.y)*S(.077,.4,flow.y);
+        c+=paper*.37*S(.59,1.15,detail.w+rim.x+b.y)*S(.52,1.,flow.y);
       #endif
-      float through=S(1.27,1.65,T+.028*pos.x+.076*(density-.5));
+      float through=S(1.157,1.463,T+.028*pos.x+.055*(density-.5));
       float fade=S(.21,.42,T)*(1.-through);
+      // The far wall clears the seam as we enter the front of the wave.
+      // It must never project the product silhouette onto the seabed.
+      if(pos.z<0.)fade*=S(1.195,1.012,T);
+      fade*=1.-S(1.12,1.44,T)*S(.32,-.02,pos.z);
       #ifndef DROPS
         fade*=S(-.19,-.035,flow.y);
       #endif
@@ -383,7 +429,7 @@ function makeSea(coast,reduced,render=false){
   function preload(){
     if(ready||render||reduced.matches||!film)return
     const portrait=innerWidth<innerHeight*.88
-    const src=portrait?'swell-tall.mp4?v=400':'swell-wide.mp4?v=400'
+    const src=portrait?'swell-tall.mp4?v=410':'swell-wide.mp4?v=410'
     if(track===src)return
     tall=portrait
     track=src
@@ -455,14 +501,23 @@ function makeSea(coast,reduced,render=false){
     gl.disable(gl.DEPTH_TEST)
     use(bg)
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
-    if(seconds>.21&&seconds<1.87){
+    if(seconds>.21&&seconds<1.53){
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.enable(gl.DEPTH_TEST)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
       use(splash)
       gl.bindVertexArray(vao)
+      // During the dive the lens is inside overlapping folds of the sheet.
+      // Take only the nearest face into the dissolve, once per pixel.
+      if(seconds>1.12){
+        gl.colorMask(false,false,false,false)
+        gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+        gl.colorMask(true,true,true,true)
+        gl.depthFunc(gl.LEQUAL)
+      }
       gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+      gl.depthFunc(gl.LESS)
       gl.bindVertexArray(null)
       use(particles)
       gl.drawArrays(gl.POINTS,0,2060)

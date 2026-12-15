@@ -8,7 +8,7 @@
 <title>ARANCIA — Sparkling Blood Orange</title>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular_Italic.woff2">
-<link rel="stylesheet" href="hero.css?v=400">
+<link rel="stylesheet" href="hero.css?v=410">
 </head>
 <body>
 <div class="stops" aria-hidden="true"><div></div><div></div><div></div></div>
@@ -23,12 +23,11 @@
 <main>
   <button type="button" class="stage" aria-label="A fresh blood orange glistening with dew">
     <span class="camera">
-      <img class="fruit" fetchpriority="high" src="still-0.webp?v=360" width="960" height="960" alt="">
-      <video poster="still-0.webp?v=360" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="fruit" fetchpriority="high" src="still-0.webp?v=410" width="960" height="960" alt="">
+      <video poster="still-0.webp?v=410" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <canvas id="backup" width="512" height="512" aria-hidden="true"></canvas>
       <img class="can" src="still-374.webp?v=360" width="1664" height="1664" alt="">
       <canvas id="dew" width="1152" height="1152" aria-hidden="true"></canvas>
-      <canvas id="runner" width="100" height="100" aria-hidden="true"></canvas>
     </span>
   </button>
   <article>
@@ -106,7 +105,7 @@ const copy = {
     again:'Replay the drop', onward:'Scroll to follow a drop', still:'Serving suggestion',
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
     viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
-    fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a swirl of sparkling juice reveals a chilled can.',
+    fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a splash of sparkling juice reveals a chilled can.',
     can:'Chilled Arancia Rossa can with a coastal village and sliced blood orange'
   },
   it: {
@@ -118,7 +117,7 @@ const copy = {
     again:'Rivedi la goccia', onward:'Scorri per seguire una goccia', still:'Come servirla',
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
     viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
-    fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e un vortice di succo frizzante rivela una lattina ghiacciata.',
+    fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e uno spruzzo di succo frizzante rivela una lattina ghiacciata.',
     can:'Lattina ghiacciata di Arancia Rossa con un borgo sul mare e una fetta di arancia rossa'
   }
 }
@@ -228,7 +227,7 @@ function sheet(n){
     sheets.set(n,entry)
     image.onload=()=>{entry.ready=true}
     image.onerror=()=>{entry.failed=true}
-    image.src='frames/'+n+'.webp?v=360'
+    image.src='frames/'+n+'.webp?v=410'
   }
   return sheets.get(n)
 }
@@ -285,7 +284,7 @@ function alternate(){
 function load(){
   if(useFrames||film.getAttribute('src'))return
   film.muted=film.defaultMuted=film.playsInline=true
-  film.src='transform.mp4?v=360'
+  film.src='transform.mp4?v=410'
   film.load()
 }
 function play(user=false){
@@ -383,7 +382,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 language()
 schedule()
 </script>
-<script src="sea.js?v=400"></script>
-<script src="condensation.js?v=400"></script>
+<script src="sea.js?v=410"></script>
+<script src="condensation.js?v=410"></script>
 </body>
 </html>

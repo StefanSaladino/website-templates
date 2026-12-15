@@ -3,7 +3,7 @@
 ;(()=>{
 'use strict'
 const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritual')
-const again=$('.second-controls'), follow=$('#follow'), runner=$('#runner'), bead=$('#bead')
+const again=$('.second-controls'), follow=$('#follow'), bead=$('#bead')
 const dropMovie=$('#returnFilm'), backup=$('#poolBackup')
 const wash=$('.wash')
 const portrait=matchMedia('(max-aspect-ratio:1/1)')
@@ -74,18 +74,16 @@ function wetLabel(img,target,cold){
     lens(layer.data,n,u*n,v*n,n*r,1+.48*rand()**2,data,u,v)
   }
   ctx.putImageData(layer,0,0)
-  if(!cold)buildBeads(data)
+  if(!cold)buildBead(data)
 }
-function buildBeads(data){
-  const paint=(c,big)=>{
-    const w=c.width,ctx=c.getContext('2d'),layer=ctx.createImageData(w,w)
-    lens(layer.data,w,w/2,w/2,w*.48,1,data,.495,.55,big)
-    ctx.putImageData(layer,0,0)
-  }
-  paint(runner,0)
-  paint(bead,1)
+// The same lens moves from the label to the seam, through free fall
+// and into the close-up. Its position is always in viewport coordinates.
+function buildBead(data){
+  const w=bead.width,ctx=bead.getContext('2d'),layer=ctx.createImageData(w,w)
+  lens(layer.data,w,w/2,w/2,w*.48,1,data,.495,.55,1)
+  ctx.putImageData(layer,0,0)
 }
-buildBeads(null)
+buildBead(null)
 for(const [img,canvas,cold] of [[$('.can'),$('#dew'),false],[$('.cold'),$('#coldDew'),true]]){
   const ready=()=>wetLabel(img,canvas,cold)
   if(img.complete&&img.naturalWidth)ready()
@@ -120,7 +118,6 @@ function resize(){
 }
 function stopDrips(){
   bead.hidden=true
-  runner.style.opacity=0
 }
 function nextFrame(){
   if(!frameId&&!document.hidden)frameId=requestAnimationFrame(tickCamera)
@@ -146,23 +143,15 @@ function trail(t){
 function airborne(a){
   const f=a.fall,y=rect.top+a.v*rect.width
   return {u:a.u+.006*f,v:(lerp(y,height+44,f*f)-rect.top)/rect.width,
-    r:a.r,stretch:1.12+.58*Math.exp(-8*f)+.11*Math.cos(f*17),fall:f}
+    r:a.r,stretch:1.12+(a.stretch-1.23)*Math.exp(-8*f)+.11*Math.cos(f*17),fall:f}
 }
 function drip(){
   if(clock>=period){cycle++;clock=0;period=4.3+1.4*Math.abs(Math.sin(cycle*82.6))}
   const a=trail(clock)
-  if(a.fall===0){
-    bead.hidden=true
-    opacity(runner,1)
-    sphere(runner,a.u*rect.width,a.v*rect.width,a.r*rect.width,a.stretch)
-  }else{
-    opacity(runner,0)
-    const f=a.fall
-    bead.hidden=f===1
-    if(!bead.hidden){
-      const b=airborne(a)
-      sphere(bead,rect.left+b.u*rect.width,rect.top+b.v*rect.width,b.r*rect.width,b.stretch)
-    }
+  bead.hidden=a.fall===1
+  if(!bead.hidden){
+    const b=a.fall?airborne(a):a
+    sphere(bead,rect.left+b.u*rect.width,rect.top+b.v*rect.width,b.r*rect.width,b.stretch)
   }
 }
 

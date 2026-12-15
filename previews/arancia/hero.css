@@ -116,7 +116,7 @@ p{font-size:clamp(16px,1.23vw,22px);line-height:1.5;margin:0 0 1.45em;color:#653
   mask-image:linear-gradient(90deg,transparent 23%,#000 30% 70%,transparent 77%),linear-gradient(transparent,#000 5% 97%,transparent)
 }
 [data-scene=can] .can{transition:opacity .22s ease-out}
-[data-scene=can] canvas{transition:opacity 0s .22s}
+[data-scene=can] #backup{transition:opacity 0s .22s}
 .stage:focus-visible{outline-offset:-5px}
 [data-scene=fruit] .rail{display:none}
 [data-scene=fruit] .controls{gap:22px}
@@ -138,9 +138,8 @@ main,.cellar{position:absolute;inset:0;min-height:100%;overflow:hidden}
 main{z-index:2}
 main[aria-hidden=true],.cellar[aria-hidden=true]{pointer-events:none}
 [hidden]{display:none!important}
-.camera #dew,.camera #runner{opacity:0;z-index:4;mask:none;-webkit-mask:none}
+.camera #dew{opacity:0;z-index:4;mask:none;-webkit-mask:none}
 [data-scene=can] .camera #dew{opacity:1;transition:opacity .6s}
-.camera #runner{width:100px;height:100px;transform-origin:0 0}
 #bead{position:absolute;z-index:4;top:0;left:0;display:block;pointer-events:none;transform-origin:0 0;will-change:transform}
 #follow{padding-left:20px;position:relative}
 #follow::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:currentColor;opacity:.36}
