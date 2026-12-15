@@ -2,6 +2,8 @@
 
 A fictional sparkling blood orange drink. The English and Italian experience at [the gallery route](./) builds on the approved A04.1 cut at ecb8228. The unlisted A04.1 link stays available for comparison.
 
+**Developing the next animation?** Start with the [ARANCIA animation guide](../../docs/ARANCIA-ANIMATION-GUIDE.md) for the scroll behaviour, rendering exercises and visual checks. The playback notes below describe the current gallery release.
+
 ## Playback
 
 The orange film ends on a chilled can. Scroll once or use **Follow the drop**. The bead lands, the can reforms, then the pour starts automatically. The stream narrows as it falls, strikes the ice and fills a fluted tumbler. A second downward gesture during the pour queues the crossing to Cefalù. The rim dissolves into the wave before the camera submerges. The closing copy waits until the shoreline has settled.
