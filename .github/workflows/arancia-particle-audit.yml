@@ -1,0 +1,58 @@
+name: ARANCIA A05.3 particle versus surface volume audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-particle-audit.yml','templates/arancia/source/vdb-particle-audit.cpp']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-pool-test-pool
+          path: /tmp/arancia-pool
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49468560312'
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-pool-test-recessed
+          path: /tmp/arancia-recessed
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49468560312'
+      - name: Install OpenVDB development library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libopenvdb-dev libtbb-dev libimath-dev
+          g++ -O1 -std=c++17 templates/arancia/source/vdb-particle-audit.cpp -o /tmp/vdb-audit -lopenvdb -ltbb -lImath-3_1
+      - name: Count cached particles independently of surface mesh
+        run: |
+          mkdir -p /tmp/arancia-audit
+          for mode in pool recessed; do
+            /tmp/vdb-audit /tmp/arancia-$mode/cache/data/fluid_data_*.vdb > /tmp/arancia-audit/$mode.tsv
+            cp /tmp/arancia-$mode/fluid-checks.json /tmp/arancia-audit/$mode-mesh.json
+            cat /tmp/arancia-audit/$mode.tsv
+          done
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('/tmp/arancia-audit')
+          report={}
+          for mode in ('pool','recessed'):
+              data={int(pathlib.Path(path).stem[-4:]):int(n) for path,n in (x.split('\t') for x in (p/(mode+'.tsv')).read_text().splitlines())}
+              assert set(data)==set(range(1,37)),mode
+              mesh=json.loads((p/(mode+'-mesh.json')).read_text())['mesh_counts']
+              report[mode]={'particles':data,'samples':{f:{'particles':data[int(f)],'mesh_ml':m['estimated_mesh_volume_ml']} for f,m in mesh.items()},'particle_ratio_36_to_3':data[36]/max(1,data[3]),'mesh_ratio_36_to_3':mesh['36']['estimated_mesh_volume_ml']/mesh['3']['estimated_mesh_volume_ml']}
+          (p/'comparison.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-particle-audit
+          path: /tmp/arancia-audit/
+          retention-days: 14
