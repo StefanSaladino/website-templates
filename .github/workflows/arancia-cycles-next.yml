@@ -1,0 +1,48 @@
+name: ARANCIA A05.3 optical and liquid feasibility tests
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-cycles-next.yml','templates/arancia/source/cycles-next.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [optics, bake]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - name: Install verified Blender
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/arancia-blender
+          cd /tmp/arancia-blender
+          curl --fail --location --retry 2 --max-time 180 "$base/$archive" -o "$archive"
+          curl --fail --location --retry 2 --max-time 30 "$base/blender-$version.sha256" -o checksums
+          grep -F "$archive" checksums | sha256sum -c -
+          tar -xf "$archive"
+          echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Run isolated test
+        run: |
+          mkdir -p /tmp/arancia-next
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/cycles-next.py -- --out /tmp/arancia-next --mode ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-next-${{ matrix.mode }}
+          path: /tmp/arancia-next/
+          retention-days: 14
