@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "a9c404ee1dfa9038da15a0a53bf0407a71523526",
+  "sourceCommit": "4f851fab4ec3638920b44b61fa40c8b83a80685f",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -359,6 +359,21 @@
       },
       "bytes": 54576,
       "sha256": "4495daa6fd9a57c588782006c9716d53d014ed44ea8f5befdcc17481872301a3",
+      "sourceAssetIds": [],
+      "reviewStatus": "needs-review"
+    },
+    {
+      "id": "arancia",
+      "sourceCommit": "4f851fab4ec3638920b44b61fa40c8b83a80685f",
+      "opening": {
+        "title": "Summerin a sip.",
+        "scrollY": 0,
+        "overflow": false,
+        "headingVisible": true,
+        "canvases": 4
+      },
+      "bytes": 48002,
+      "sha256": "b611b1350fe9c0a6ffa7dd93eaab8808f4e54d8598215878aa533c979c011e56",
       "sourceAssetIds": [],
       "reviewStatus": "needs-review"
     }

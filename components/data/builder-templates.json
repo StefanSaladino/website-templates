@@ -22,6 +22,13 @@
     "route": "../templates/app-launch/"
   },
   {
+    "slug": "arancia",
+    "title": "ARANCIA / Summer in a sip",
+    "route": "../templates/arancia/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Bilingual film playback and the water transition need separate testing in the configurator."
+  },
+  {
     "slug": "architecture",
     "title": "Architecture",
     "route": "../templates/architecture/"

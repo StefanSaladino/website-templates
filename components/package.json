@@ -18,6 +18,7 @@
     "check:template-a11y": "node scripts/check-template-a11y.mjs",
     "check:loaded-media-batches": "node scripts/check-loaded-media-batches.mjs",
     "check:gallery": "node scripts/check-gallery-integrity.mjs",
+    "check:arancia": "node scripts/test-arancia-registration.mjs",
     "review:gallery-browser": "node scripts/audit-gallery-browser.mjs",
     "review:reduced-motion": "node scripts/audit-reduced-motion.mjs",
     "review:mobile-alternatives": "node scripts/audit-mobile-alternatives.mjs",
