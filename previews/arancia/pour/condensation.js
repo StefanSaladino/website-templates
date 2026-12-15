@@ -5,7 +5,11 @@
 const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritual')
 const again=$('.second-controls'), follow=$('#follow'), bead=$('#bead')
 const poolMovie=$('#returnFilm'), pourMovie=$('#serveFilm'), backup=$('#poolBackup')
-let dropMovie=poolMovie, queued=false, queuedFocus=false
+let dropMovie=poolMovie
+// D0: temporary original gallery timing proxy, before emission.
+const DRY_FRAME=67, DRY_SAMPLE=33, DRY_END=DRY_FRAME/48
+const gallery='../../../templates/arancia/'
+let dryFailed=false
 const inFlight=()=>phase==='rise'||phase==='pour'
 const fps=()=>dropMovie===pourMovie?24:30
 const wash=$('.wash')
@@ -104,12 +108,7 @@ function measure(){
   goal={x:box.left+box.width*.5,y:box.top+box.width*.83456,size:box.width}
 }
 function resize(){
-  if(phase==='voyage'||phase==='sea'){
-    measure()
-    voyage.resize(goal)
-    return
-  }
-  if(phase==='top'||phase==='rest'||phase==='pour')measure()
+  if(phase==='top'||phase==='rest'||phase==='pour'||phase==='dry')measure()
   else {
     // Restore the untransformed gate briefly, within one paint.
     const old=stage.style.translate
@@ -168,7 +167,7 @@ function getSheet(n){
     poolSheets.set(n,record)
     img.onload=()=>record.ready=true
     img.onerror=()=>record.bad=true
-    img.src=(dropMovie===pourMovie?'frames/serve-':'../../../templates/arancia/frames/pool-')+n+'.webp'
+    img.src=(dropMovie===pourMovie?gallery+'frames/serve-':'../../../templates/arancia/frames/pool-')+n+'.webp'
   }
   return poolSheets.get(n)
 }
@@ -181,13 +180,14 @@ function preload(movie){
   if(movie.getAttribute('src'))return
   movie.preload='auto'
   movie.muted=movie.defaultMuted=movie.playsInline=true
-  movie.src=movie===pourMovie?'serve.mp4':'../../../templates/arancia/pool.mp4?v=360'
+  movie.src=movie===pourMovie?gallery+'serve.mp4':'../../../templates/arancia/pool.mp4?v=360'
   movie.load()
 }
 function cue(movie){
   halt()
   dropMovie=movie
   shotTime=stall=loading=0
+  dryFailed=false
   painted=-1
   if(dropMovie.readyState>0)dropMovie.currentTime=0
   warm()
@@ -201,7 +201,7 @@ function fallback(id){
   if(id!==token||!inFlight()||sheetMode)return
   dropMovie.pause()
   sheetMode=true
-  getSheet(Math.min(dropMovie===pourMovie?11:7,Math.floor(shotTime*fps()/16)))
+  getSheet(Math.min(dropMovie===pourMovie?2:7,Math.floor(shotTime*fps()/16)))
 }
 function playShot(){
   const id=++token
@@ -215,27 +215,32 @@ for(const movie of [poolMovie,pourMovie])movie.addEventListener('error',()=>{
   else sheetMode=true
 })
 function readShot(dt){
-  const serving=dropMovie===pourMovie, end=serving?8:4.25
+  const serving=dropMovie===pourMovie, end=serving?DRY_END:4.25
   if(!sheetMode){
     const now=dropMovie.currentTime
     stall=now>shotTime?0:stall+dt
     shotTime=Math.max(shotTime,now)
     if(now>.001&&dropMovie.readyState>=2)table.dataset.view=serving?'pouring':'video'
-    if(dropMovie.ended)return true
+    if(serving&&now>=end){
+      dropMovie.pause()
+      dropMovie.currentTime=DRY_END
+      return true
+    }
+    if(dropMovie.ended){if(serving)dryFailed=true;return true}
     if(stall>.82)fallback(token)
   }
   if(sheetMode){
-    const next=shotTime+dt
-    if(next>=end)return true
-    const f=Math.floor(next*fps()),n=f>>4
-    const tile=getSheet(n)
-    const lastSheet=serving?11:7
+    const next=serving?Math.min(DRY_SAMPLE/24,shotTime+dt):shotTime+dt
+    if(!serving&&next>=end)return true
+    const f=serving?Math.min(DRY_SAMPLE,Math.floor(next*24+1e-7)):Math.floor(next*fps()),n=f>>4
+    const tile=getSheet(n),lastSheet=serving?2:7
     if(n<lastSheet)getSheet(n+1)
     if(n<lastSheet-1)getSheet(n+2)
     for(const key of poolSheets.keys())if(key<n)poolSheets.delete(key)
     if(!tile.ready){
       loading+=dt
-      return tile.bad||loading>4
+      if(tile.bad||loading>4){if(serving)dryFailed=true;return true}
+      return false
     }
     loading=0
     shotTime=next
@@ -244,8 +249,9 @@ function readShot(dt){
       painted=f
       table.dataset.view='frames'
     }
+    return serving&&f===DRY_SAMPLE
   }
-  return shotTime>=end-.01
+  return !serving&&shotTime>=end-.01
 }
 // Optical axis is the impact point, 83.456% down the square plate.
 // Keep it under the bead at impact, then pull back to reveal the print.
@@ -262,42 +268,63 @@ function setDark(dark){
   screen.classList.toggle('dark',dark)
   $('meta[name="theme-color"]').content=dark?'#610e13':'#fff2d9'
 }
-function setQueue(pending,focus=false){
-  queued=pending
-  queuedFocus=focus
-  $('#travel').toggleAttribute('data-queued',pending)
-  $('#travel').textContent=pending?copy[lang].queued:copy[lang].coast[0]
+function studio(){cellar.classList.remove('studio')}
+const travel=$('#travel'), replayRitual=$('#again'), notice=$('#liftNotice')||document.createElement('span')
+function ritualCopy(){
+  const it=lang==='it', dry=phase==='dry', lifting=phase==='pour'
+  travel.disabled=lifting
+  travel.textContent=dry?(it?'Torna alla lattina':'Back to the can'):lifting?(it?'Sollevamento…':'Lifting…'):(it?'Versa sul ghiaccio':'Pour over ice')
+  replayRitual.disabled=lifting
+  replayRitual.textContent=dry?(it?'Rivedi il sollevamento':'Replay lift'):copy[lang].again
+  table.setAttribute('aria-label',dry?(it?'Lattina sollevata sopra un bicchiere con ghiaccio, prima della mescita.':'Can lifted above an iced glass, before pouring.'):lifting?(it?'La lattina si solleva mentre arriva il bicchiere.':'The can lifts as the iced glass enters.'): (it?'Lattina ghiacciata appoggiata sul tavolo.':'Chilled can resting on the table.'))
+  cellar.dataset.phase=phase
 }
-function studio(on){
-  cellar.classList.toggle('studio',on)
-  if(on)$('meta[name="theme-color"]').content='#260304'
-}
-function finish(pour=false){
+window.onRitualLanguage=ritualCopy
+function finish(){
   halt()
   stopDrips()
-  phase=pour?'pour':'rest'
-  voyage.warm()
+  phase='rest'
   wash.hidden=true
   main.style.visibility='hidden'
   cellar.style.visibility='visible'
   setDark(true)
-  studio(true)
+  studio()
   opacity(table,1)
-  table.dataset.view=pour?'first':'glass'
+  table.dataset.view='still'
   positionPool(4.25)
   cellar.inert=false
   cellar.setAttribute('aria-hidden','false')
+  cue(pourMovie)
+  ritualCopy()
   if(focusNext)$('#ritual').focus({preventScroll:true})
   focusNext=false
-  if(pour){
-    cue(pourMovie)
-    playShot()
-    resetClock()
-  }else if(queued){
-    const focus=queuedFocus
-    setQueue(false)
-    jump(2,focus)
+}
+function beginLift(focus=false){
+  if(phase!=='rest')return
+  phase='pour'
+  focusNext=focus
+  cue(pourMovie)
+  ritualCopy()
+  if(focus)$('#ritual').focus({preventScroll:true})
+  if(reduced.matches){
+    sheetMode=true
+    shotTime=DRY_SAMPLE/24
+  }else playShot()
+  resetClock()
+}
+function finishLift(){
+  if(dryFailed){
+    at=1
+    finish()
+    align()
+    notice.textContent=lang==='it'?'Animazione non disponibile. Riprova.':'Animation unavailable. Try again.'
+    return
   }
+  halt()
+  phase='dry'
+  ritualCopy()
+  if(focusNext)travel.focus({preventScroll:true})
+  focusNext=false
 }
 function descend(){
   const pause=followStart.fall?0:.54
@@ -338,18 +365,16 @@ function tickCamera(now){
   const dt=then?Math.min(.25,Math.max(0,(now-then)/1000)):0
   then=now
   clock+=dt
-  if(phase==='voyage'){
-    if(voyage.frame(clock)){arrive();return}
-  }else if(phase==='top'){
+  if(phase==='top'){
     if(reduced.matches||zoom||scene!=='can')return
     drip()
   }else if(phase==='dive')descend()
   else if(phase==='rise'){
-    if(readShot(dt)){finish(true);return}
+    if(readShot(dt)){finish();return}
     positionPool(shotTime)
     if(shotTime>0)bead.hidden=true
   }else if(phase==='pour'){
-    if(readShot(dt)){finish();return}
+    if(readShot(dt)){finishLift();return}
   }else return
   nextFrame()
 }
@@ -359,9 +384,11 @@ function goDown(focus=false){
   let a=live?trail(clock):{u:.527,v:.775,r:.006,stretch:1.19}
   if(a.fall)a=airborne(a)
   bottom=true
-  voyage.warm()
   phase='dive'
-  studio(false)
+  cellar.dataset.phase=phase
+  cellar.inert=true
+  cellar.setAttribute('aria-hidden','true')
+  studio()
   focusNext=focus
   if(scene!=='can'||zoom)settle()
   stopDrips()
@@ -383,8 +410,8 @@ function goDown(focus=false){
 function goUp(focus=false,replay=false){
   if(!bottom)return
   bottom=false
-  setQueue(false)
   phase='top'
+  cellar.dataset.phase=phase
   halt()
   dropMovie=poolMovie
   wash.hidden=true
@@ -406,106 +433,54 @@ function goUp(focus=false,replay=false){
 }
 // A native scroll step starts one shot. Inertial events never advance a
 // second chapter during the same gesture, and a reverse swipe can cancel.
-const coast=$('#coast'),credit=$('#credit')
-const voyage=makeSea(coast,reduced)
+const credit=$('#credit')
 let at=0,anchor=0,parking=0,inTouch=false,locked=false,range=0
 function extent(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
-function offset(){return Math.round(at*extent()/2)}
+function offset(){return Math.round(at*extent()/(stops.length-1))}
 function align(){
   anchor=offset()
   if(Math.abs(scrollY-anchor)>1)scrollTo({top:anchor,behavior:'instant'})
 }
-function arrive(){
-  phase='sea'
-  voyage.complete()
-  cellar.style.visibility='hidden'
-  coast.inert=false
-  coast.setAttribute('aria-hidden','false')
-  $('meta[name="theme-color"]').content='#103647'
-  if(focusNext)$('#salute').focus({preventScroll:true})
-  focusNext=false
-}
-function sail(focus){
-  halt()
-  stopDrips()
-  measure()
-  phase='voyage'
-  focusNext=focus
-  cellar.inert=true
-  cellar.setAttribute('aria-hidden','true')
-  coast.hidden=false
-  voyage.begin(goal)
-  if(reduced.matches){arrive();return}
-  resetClock()
-}
-function ashore(focus,instant=false){
-  voyage.stop()
-  coast.inert=true
-  coast.hidden=true
-  coast.setAttribute('aria-hidden','true')
-  cellar.style.visibility='visible'
-  cellar.style.opacity=''
-  bottom=true
-  focusNext=false
-  finish()
-  if(!instant&&!reduced.matches)cellar.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
-  if(focus)$('#travel').focus({preventScroll:true})
-}
+// Three active stops for dry review. Filled glass and coast return when
+// their matching integrated media exists; never chain to the old study.
+const stops=[0,1,2]
 function visit(dest,focus=false){
-  if(dest===at||dest<0||dest>2)return
-  if(dest===2&&phase==='pour'){
-    setQueue(true,focus||queuedFocus)
-    return
-  }
+  if(dest===at||!stops.includes(dest)||Math.abs(dest-at)!==1)return false
+  if(dest>at&&at===1&&phase!=='rest')return false
   const old=at
   at=dest
-  if(old===2)ashore(focus&&dest===1,dest===0)
+  notice.textContent=''
   if(dest===0)goUp(focus)
   else if(dest===1&&old===0)goDown(focus)
-  else if(dest===2)sail(focus)
+  else if(dest===1){focusNext=focus;finish()}
+  else if(dest===2)beginLift(focus)
+  return true
 }
 function jump(dest,focus=true){
-  visit(dest,focus)
+  if(visit(dest,focus))locked=true
   align()
   park()
 }
 $('.skip-link').onclick=event=>{
   event.preventDefault()
-  const target=at===2?$('#salute'):at===1?$('#ritual'):main
-  target.focus({preventScroll:true})
+  ;(at?$('#ritual'):main).focus({preventScroll:true})
 }
 follow.onclick=()=>jump(1)
 $('#back').onclick=()=>{
+  if(at===2){at=1;finish()}
   jump(0)
-  if(pourEntry&&!reduced.matches)play(true)
 }
-again.querySelector('#again').onclick=()=>{
-  if(pourEntry){
-    setQueue(false)
-    measure()
-    finish(true)
-    return
+replayRitual.onclick=()=>{
+  if(phase==='dry'){
+    at=1
+    finish()
+    jump(2)
+  }else if(phase==='rest'){
+    goUp(false,true)
+    goDown(true)
   }
-  goUp(false,true)
-  goDown(true)
 }
-$('#travel').onclick=()=>jump(2)
-$('#return').onclick=()=>jump(1)
-$('#wave').onclick=()=>{
-  ashore(false,true)
-  sail(true)
-}
-$('#restart').onclick=()=>{
-  jump(0,false)
-  if(!reduced.matches)play(true)
-  else{
-    scene='fruit'
-    current=0
-    promptPlay=true
-    render()
-  }
-  motion.focus({preventScroll:true})
-}
+travel.onclick=()=>jump(phase==='dry'?1:2)
 $('#photo').onclick=()=>credit.showModal()
 function park(){
   clearTimeout(parking)
@@ -525,16 +500,14 @@ function scroll(){
     const distance=pos-anchor,down=distance>0
     if(Math.abs(distance)>=Math.min(down?22:34,span*.024)){
       const next=at+(down?1:-1)
-      if(next!==2||phase==='rest'||phase==='pour'){
-        visit(next)
-        anchor=pos
-      }
+      if(visit(next))anchor=pos
       locked=true
     }
   }
   park()
 }
 window.addEventListener('scroll',scroll,{passive:true})
+window.addEventListener('wheel',()=>{if(locked)park()},{passive:true})
 window.addEventListener('touchstart',()=>{
   inTouch=true
   locked=false
@@ -547,7 +520,12 @@ window.addEventListener('touchcancel',release,{passive:true})
 window.addEventListener('resize',()=>{resize();park()},{passive:true})
 window.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||credit.open)return
-  if(at&&event.key==='Escape'){event.preventDefault();jump(at-1)}
+  if(at&&event.key==='Escape'){event.preventDefault();jump(at-1);return}
+  if(event.repeat||event.target.closest?.('button,a,input,select,textarea'))return
+  if(['ArrowDown','PageDown',' ','ArrowUp','PageUp'].includes(event.key)){
+    event.preventDefault()
+    if(!locked)jump(at+(['ArrowUp','PageUp'].includes(event.key)||event.key===' '&&event.shiftKey?-1:1))
+  }
 })
 document.addEventListener('visibilitychange',()=>{
   then=0
@@ -571,26 +549,29 @@ window.onHeroState=(done,close)=>{
 }
 reduced.addEventListener('change',()=>{
   if(reduced.matches){
-    if(at===2)arrive()
-    else if(bottom)finish()
+    if(at===2&&phase==='pour'){
+      dropMovie.pause();sheetMode=true;shotTime=DRY_SAMPLE/24;resetClock()
+    }else if(at===1&&phase!=='rest')finish()
   }
   window.onHeroState(scene==='can',zoom)
 })
 cellar.style.visibility='hidden'
-// Direct review uses the same clock, queue and scroll stops as the full ritual.
+// Direct diagnostic entry is stationary, never auto-starts a lift.
 if(pourEntry){
   at=1
   bottom=true
   main.inert=true
   main.setAttribute('aria-hidden','true')
   measure()
-  finish(!reduced.matches)
+  finish()
   align()
   park()
-}else window.onHeroState(scene==='can',zoom)
-if(!pourEntry&&scrollY>innerHeight*.45){
-  visit(1)
-  if(scrollY>innerHeight*1.5){finish();visit(2)}
-  align()
+}else{
+  window.onHeroState(scene==='can',zoom)
+  if(scrollY>innerHeight*.45){
+    at=1;bottom=true;main.inert=true;main.setAttribute('aria-hidden','true')
+    if(scene!=='can')settle()
+    measure();finish();align();park()
+  }
 }
 })()
