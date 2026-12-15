@@ -1,0 +1,50 @@
+name: ARANCIA A05.3 spatial particle reconstruction diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-particle-density.yml','templates/arancia/source/vdb-point-export.cpp','templates/arancia/source/particle-density.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-pool-test-pool
+          path: /tmp/arancia-pool
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49468560312'
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-pool-test-recessed
+          path: /tmp/arancia-recessed
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49468560312'
+      - name: Install OpenVDB development library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libopenvdb-dev libtbb-dev libimath-dev libboost-dev libboost-iostreams-dev pkg-config
+          g++ -O1 -std=c++17 $(pkg-config --cflags Imath) templates/arancia/source/vdb-point-export.cpp -o /tmp/vdb-export -lopenvdb -ltbb -lboost_iostreams $(pkg-config --libs Imath)
+      - name: Extract positions and compare fixed density surfaces
+        run: |
+          python -m venv /tmp/arancia-venv
+          /tmp/arancia-venv/bin/pip install numpy scipy scikit-image
+          mkdir -p /tmp/arancia-density
+          for mode in pool recessed; do
+            mkdir -p /tmp/arancia-density/$mode
+            for frame in 003 010 018 025 030 036; do
+              /tmp/vdb-export "/tmp/arancia-$mode/cache/data/fluid_data_0$frame.vdb" "/tmp/arancia-density/$mode/$frame.f32" > "/tmp/arancia-density/$mode/$frame.txt"
+            done
+          done
+          /tmp/arancia-venv/bin/python templates/arancia/source/particle-density.py /tmp/arancia-density
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-particle-density
+          path: /tmp/arancia-density/
+          retention-days: 14
