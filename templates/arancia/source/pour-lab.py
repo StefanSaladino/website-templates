@@ -6,15 +6,16 @@ from pathlib import Path
 from mathutils import Vector, Quaternion
 from math import sin, cos, exp, radians
 
-p = argparse.ArgumentParser()
-p.add_argument("mode", choices=["bake", "render", "check"])
-p.add_argument("--out", required=True)
-p.add_argument("--frames", default="-21,1,6,12,24,30")
-p.add_argument("--samples", type=int, default=16)
-p.add_argument("--size", type=int, default=512)
-args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-out = Path(args.out).resolve()
-out.mkdir(exist_ok=True, parents=True)
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("mode", choices=["bake", "render", "check"])
+    p.add_argument("--out", required=True)
+    p.add_argument("--frames", default="-21,1,6,12,24,30")
+    p.add_argument("--samples", type=int, default=16)
+    p.add_argument("--size", type=int, default=512)
+    args = p.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    out = Path(args.out).resolve()
+    out.mkdir(exist_ok=True, parents=True)
 scene = bpy.context.scene
 # Restrict this review to first impact. A longer emission at this
 # resolution can overfill the glass. Recalibrate before adding the tail.
@@ -219,7 +220,7 @@ def bake():
         raise RuntimeError("Incomplete bake")
 
 
-if args.mode == "bake":
+if __name__ == "__main__" and args.mode == "bake":
     bake()
 
 
@@ -324,16 +325,16 @@ def optics(material):
     bs.inputs["Base Color"].default_value = (0.82, 0.91, 0.99, 1)
 
 
-def studio():
+def studio(size, samples):
     for o in scene.objects:
         if o.name.startswith(
             ("Filled benchmark", "Benchmark bubble", "Optical cavity", "Ice | ")
         ):
             o.hide_render = True
-    scene.render.resolution_x = scene.render.resolution_y = args.size
+    scene.render.resolution_x = scene.render.resolution_y = size
     scene.render.resolution_percentage = 100
     scene.render.use_persistent_data = True
-    scene.cycles.samples = args.samples
+    scene.cycles.samples = samples
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 18
     scene.cycles.transmission_bounces = 16
@@ -450,7 +451,7 @@ def studio():
 
 
 def render():
-    ice, juice = studio()
+    ice, juice = studio(args.size, args.samples)
     pieces = cubes(10)
     for ob in pieces:
         ob.data.materials.append(ice)
@@ -516,9 +517,9 @@ def render():
     (out / "last-render.json").write_text(json.dumps(records, indent=2))
 
 
-if args.mode == "render":
+if __name__ == "__main__" and args.mode == "render":
     render()
-if args.mode == "check":
+if __name__ == "__main__" and args.mode == "check":
     report = {f: inspect(*surface(f)) for f in range(1, end + 1)}
     (out / "impact.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report))
