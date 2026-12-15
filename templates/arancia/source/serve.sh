@@ -6,11 +6,11 @@ trap 'rm -rf "$tmp"' EXIT
 convert rossa.webp -depth 8 "rgba:$tmp/rossa.rgba"
 g++ -std=c++17 -fopenmp -march=native -ffast-math -O3 source/serve.cpp -o "$tmp/render"
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-6}
-"$tmp/render" 1248 252 48 0 "$tmp" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1248x1248 -r 48 -i - \
+"$tmp/render" 960 408 48 0 "$tmp" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 960x960 -r 48 -i - \
  -vf 'scale=960:960:flags=lanczos:out_color_matrix=bt709,format=yuv420p' -an -vcodec libx264 -threads 4 -preset medium -crf 20 \
  -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart serve.mp4
 still(){
  "$tmp/render" "$1" 1 60 "$2" "$tmp" | ffmpeg -loglevel error -y -f rawvideo -s "${1}x${1}" -pix_fmt rgb24 -i - -frames:v 1 -c:v libwebp -quality 95 "$3.webp"
 }
-still 1408 5.229167 glass
+still 1408 8.479167 glass
 ffmpeg -loglevel error -y -i serve.mp4 -vf 'select=not(mod(n\,2)),scale=512:512:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,tile=4x4' -fps_mode passthrough -c:v libwebp -quality 81 -start_number 0 frames/serve-%d.webp

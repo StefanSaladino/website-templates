@@ -3,7 +3,7 @@
 #define ARANCIA_SHARED
 #include "scene.cpp"
 constexpr V wine{97,14,19},key{255,249,229},warm{255,158,64};
-constexpr float ground=.455f,H=2.62f,slope=.216f;
+constexpr float ground=.455f,H=2.62f,slope=.216f,glassStretch=1.17f;
 float hash1(int a){
     unsigned h=unsigned(a)*0x9e3779b9; h=(h^(h>>16))*0x21f0aaad;h=(h^(h>>15))*0x735a2d97;
     return float(h^(h>>15))/4294967295.f;
@@ -68,22 +68,26 @@ struct Serve:Scene{
         pose(6.23f);rise=ground-.511f;turn=inv=Rotation(0);package();
     }
     float k(float a,float b){return s(a,b,time);}
+    // Integrated smooth flow envelope: deposited volume follows emission, not a rising linear mask.
+    float rampIntegral(float t,float a,float b){float p=sat((t-a)/(b-a));return (b-a)*(p*p*p-.5f*p*p*p*p)+max(0.f,t-b);}
+    float flow(float t){return s(1.44f,1.94f,t)*(1-s(6.45f,6.91f,t));}
     void set(float stamp){
         time=stamp;
-        enter=k(.58f,1.39f);zoom=k(3.58f,4.97f);
-        float lift=k(.31f,1.29f),tip=k(.63f,1.57f),drain=k(1.67f,3.54f);
-        stop=k(3.46f,3.96f);exitCan=k(3.81f,4.63f);
+        enter=k(.58f,1.39f);zoom=k(6.92f,8.23f);
+        float lift=k(.31f,1.29f),tip=k(.63f,1.57f),drain=k(1.91f,6.59f);
+        stop=k(6.65f,7.18f);exitCan=k(7.02f,7.88f);
         angle=1.98f*tip+.211f*drain-.94f*stop-.45f*exitCan;
         cs=1-.43f*lift-.11f*exitCan;
         rot=Rotation(angle);rev=Rotation(-angle);
-        V pivot=V{-.048f+.066f*drain,-.208f+.021f*drain-.007f*sin(pi*drain),0}-rot({.115f,-.51f,0})*cs;
+        V pivot=V{-.048f+.066f*drain,-.265f+.016f*drain-.007f*sin(pi*drain),0}-rot({.115f,-.51f,0})*cs;
         ex=lift*mix(-.27f,pivot.x,k(1.13f,1.55f))-.83f*exitCan;
         ey=mix(-.056f,mix(-.365f,pivot.y,k(1.13f,1.55f)),lift)-.32f*exitCan;
-        activity=k(1.5f,1.81f)*(1-k(3.64f,4.52f));
-        fillLevel=.2f+2.045f*sat((time-1.60f)/2.25f)+.026f*activity*sin(16*time);
+        activity=k(1.56f,2.04f)*(1-k(6.83f,8.13f));
+        float volume=rampIntegral(time-.16f,1.44f,1.94f)-rampIntegral(time-.16f,6.45f,6.91f);
+        fillLevel=.20f+2.04f*sat(volume/4.99f);
         radius=(.197f+.105f*zoom)*(.93f+.07f*enter);
         cx=.098f*(1-zoom)+.79f*(1-enter);
-        float buoy=s(.65f,2.3f,fillLevel),impact=activity*sin(13*time);
+        float buoy=s(.65f,2.3f,fillLevel),impact=activity*(.66f*sin(9*time)+.34f*sin(16.3f*time));
         for(int i=0;i<7;i++){
             float side=i%2?-1:1;
             float tier=i/2;
@@ -93,7 +97,8 @@ struct Serve:Scene{
             float h=.56f+.616f*tier+.053f*cos(5*i)+(.1f+.14f*tier)*buoy;
             if(i==6)h=2.11f+.31f*buoy;
             if(i==4){h-=.023f;z=.32f;}if(i==5)z=.27f;
-            float jolt=activity*.046f*sin(time*11+3.6f*i);
+            float submerged=s(h-.34f,h+.16f,fillLevel);
+            float jolt=activity*(.017f+.045f*submerged)*sin(time*(8.4f+.38f*i)+3.6f*i);
             cubes[i].set({x+jolt,h+jolt+.036f*impact,z},a,.47f*i+.24f*buoy,.193f*side+.22f*cos(i*7.16f)+jolt+.14f*sin(i*2.36f+buoy*2),.328f+.016f*sin(3*i));
         }
     }
@@ -168,7 +173,7 @@ struct Serve:Scene{
         return c+key*(eff*.73f*sparkle*front);
     }
     V glass(float x,float y,V bg){
-        float outer=.903f+.037f*clamp(y,0.f,H);
+        float outer=.945f+.019f*clamp(y,0.f,H);
         float dx=fabsf(x);
         float bead=sqrtf(max(0.f,1-x*x));
         float z=sqrtf(max(0.f,sq(outer)-x*x));
@@ -180,12 +185,16 @@ struct Serve:Scene{
         if(!side&&!over&&lipDist>.02f)return bg;
         bool aboveRim=over&&y>H+slope*bead+.017f;
         float front=y+slope*z;
-        float flute=s(.18f,.54f,front)*s(1.72f,1.15f,front);
+        float flute=s(.18f,.48f,front)*s(2.35f,1.92f,front);
         float polar=asinf(clamp(x/outer,-1.f,1.f));
         float rib=sin(32*polar+.14f*front)*flute;
         float core=over?x:x*(.943f+.041f*sq(x))+.011f*rib;
         float nearZ=sqrtf(max(0.f,.918f*.918f-core*core));
-        float top=fillLevel+activity*(.048f*sin(8*x+time*14)+.032f*cos(13*x-time*18))+.044f*powf(sat(dx),10);
+        float hitX=clamp((jet(ground-radius*glassStretch*2.23f).x-cx)/radius,-.64f,.64f);
+        float q=x-hitX;
+        // Depression at impact, outward travelling ripples, reflected wall slosh and meniscus.
+        float shock=-.105f*bell(q*5.8f)+.078f*sin(14*fabsf(q)-13*time)*expf(-1.5f*fabsf(q));
+        float top=fillLevel+activity*(shock+.045f*sin(3.7f*x+7.3f*time)+.027f*noise(13*x,8*time))+.044f*powf(sat(dx),10);
         float level=top-slope*nearZ;
         float wet=s(level+.013f,level-.019f,y);
         float backWet=s(top+slope*nearZ+.02f,top+slope*nearZ-.01f,y);
@@ -210,17 +219,22 @@ struct Serve:Scene{
         float water=s(.22f,.3f,fillLevel);
         if(which>=0)c=ice(pt,n,unit(ray),c,backWet*water);
         if(which>=0 && activity>0 && y<2.4f){
-            float run=abs(x+.101f*sin(4*y+2*time)+.085f*noise(x*9,y*6-time*9));
-            float stain=activity*bell(run*3.7f)*s(2.4f,2.08f,y)*s(top-.18f,top+.07f,y);
-            c=mix(c,V{240,69,1}+key*(.26f*noise(x*45,y*24+time*16)+.33f*bell((run-.116f)*60)),stain*.78f);
+            float run=abs(core-hitX+.18f*sin(4*y+1.7f*time)+.09f*noise(x*9,y*6-time*9));
+            float branch=abs(run-.24f-.12f*sin(6*y+which));
+            float sheet=(.72f*bell(run*7.2f)+.37f*bell(branch*14))*s(2.46f,2.12f,y)*s(top-.12f,top+.10f,y);
+            float rivulet=.5f+.5f*sin(27*y-32*time+7*noise(x*8,y*5));
+            float stain=activity*sheet*(.48f+.52f*rivulet);
+            c=mix(c,V{207,46,4}+key*(.16f*noise(x*45,y*24+time*16)+.38f*bell((run-.07f)*64)),stain*.76f);
         }
         if(backWet>0&&water>0){
             float column=dist*wet+(1-wet)*max(0.f,(top-y)/slope-iceZ);
             c=mix(c,drink(c,core,front,column,1),backWet*water);
             float meniscus=bell((front-top)*81);
-            float foam=bell((front-top+.045f)*26)*(.22f+.78f*activity);
-            float fiz=noise(117*x,48*front)+.75f*noise(43*x,26*front);
-            c=c+key*(meniscus*.48f+foam*(.34f+.69f*fiz))*water;
+            float foamWidth=.026f+.064f*activity*bell(q*1.9f);
+            float foam=bell((front-top+.025f)/foamWidth)*(.13f+.87f*activity);
+            float fiz=noise(117*x,48*front)+.75f*noise(43*x,26*front+time*2.7f);
+            float clusters=s(-.21f,.33f,noise(8*x,3*time)+.55f*noise(25*x,front*29));
+            c=c+key*(meniscus*.32f+foam*clusters*(.31f+.66f*fiz))*water;
             if(y>level&&which<0)c=c+warm*(water*backWet*(.33f+.14f*noise(x*73,front*61)));
         }
         if(side){
@@ -256,11 +270,14 @@ struct Serve:Scene{
         float d=y-lip.y;
         float age=(sqrtf(.0324f+24*max(0.f,d))-.18f)/12;
         float start=time-age;
-        float amp=s(1.34f,1.55f,start)*s(3.65f,3.39f,start);
-        float center=lip.x+age*(.775f-.18f*k(1.7f,3.3f))+.002f*sin(start*45)*s(0,.06f,d);
-        float contact=ground-radius*(2.23f+.39f*s(1.55f,2.22f,fillLevel));
-        float r=(.026f-.011f*s(0,.18f,d))*(1+.062f*sin(95*start)+.041f*cos(116*start));
-        r*=sqrtf(amp)*s(-.009f,.002f,d)*s(contact+.052f,contact-.011f,y);
+        float amp=flow(start);
+        float center=lip.x+age*(.72f-.15f*k(1.9f,6.4f))+.0037f*sin(start*37)*s(0,.065f,d);
+        float contact=ground-radius*glassStretch*(2.15f+.34f*s(1.55f,2.22f,fillLevel));
+        // Conservation of flow: increasing fall velocity reduces cross-section.
+        float velocity=sqrtf(.0324f+24*max(0.f,d));
+        float pulse=.83f+.12f*sin(31*start)+.05f*sin(67*start);
+        float r=.032f*sqrtf(.18f/max(.18f,velocity))*sqrtf(amp)*pulse;
+        r*=s(-.006f,.003f,d)*s(contact+.027f,contact-.007f,y);
         return {center,r,d,contact};
     }
     V ribbon(float x,float y,Jet a,V bg){
@@ -272,7 +289,9 @@ struct Serve:Scene{
             float m=bell((u+.63f+l)*14)+.53f*bell((u-.8f-l*.51f)*29)+.27f*bell((u+.229f+l)*9);
             V c=V{176,22,0}+V{99,79,15}*(.52f+.32f*cos(5*u-3*l)+.26f*sin(v+u));
             c=c+key*(.82f*m+.26f*bell((abs(u)-.96f)*34)) +warm*(.4f*bell((u-.46f+l)*7));
-            bg=mix(bg,c,s(a.r+.001f,a.r-.001f,abs(dx))*s(.05f,.0f,dy));
+            float broken=s(.035f,.11f,a.dist)*(1-s(.006f,.012f,a.r));
+            float ligaments=s(-.18f,.24f,noise(29*u,54*y-46*time));
+            bg=mix(bg,c,s(a.r+.001f,a.r-.001f,abs(dx))*s(.035f,.0f,dy)*mix(1.f,ligaments,broken));
         }
         if(activity>0&&abs(dy)<.064f&&abs(dx)<.096f){
             float q=noise(dx*88,(dy-time*.25f)*121);
@@ -292,7 +311,7 @@ struct Serve:Scene{
     void render(float stamp,unsigned char *out){
         set(stamp);
         for(int j=0;j<w;j++){
-            float y=coord(j),h=(ground-y)/radius;
+            float y=coord(j),h=(ground-y)/(radius*glassStretch);
             Jet a=jet(y);
             for(int i=0;i<w;i++){
                 float x=coord(i),u=(x-cx)/radius;
@@ -303,13 +322,13 @@ struct Serve:Scene{
                     if(h<-.05f){
                         V refl;
                         for(int m=-2;m<=2;m++)
-                            refl=refl+back[idx(ground+h*radius)*w+idx(x+m*.012f*h)];
+                            refl=refl+back[idx(ground+h*radius*glassStretch)*w+idx(x+m*.012f*h)];
                         c=mix(c,refl*V{.168f,.11f,.082f},.37f*bell((h+.12f)*3.2f)*s(1.2f,.82f,abs(u)));
                     }
                 }
                 if(exitCan<1)c=metal(c,x,y);
                 if(abs(u)<1.015f)c=glass(u,h,c);
-                if(stamp>1.33f&&stamp<3.96f)c=ribbon(x,y,a,c);
+                if(stamp>1.40f&&stamp<7.25f)c=ribbon(x,y,a,c);
                 c=mix(wine,c,s(.68f,.572f,max(abs(x),abs(y))));
                 back[j*w+i]=c;
                 *out++=clamp(c.x+.5f,0.f,255.f);

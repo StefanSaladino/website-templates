@@ -1,0 +1,51 @@
+name: ARANCIA continuous studio pour
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-studio-pour.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install rendering tools
+        run: |
+          command -v ffmpeg && command -v convert && command -v g++ || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg imagemagick g++)
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium
+      - name: Render continuous branded pour and matched coast
+        run: |
+          cd templates/arancia
+          OMP_NUM_THREADS=4 bash source/serve.sh
+          cp source/a05-1/condensation.js condensation.js
+          cp source/a05-1/sea.js sea.js
+          cp source/a05-1/index.html index.html
+          cp source/a05-1/README.md README.md
+          rm -rf source/a05-1
+          test -s frames/serve-12.webp
+          NODE_PATH="$GITHUB_WORKSPACE/components/node_modules" node source/sea.cjs
+          mkdir -p /tmp/arancia-review
+          cp serve.mp4 glass.webp swell-tall.mp4 swell-wide.mp4 /tmp/arancia-review/
+          ffmpeg -v error -i serve.mp4 -vf 'fps=1,scale=300:300,tile=3x3' -frames:v 1 /tmp/arancia-review/serving-contact.jpg
+      - name: Test responsive playback and coastal queue
+        run: |
+          cd components
+          npm run check:arancia
+      - name: Publish matched media and player together
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add templates/arancia
+          git commit -m "ARANCIA A05.1: render continuous branded highball and coastal handoff"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-studio-pour-review
+          path: /tmp/arancia-review/
+          retention-days: 7
