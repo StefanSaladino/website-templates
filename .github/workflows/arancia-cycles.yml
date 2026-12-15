@@ -15,21 +15,34 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install official Blender with verified archive
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y blender
-          blender --version
-      - name: Render empty and filled reference glasses
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/arancia-blender
+          cd /tmp/arancia-blender
+          if curl --fail --location --retry 2 --max-time 150 "$base/$archive" -o "$archive" && curl --fail --location --retry 2 --max-time 30 "$base/blender-$version.sha256" -o checksums && grep -F "$archive" checksums | sha256sum -c - && tar -xf "$archive"; then
+            echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_DENOISE=--denoise" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y blender
+            echo "BLENDER_BIN=/usr/bin/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_DENOISE=" >> "$GITHUB_ENV"
+          fi
+      - name: Render empty and two filled reference glasses
         run: |
           mkdir -p /tmp/arancia-cycles
-          blender -b -t 4 --python-exit-code 1 --python templates/arancia/source/cycles/studio.py -- --out /tmp/arancia-cycles --size 640 --samples 96
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b -t 4 --python-exit-code 1 --python templates/arancia/source/cycles/studio.py -- --out /tmp/arancia-cycles --size 640 --samples 128 $BLENDER_DENOISE
       - name: Verify benchmark output
         run: |
           python - <<'PY'
           import pathlib,struct,json
           p=pathlib.Path('/tmp/arancia-cycles')
-          for name in ['empty','filled']:
+          for name in ['empty','filled','filled-nested']:
               data=(p/(name+'.png')).read_bytes()
               assert data[:8]==b'\x89PNG\r\n\x1a\n'
               assert struct.unpack('>II',data[16:24])==(640,640)
