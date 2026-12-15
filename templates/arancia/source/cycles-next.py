@@ -4,9 +4,10 @@ Run against can-studio.blend. Nothing here changes live playback.
 import bpy,bmesh,sys,math,json,argparse
 from pathlib import Path
 from mathutils import Vector
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['optics','bake'],required=True);a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['optics','bake'],required=True);p.add_argument('--no-denoise',action='store_true');a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
 out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
 scene=bpy.context.scene
+if a.no_denoise:scene.cycles.use_denoising=False
 ice=[o for o in scene.objects if o.name.startswith('Ice | ')]
 assert len(ice)==6
 liquid=next(o for o in scene.objects if o.name.startswith('Filled benchmark'))
@@ -113,7 +114,12 @@ def bake():
  counts={}
  for frame in [3,10,18,25,30,36]:
   scene.frame_set(frame);bpy.context.view_layer.update();ev=domain.evaluated_get(bpy.context.evaluated_depsgraph_get());me=ev.to_mesh()
-  counts[str(frame)]={'vertices':len(me.vertices),'faces':len(me.polygons)}
+  world=[ev.matrix_world@v.co for v in me.vertices]
+  bm=bmesh.new();bm.from_mesh(me);closed=bool(bm.faces) and all(e.is_manifold for e in bm.edges)
+  volume=abs(bm.calc_volume(signed=True))*1e6 if closed else None;bm.free()
+  below=[v for v in world if v.z<.130 and v.z>.012]
+  outside=[v for v in below if v.xy.length>.035]
+  counts[str(frame)]={'vertices':len(me.vertices),'faces':len(me.polygons),'closed_mesh':closed,'estimated_mesh_volume_ml':volume,'vertices_below_rim':len(below),'sampled_vertices_outside_inner_radius':len(outside),'bounds_m':[[min(v[i] for v in world) for i in range(3)],[max(v[i] for v in world) for i in range(3)]] if world else None}
   ev.to_mesh_clear()
  files=list((out/'cache'/'mesh').glob('*'))
  assert len(files)>0,'No liquid mesh cache generated'
