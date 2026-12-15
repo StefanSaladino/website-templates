@@ -12,7 +12,7 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender
@@ -23,7 +23,7 @@ jobs:
       - name: Render empty and filled reference glasses
         run: |
           mkdir -p /tmp/arancia-cycles
-          blender -b -t 4 --python-exit-code 1 --python templates/arancia/source/cycles/studio.py -- --out /tmp/arancia-cycles --size 640 --samples 48
+          blender -b -t 4 --python-exit-code 1 --python templates/arancia/source/cycles/studio.py -- --out /tmp/arancia-cycles --size 640 --samples 96
       - name: Verify benchmark output
         run: |
           python - <<'PY'

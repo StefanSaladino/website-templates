@@ -6,10 +6,10 @@ import bpy,bmesh,math,random,argparse,sys,json,ast
 from mathutils import Vector
 from pathlib import Path
 
-p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--size',type=int,default=640);p.add_argument('--samples',type=int,default=48)
+p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--size',type=int,default=640);p.add_argument('--samples',type=int,default=96);p.add_argument('--denoise',action='store_true')
 a=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(a.out).resolve();out.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=a.samples;scene.cycles.use_denoising=True
+scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=a.samples;scene.cycles.use_denoising=a.denoise
 scene.cycles.max_bounces=16;scene.cycles.transmission_bounces=12;scene.cycles.glossy_bounces=8;scene.cycles.transparent_max_bounces=12
 scene.render.resolution_x=a.size;scene.render.resolution_y=a.size;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB'
 scene.view_settings.view_transform='AgX'
@@ -109,7 +109,9 @@ for i in range(72):
  # Bubbles are decorative optical targets, not solved gas dynamics.
 cam_data=bpy.data.cameras.new('Product camera');cam=bpy.data.objects.new('Product camera',cam_data);scene.collection.objects.link(cam);cam.location=(.12,-4.7,1.48);cam.rotation_euler=(Vector((0,0,.79))-cam.location).to_track_quat('-Z','Y').to_euler();cam_data.lens=77;scene.camera=cam
 scene.render.film_transparent=False
-meta={'blender':bpy.app.version_string,'engine':scene.render.engine,'samples':a.samples,'size':a.size,'ice_meshes':len(ice_objs),'benchmark_only':True,'known_limitations':['Ice depth inferred from 2D outlines','Static authored liquid height','Approximate dielectric interfaces','Decorative bubbles','No can or fluid simulation yet']}
+meta={'blender':bpy.app.version_string,'engine':scene.render.engine,'samples':a.samples,'denoise':a.denoise,'size':a.size,'ice_meshes':len(ice_objs),'benchmark_only':True,'known_limitations':['Ice depth inferred from 2D outlines','Static authored liquid height','Approximate dielectric interfaces','Decorative bubbles','No can or fluid simulation yet']}
+bpy.ops.wm.save_as_mainfile(filepath=str(out/'studio.blend'))
+(out/'benchmark.json').write_text(json.dumps(meta,indent=2)+'\n')
 for name,filled in [('empty',False),('filled',True)]:
  liquid.hide_render=not filled
  for o in bubbles:o.hide_render=not filled
