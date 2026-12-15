@@ -28,8 +28,8 @@ jobs:
       - name: Install OpenVDB development library
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libopenvdb-dev libtbb-dev libimath-dev
-          g++ -O1 -std=c++17 templates/arancia/source/vdb-particle-audit.cpp -o /tmp/vdb-audit -lopenvdb -ltbb -lImath-3_1
+          sudo apt-get install -y libopenvdb-dev libtbb-dev libimath-dev libboost-dev libboost-iostreams-dev pkg-config
+          g++ -O1 -std=c++17 $(pkg-config --cflags Imath) templates/arancia/source/vdb-particle-audit.cpp -o /tmp/vdb-audit -lopenvdb -ltbb -lboost_iostreams $(pkg-config --libs Imath)
       - name: Count cached particles independently of surface mesh
         run: |
           mkdir -p /tmp/arancia-audit
