@@ -1,0 +1,46 @@
+name: ARANCIA A05.3 Cycles studio benchmarks
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-cycles.yml','templates/arancia/source/cycles/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-cycles-benchmarks
+  cancel-in-progress: true
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Render empty and filled reference glasses
+        run: |
+          mkdir -p /tmp/arancia-cycles
+          blender -b -t 4 --python-exit-code 1 --python templates/arancia/source/cycles/studio.py -- --out /tmp/arancia-cycles --size 640 --samples 48
+      - name: Verify benchmark output
+        run: |
+          python - <<'PY'
+          import pathlib,struct,json
+          p=pathlib.Path('/tmp/arancia-cycles')
+          for name in ['empty','filled']:
+              data=(p/(name+'.png')).read_bytes()
+              assert data[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',data[16:24])==(640,640)
+              assert len(data)>10000
+          assert (p/'empty.png').read_bytes()!=(p/'filled.png').read_bytes()
+          assert (p/'studio.blend').stat().st_size>10000
+          print((p/'benchmark.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-cycles-studio-benchmarks
+          path: /tmp/arancia-cycles/
+          retention-days: 14
