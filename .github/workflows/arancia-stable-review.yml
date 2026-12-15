@@ -1,5 +1,8 @@
 name: ARANCIA A05.3 corrected pour studio review
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-stable-review.yml','templates/arancia/source/fluid-stable-review.py']
   workflow_run:
     workflows: ['ARANCIA A05.3 stable recessed-ice pour']
     types: [completed]
@@ -15,11 +18,11 @@ permissions:
   actions: read
 jobs:
   review:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     strategy:
       fail-fast: false
       matrix:
-        variant: [short, extended]
+        variant: ${{ fromJSON(github.event_name == 'push' && '["short"]' || github.event_name == 'workflow_run' && '["extended"]' || '["short","extended"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -29,7 +32,7 @@ jobs:
           name: arancia-a053-stable-pour-${{ matrix.variant }}
           path: /tmp/arancia-next
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id || inputs.bake_run_id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.bake_run_id || '49585631605' }}
       - uses: actions/download-artifact@v4
         with:
           name: arancia-cycles-can-benchmark
