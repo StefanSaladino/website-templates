@@ -10,14 +10,12 @@ import argparse
 from pathlib import Path
 import json
 import numpy as np
-import mujoco as mj
 from scipy.spatial.transform import Rotation
 from scipy.ndimage import gaussian_filter, map_coordinates
-from skimage.measure import marching_cubes
 
 ap = argparse.ArgumentParser()
 ap.add_argument("out", type=Path)
-ap.add_argument("--seed", type=int, default=21)
+ap.add_argument("--seed", type=int, default=12)
 modes = ap.add_mutually_exclusive_group()
 modes.add_argument(
     "--verify",
@@ -32,13 +30,13 @@ rng = np.random.default_rng(args.seed)
 fps = 24
 dt = 1 / 600
 steps = round(1 / (fps * dt))
-stop = 72
-end = 98
+stop = 120
+end = 168
 rho = 1040.0
 dims = np.array(
-    [[30, 27, 23], [26, 26, 29], [28, 24, 27], [27, 31, 24], [28, 25, 28]], float
+    [[27, 24, 22], [24, 22, 26], [28, 23, 28], [25, 27, 22], [29, 25, 27]], float
 )
-r = 4.4
+r = 5.1
 z_wall = np.array([11, 11.9, 14.4, 24, 64, 128.5, 130.6, 131.9])
 r_wall = np.array([26.5, 29.4, 31, 32.1, 33.5, 33.8, 33.9, 34.3])
 
@@ -64,6 +62,8 @@ def hull(dim):
 
 
 def setup():
+    import mujoco as mj
+
     walls = []
     assets = []
     bodies = []
@@ -98,7 +98,7 @@ def setup():
             f'<body pos="{text(pos)}" quat="{text(rot)}"><freejoint/><geom type="mesh" mesh="m{i}" density="917"/></body>'
         )
     xml = f"""<mujoco><option timestep="{dt}" solver="Newton" iterations="40" cone="elliptic"/>
-    <default><geom solref=".004 1" solimp=".95 .99 .0003" friction=".095 .00007 .00001" condim="4"/></default>
+    <default><geom solref=".004 1" solimp=".95 .99 .0003" friction=".053 .000035 .00001" condim="4"/></default>
     <asset>{''.join(assets)}</asset>
     <worldbody><geom type="plane" pos="0 0 .011" size=".2 .2 .01"/>{''.join(walls)}{''.join(bodies)}</worldbody></mujoco>"""
     model = mj.MjModel.from_xml_string(xml)
@@ -140,7 +140,46 @@ def hydro(p, R, wetvol, points, volumes, guess):
     return level, displaced, centers
 
 
+# Millimetres. Drive both the ballistic emitter and the Blender rig from
+# the same continuous motion. The last movement takes the lip off centre.
+def outlet(t):
+    back = np.clip((t - 4.45) / 0.65, 0, 1)
+    lift = back**2 * (3 - 2 * back)
+    return np.array(
+        [
+            -27 + 2.9 * np.sin(1.6 * t - 0.2) + 1.4 * np.sin(4.2 * t) - 2.7 * lift,
+            -6.2 - 3.1 * np.sin(2.35 * t) + 1.6 * np.cos(4.0 * t),
+            199 - 3.4 * np.sin(1.9 * t) - 1.5 * np.sin(3.3 * t) + 7.8 * lift,
+        ]
+    )
+
+
+def discharge(t):
+    # A fast attack and a long reduction in head. A little air gulping
+    # modulates the velocity as well as the cross section along the jet.
+    q = max(0, min(1, t / 0.26, (stop / fps - t) / 0.56))
+    surge = (
+        1
+        + 0.112 * np.sin(7.44 * t)
+        + 0.066 * np.sin(19.85 * t + 1.7)
+        - 0.06 * np.sin(31.1 * t)
+        + 0.04 * np.sin(48.3 * t + 2.1)
+        - 0.22 * sum(np.exp(-(((t - g) / 0.068) ** 2)) for g in (0.77, 1.93, 3.5, 4.24))
+    )
+    flux = 62200 * q**1.16 * surge
+    u = np.array(
+        [
+            63 + 190 * q**0.65 + 53 * np.sin(5.25 * t + 0.42) * q + 12 * np.sin(24 * t),
+            -5 + 25 * np.cos(9 * t) + 12 * np.sin(22 * t),
+            -225 - 535 * q**0.62 * surge**0.56 - 40 * np.cos(13 * t) * q,
+        ]
+    )
+    return flux, u
+
+
 def dynamics():
+    import mujoco as mj
+
     model, data = setup()
     points = samples()
     volumes = model.body_mass[1:] * 1.0e9 / 917
@@ -159,42 +198,29 @@ def dynamics():
     speed = wave.copy()
     spray = np.empty((0, 7))
     spray_rng = np.random.default_rng(13)
+    mist_rng = np.random.default_rng(820)
+    soda_rng = np.random.default_rng(6)
+    sites = soda_rng.uniform(-2.95, -0.20, 17)
+    birth = soda_rng.uniform(13, 63, len(sites))
+    release = soda_rng.uniform(0, 0.39, len(sites))
+    circulation = np.zeros(3)
     bubbles = np.empty((0, 5))
 
     # Firing phases in seconds. The jet narrows as it accelerates, and its tail
     # pinches into detached packets during the return rotation.
-    def inject(t, j):
+    def inject(t):
         nonlocal x, v, weights, hit, emitted, rest
-        q = min(1, t / 0.16, (stop / fps - t) / 0.22)
-        q = max(q, 0) ** 0.74
-        if q <= 0:
+        flux, u = discharge(t)
+        if flux <= 0:
             return
-        if t > stop / fps - 0.065 and (j // 5) % 2:
-            return
-        flux = (
-            95e3
-            * q
-            * (
-                1
-                + 0.061 * np.sin(15 * t)
-                + 0.051 * np.sin(47 * t + 0.2)
-                + 0.025 * np.sin(83 * t + 1)
-            )
-        )
-        u = np.array(
-            [
-                195 + 112 * q + 21 * np.sin(13 * t) + 10 * np.sin(38 * t),
-                23 * np.cos(17 * t) - 13 * np.sin(27 * t),
-                -540 - 405 * q - 48 * np.cos(28 * t),
-            ]
-        )
+        q = np.clip(flux / 62200, 0.05, 1)
         a = np.arctan2(u[0], -u[2])
-        n = max(1, int(9 * q))
+        n = max(1, round(8 * q))
         th = np.arange(n) * 2.39996323 + 4 * np.sin(12 * t) + 0.65 * np.cos(49 * t)
         rad = (
             np.sqrt(flux / (np.pi * np.linalg.norm(u)))
             * np.sqrt((np.arange(n) + 0.45) / n)
-            * (1 + 0.076 * np.sin(3 * th + 51 * t))
+            * (1 + 0.12 * np.sin(2 * th + 23 * t) + 0.09 * np.sin(3 * th + 39 * t))
         )
         offset = rad[:, None] * np.stack(
             (
@@ -204,7 +230,7 @@ def dynamics():
             ),
             axis=1,
         )
-        launch = np.array([-25, 0, 198]) + offset
+        launch = outlet(t) + offset
         x = np.vstack((x, launch))
         v = np.vstack((v, u + rng.normal(0, [4, 5, 10], (n, 3))))
         weights = np.r_[weights, np.full(n, flux * dt / n)]
@@ -244,6 +270,7 @@ def dynamics():
             np.savez(
                 out / f"frame{f:03d}.npz",
                 p=p,
+                lip=outlet(t),
                 R=R,
                 x=x,
                 w=weights,
@@ -269,12 +296,38 @@ def dynamics():
         torque[:] = np.cross((centers - p) * 0.001, force)
         area = (volumes * 1.0e-9) ** (2 / 3)
         immersed = disp / volumes
-        force[:] -= (
-            immersed * area * rho * (np.linalg.norm(vel[:, :3], axis=1) * 1.8 + 0.1)
-        )[:, None] * vel[:, :3]
+        # The descending jet draws fluid down locally with a broader
+        # upward return current near the walls. Relax when inflow stops.
+        dxy = p[:, :2] - circulation[:2]
+        core = np.exp(-(dxy * dxy).sum(1) / (2 * 11**2))
+        flow = np.zeros_like(p)
+        flow[:, 2] = circulation[2] * (0.21 - core)
+        flow[:, :2] = (
+            circulation[2]
+            * dxy
+            * np.clip((level - p[:, 2] - 16) / 750, -0.012, 0.012)[:, None]
+        )
+        relative = vel[:, :3] - flow
+        drag = (
+            -(immersed * area * rho * (np.linalg.norm(relative, axis=1) * 1.7 + 0.135))[
+                :, None
+            ]
+            * relative
+        )
+        force[:] += drag
+        torque[:] += np.cross((centers - p) * 0.001, drag)
+        circulation[2] *= np.exp(-dt / 0.24)
         torque[:] -= (immersed * model.body_mass[1:] * 0.00013 * 7.0)[:, None] * omega
         if 0 < t < stop / fps:
-            inject(t, j)
+            inject(t)
+        elif j == stop * steps:
+            # One last 44 microlitre bead. Count it in the volume budget.
+            x = np.vstack([x, outlet(t) + [0, 0, -1]])
+            v = np.vstack([v, [50, 0, -72]])
+            hit = np.r_[hit, False]
+            weights = np.r_[weights, 44.0]
+            rest = np.r_[rest, 0]
+            emitted += 44.0
         if len(x):
             v[:, 2] -= 9810 * dt
             x += v * dt
@@ -305,13 +358,40 @@ def dynamics():
                 arm = x[ids] - c
                 rel = v[ids] - vel[i, :3] * 1000 - np.cross(omega[i], arm)
                 vn = np.minimum(0, (rel * normal).sum(1))
-                delta = -1.08 * vn[:, None] * normal - 0.065 * (
+                delta = -1.13 * vn[:, None] * normal - 0.065 * (
                     rel - vn[:, None] * normal
                 )
                 first = ~hit[ids]
                 scatter = rng.normal(size=(len(ids), 3))
                 scatter -= normal * (scatter * normal).sum(1, keepdims=True)
-                delta += scatter * (first * (-vn) * 0.34)[:, None]
+                delta += scatter * (first * (-vn) * 0.24)[:, None]
+                # A few pinhead highlights leave the impact tangentially.
+                # Only seed them from first contact above the free surface.
+                burst = (
+                    first
+                    & (vn < -680)
+                    & (x[ids, 2] > level + 3)
+                    & (mist_rng.random(len(ids)) < 0.046)
+                )
+                if burst.any():
+                    jolt = normal[burst]
+                    kick = rel[burst] - jolt * vn[burst, None]
+                    kick = (
+                        0.34 * kick
+                        + jolt * (-vn[burst, None] * 0.32)
+                        + scatter[burst] * 148
+                    )
+                    kick[:, 2] += 132
+                    spray = np.vstack(
+                        (
+                            spray,
+                            np.c_[
+                                x[ids[burst]] + jolt * 0.55,
+                                kick,
+                                mist_rng.uniform(0.47, 1.26, burst.sum()),
+                            ],
+                        )
+                    )
                 hit[ids] = True
                 v[ids] += delta
                 reaction = delta * (-rho * 1.0e-12 / dt) * weights[ids, None]
@@ -344,7 +424,14 @@ def dynamics():
                 xy = x[pool, :2]
                 ix, iy = np.rint(12 + xy / 3).astype(int).T
                 down = np.clip(-v[pool, 2], 0, 2200)
-                np.add.at(speed, (iy, ix), -down * weights[pool] * 0.00078)
+                np.add.at(speed, (iy, ix), -down * weights[pool] * 0.00114)
+                rate = np.sum(down * weights[pool])
+                if rate > 1:
+                    circulation[:2] += 0.034 * (
+                        np.average(xy, axis=0, weights=down * weights[pool])
+                        - circulation[:2]
+                    )
+                    circulation[2] = min(0.20, circulation[2] + rate * 4.5e-9)
                 # Short secondary splashes from high-energy pool impacts.
                 # These are surface detail and do not add to deposited volume.
                 if level > 15 and level < 114:
@@ -396,9 +483,30 @@ def dynamics():
             ]
             for c, rot, dim in zip(p, R, dims):
                 spray = spray[sdf((spray[:, :3] - c) @ rot, dim / 2) > spray[:, 6]]
+        # Gas released from persistent wall sites also rises after the pour.
+        release -= dt
+        active = (release <= 0) & (birth < level - 3)
+        if active.any():
+            ang = sites[active] + soda_rng.normal(0, 0.014, active.sum())
+            z = birth[active]
+            rad = radius(z) - soda_rng.uniform(1.6, 4.6, len(z))
+            bubble_r = soda_rng.uniform(0.22, 0.62, len(z))
+            bubbles = np.vstack(
+                (
+                    bubbles,
+                    np.c_[
+                        rad * np.cos(ang),
+                        rad * np.sin(ang),
+                        z,
+                        bubble_r,
+                        13 + bubble_r * 57,
+                    ],
+                )
+            )
+            release[active] = soda_rng.uniform(0.09, 0.46, len(z))
         if len(bubbles):
             bubbles[:, 2] += bubbles[:, 4] * dt
-            bubbles[:, 0] += dt * 5 * np.sin(t * 12 + 0.31 * bubbles[:, 2])
+            bubbles[:, 0] += dt * 2.6 * np.sin(t * 12 + 0.31 * bubbles[:, 2])
             bubbles = bubbles[
                 (bubbles[:, 2] < level + 1.4)
                 & (np.linalg.norm(bubbles[:, :2], axis=1) < radius(bubbles[:, 2]) - 1)
@@ -411,7 +519,7 @@ def dynamics():
                 lap += np.where(
                     np.roll(border, k, axis), 0, np.roll(wave, k, axis) - wave
                 )
-        speed = (speed + dt * 280**2 / 9 * lap) * 0.984
+        speed = (speed + dt * 290**2 / 9 * lap) * 0.991
         speed[border] = 0
         speed[~border] -= speed[~border].mean()
         wave += speed * dt
@@ -424,13 +532,15 @@ def dynamics():
 # Sample a single closed free surface. Positive inside. Particle density
 # lends the high speed jet cohesion while preserving small side lobes.
 def mesh(f):
+    from skimage.measure import marching_cubes
+
     data = np.load(out / f"frame{f:03d}.npz")
     particles, weights = data["x"], data["w"]
     level = float(data["level"])
     origin = np.array([-38, -38, 8])
     pitch = 1.0
-    grid = np.zeros((77, 77, 198), np.float32)
-    X, Y, Z = np.ogrid[-38:39.0, -38:39.0, 8:206.0]
+    grid = np.zeros((77, 77, 210), np.float32)
+    X, Y, Z = np.ogrid[-38:39.0, -38:39.0, 8:218.0]
     rad = np.hypot(X, Y)
     height = level + map_coordinates(
         data["wave"],
@@ -456,18 +566,42 @@ def mesh(f):
                 tuple(s),
                 weights * np.prod(np.where(direction, frac, 1 - frac), axis=1),
             )
-        density = gaussian_filter(grid, 1.72)
-        jet = (density - 0.40) * 5
-        # Recover fine scattered droplets below the main jet kernel and
-        # smoothly merge a short collar inside the opening during emission.
-        if level < 90:
-            mask = slice(0, 102)
-            fine = gaussian_filter(grid[:, :, mask], 1.07)
-            jet[:, :, mask] = np.maximum(jet[:, :, mask], (fine - 0.33) * 3.5)
-        if 0 < f < stop:
-            width = max(1.6, min(4.2, np.sqrt(weights[-1]) * 0.88))
-            neck = np.sqrt((X + 25 - np.maximum(198 - Z, 0) * 0.31) ** 2 + Y**2)
-            tube = np.minimum(width - neck, np.minimum(199.1 - Z, Z - 193.0))
+        # A smaller kernel around the wet faces picks up the branching
+        # film. It is continuous with the main stream and the pool.
+        jet = (gaussian_filter(grid, 1.46) - 0.371) * 4.5
+        mask = slice(0, min(210, int(max(76, level + 23))))
+        fine = gaussian_filter(grid[:, :, mask], 1.0)
+        jet[:, :, mask] = np.maximum(jet[:, :, mask], (fine - 0.226) * 4.4)
+        # Join under-resolved beads to thin gravity streaks only after
+        # contact. Fade this reconstruction away as the first layer floods.
+        if level < 68 and data["hit"].any():
+            wet = np.zeros_like(grid[:, :, :76])
+            ids = data["hit"] & (lo[:, 2] < 75)
+            for offset in np.ndindex(2, 2, 2):
+                np.add.at(
+                    wet,
+                    tuple((lo[ids] + offset).T),
+                    weights[ids]
+                    * np.prod(np.where(offset, frac[ids], 1 - frac[ids]), axis=1),
+                )
+            streak = gaussian_filter(wet, (1.22, 1.22, 2.6))
+            blend = np.clip((68 - level) / 16, 0, 1)
+            jet[:, :, :76] = np.maximum(jet[:, :, :76], (streak * blend - 0.107) * 5.4)
+        if f < 6 or f > stop - 11:
+            jet = np.maximum(jet, (gaussian_filter(grid, 0.98) - 0.262) * 4.15)
+        if 0 < f <= stop:
+            cx, cy, cz = data["lip"]
+            rate, vec = discharge(f / fps)
+            width = max(1.15, np.sqrt(rate / (np.pi * np.linalg.norm(vec))))
+            fall = np.maximum(cz - Z, 0)
+            flight = (np.sqrt(vec[2] ** 2 + 19620 * fall) + vec[2]) / 9810
+            neck = np.hypot(X - cx - vec[0] * flight, Y - cy - vec[1] * flight)
+            tube = np.minimum(width - neck, np.minimum(cz + 1.6 - Z, Z - cz + 6.4))
+            if f >= stop - 1:
+                bulb = 2.23 - np.sqrt(
+                    (X - cx) ** 2 + (Y - cy) ** 2 + ((Z - cz + 1.8) * 0.84) ** 2
+                )
+                tube = np.maximum(tube, bulb) if f < stop else bulb
             jet = np.maximum(jet, tube)
         field = np.maximum(field, jet)
     field = np.minimum(field, radius(Z) - rad - 0.04)
@@ -485,7 +619,7 @@ def mesh(f):
             - c
         ) @ R
         field[sl] = np.minimum(field[sl], sdf(local, dim / 2) - 0.08)
-    field = gaussian_filter(field.astype("f"), 0.57)
+    field = gaussian_filter(field.astype("f"), 0.49)
     if field.max() > 0:
         verts, tris, _, _ = marching_cubes(
             field, 0, gradient_direction="ascent", allow_degenerate=False
@@ -517,17 +651,31 @@ def verify():
     emitted = delivered + airborne
     if (
         (np.diff(delivered) < 0).any()
-        or np.ptp(emitted[stop:]) > 0.01
+        or np.ptp(emitted[stop + 1 :]) > 0.01
         or airborne[-1] > 0.001
     ):
         raise ValueError("Unaccounted liquid during cutoff")
+    if abs(emitted[stop + 1] - emitted[stop] - 0.044) > 0.002:
+        raise ValueError("Missing or duplicated final bead")
     centres = []
     rotations = []
+    contact_frames = []
+    upward_spray = []
+    last_bead_z = []
+    gas = []
     surfaces = []
     for f in range(end + 1):
         with np.load(out / f"frame{f:03d}.npz") as state:
             centres.append(state["p"])
             rotations.append(state["R"])
+            if not np.allclose(state["lip"], outlet(f / fps), atol=1e-5, rtol=0):
+                raise ValueError(f"Nozzle and cached jet disagree at {f}")
+            if state["hit"].any():
+                contact_frames.append(f)
+            drops = state["spray"]
+            if len(drops) and np.any(drops[:, 5] > 0):
+                upward_spray.append(f)
+            gas.append(len(state["bubbles"]))
             if (
                 not np.isfinite(state["wave"]).all()
                 or abs(state["w"].sum() / 1000 - airborne[f]) > 0.001
@@ -551,10 +699,12 @@ def verify():
             raise ValueError(f"Unexpected liquid extent at {f}")
         if (
             1 <= f < stop
-            and np.linalg.norm(vertices - [-25, 0, 198], axis=1).min() > 6.5
+            and np.linalg.norm(vertices - outlet(f / fps), axis=1).min() > 6.5
         ):
             raise ValueError(f"Detached stream at {f}")
-        if f >= stop + 3 and vertices[:, 2].max() > 132.5:
+        if stop <= f <= stop + 3:
+            last_bead_z.append(float(vertices[:, 2].max()))
+        if f >= stop + 4 and vertices[:, 2].max() > 132.5:
             raise ValueError(f"Stray liquid after cutoff at {f}")
         a, b, c = vertices[tri].transpose(1, 0, 2)
         surfaces.append((a * np.cross(b, c)).sum() / 6000)
@@ -573,8 +723,27 @@ def verify():
         raise ValueError("Inspect ice contacts or buoyancy")
     if abs(surfaces[-1] - delivered[-1]) > delivered[-1] * 0.05:
         raise ValueError("Reconstructed volume needs review")
+    # Regression checks for first contact, staggered lift, tail and hold.
+    if not contact_frames or not upward_spray or upward_spray[0] > fps:
+        raise ValueError("Missing visible reaction to first impact")
+    if not all(b < a for a, b in zip(last_bead_z, last_bead_z[1:])):
+        raise ValueError("Final drop is stuck or rises after detachment")
+    if not min(gas[-fps // 2 :]):
+        raise ValueError("Carbonation disappeared during hold")
+    impact = contact_frames[0]
+    first_roll = Rotation.from_matrix(
+        rotations[impact + fps] @ rotations[impact].transpose(0, 2, 1)
+    ).magnitude()
+    lift_at = np.argmax((p[:, :, 2] - p[0, :, 2]) > 3, axis=0)
+    if np.ptp(lift_at) == 0 or np.max(first_roll) < np.deg2rad(1):
+        raise ValueError("Ice stack has no independent movement during impact or lift")
     report = dict(
         frames=len(trace),
+        impact_frame=impact,
+        first_second_roll_deg=np.rad2deg(first_roll).round(2).tolist(),
+        first_3mm_lift_frame=lift_at.tolist(),
+        cutoff_height_mm=np.round(last_bead_z, 2).tolist(),
+        hold_min_bubble_count=min(gas[-fps // 2 :]),
         pool_ml=delivered[-1],
         reconstructed_ml=round(float(surfaces[-1]), 3),
         max_step_mm=round(float(travel.max()), 4),
