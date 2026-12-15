@@ -5,7 +5,7 @@
 #include "../../../../templates/arancia/source/serve.cpp"
 #undef main
 #include "dry-ice.hpp"
-constexpr float rimH=3.72f, footH=.45f, glassR=.145f;
+constexpr float rimH=4.165f, footH=.45f, glassR=.145f;
 constexpr V keyLight{255,249,229};
 struct Dry:Serve {
     float lift,enterGlass,tip,camera,glassX,glassRadius,footX,footY,air;
@@ -18,12 +18,12 @@ struct Dry:Serve {
         enterGlass=k(.58f,1.36f);
         camera=1-.30f*k(.42f,1.17f);
         cs=camera;
-        angle=1.78f*tip;rot=Rotation(angle);rev=Rotation(-angle);
+        angle=1.70f*tip;rot=Rotation(angle);rev=Rotation(-angle);
         glassRadius=glassR*camera/.70f;
         glassX=.28f+1.13f*(1-enterGlass);
         // Lift first; transfer the rotation pivot to the mouth only after clearance.
         V lipOffset=rot({.096f,-.49f,0})*cs;
-        V pivot={.20f,-.265f,0};
+        V pivot={.20f,-.315f,0};
         float align=k(.91f,1.58f);
         ex=mix(-.24f*lift,pivot.x-lipOffset.x,align);
         ey=mix(mix(-.056f,-.35f,lift),pivot.y-lipOffset.y,align);
@@ -74,7 +74,7 @@ struct Dry:Serve {
     }
     V highball(float x,float y,V bg){
         const float outer=.95f+.045f*s(0,rimH,y),ax=fabsf(x);
-        if(ax>1.04f||y<-.19f||y>4.65f)return bg;
+        if(ax>1.04f||y<-.19f||y>5.05f)return bg;
         float z=sqrtf(max(0.f,outer*outer-x*x)),rim=sqrtf(max(0.f,1-x*x));
         bool above=y>rimH+.17f*rim+.022f;
         bool wall=ax<outer&&y>=-.12f*z&&y<=rimH+.17f*rim;
