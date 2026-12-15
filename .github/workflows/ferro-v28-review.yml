@@ -1,0 +1,50 @@
+name: FERRO V28 browser review
+on:
+  push:
+    branches: [main]
+    paths: ['previews/ferro-golf/index.html','.github/workflows/ferro-v28-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/ferro-qa playwright --no-audit --no-fund
+      - run: /tmp/ferro-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify photographic selection, autonomous playback and driver return
+        run: |
+          mkdir -p /tmp/ferro-review
+          cat > /tmp/ferro-qa/test.cjs <<'JS'
+          const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
+          (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const html=fs.readFileSync('previews/ferro-golf/index.html','utf8');
+          for(const [width,height] of [[1440,900],[390,844],[320,700]]){
+           const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference',isMobile:width<700,hasTouch:width<700});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+           await page.setContent(html,{waitUntil:'load'});await page.waitForFunction(()=>!document.querySelector('#bag-dock').hidden&&!document.querySelector('[data-club=wood]').disabled,{timeout:15000});
+           await page.locator('#bag-toggle').click();await page.locator('[data-club=wood]').click();await page.waitForFunction(()=>window.__v24.state().club==='wood');
+           await page.waitForFunction(()=>window.__v24.state().done===0,{timeout:15000});
+           assert.equal(await page.locator('.wood-crown').evaluate(x=>x.naturalWidth>0),true);assert.equal(await page.locator('.wood-face').evaluate(x=>x.naturalWidth>0),true);
+           await page.screenshot({path:'/tmp/ferro-review/'+width+'-opening.png'});
+           await page.evaluate(()=>scrollTo(0,.51*(document.querySelector('.track').offsetHeight-document.querySelector('.stage').offsetHeight)));
+           await page.waitForFunction(()=>window.__v24.state().done===2,{timeout:20000});assert.equal(await page.evaluate(()=>window.__v28.woodState().chapter),2);
+           await page.screenshot({path:'/tmp/ferro-review/'+width+'-flight.png'});
+           await page.evaluate(()=>scrollTo(0,.80*(document.querySelector('.track').offsetHeight-document.querySelector('.stage').offsetHeight)));
+           await page.waitForFunction(()=>window.__v24.state().done===3,{timeout:15000});await page.screenshot({path:'/tmp/ferro-review/'+width+'-finale.png'});
+           assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+           await page.locator('#bag-toggle').click();await page.locator('[data-club=driver]').click();await page.waitForFunction(()=>window.__v24.state().club==='driver');assert.equal(await page.locator('.wood-film').isVisible(),false);
+           assert.deepEqual(errors,[]);console.log('PASS',width,'wood autonomous chapters, images, driver return, no horizontal overflow or page errors');await page.close();}
+          await browser.close();})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/ferro-qa/test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ferro-v28-browser-checkpoints
+          path: /tmp/ferro-review/
+          if-no-files-found: warn
+          retention-days: 7
