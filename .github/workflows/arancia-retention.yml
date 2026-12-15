@@ -1,0 +1,56 @@
+name: ARANCIA A05.3 retention control and ice test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/arancia-retention.yml','templates/arancia/source/fluid-retention.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [control, ice]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - name: Install Blender with verified fallback
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/arancia-blender
+          cd /tmp/arancia-blender
+          if curl --fail --location --retry 2 --max-time 180 "$base/$archive" -o "$archive" && curl --fail --location --retry 2 --max-time 30 "$base/blender-$version.sha256" -o checksums && grep -F "$archive" checksums | sha256sum -c - && tar -xf "$archive"; then
+            echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_FLAGS=" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Official Blender unavailable; using Ubuntu package without denoising"
+            sudo apt-get update -qq
+            sudo apt-get install -y blender
+            echo "BLENDER_BIN=/usr/bin/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_FLAGS=--no-denoise" >> "$GITHUB_ENV"
+          fi
+      - name: Run isolated test
+        run: |
+          mkdir -p /tmp/arancia-next
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-retention.py -- --out /tmp/arancia-next --mode ${{ matrix.mode }} $BLENDER_FLAGS
+      - name: Report measured mesh diagnostics
+        run: cat /tmp/arancia-next/fluid-checks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-retention-${{ matrix.mode }}
+          path: /tmp/arancia-next/
+          retention-days: 14
