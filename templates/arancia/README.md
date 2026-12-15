@@ -27,7 +27,3 @@ NODE_PATH=../../components/node_modules node source/sea.cjs
 [Sunset on Cefalu 1](https://commons.wikimedia.org/wiki/File:Sunset_on_Cefalu_1.jpg) by Ghost-in-the-Shell is used under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The photograph is cropped, colour graded and sampled for animated water and reflections. The page includes the credit in both languages.
 
 The orange, splash and can artwork are generated concept illustrations. The glass, ice, pour, drop and liquid animation use custom rendering code. The opening thumbnail is an in-browser capture. Bodoni Moda and DM Sans are bundled with their Open Font License files in `type/`.
-
-## A05.1 review candidate
-
-Serving footage: Timur Weber, [Pexels clip 8676988](https://www.pexels.com/video/8676988/), [Pexels license](https://www.pexels.com/license/). Adapted to a square plate with the existing branded opening, colour treatment and a held final frame. Candidate is pending visual approval. Rebuild using source/photo-serve.sh with the licensed source clip.

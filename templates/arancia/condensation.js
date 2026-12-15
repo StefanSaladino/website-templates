@@ -168,7 +168,7 @@ function getSheet(n){
     poolSheets.set(n,record)
     img.onload=()=>record.ready=true
     img.onerror=()=>record.bad=true
-    img.src='frames/'+(dropMovie===pourMovie?'serve-':'pool-')+n+'.webp?v=501'
+    img.src='frames/'+(dropMovie===pourMovie?'serve-':'pool-')+n+'.webp?v=502'
   }
   return poolSheets.get(n)
 }
@@ -181,7 +181,7 @@ function preload(movie){
   if(movie.getAttribute('src'))return
   movie.preload='auto'
   movie.muted=movie.defaultMuted=movie.playsInline=true
-  movie.src=movie===pourMovie?'serve.mp4?v=501':'pool.mp4?v=360'
+  movie.src=movie===pourMovie?'serve.mp4?v=502':'pool.mp4?v=360'
   movie.load()
 }
 function cue(movie){
@@ -201,7 +201,7 @@ function fallback(id){
   if(id!==token||!inFlight()||sheetMode)return
   dropMovie.pause()
   sheetMode=true
-  getSheet(Math.min(dropMovie===pourMovie?12:7,Math.floor(shotTime*fps()/16)))
+  getSheet(Math.min(7,Math.floor(shotTime*fps()/16)))
 }
 function playShot(){
   const id=++token
@@ -215,7 +215,7 @@ for(const movie of [poolMovie,pourMovie])movie.addEventListener('error',()=>{
   else sheetMode=true
 })
 function readShot(dt){
-  const serving=dropMovie===pourMovie, end=serving?8.5:4.25
+  const serving=dropMovie===pourMovie, end=serving?5.25:4.25
   if(!sheetMode){
     const now=dropMovie.currentTime
     stall=now>shotTime?0:stall+dt
@@ -229,9 +229,8 @@ function readShot(dt){
     if(next>=end)return true
     const f=Math.floor(next*fps()),n=f>>4
     const tile=getSheet(n)
-    const lastSheet=serving?12:7
-    if(n<lastSheet)getSheet(n+1)
-    if(n<lastSheet-1)getSheet(n+2)
+    if(n<7)getSheet(n+1)
+    if(n<6)getSheet(n+2)
     for(const key of poolSheets.keys())if(key<n)poolSheets.delete(key)
     if(!tile.ready){
       loading+=dt
