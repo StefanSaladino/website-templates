@@ -1,0 +1,70 @@
+name: ARANCIA D1 dry lift checkpoint
+on:
+  push:
+    branches: [arancia-dry-lift-checkpoint]
+    paths:
+      - 'previews/arancia/pour/source/**'
+      - 'previews/arancia/pour/condensation.js'
+      - 'previews/arancia/pour/index.html'
+      - '.github/workflows/arancia-dry-lift.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: arancia-dry-lift-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render-and-test:
+    if: github.ref == 'refs/heads/arancia-dry-lift-checkpoint'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ ffmpeg imagemagick
+          python -m pip install numpy scipy pillow
+      - name: Render and compare opening plate
+        run: |
+          bash previews/arancia/pour/source/build-dry-lift.sh "$RUNNER_TEMP/arancia-d1"
+      - name: Stage only the new preview media
+        run: |
+          cp "$RUNNER_TEMP/arancia-d1/dry-lift.mp4" previews/arancia/pour/
+          cp "$RUNNER_TEMP/arancia-d1/dry-last.webp" previews/arancia/pour/
+          cp "$RUNNER_TEMP/arancia-d1/frames/"dry-lift-*.webp previews/arancia/pour/frames/
+      - name: Install browser test tools
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - name: Check Chromium and WebKit draft playback
+        run: |
+          node previews/arancia/pour/source/test-dry-lift.mjs
+          BROWSER=webkit node previews/arancia/pour/source/test-dry-lift.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-d1-dry-lift-review
+          path: ${{ runner.temp }}/arancia-d1/
+          retention-days: 14
+      - name: Commit generated media to checkpoint branch only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-dry-lift-checkpoint
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- previews/arancia/pour/dry-lift.mp4 previews/arancia/pour/dry-last.webp previews/arancia/pour/frames/dry-lift-{0,1,2}.webp
+          git diff --cached --check
+          git diff --cached --name-only | while read -r path; do
+            case "$path" in previews/arancia/pour/dry-lift.mp4|previews/arancia/pour/dry-last.webp|previews/arancia/pour/frames/dry-lift-[012].webp) ;; *) exit 1;; esac
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA D1: generated dry-lift review assets'
+          git push origin HEAD:refs/heads/arancia-dry-lift-checkpoint
