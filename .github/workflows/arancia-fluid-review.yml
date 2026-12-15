@@ -1,0 +1,65 @@
+name: ARANCIA A05.3 baked liquid visual review
+on:
+  workflow_run:
+    workflows: ['ARANCIA A05.3 optical and liquid feasibility tests']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bake_run_id:
+        description: Successful liquid bake workflow run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-next-bake
+          path: /tmp/arancia-next
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id || inputs.bake_run_id }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-cycles-can-benchmark
+          path: /tmp/arancia-can
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '49463848124'
+      - name: Install Blender with verified fallback
+        run: |
+          set -euo pipefail
+          version=4.2.22
+          archive=blender-$version-linux-x64.tar.xz
+          base=https://download.blender.org/release/Blender4.2
+          mkdir -p /tmp/arancia-blender
+          cd /tmp/arancia-blender
+          if curl --fail --location --retry 2 --max-time 180 "$base/$archive" -o "$archive" && curl --fail --location --retry 2 --max-time 30 "$base/blender-$version.sha256" -o checksums && grep -F "$archive" checksums | sha256sum -c - && tar -xf "$archive"; then
+            echo "BLENDER_BIN=/tmp/arancia-blender/blender-$version-linux-x64/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_FLAGS=" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y blender
+            echo "BLENDER_BIN=/usr/bin/blender" >> "$GITHUB_ENV"
+            echo "BLENDER_FLAGS=--no-denoise" >> "$GITHUB_ENV"
+          fi
+      - name: Extract and check actual fluid cache
+        run: |
+          mkdir -p /tmp/arancia-review
+          "$BLENDER_BIN" -b /tmp/arancia-next/fluid-smoke.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-review.py -- --mode extract --meshes /tmp/arancia-meshes --out /tmp/arancia-review $BLENDER_FLAGS
+      - name: Render studio and opaque diagnostic frames
+        run: |
+          "$BLENDER_BIN" -b /tmp/arancia-can/can-studio.blend -t 4 --python-exit-code 1 --python templates/arancia/source/fluid-review.py -- --mode render --meshes /tmp/arancia-meshes --out /tmp/arancia-review $BLENDER_FLAGS
+          cat /tmp/arancia-review/mesh-review.json /tmp/arancia-review/render-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-fluid-review
+          path: /tmp/arancia-review/
+          retention-days: 14
