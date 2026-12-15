@@ -1,0 +1,47 @@
+name: ARANCIA A05.3 exact plate coast handoff review
+on:
+  workflow_run:
+    workflows: ['ARANCIA A05.3 extended physical pour and hero close-up']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      motion_run_id:
+        type: string
+        required: true
+        description: Successful extended motion run ID
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coast:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-a053-extended-motion
+          path: /tmp/arancia-motion
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id || inputs.motion_run_id }}
+      - name: Install isolated review dependencies
+        run: |
+          python -m venv /tmp/arancia-coast-venv
+          /tmp/arancia-coast-venv/bin/pip install numpy pillow
+          npm install --prefix /tmp/arancia-coast-node playwright
+          /tmp/arancia-coast-node/node_modules/.bin/playwright install --with-deps chromium
+      - name: Register actual final plate and render coast checkpoints
+        env:
+          NODE_PATH: /tmp/arancia-coast-node/node_modules
+        run: |
+          /tmp/arancia-coast-venv/bin/python templates/arancia/source/coast-handoff.py /tmp/arancia-motion /tmp/arancia-coast
+          node templates/arancia/source/coast-handoff.cjs /tmp/arancia-coast templates/arancia
+          test "$(find /tmp/arancia-coast -name '*-????.png' | wc -l)" -eq 21
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-a053-coast-handoff
+          path: /tmp/arancia-coast/
+          retention-days: 14
