@@ -197,6 +197,21 @@ struct Dry:Serve {
     }
 };
 int main(int argc,char** argv){
+    if(argc==3&&string(argv[1])=="--registration"){
+        can.load(string(argv[2])+"/rossa.rgba",1024,1536);
+        Dry scene(96);
+        scene.poseDry(84.f/48.f);
+        // The renderer's lid opening is p=(.096,-.49). Never estimate it
+        // from a screenshot or reuse an inlet from another camera.
+        V lip=V{scene.ex,scene.ey,0}+scene.rot({.096f,-.49f,0})*scene.cs;
+        float mmPerUnit=33.f/scene.glassRadius;
+        printf("{\"fps\":48,\"dry_frame\":84,\"gate_scene_units\":%.9g,\"glass_center_x\":%.9g,\"floor_y\":%.9g,\"glass_radius_scene\":%.9g,\"mm_per_scene_unit\":%.9g,\"interior_floor_mm\":%.9g,\"rim_height_mm\":%.9g,\"can_angle_rad\":%.9g,\"can_scale\":%.9g,\"can_center\":[%.9g,%.9g],\"nozzle_screen\":[%.9g,%.9g],\"nozzle_mm\":[%.9g,0,%.9g]}\n",
+            frame,scene.glassX,ground,scene.glassRadius,mmPerUnit,
+            footH*33.f,rimH*33.f,scene.angle,scene.cs,scene.ex,scene.ey,
+            .5f+lip.x/frame,.5f+lip.y/frame,
+            (lip.x-scene.glassX)*mmPerUnit,(ground-lip.y)*mmPerUnit);
+        return 0;
+    }
     if(argc!=6)return 1;
     int w=atoi(argv[1]),frames=atoi(argv[2]);
     float fps=atof(argv[3]),start=atof(argv[4]);
