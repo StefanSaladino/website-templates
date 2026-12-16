@@ -80,7 +80,11 @@ def light(name,position,power,size,colour,target=(0,0,.075),shape="DISK",size_y=
 
 def scene(shot):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=64;sc.cycles.use_denoising=True
+    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=192;sc.cycles.use_denoising=False
+    # Ubuntu Blender 4.0.2 was compiled without OpenImageDenoiser.
+    # Use adaptive sampling without denoising for this comparison rather than
+    # silently applying a post-process blur to the glass and ice details.
+    sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.015
     sc.cycles.max_bounces=16;sc.cycles.transmission_bounces=12;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
     sc.render.resolution_x=sc.render.resolution_y=512;sc.render.resolution_percentage=100
     sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
