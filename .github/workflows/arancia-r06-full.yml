@@ -1,0 +1,64 @@
+name: ARANCIA R06 integrated preview regression
+on:
+  push:
+    branches: [arancia-r04-surface-crossing]
+    paths: ['.github/workflows/arancia-r06-full.yml','previews/arancia/pour/source/test-r06-full.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: arancia-r06-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browsers
+        run: |
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r05b-fallback-review
+          run-id: 49794846622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/validated
+      - name: Stage exact validated assets and manifest
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour
+          mkdir -p "$RUNNER_TEMP/review"
+          for f in r05b.html r05b-controller.js sea-r05b.js r05b-film-gates.js r04b-macro.webp swell-tall-r05b.mp4 swell-wide-r05b.mp4 swell-tall-r05b.webm swell-wide-r05b.webm; do
+            cp "$RUNNER_TEMP/validated/$f" "$p/$f"
+          done
+          (cd "$p"; sha256sum r05b.html r05b-controller.js sea-r05b.js r05b-film-gates.js r04b-macro.webp swell-*-r05b.* r03b-last.webp r03b-serving.mp4 frames/r03b-serving-*.webp) > "$RUNNER_TEMP/review/assets.sha256"
+          (cd "$p"; du -b r05b.html r05b-controller.js sea-r05b.js r05b-film-gates.js r04b-macro.webp swell-*-r05b.* r03b-last.webp r03b-serving.mp4 frames/r03b-serving-*.webp) > "$RUNNER_TEMP/review/assets.bytes"
+          cp "$RUNNER_TEMP/validated/film-parity.json" "$RUNNER_TEMP/review/"
+      - name: Full interactive regression
+        run: node previews/arancia/pour/source/test-r06-full.mjs "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r06-full-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
+      - name: Commit exact tested isolated preview
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-r04-surface-crossing
+          p=previews/arancia/pour
+          (cd "$p"; sha256sum -c "$RUNNER_TEMP/review/assets.sha256")
+          git add -- "$p/r05b.html" "$p/r05b-controller.js" "$p/sea-r05b.js" "$p/r05b-film-gates.js" "$p/r04b-macro.webp" "$p"/swell-{tall,wide}-r05b.{mp4,webm}
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA R06: stage validated full cinematic review assets'
+          git push origin HEAD:refs/heads/arancia-r04-surface-crossing
