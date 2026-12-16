@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="arancia-preview-build" content="s02-stream-blocking-v1">
+<title>ARANCIA — S02 serving choreography review</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#610e13;color:#fff2d9}body{font:15px system-ui,sans-serif;overscroll-behavior:none}
+.screen{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate;background:#610e13}
+video,.plate{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+[hidden]{display:none!important}.head{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;pointer-events:none}
+.brand{font:28px Georgia,serif;letter-spacing:.12em}.review{font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+.controls{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:16px;right:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center}
+button{border:1px solid #fff2d980;border-radius:40px;padding:10px 16px;background:#610e13ed;color:inherit;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:2px solid #fff2d9;outline-offset:3px}.status{width:100%;font-size:13px;text-shadow:0 1px 5px #360407}
+@media(max-width:600px){.head{padding:14px 16px}.brand{font-size:21px}.review{font-size:9px}.controls{bottom:18px}}
+</style>
+</head>
+<body>
+<main class="screen" data-phase="loading">
+  <img class="plate" id="hold" alt="ARANCIA serving shot at rest">
+  <video id="shot" playsinline muted preload="auto" aria-label="Continuous serving choreography" hidden></video>
+  <div class="head"><span class="brand">ARANCIA</span><span class="review">S02 · Blocking review</span></div>
+  <div class="controls">
+    <span id="status" class="status" role="status" aria-live="polite">Loading the serving proof…</span>
+    <button id="advance" disabled>Pour over ice</button><button id="replay" hidden>Replay</button>
+  </div>
+</main>
+<script>
+(()=>{
+'use strict';
+const screen=document.querySelector('.screen'),video=document.querySelector('#shot'),hold=document.querySelector('#hold'),status=document.querySelector('#status'),advance=document.querySelector('#advance'),replay=document.querySelector('#replay');
+const mq=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const quiet=240;
+let phase='loading',orientation='',busy=false,lastInput=-Infinity,touch=null,token=0;
+function set(p,copy){phase=p;screen.dataset.phase=p;status.textContent=copy;}
+function base(){return 's02-'+orientation;}
+function still(which){hold.src=base()+'-'+which+'.webp';hold.hidden=false;video.hidden=true;}
+function codec(){return video.canPlayType('video/mp4; codecs="avc1.640028"')?'mp4':'webm'}
+function setup(){
+  orientation=mq.matches?'tall':'wide';
+  video.src=base()+'.'+codec()+'?v=1';video.load();still('first');
+  advance.disabled=false;advance.textContent='Pour over ice';replay.hidden=true;
+  set('rest','Scroll once to open and pour.');
+}
+function finish(){
+  if(phase!=='pour')return;
+  video.pause();still('last');advance.disabled=false;advance.textContent='Sicilia';replay.hidden=false;
+  lastInput=performance.now();
+  set('glass','The serving shot is complete. A new scroll would begin Sicilia.');
+}
+function fail(){
+  video.pause();still('first');advance.disabled=false;advance.textContent='Try again';
+  set('rest','Playback unavailable. Try again.');
+}
+function begin(){
+  if(phase!=='rest')return;
+  token++;let t=token;
+  advance.disabled=true;replay.hidden=true;set('pour','One continuous serving shot');
+  if(reduce.matches){finish();return;}
+  video.currentTime=0;
+  video.play().then(()=>{if(t===token&&phase==='pour'){video.hidden=false;hold.hidden=true}}).catch(()=>{
+    if(t!==token||phase!=='pour')return;
+    const alternate=video.src.includes('.mp4')?'webm':'mp4';
+    video.src=base()+'.'+alternate+'?v=1';video.load();
+    video.play().then(()=>{if(t===token&&phase==='pour'){video.hidden=false;hold.hidden=true}}).catch(fail)
+  });
+}
+function next(){
+  if(phase==='rest')begin();
+  else if(phase==='glass'){
+    set('sicilia','Sicilia is reserved for S05. The approved glass will be its starting frame.');
+    advance.disabled=true;
+  }
+}
+function gesture(){
+  const now=performance.now(),fresh=now-lastInput>quiet;
+  lastInput=now;
+  if(fresh&&(phase==='rest'||phase==='glass'))next()
+}
+video.addEventListener('ended',finish);
+video.addEventListener('error',()=>{if(phase==='pour'&&video.readyState===0){/* play promise handles codec retry */}});
+advance.addEventListener('click',next);
+replay.addEventListener('click',()=>{token++;video.pause();setup();begin()});
+window.addEventListener('wheel',e=>{if(e.deltaY>8)gesture();else lastInput=performance.now()},{passive:true});
+window.addEventListener('touchstart',e=>{touch=e.changedTouches[0].clientY;busy=phase==='pour'},{passive:true});
+window.addEventListener('touchend',e=>{if(touch!==null&&touch-e.changedTouches[0].clientY>32){if(!busy)gesture();else lastInput=performance.now()}touch=null;busy=false},{passive:true});
+window.addEventListener('keydown',e=>{if(e.repeat||e.target.closest?.('button'))return;if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();gesture()}});
+mq.addEventListener('change',()=>{if(phase==='pour')return;const old=phase;setup();if(old==='glass'||old==='sicilia'){set('pour','');finish();if(old==='sicilia')next()}});
+document.addEventListener('visibilitychange',()=>{if(phase==='pour'){if(document.hidden)video.pause();else video.play().catch(fail)}});
+setup()
+})();
+</script>
+</body></html>
