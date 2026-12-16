@@ -9,7 +9,7 @@ The controlling reference remains [the animation guide](../../../docs/ARANCIA-AN
 | D1.1 optical refinement | Rendering, continuity and browser checks passed; held back because the ice became too frosted and flat |
 | D2a exact emitter and first-contact registration | Passed: 100% ice contact; 0% rim misses; 52 ms first impact; 10.993 mL accounted |
 | D2b coupled fluid/ice dynamics | Passed: 200 mL retained, zero recorded spill, 361 frames, 0.994 mm maximum ice-wall excursion |
-| D2c integrated pour and filled-glass rest | Native renderer and read-only render workflow committed; visual gate pending |
+| D2c integrated pour and filled-glass rest | Passed D2c source handoff and render; optical refinement and in-page validation under D2d |
 | D3 glass-to-coast continuity | Not started |
 
 D1.1 and D2a work in separate branches so a new simulation check does not cancel the optical render. D2a must not replace the preview media.
@@ -27,3 +27,9 @@ The new coupled-pour.py diagnostic uses the registered nozzle and all six calibr
 ## D2c integration
 
 Use the successful D2b run 49698214150 and the exact D1 optics in the current draft (D1.1 was held for visual quality). pack-pour-cache.py transforms all 361 sampled states into the original renderer coordinate convention, with the six rigid rotations, parcel volume, position and velocity, and pool height. integrated-pour.cpp evaluates moving convex intersections and approximate front/rear optical attenuation, reconstructs the projected jet from parcel thickness and a short exposure, holds the registered mouth until flow ends, then withdraws the can after 5.18 seconds. Source-space first frame must match the final dry frame; 960-square 48 fps video and 24 fps fallback sheets must validate. This remains a simplified ray/parcel optical model; cosmetic carbonation and approximate meniscus are not physical multiphase solutions. No site media changes until actual render and browser review pass.
+
+## D2d continuous serving and optical refinement
+
+D2c render run 49699686245 passed: 361 source states, exact zero RGB difference at the dry-to-pour handoff. Actual contact sheet and middle frame reviewed: the jet is overly uniform, the ice has angular facets, and the pool needs more convincing surface activity. D2d adds gradient-derived jet transmission/highlights, modest thickness-dependent ice scattering, and parcel-energy-driven approximate surface ripples. Preserve D1 contrast; do not substitute D1.1 frosted ice.
+
+Encode the 85 dry frames and 360 subsequent physics frames in one 445-frame native 48 fps timeline (9.270833 s); do not duplicate the common boundary or switch decoders mid-scene. The preview uses one fresh serving gesture from the upright rest, then holds the exact final glass plate indefinitely. Reduced-motion mode uses the final still. The coast remains inactive until the correct handoff exists. Chromium and WebKit tests cover desktop video, mobile fallback sheets, reduced motion, language, stable holds and reverse navigation. Workflow only commits generated preview media to this checkpoint branch if all checks pass. Visual approval remains separate from automated checks. No main/gallery changes in this pass.
