@@ -1,5 +1,7 @@
 # ARANCIA animation guide
 
+> **Current assignment:** follow the [locked stream-follow rebuild roadmap](ARANCIA-STREAM-FOLLOW-ROADMAP.md). This guide is retained for setup, reference assets, prior implementation and validated engineering patterns. Its old dry-lift-first assignment and serving blocking are superseded by S01A/S01B visual asset proof and the approved stream-follow sequence.
+
 **Start here before changing the serving ritual or adding a chapter.** This guide describes the next implementation. The [template README](../templates/arancia/README.md) describes what ships today. The [fluid experiments](../templates/arancia/source/A05.2-ROADMAP.md) record earlier work, including approaches we set aside.
 
 The visitor should be able to follow one physical object through every change of scene. In the opening, the orange splits and juice reveals the can. A drop leaves that can, takes the camera with it, hits the table and draws itself back into the same can. **The next scroll should lift that exact can off that exact table.** Watch the shadow leave the base. That small moment tells the viewer that the can moved.
