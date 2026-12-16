@@ -21,21 +21,51 @@ V trajectory(V a,V b,float u){
     V p=mix(a,b,u);p.x+=.04f*sin(pi*u);p.y-=.045f*sin(pi*u);
     return p;
 }
+// Match the projected upper hull used by Dry::highball, rather than aiming
+// at the empty glass center. This is a screen-projected collision cue for
+// choreography, NOT the world-space fluid contact solve required by S03.
+V projectedIceContact(){
+    static const V contact=[](){
+        const float x=.18f;const auto& hull=dryHulls[0];
+        V ray={0,-.12f,-1};
+        for(float y=5.05f;y>=rimH;y-=.001f){
+            V o={x*.965f,y+.12f,1.15f};float near=0,far=4;bool hit=true;
+            for(int i=0;i<hull.count;i++){
+                const auto&p=hull.planes[i];V n={p[0],p[1],p[2]};
+                float side=dot(n,o)+p[3],den=dot(n,ray);
+                if(fabsf(den)<1e-7f){if(side>0){hit=false;break;}continue;}
+                float t=-side/den;
+                if(den<0)near=max(near,t);else far=min(far,t);
+                if(near>far){hit=false;break;}
+            }
+            if(hit&&near<=far&&far>=0)
+                return V{GX+x*GR,FLOOR-(y-.018f)*GR,0};
+        }
+        fprintf(stderr,"S02: projected upper ice target missing\n");
+        abort();
+    }();
+    return contact;
+}
 Gate gate(float t,const Shot&q){
-    // Continuous position + scale via quintic blending. Downward world
-    // motion from source nozzle through jet to ice, before full glass hold.
+    // One uninterrupted camera path. Widen briefly for the turn, then track
+    // a moving point down the attached stream; no stop at an intermediate key.
     Gate start={0,0,1};
-    Gate tab={0,-.54f,2.45f};
-    Gate pour={q.mouth.x-.16f,q.mouth.y+.07f,2.0f};
-    V mid=trajectory(q.mouth,q.contact,.53f);
-    Gate follow={mid.x,mid.y,2.32f};
-    Gate arrive={GX,q.contact.y+.14f,2.15f};
-    Gate fill={GX,FLOOR-2.3f*GR,1.31f};
+    Gate tab={.015f,-.505f,2.03f};
+    Gate tilt={q.canCenter.x+.045f,q.canCenter.y-.012f,.90f};
+    Gate pour={q.mouth.x-.045f,q.mouth.y+.10f,1.72f};
+    Gate arrive={GX,q.contact.y+.14f,1.98f};
+    Gate fill={GX,FLOOR-2.48f*GR,1.08f};
     auto blend=[](Gate a,Gate b,float k){return Gate{mix(a.x,b.x,k),mix(a.y,b.y,k),mix(a.z,b.z,k)};};
     if(t<=.90f)return blend(start,tab,smooth(.15f,.90f,t));
-    if(t<=2.25f)return blend(tab,pour,smooth(.92f,1.98f,t));
-    if(t<=2.97f)return blend(pour,follow,smooth(2.25f,2.97f,t));
-    if(t<=3.65f)return blend(follow,arrive,smooth(2.97f,3.65f,t));
+    if(t<=1.37f)return blend(tab,tilt,smooth(.92f,1.37f,t));
+    if(t<=2.25f)return blend(tilt,pour,smooth(1.37f,2.12f,t));
+    if(t<=3.65f){
+        float u=smooth(2.25f,3.65f,t);
+        V target=trajectory(q.mouth,q.contact,u);
+        return {target.x+mix(-.045f,GX-q.contact.x,u),
+                target.y+mix(.10f,.14f,u),
+                mix(1.72f,1.98f,u)+.22f*sin(pi*u)};
+    }
     return blend(arrive,fill,smooth(3.65f,4.60f,t));
 }
 Shot shot(float t){
@@ -50,7 +80,7 @@ Shot shot(float t){
     V pivot=target-Rotation(q.ang)(V{.096f,-.49f,0});
     q.canCenter=mix(V{0,-.056f,0},pivot,lift)+V{-.65f*withdraw,-.88f*withdraw,0};
     q.mouth=localToWorld({.096f,-.49f,0},q);
-    q.contact={GX,FLOOR-4.70f*GR,0};
+    q.contact=projectedIceContact();
     q.flow=smooth(FLOW,FLOW+.20f,t)*(1-smooth(STOP-.25f,STOP,t));
     q.front=sat((t-FLOW)/.32f);
     q.tail=sat((t-STOP)/.32f);
@@ -196,8 +226,8 @@ struct Blocking:Dry{
 int main(int argc,char**argv){
     if(argc==2&&string(argv[1])=="--geometry"){
         for(int i=0;i<=516;i++){
-            Shot a=shot(i/60.f);V mid=trajectory(a.mouth,a.contact,.53f);
-            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,a.front,a.tail,a.flow,a.fill*33,GX,FLOOR,GR);
+            Shot a=shot(i/60.f);V mid=trajectory(a.mouth,a.contact,.53f); V tracked=trajectory(a.mouth,a.contact,smooth(2.25f,3.65f,a.t));
+            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"tracked\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,tracked.x,tracked.y,a.front,a.tail,a.flow,a.fill*33,GX,FLOOR,GR);
         }return 0;
     }
     if(argc!=7)return 2;
