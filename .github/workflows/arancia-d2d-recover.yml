@@ -1,0 +1,46 @@
+name: ARANCIA recover verified D2d media
+on:
+  push:
+    branches: [arancia-d2c-integrated-pour]
+    paths: ['.github/workflows/arancia-d2d-recover.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/arancia-d2c-integrated-pour'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arancia-d2c-integrated-pour
+          fetch-depth: 0
+      - name: Verify the tested implementation has not changed
+        run: |
+          git diff --exit-code 653331cc46b8405ba27e1bff4642c94379772bcd HEAD -- previews/arancia/pour/condensation.js previews/arancia/pour/index.html previews/arancia/pour/preview.css previews/arancia/pour/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2d-continuous-serving-review
+          run-id: 49700874934
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/verified
+      - name: Restore only the browser-tested serving media
+        run: |
+          set -euo pipefail
+          root=previews/arancia/pour
+          src="$RUNNER_TEMP/verified"
+          test -s "$src/serving-continuous.mp4"
+          test -s "$src/serving-last.webp"
+          cp "$src/serving-continuous.mp4" "$src/serving-last.webp" "$root/"
+          for i in {0..13}; do
+            test -s "$src/frames/serving-continuous-$i.webp"
+            cp "$src/frames/serving-continuous-$i.webp" "$root/frames/"
+          done
+          git add -- "$root/serving-continuous.mp4" "$root/serving-last.webp" "$root"/frames/serving-continuous-{0..13}.webp
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA D2d: recover the exact browser-verified serving assets'
+          git push origin HEAD:refs/heads/arancia-d2c-integrated-pour
