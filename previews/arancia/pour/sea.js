@@ -29,7 +29,14 @@ function makeSea(coast,reduced,render=false){
       vec2 p=uv-vec2(.705882353,.834558824);
       float frame=S(.5,.44,abs(uv.x-.5))*S(.5,.44,abs(uv.y-.5));
       if(frame==0.)return red;
-      if(T<.07||abs(p.x)>.39||p.y>.13)return mix(red,texture(product,uv).rgb,frame);
+      // The held DOM plate is a bilinear image sample. Do not introduce a
+      // coarser mip level on the opening frame when the highball is small.
+      // Ease back to the ordinary derivative-selected sample during motion.
+      if(T<.07||abs(p.x)>.39||p.y>.13){
+        vec3 exact=textureLod(product,uv,0.).rgb;
+        vec3 filtered=texture(product,uv).rgb;
+        return mix(red,mix(exact,filtered,S(.07,.24,T)),frame);
+      }
       vec4 a=field(p*vec2(29.,12.)-vec2(1.1,5.6)*T);
       vec4 b=field(p*vec2(86.,39.)+1.05*a.xy-vec2(.7,18.)*T);
       vec4 n=a+.44*b;
