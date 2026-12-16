@@ -4,6 +4,7 @@ on:
     branches: [arancia-final-visual-audit]
     paths:
       - 'previews/arancia/pour/source/audit-coast-opening.mjs'
+      - 'previews/arancia/pour/sea.js'
       - '.github/workflows/arancia-visual-audit.yml'
   workflow_dispatch:
 permissions:
