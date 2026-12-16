@@ -1,0 +1,53 @@
+name: ARANCIA R02 full-scene registration preparation
+on:
+  push:
+    branches: [arancia-r02-material-study]
+    paths: ['.github/workflows/arancia-r02-registration.yml', 'previews/arancia/pour/source/r02-scene-registration.cpp', 'previews/arancia/pour/source/validate-r02-scene-registration.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install geometry export tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick
+          python -m pip install numpy scipy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r01-camera-review
+          run-id: 49723851546
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/r01
+      - name: Export and verify existing full-scene poses
+        run: |
+          set -euo pipefail
+          s=previews/arancia/pour/source
+          t="$RUNNER_TEMP/register"
+          mkdir -p "$t" "$RUNNER_TEMP/review"
+          python "$s/pack-pour-cache.py" "$RUNNER_TEMP/physics/dynamics" "$t/cache.bin"
+          python "$s/prepare-ice.py" templates/arancia/source/calibrate-glass.py "$t/dry-ice.hpp"
+          convert templates/arancia/rossa.webp -depth 8 "rgba:$t/rossa.rgba"
+          g++ -std=c++17 -fopenmp -O3 -I "$t" "$s/r02-scene-registration.cpp" -o "$t/register"
+          "$t/register" "$t/cache.bin" "$t" > "$RUNNER_TEMP/review/scene-poses.ndjson"
+          python "$s/validate-r02-scene-registration.py" "$RUNNER_TEMP/review/scene-poses.ndjson" "$RUNNER_TEMP/r01/review/camera.ndjson" "$RUNNER_TEMP/physics/dynamics" "$RUNNER_TEMP/review/registration.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r02-scene-registration
+          path: ${{ runner.temp }}/review
+          retention-days: 30
