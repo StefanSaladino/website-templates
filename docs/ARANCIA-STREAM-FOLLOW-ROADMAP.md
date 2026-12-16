@@ -145,8 +145,8 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 |---|---|
 | S00 | Direction locked; remaining binary asset persistence and baseline hash audit open |
 | S01A–D | Material R&D completed in several variants; lid diagnostic failed; no final visual approval |
-| S02 | Scope locked; immediate next implementation: actual continuous blocking proof |
-| S03 | Scope locked; awaiting S02 motion approval |
+| S02 | S02B motion direction approved by owner; workflow 49885520495 passed all six browser checks. Final visual materials remain provisional. |
+| S03 | Implementation started after owner approval of S02B direction; new finite-aperture registration and 960 Hz coupled simulation workflow committed. Numerical/visual results pending. |
 | S04 | Scope locked; awaiting S03 and in-context material review |
 | S05 | Scope locked; awaiting approved held glass |
 | S06 | Scope locked; awaiting integrated experience |
