@@ -8,8 +8,8 @@ The controlling reference remains [the animation guide](../../../docs/ARANCIA-AN
 | D1 dedicated dry lift | Render, opening-plate comparison, Chromium and WebKit passed; promoted to draft |
 | D1.1 optical refinement | Rendering, continuity and browser checks passed; held back because the ice became too frosted and flat |
 | D2a exact emitter and first-contact registration | Passed: 100% ice contact; 0% rim misses; 52 ms first impact; 10.993 mL accounted |
-| D2b coupled fluid/ice dynamics | Implemented; full 7.5-second simulation gate pending |
-| D2c integrated pour and filled-glass rest | Not started |
+| D2b coupled fluid/ice dynamics | Passed: 200 mL retained, zero recorded spill, 361 frames, 0.994 mm maximum ice-wall excursion |
+| D2c integrated pour and filled-glass rest | Native renderer and read-only render workflow committed; visual gate pending |
 | D3 glass-to-coast continuity | Not started |
 
 D1.1 and D2a work in separate branches so a new simulation check does not cancel the optical render. D2a must not replace the preview media.
@@ -23,3 +23,7 @@ Before D2b, inspect first-contact position, rim misses and the projection residu
 ## D2b verification
 
 The new coupled-pour.py diagnostic uses the registered nozzle and all six calibrated convex hulls, with MuJoCo rigid-body contact, fixed 960 Hz integration, conservative parcel mass tracking, collision impulse transfer, wet-film drainage approximation, displaced-volume waterline and buoyancy. Export 361 states at 48 fps for the 7.5-second test. The initial pose is the exact dry pose; rigid-body motion begins on impact. The full run must account for ~200 mL and pass retention, spill, wall excursion and nonzero ice motion checks. This is not a final free-surface solver or approved imagery. No preview media may be replaced from this read-only workflow.
+
+## D2c integration
+
+Use the successful D2b run 49698214150 and the exact D1 optics in the current draft (D1.1 was held for visual quality). pack-pour-cache.py transforms all 361 sampled states into the original renderer coordinate convention, with the six rigid rotations, parcel volume, position and velocity, and pool height. integrated-pour.cpp evaluates moving convex intersections and approximate front/rear optical attenuation, reconstructs the projected jet from parcel thickness and a short exposure, holds the registered mouth until flow ends, then withdraws the can after 5.18 seconds. Source-space first frame must match the final dry frame; 960-square 48 fps video and 24 fps fallback sheets must validate. This remains a simplified ray/parcel optical model; cosmetic carbonation and approximate meniscus are not physical multiphase solutions. No site media changes until actual render and browser review pass.
