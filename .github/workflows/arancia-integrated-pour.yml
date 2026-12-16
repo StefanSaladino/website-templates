@@ -1,13 +1,16 @@
-name: ARANCIA D2c integrated serving render
+name: ARANCIA D2d continuous serving checkpoint
 on:
   push:
     branches: [arancia-d2c-integrated-pour]
     paths:
       - 'previews/arancia/pour/source/**'
+      - 'previews/arancia/pour/condensation.js'
+      - 'previews/arancia/pour/index.html'
+      - 'previews/arancia/pour/preview.css'
       - '.github/workflows/arancia-integrated-pour.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: arancia-d2c-${{ github.ref }}
@@ -22,6 +25,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install offline dependencies
         run: |
           sudo apt-get update -qq
@@ -46,9 +52,37 @@ jobs:
           assert m['final']['pool_ml']>199 and m['final']['escaped_ml']<.001
           PY
           bash previews/arancia/pour/source/build-integrated-pour.sh "$RUNNER_TEMP/arancia-d2b" "$RUNNER_TEMP/arancia-d2c"
+      - name: Stage only continuous serving assets for browser review
+        run: |
+          cp "$RUNNER_TEMP/arancia-d2c/serving-continuous.mp4" previews/arancia/pour/
+          cp "$RUNNER_TEMP/arancia-d2c/serving-last.webp" previews/arancia/pour/
+          cp "$RUNNER_TEMP/arancia-d2c/frames/"serving-continuous-*.webp previews/arancia/pour/frames/
+      - name: Install browser test tools
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - name: Verify complete preview on Chromium and WebKit
+        run: |
+          node previews/arancia/pour/source/test-continuous-serving.mjs
+          BROWSER=webkit node previews/arancia/pour/source/test-continuous-serving.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arancia-d2c-integrated-review
+          name: arancia-d2d-continuous-serving-review
           path: ${{ runner.temp }}/arancia-d2c/
           retention-days: 14
+      - name: Commit verified review media to the checkpoint branch only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-d2c-integrated-pour
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- previews/arancia/pour/serving-continuous.mp4 previews/arancia/pour/serving-last.webp previews/arancia/pour/frames/serving-continuous-{0..13}.webp
+          git diff --cached --check
+          git diff --cached --name-only | while read -r file; do
+            case "$file" in previews/arancia/pour/serving-continuous.mp4|previews/arancia/pour/serving-last.webp|previews/arancia/pour/frames/serving-continuous-*.webp) ;; *) exit 1;; esac
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA D2d: verified continuous serving preview media'
+          git push origin HEAD:refs/heads/arancia-d2c-integrated-pour
