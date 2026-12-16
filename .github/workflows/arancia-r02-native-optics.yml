@@ -1,0 +1,81 @@
+name: ARANCIA R02 native optics comparison
+on:
+  push:
+    branches: [arancia-r02-material-study]
+    paths: ['.github/workflows/arancia-r02-native-optics.yml', 'previews/arancia/pour/source/prepare-r02-native-optics.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native render tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r01-camera-review
+          run-id: 49723851546
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/r01
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r02-full-scene-diagnostic
+          run-id: 49780041908
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/cycles
+      - name: Render four matched optical samples
+        run: |
+          set -euo pipefail
+          s=previews/arancia/pour/source
+          t="$RUNNER_TEMP/native"
+          mkdir -p "$t" "$RUNNER_TEMP/review"
+          python "$s/pack-pour-cache.py" "$RUNNER_TEMP/physics/dynamics" "$t/cache.bin"
+          python "$s/prepare-ice.py" templates/arancia/source/calibrate-glass.py "$t/dry-ice.hpp"
+          convert templates/arancia/rossa.webp -depth 8 "rgba:$t/rossa.rgba"
+          python "$s/prepare-r02-native-optics.py" "$s"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$s/r02-native-camera.generated.cpp" -o "$t/candidate"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$s/dry-lift.cpp" -o "$t/baseline"
+          "$t/baseline" 512 1 48 0 "$t" > "$t/opening.rgb"
+          time "$t/candidate" 512 "$t/cache.bin" "$t" frames > "$t/candidate.rgb"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image,ImageDraw
+          r=Path(os.environ["RUNNER_TEMP"]);t=r/"native";o=r/"review"
+          a=np.fromfile(t/"candidate.rgb",np.uint8).reshape(4,512,512,3)
+          b=np.fromfile(t/"opening.rgb",np.uint8).reshape(512,512,3)
+          assert np.array_equal(a[0],b),"Opening frame altered"
+          for f,p in zip([0,84,216,444],a):
+              Image.fromarray(p).save(o/f"native-{f}.png")
+          board=Image.new("RGB",(1536,1644),(32,12,14));d=ImageDraw.Draw(board)
+          for row,f in enumerate([84,216,444]):
+              y=row*548
+              for col,(label,im) in enumerate([("R01 original",r/"r01/review"/f"frame-{f//2}.png"),("R02 Cycles",r/"cycles"/f"full-{f}.png"),("R02 native optical alternative",o/f"native-{f}.png")]):
+                  board.paste(Image.open(im).convert("RGB"),(col*512,y+36))
+                  d.text((col*512+10,y+10),f"{label} / {f}",fill="white")
+          board.save(o/"three-engine-comparison.jpg",quality=94)
+          (o/"checks.json").write_text(json.dumps({"opening_rgb_byte_exact":True,"source_frames":[0,84,216,444],"visual_approval":False,"limitations":["approximate optical model, not physical path tracing","dry thickness approximated","no temporal test or runtime changes"]},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r02-native-optics
+          path: ${{ runner.temp }}/review
+          retention-days: 30
