@@ -39,8 +39,8 @@ try{
       return {...gate,width:innerWidth,height:innerHeight}
     })
     gates[name]=gate
-    const fps=24,n=129,file=join(dir,`swell-${name}-r05b.mp4`)
-    const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-vcodec','png','-framerate',String(fps),'-i','-','-vf','scale=out_color_matrix=bt709,format=yuv420p','-an','-c:v','libx264','-crf','19','-threads','4','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-movflags','+faststart',file],{stdio:['pipe','inherit','inherit']})
+    const fps=24,n=129,file=join(dir,`swell-${name}-r05b.mp4`),webm=join(dir,`swell-${name}-r05b.webm`)
+    const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-vcodec','png','-framerate',String(fps),'-i','-','-vf','scale=out_color_matrix=bt709,format=yuv420p','-an','-c:v','libx264','-crf','19','-threads','4','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-profile:v','high','-level:v','4.0','-movflags','+faststart',file,'-vf','scale=out_color_matrix=bt709,format=yuv420p','-an','-c:v','libvpx-vp9','-crf','16','-b:v','0','-deadline','good','-cpu-used','3','-row-mt','1','-threads','4','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',webm],{stdio:['pipe','inherit','inherit']})
     const done=once(ff,'exit')
     for(let i=0;i<n;i++){
       const data=Buffer.from(await p.evaluate(t=>window.shot(t),i/fps),'base64')
@@ -50,6 +50,7 @@ try{
     ff.stdin.end()
     const [code]=await done;assert.equal(code,0)
     await copyFile(file,join(out,`swell-${name}-r05b.mp4`))
+    await copyFile(webm,join(out,`swell-${name}-r05b.webm`))
     await p.close()
     console.log('Rendered',name,gate)
   }
@@ -68,12 +69,12 @@ try{
     try{
       await p.waitForFunction(()=>{const v=document.querySelector('#coast video');return !v.hidden&&v.currentTime>.25&&!v.paused},{},{timeout:18000})
     }catch(e){
-      console.log('Fallback diagnostic',await p.locator('#coast video').evaluate(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,paused:v.paused,time:v.currentTime,hidden:v.hidden,error:v.error?.message,codec:v.canPlayType('video/mp4; codecs="avc1.640028"')})))
+      console.log('Fallback diagnostic',await p.locator('#coast video').evaluate(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,paused:v.paused,time:v.currentTime,hidden:v.hidden,error:v.error?.message,h264:v.canPlayType('video/mp4; codecs="avc1.640028"'),vp9:v.canPlayType('video/webm; codecs="vp9"')})))
       throw e
     }
     await p.waitForFunction(()=>document.querySelector('#coast').getAttribute('aria-hidden')==='false',{},{timeout:25000})
     const state=await p.locator('#coast video').evaluate(v=>({src:v.currentSrc,time:v.currentTime,hidden:v.hidden}))
-    assert(state.src.includes('r05b')&&state.time>=5.3&&!state.hidden,JSON.stringify(state))
+    assert(/swell-(tall|wide)-r05b\.(mp4|webm)/.test(state.src)&&state.time>=5.3&&!state.hidden,JSON.stringify(state))
     await p.click('#return');await p.waitForSelector('.cellar[data-phase=glass]')
     assert.deepEqual(errors,[])
     await p.close()
