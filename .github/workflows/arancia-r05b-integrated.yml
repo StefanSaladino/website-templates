@@ -62,17 +62,18 @@ jobs:
           p=Path(os.environ["RUNNER_TEMP"])/"review"
           result=[]
           for aspect in ("tall","wide"):
-              path=p/f"swell-{aspect}-r05b.mp4"
-              m=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height,avg_frame_rate,nb_frames","-of","json",str(path)]))["streams"][0]
-              assert m["avg_frame_rate"]=="24/1" and int(m["nb_frames"])==129
-              for i in (0,72,128):
-                  ref=np.asarray(Image.open(p/f"{aspect}-live-{i}.png").convert("RGB"),dtype=float)
-                  raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(path),"-vf",f"select=eq(n\\,{i})","-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
-                  decoded=np.frombuffer(raw,np.uint8).reshape(ref.shape).astype(float)
-                  err=np.abs(ref-decoded)
-                  mae=float(err.mean());over=float((err>15).mean())
-                  assert mae<3.5 and over<.025,(aspect,i,mae,over)
-                  result.append({"aspect":aspect,"frame":i,"mean_rgb_error":mae,"fraction_over_15":over})
+              for codec in ("mp4","webm"):
+                  path=p/f"swell-{aspect}-r05b.{codec}"
+                  m=json.loads(subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","stream=width,height,avg_frame_rate,nb_read_frames","-of","json",str(path)]))["streams"][0]
+                  assert m["avg_frame_rate"]=="24/1" and int(m["nb_read_frames"])==129
+                  for i in (0,72,128):
+                      ref=np.asarray(Image.open(p/f"{aspect}-live-{i}.png").convert("RGB"),dtype=float)
+                      raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(path),"-vf",f"select=eq(n\\,{i})","-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
+                      decoded=np.frombuffer(raw,np.uint8).reshape(ref.shape).astype(float)
+                      err=np.abs(ref-decoded)
+                      mae=float(err.mean());over=float((err>15).mean())
+                      assert mae<3.5 and over<.025,(aspect,codec,i,mae,over)
+                      result.append({"aspect":aspect,"codec":codec,"frame":i,"mean_rgb_error":mae,"fraction_over_15":over})
           (p/"film-parity.json").write_text(json.dumps(result,indent=2))
           print(json.dumps(result))
           PY
