@@ -1,0 +1,77 @@
+name: ARANCIA R03A serving choreography study
+on:
+  push:
+    branches: [arancia-r03-serving-motion]
+    paths: ['.github/workflows/arancia-r03-motion.yml', 'previews/arancia/pour/source/prepare-r03-motion.py', 'previews/arancia/pour/source/validate-r03-motion.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: arancia-r03-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  blocking:
+    if: github.ref == 'refs/heads/arancia-r03-serving-motion'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install render and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - name: Prepare choreography candidate and render continuous timeline
+        run: |
+          python previews/arancia/pour/source/prepare-r03-motion.py previews/arancia/pour
+          bash previews/arancia/pour/source/build-r03-motion.generated.sh "$RUNNER_TEMP/physics" "$RUNNER_TEMP/r03"
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r02-motion-review
+          run-id: 49784398453
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Verify exact active-flow registration
+        run: python previews/arancia/pour/source/validate-r03-motion.py "$RUNNER_TEMP/baseline/review/camera.ndjson" "$RUNNER_TEMP/r03/review/camera.ndjson" "$RUNNER_TEMP/r03/review/choreography.json"
+      - name: Stage isolated review route
+        run: |
+          cp "$RUNNER_TEMP/r03/r03-serving.mp4" "$RUNNER_TEMP/r03/r03-last.webp" previews/arancia/pour/
+          cp "$RUNNER_TEMP/r03/frames/"*.webp previews/arancia/pour/frames/
+      - name: Verify choreography review page and fallback
+        run: |
+          node previews/arancia/pour/source/test-r03-motion.generated.mjs
+          BROWSER=webkit node previews/arancia/pour/source/test-r03-motion.generated.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r03-motion-review
+          path: ${{ runner.temp }}/r03/
+          retention-days: 30
+      - name: Commit study media only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-r03-serving-motion
+          root=previews/arancia/pour
+          git add -- "$root/r03.html" "$root/r03-controller.js" "$root/r03-serving.mp4" "$root/r03-last.webp" "$root"/frames/r03-serving-{0..13}.webp
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA R03A: verified isolated choreography study assets'
+          git push origin HEAD:refs/heads/arancia-r03-serving-motion
