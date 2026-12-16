@@ -1,0 +1,39 @@
+name: ARANCIA serving runtime audit
+on:
+  push:
+    branches: [arancia-serving-final-audit]
+    paths:
+      - '.github/workflows/arancia-serving-audit.yml'
+      - 'previews/arancia/pour/source/audit-serving-runtime.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/arancia-serving-final-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser tools
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Audit the deployed serving revision
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node previews/arancia/pour/source/audit-serving-runtime.mjs "$RUNNER_TEMP/serving-runtime"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-serving-runtime-${{ matrix.browser }}
+          path: ${{ runner.temp }}/serving-runtime/
+          retention-days: 14
