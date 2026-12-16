@@ -1,0 +1,118 @@
+name: ARANCIA S02 continuous serving blocking
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s02-blocking.yml','previews/arancia/pour/source/s02-blocking.cpp','previews/arancia/pour/source/test-s02.mjs','previews/arancia/pour/s02.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-s02-blocking
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install original native render and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - name: Compile and export continuous world-space trajectory
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour/source
+          a=templates/arancia
+          t="$RUNNER_TEMP/s02"
+          mkdir -p "$t" "$RUNNER_TEMP/review"
+          for name in rossa splash; do convert "$a/$name.webp" -depth 8 "rgba:$t/$name.rgba"; done
+          python "$p/prepare-ice.py" "$a/source/calibrate-glass.py" "$t/dry-ice.hpp"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$p/s02-blocking.cpp" -o "$t/render"
+          "$t/render" --geometry > "$RUNNER_TEMP/review/camera.ndjson"
+          sha256sum "$a/rossa.webp" "$a/splash.webp" "$p/s02-blocking.cpp" > "$RUNNER_TEMP/review/source-hashes.txt"
+      - name: Validate blocking continuity and fixed destination
+        run: |
+          python - <<'PY'
+          import json,os,numpy as np
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          r=[json.loads(l) for l in (p/"camera.ndjson").read_text().splitlines()]
+          assert len(r)==517 and r[0]["camera"]==[0,0,1]
+          assert len({tuple(a["glass"]) for a in r})==1
+          assert all(a["seal"]>1.20 for a in r if a["flow"]>1e-4)
+          assert r[0]["level_mm"]<15 and abs(r[-1]["level_mm"]-123.509)<.01
+          assert all(b["level_mm"]>=a["level_mm"]-1e-4 for a,b in zip(r,r[1:]))
+          camera=np.array([a["camera"] for a in r])
+          delta=np.linalg.norm(np.diff(camera[:,:2],axis=0),axis=1)
+          assert delta.max()<.15
+          assert r[219]["camera"][1]-r[135]["camera"][1]>.35
+          follow=[a for a in r if 2.25<=a["t"]<=3.65]
+          distances=[]
+          for a in follow:
+              g=a["camera"]; mid=np.asarray(a["stream_mid"])
+              distances.append(float(np.linalg.norm((mid-np.array(g[:2]))*g[2]/1.36)))
+          result={"frames":len(r),"fixed_glass":True,"opening_before_emission":True,"camera_descent_world_units":r[219]["camera"][1]-r[135]["camera"][1],"max_camera_step":float(delta.max()),"stream_midpoint_max_normalized_distance":max(distances),"provisional_fill_mm":r[-1]["level_mm"],"limitations":["No physical fluid simulation","Orthographic projected lid and body","Provisional glass optics","Blocking only, no visual approval"]}
+          (p/"blocking-validation.json").write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Render continuous responsive proxy films
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/s02"
+          p=previews/arancia/pour
+          out="$RUNNER_TEMP/review"
+          export OMP_NUM_THREADS=3
+          for gate in wide tall; do
+            if [ "$gate" = wide ]; then aspect=1.7777778; crop=640:360; else aspect=.5625; crop=360:640; fi
+            "$t/render" 640 259 30 0 "$t" "$aspect" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 640x640 -r 30 -i - -vf "crop=$crop,format=yuv420p" -an -c:v libx264 -profile:v high -level:v 4.0 -crf 19 -threads 3 -movflags +faststart "$p/s02-$gate.mp4"
+            ffmpeg -v error -y -i "$p/s02-$gate.mp4" -an -c:v libvpx-vp9 -crf 19 -b:v 0 -cpu-used 3 -row-mt 1 -threads 3 "$p/s02-$gate.webm"
+            ffmpeg -v error -y -i "$p/s02-$gate.mp4" -frames:v 1 -c:v libwebp -quality 95 "$p/s02-$gate-first.webp"
+            ffmpeg -v error -y -i "$p/s02-$gate.mp4" -vf 'select=eq(n\,258)' -frames:v 1 -c:v libwebp -quality 95 "$p/s02-$gate-last.webp"
+            cp "$p/s02-$gate".{mp4,webm} "$p/s02-$gate"-{first,last}.webp "$out/"
+          done
+          cp "$p/s02.html" "$out/"
+      - name: Render eight native-resolution key frames
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/s02"
+          out="$RUNNER_TEMP/review"
+          for pair in A:0 B:.65 C:1.45 D:2.12 E:2.97 F:3.65 G:5.80 H:8.6; do
+            for gate in wide tall; do
+              if [ "$gate" = wide ]; then aspect=1.7777778; crop=1152:648; else aspect=.5625; crop=648:1152; fi
+              "$t/render" 1152 1 60 "${pair#*:}" "$t" "$aspect" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1152x1152 -i - -vf "crop=$crop" -frames:v 1 -update 1 "$out/$gate-${pair%:*}.png"
+            done
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import os
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          labels=["A · Rest","B · Open","C · Tilt","D · First flow","E · Follow stream","F · Meet glass","G · Fill","H · Hold"]
+          for gate,tw,th,cols in [("wide",480,270,2),("tall",252,448,4)]:
+              board=Image.new("RGB",(tw*cols,(th+26)*(8//cols)),(35,8,10))
+              d=ImageDraw.Draw(board)
+              for i,label in enumerate(labels):
+                  x=i%cols*tw;y=i//cols*(th+26)
+                  board.paste(Image.open(p/f"{gate}-{chr(65+i)}.png").convert("RGB").resize((tw,th),Image.Resampling.LANCZOS),(x,y+26))
+                  d.text((x+8,y+7),label,fill="white")
+              board.save(p/f"{gate}-storyboard.jpg",quality=94)
+          PY
+      - name: Test live playback and deliberate gesture boundary
+        run: node previews/arancia/pour/source/test-s02.mjs "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s02-blocking-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
