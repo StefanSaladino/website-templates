@@ -1,0 +1,28 @@
+name: ARANCIA S01B native material proof source bundle
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s01b-material-source.yml','previews/arancia/pour/source/prepare-s01b-optics.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage exact native source and original image assets for local proof
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native"
+          files=(templates/arancia/source/scene.cpp templates/arancia/source/serve.cpp templates/arancia/source/calibrate-glass.py templates/arancia/rossa.webp templates/arancia/splash.webp previews/arancia/pour/source/dry-lift.cpp previews/arancia/pour/source/prepare-ice.py previews/arancia/pour/source/s01-native-stream-proof.cpp previews/arancia/pour/source/prepare-s01b-optics.py)
+          cp --parents "${files[@]}" "$RUNNER_TEMP/native/"
+          (cd "$RUNNER_TEMP/native"; sha256sum "${files[@]}" > source-hashes.txt)
+          python3 "$RUNNER_TEMP/native/previews/arancia/pour/source/prepare-s01b-optics.py" "$RUNNER_TEMP/native/previews/arancia/pour/source"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arancia-s01b-native-source
+          path: ${{ runner.temp }}/native
+          retention-days: 30
