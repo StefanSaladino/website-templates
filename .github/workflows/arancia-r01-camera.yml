@@ -1,0 +1,67 @@
+name: ARANCIA R01 camera blocking study
+on:
+  push:
+    branches: [arancia-r01-camera-blocking]
+    paths: ['.github/workflows/arancia-r01-camera.yml', 'previews/arancia/pour/source/r01-camera.cpp', 'previews/arancia/pour/source/build-r01-camera.sh', 'previews/arancia/pour/source/test-r01-camera.mjs', 'previews/arancia/pour/r01*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: arancia-r01-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  blocking:
+    if: github.ref == 'refs/heads/arancia-r01-camera-blocking'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install render and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - name: Render the same physical scene through the new camera
+        run: bash previews/arancia/pour/source/build-r01-camera.sh "$RUNNER_TEMP/physics" "$RUNNER_TEMP/r01"
+      - name: Stage isolated review route
+        run: |
+          cp "$RUNNER_TEMP/r01/r01-serving.mp4" "$RUNNER_TEMP/r01/r01-last.webp" previews/arancia/pour/
+          cp "$RUNNER_TEMP/r01/frames/"*.webp previews/arancia/pour/frames/
+      - name: Verify camera review page and fallback
+        run: |
+          node previews/arancia/pour/source/test-r01-camera.mjs
+          BROWSER=webkit node previews/arancia/pour/source/test-r01-camera.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r01-camera-review
+          path: ${{ runner.temp }}/r01/
+          retention-days: 30
+      - name: Commit study media only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-r01-camera-blocking
+          root=previews/arancia/pour
+          git add -- "$root/r01-serving.mp4" "$root/r01-last.webp" "$root"/frames/r01-serving-{0..13}.webp
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA R01: verified isolated camera study assets'
+          git push origin HEAD:refs/heads/arancia-r01-camera-blocking
