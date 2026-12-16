@@ -58,11 +58,32 @@ jobs:
           assert delta.max()<.15
           assert r[219]["camera"][1]-r[135]["camera"][1]>.35
           follow=[a for a in r if 2.25<=a["t"]<=3.65]
-          distances=[]
+          # Measured tracked point uses the renderer's actual moving target,
+          # not a static stream midpoint. The portrait crop is the tighter gate.
+          tracking=[]
           for a in follow:
-              g=a["camera"]; mid=np.asarray(a["stream_mid"])
-              distances.append(float(np.linalg.norm((mid-np.array(g[:2]))*g[2]/1.36)))
-          result={"frames":len(r),"fixed_glass":True,"opening_before_emission":True,"camera_descent_world_units":r[219]["camera"][1]-r[135]["camera"][1],"max_camera_step":float(delta.max()),"stream_midpoint_max_normalized_distance":max(distances),"provisional_fill_mm":r[-1]["level_mm"],"limitations":["No physical fluid simulation","Orthographic projected lid and body","Provisional glass optics","Blocking only, no visual approval"]}
+              g=a["camera"]
+              d=(np.asarray(a["tracked"])-np.array(g[:2]))*g[2]/1.36
+              tracking.append(d)
+          tracking=np.asarray(tracking)
+          assert np.max(np.abs(tracking[:,0]))<.10
+          assert np.max(np.abs(tracking[:,1]))<.25
+          first_flow=[a for a in r if 1.85<=a["t"]<=2.25]
+          for a in first_flow:
+              g=a["camera"]
+              d=(np.asarray(a["mouth"])-np.array(g[:2]))*g[2]/1.36
+              assert abs(d[0])<.23 and abs(d[1])<.43,("portrait mouth clipped",a["t"],d)
+          assert len({tuple(a["contact"]) for a in r})==1
+          last=r[-1]; gx,floor,radius=last["glass"];cx,cy,zoom=last["camera"]
+          # Keep the whole held glass, upper ice and thick base within
+          # the vertical gate; retain horizontal margin on portrait.
+          bounds=[(gx-1.045*radius-cx)*zoom/1.36,
+                  (floor-5.05*radius-cy)*zoom/1.36,
+                  (gx+1.045*radius-cx)*zoom/1.36,
+                  (floor+.19*radius-cy)*zoom/1.36]
+          assert bounds[0]>-.28125 and bounds[2]<.28125
+          assert bounds[1]>-.46 and bounds[3]<.46
+          result={"frames":len(r),"fixed_glass":True,"opening_before_emission":True,"camera_descent_world_units":r[219]["camera"][1]-r[135]["camera"][1],"max_camera_step":float(delta.max()),"tracked_point_max_abs_uv_offset":np.max(np.abs(tracking),axis=0).tolist(),"final_glass_bounds_normalized":bounds,"projected_ice_target":last["contact"],"provisional_fill_mm":last["level_mm"],"limitations":["No physical fluid simulation","Projected upper-hull contact is a framing cue, not solved collision","Orthographic projected lid and body","Provisional glass optics","Blocking only, no visual approval"]}
           (p/"blocking-validation.json").write_text(json.dumps(result,indent=2))
           print(json.dumps(result,indent=2))
           PY
