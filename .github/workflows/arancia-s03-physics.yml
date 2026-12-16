@@ -1,0 +1,74 @@
+name: ARANCIA S03 registered coupled pour
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s03-physics.yml','previews/arancia/pour/source/s03-register-contact.py','previews/arancia/pour/source/s03-coupled.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-s03-physics
+  cancel-in-progress: true
+jobs:
+  physics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline solver dependencies
+        run: python -m pip install numpy scipy pillow mujoco==4.1.0
+      - name: Export approved blocking and register finite-aperture contact
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour/source
+          a=templates/arancia/source
+          out="$RUNNER_TEMP/s03"
+          mkdir -p "$out"
+          python "$p/prepare-ice.py" "$a/calibrate-glass.py" "$out/dry-ice.hpp"
+          g++ -std=c++17 -O3 -fopenmp -I "$out" "$p/s02-blocking.cpp" -o "$out/blocking"
+          "$out/blocking" --geometry > "$out/camera.ndjson"
+          python "$p/s03-register-contact.py" "$out/camera.ndjson" "$a/calibrate-glass.py" "$out"
+          sha256sum "$p/s02-blocking.cpp" "$p/s03-register-contact.py" "$p/s03-coupled.py" "$a/calibrate-glass.py" > "$out/source-hashes.txt"
+      - name: Solve coupled ice and parcel transport at 960Hz
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/s03"
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python previews/arancia/pour/source/s03-coupled.py "$out/registration.json" templates/arancia/source/calibrate-glass.py "$out/first-contact.json" "$out/dynamics" --manifest "$out/camera.ndjson" --seconds 8.6
+      - name: Verify cache and physical accounting independently
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,numpy as np,os
+          p=Path(os.environ['RUNNER_TEMP'])/'s03'
+          q=json.loads((p/'dynamics/physics-check.json').read_text())
+          trace=json.loads((p/'dynamics/trace.json').read_text())
+          assert len(trace)==517==q['frames']
+          assert all((p/'dynamics'/f'frame{i:04d}.npz').is_file() for i in range(517))
+          for i,row in enumerate(trace):
+              assert abs(row['seconds']-i/60)<1e-6
+              assert abs(row['emitted_ml']-row['pool_ml']-row['escaped_ml']-row['airborne_or_runoff_ml'])<1e-6
+          end=trace[-1]
+          assert 199<end['emitted_ml']<201
+          assert end['escaped_ml']<.05 and end['airborne_or_runoff_ml']<.5
+          assert end['level_mm']<135.445
+          assert all(r['emitted_ml']<1e-8 for r in trace if r['seconds']<=1.85)
+          for i in [0,120,180,240,360,420,516]:
+              with np.load(p/'dynamics'/f'frame{i:04d}.npz') as a:
+                  assert a['p'].shape==(6,3) and a['R'].shape==(6,3,3)
+                  assert all(np.isfinite(a[k]).all() for k in ['p','R','x','v','w','level','pooled'])
+          print(json.dumps(q,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s03-physics
+          path: |
+            ${{ runner.temp }}/s03/*.json
+            ${{ runner.temp }}/s03/*.ndjson
+            ${{ runner.temp }}/s03/*.npy
+            ${{ runner.temp }}/s03/source-hashes.txt
+            ${{ runner.temp }}/s03/dynamics/
+          retention-days: 30
