@@ -1,0 +1,103 @@
+name: ARANCIA S03 physical motion review
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s03-motion.yml','previews/arancia/pour/source/prepare-s03-render.py','previews/arancia/pour/source/pack-s03-cache.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-s03-motion
+  cancel-in-progress: true
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native rendering dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+      - name: Retrieve the exact validated S03 physical cache
+        uses: actions/download-artifact@v4
+        with:
+          name: arancia-s03-physics
+          run-id: 49908282726
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/physics
+      - name: Verify cache provenance and build native renderer
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour/source
+          a=templates/arancia
+          t="$RUNNER_TEMP/render"
+          ph="$RUNNER_TEMP/physics"
+          out="$RUNNER_TEMP/review"
+          mkdir -p "$t" "$out"
+          sha256sum --check "$ph/source-hashes.txt"
+          python - "$ph" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          q=json.loads((p/'dynamics/physics-check.json').read_text())
+          assert q['frames']==517 and q['fps']==60 and q['physics_hz']==960
+          assert hashlib.sha256((p/'camera.ndjson').read_bytes()).hexdigest()==q['manifest_sha256']
+          assert q['final']['escaped_ml']<.05 and q['final']['airborne_or_runoff_ml']<.5
+          PY
+          python "$p/pack-s03-cache.py" "$ph/dynamics" "$t/physics.bin"
+          python "$p/prepare-ice.py" "$a/source/calibrate-glass.py" "$t/dry-ice.hpp"
+          python "$p/prepare-s03-render.py" "$p"
+          for name in rossa splash; do convert "$a/$name.webp" -depth 8 "rgba:$t/$name.rgba"; done
+          g++ -std=c++17 -O3 -fopenmp -I "$t" "$p/s03-render.generated.cpp" -o "$t/render"
+          cp "$ph/dynamics/"{physics-check,trace}.json "$ph/"{camera.ndjson,first-contact.json,registration.json} "$out/"
+          sha256sum "$p/s02-blocking.cpp" "$p/prepare-s03-render.py" "$p/pack-s03-cache.py" "$p/integrated-pour.cpp" "$t/physics.bin" > "$out/render-hashes.txt"
+      - name: Render complete physical motion in both responsive gates
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/render"
+          out="$RUNNER_TEMP/review"
+          export OMP_NUM_THREADS=3
+          for gate in wide tall; do
+            if [ "$gate" = wide ]; then aspect=1.7777778; crop=640:360; else aspect=.5625; crop=360:640; fi
+            "$t/render" 640 517 60 0 "$t" "$aspect" "$t/physics.bin" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 640x640 -r 60 -i - -vf "crop=$crop,fps=30,format=yuv420p" -c:v libx264 -profile:v high -crf 18 -threads 3 -movflags +faststart "$out/s03-$gate.mp4"
+            ffmpeg -v error -y -i "$out/s03-$gate.mp4" -an -c:v libvpx-vp9 -crf 19 -b:v 0 -cpu-used 3 -threads 3 "$out/s03-$gate.webm"
+            ffprobe -v error -show_streams -show_format -of json "$out/s03-$gate.mp4" > "$out/$gate-encode.json"
+          done
+      - name: Render native-resolution contact and settling samples
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/render"
+          out="$RUNNER_TEMP/review"
+          for pair in first:1.966666667 impact:2.1 follow:2.966666667 contact:3.65 half:5 full:7 settled:8.6; do
+            for gate in wide tall; do
+              if [ "$gate" = wide ]; then aspect=1.7777778; crop=1152:648; else aspect=.5625; crop=648:1152; fi
+              "$t/render" 1152 1 60 "${pair#*:}" "$t" "$aspect" "$t/physics.bin" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1152x1152 -i - -vf "crop=$crop" -frames:v 1 -update 1 "$out/$gate-${pair%:*}.png"
+            done
+          done
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import os
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          keys=['first','impact','follow','contact','half','full','settled']
+          for gate,w,h,cols in [('wide',480,270,2),('tall',252,448,4)]:
+              board=Image.new('RGB',(cols*w,((len(keys)+cols-1)//cols)*(h+26)),(35,8,10))
+              d=ImageDraw.Draw(board)
+              for i,key in enumerate(keys):
+                  x=i%cols*w;y=i//cols*(h+26)
+                  board.paste(Image.open(p/f'{gate}-{key}.png').resize((w,h),Image.Resampling.LANCZOS),(x,y+26))
+                  d.text((x+8,y+7),key.upper(),fill='white')
+              board.save(p/f'{gate}-physical-review.jpg',quality=94)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s03-motion-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
