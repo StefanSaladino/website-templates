@@ -68,3 +68,29 @@ b=np.asarray(Image.open(p/'review/frame-360.png').convert('RGB'),dtype=float)
 assert np.abs(a-b).mean()>5,'No meaningful serving transition'
 print('Integrated media validation passed; visual approval remains open.')
 PY
+# Render the dry lift plus the actual pour in one encoder timeline. The
+# common boundary exists once: 85 dry frames + 360 subsequent physics frames.
+# No seek, decoder swap, dissolve, or duplicate boundary frame.
+{
+  "$tmp/dry" 960 85 48 0 "$tmp"
+  "$tmp/pour" 960 1 360 "$tmp/cache.bin" "$tmp" 48
+} | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 960x960 -r 48 -i - \
+  -vf 'scale=960:960:flags=lanczos:out_color_matrix=bt709,format=yuv420p' -an -c:v libx264 -threads 4 -preset medium -crf 19 \
+  -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart "$out/serving-continuous.mp4"
+ffmpeg -v error -y -i "$out/serving-continuous.mp4" -vf 'select=not(mod(n\,2)),scale=512:512:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,tile=4x4' -fps_mode passthrough -c:v libwebp -quality 83 -start_number 0 "$out/frames/serving-continuous-%d.webp"
+ffmpeg -v error -y -i "$out/serving-continuous.mp4" -vf 'select=eq(n\,444)' -frames:v 1 -c:v libwebp -quality 95 "$out/serving-last.webp"
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames,duration -of json "$out/serving-continuous.mp4" > "$out/review/serving-media.json"
+python3 - "$out" <<'PY'
+import sys,json
+from pathlib import Path
+from PIL import Image
+p=Path(sys.argv[1])
+m=json.loads((p/'review/serving-media.json').read_text())['streams'][0]
+assert (m['width'],m['height'],m['avg_frame_rate'],int(m['nb_frames']))==(960,960,'48/1',445)
+assert abs(float(m['duration'])-445/48)<.002
+sheets=list((p/'frames').glob('serving-continuous-*.webp'))
+assert len(sheets)==14
+for f in sheets:
+    with Image.open(f) as im: assert im.size==(2048,2048)
+print('Combined serving: 445 native frames, 9.270833s, 223 fallback samples.')
+PY
