@@ -1,4 +1,4 @@
-name: ARANCIA D2a inlet registration
+name: ARANCIA D2a-D2b registration and coupled dynamics
 on:
   push:
     branches: [arancia-d2-pour-registration]
@@ -15,7 +15,7 @@ jobs:
   register:
     if: github.ref == 'refs/heads/arancia-d2-pour-registration'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y g++ imagemagick
-          python -m pip install numpy scipy pillow
+          python -m pip install numpy scipy pillow mujoco==4.1.0
       - name: Compile original dry renderer and export exact nozzle
         run: |
           set -euo pipefail
@@ -39,9 +39,18 @@ jobs:
           "$out/dry" --registration "$out" > "$out/pose.json"
           cat "$out/pose.json"
           python "$src/register-pour.py" "$out/pose.json" "$ref/source/calibrate-glass.py" "$out/results"
+      - name: Simulate coupled runoff, displacement and ice motion
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          out="$RUNNER_TEMP/arancia-d2a"
+          python previews/arancia/pour/source/coupled-pour.py "$out/pose.json" templates/arancia/source/calibrate-glass.py "$out/results/first-contact.json" "$out/dynamics" --seconds 7.5
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arancia-d2a-registration
-          path: ${{ runner.temp }}/arancia-d2a/results/
+          name: arancia-d2-physics-diagnostics
+          path: |
+            ${{ runner.temp }}/arancia-d2a/results/
+            ${{ runner.temp }}/arancia-d2a/dynamics/
           retention-days: 14
