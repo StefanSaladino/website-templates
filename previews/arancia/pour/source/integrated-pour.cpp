@@ -235,6 +235,7 @@ struct Pour:Dry{
         st=&state;stateIndex=i;renderDry(i/48.f,out);
     }
 };
+#ifndef ARANCIA_POUR_LIBRARY
 int main(int argc,char** argv){
     if(argc!=7){fprintf(stderr,"Usage: pour SIZE START COUNT CACHE TEXTURE_DIR FRAME_RATE_48\n");return 1;}
     int w=atoi(argv[1]),start=atoi(argv[2]),count=atoi(argv[3]);
@@ -251,3 +252,5 @@ int main(int argc,char** argv){
         }
     }
 }
+
+#endif
