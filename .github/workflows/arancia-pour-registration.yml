@@ -1,0 +1,47 @@
+name: ARANCIA D2a inlet registration
+on:
+  push:
+    branches: [arancia-d2-pour-registration]
+    paths:
+      - 'previews/arancia/pour/source/**'
+      - '.github/workflows/arancia-pour-registration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-d2a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  register:
+    if: github.ref == 'refs/heads/arancia-d2-pour-registration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick
+          python -m pip install numpy scipy pillow
+      - name: Compile original dry renderer and export exact nozzle
+        run: |
+          set -euo pipefail
+          ref=templates/arancia
+          src=previews/arancia/pour/source
+          out="$RUNNER_TEMP/arancia-d2a"
+          mkdir -p "$out"
+          python "$src/prepare-ice.py" "$ref/source/calibrate-glass.py" "$out/dry-ice.hpp"
+          convert "$ref/rossa.webp" -depth 8 "rgba:$out/rossa.rgba"
+          g++ -std=c++17 -fopenmp -O3 -I "$out" "$src/dry-lift.cpp" -o "$out/dry"
+          "$out/dry" --registration "$out" > "$out/pose.json"
+          cat "$out/pose.json"
+          python "$src/register-pour.py" "$out/pose.json" "$ref/source/calibrate-glass.py" "$out/results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-d2a-registration
+          path: ${{ runner.temp }}/arancia-d2a/results/
+          retention-days: 14
