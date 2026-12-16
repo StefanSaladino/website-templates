@@ -39,7 +39,7 @@ jobs:
           run-id: 49780041908
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/cycles
-      - name: Render four matched optical samples
+      - name: Render two matched optical candidates
         run: |
           set -euo pipefail
           s=previews/arancia/pour/source
@@ -49,29 +49,32 @@ jobs:
           python "$s/prepare-ice.py" templates/arancia/source/calibrate-glass.py "$t/dry-ice.hpp"
           convert templates/arancia/rossa.webp -depth 8 "rgba:$t/rossa.rgba"
           python "$s/prepare-r02-native-optics.py" "$s"
-          g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$s/r02-native-camera.generated.cpp" -o "$t/candidate"
           g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$s/dry-lift.cpp" -o "$t/baseline"
           "$t/baseline" 512 1 48 0 "$t" > "$t/opening.rgb"
-          time "$t/candidate" 512 "$t/cache.bin" "$t" frames > "$t/candidate.rgb"
+          for strength in 48 72; do
+            g++ -std=c++17 -O3 -ffast-math -fopenmp -DR02_ICE_BLEND=0.${strength}f -I "$t" "$s/r02-native-camera.generated.cpp" -o "$t/candidate"
+            time "$t/candidate" 512 "$t/cache.bin" "$t" frames > "$t/candidate-$strength.rgb"
+          done
           python - <<'PY'
           import os,json
           from pathlib import Path
           import numpy as np
           from PIL import Image,ImageDraw
           r=Path(os.environ["RUNNER_TEMP"]);t=r/"native";o=r/"review"
-          a=np.fromfile(t/"candidate.rgb",np.uint8).reshape(4,512,512,3)
           b=np.fromfile(t/"opening.rgb",np.uint8).reshape(512,512,3)
-          assert np.array_equal(a[0],b),"Opening frame altered"
-          for f,p in zip([0,84,216,444],a):
-              Image.fromarray(p).save(o/f"native-{f}.png")
+          for strength in [48,72]:
+              a=np.fromfile(t/f"candidate-{strength}.rgb",np.uint8).reshape(4,512,512,3)
+              assert np.array_equal(a[0],b),"Opening frame altered"
+              for f,p in zip([0,84,216,444],a):
+                  Image.fromarray(p).save(o/f"native-{strength}-{f}.png")
           board=Image.new("RGB",(1536,1644),(32,12,14));d=ImageDraw.Draw(board)
           for row,f in enumerate([84,216,444]):
               y=row*548
-              for col,(label,im) in enumerate([("R01 original",r/"r01/review"/f"frame-{f//2}.png"),("R02 Cycles",r/"cycles"/f"full-{f}.png"),("R02 native optical alternative",o/f"native-{f}.png")]):
+              for col,(label,im) in enumerate([("R01 original",r/"r01/review"/f"frame-{f//2}.png"),("R02 native 48% facet blend",o/f"native-48-{f}.png"),("R02 native 72% facet blend",o/f"native-72-{f}.png")]):
                   board.paste(Image.open(im).convert("RGB"),(col*512,y+36))
                   d.text((col*512+10,y+10),f"{label} / {f}",fill="white")
-          board.save(o/"three-engine-comparison.jpg",quality=94)
-          (o/"checks.json").write_text(json.dumps({"opening_rgb_byte_exact":True,"source_frames":[0,84,216,444],"visual_approval":False,"limitations":["approximate optical model, not physical path tracing","dry thickness approximated","no temporal test or runtime changes"]},indent=2))
+          board.save(o/"facet-comparison.jpg",quality=94)
+          (o/"checks.json").write_text(json.dumps({"opening_rgb_byte_exact_both":True,"source_frames":[0,84,216,444],"facet_blends":[.48,.72],"visual_approval":False,"limitations":["approximate optical model, not physical path tracing","dry thickness approximated","no temporal test or runtime changes"]},indent=2))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
