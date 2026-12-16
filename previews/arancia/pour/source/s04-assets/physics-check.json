@@ -1,0 +1,35 @@
+{
+  "stage": "S03 coupled physical proxy",
+  "manifest_sha256": "9fe8ab9459d1ac25794f812daea00fd36c0687e925db9082feafef41dcb456e4",
+  "fps": 60,
+  "physics_hz": 960,
+  "frames": 517,
+  "initial_ice_count": 6,
+  "first_impact_s": 1.9593749999999999,
+  "max_volume_residual_ml": 2.2282620193436743e-12,
+  "max_ice_wall_excursion_mm": 0.9915888457497815,
+  "final": {
+    "frame": 516,
+    "seconds": 8.6,
+    "emitted_ml": 199.99999999999062,
+    "pool_ml": 199.99999999998886,
+    "airborne_or_runoff_ml": 0.0,
+    "escaped_ml": 0.0,
+    "level_mm": 123.0512781504203,
+    "ice_displacement_mm": [
+      14.688647054971248,
+      12.904106983801519,
+      1.1405571607995033,
+      2.672002886440952,
+      8.438426840130285,
+      8.074955083092641
+    ],
+    "ice_contacts": 19772
+  },
+  "limitations": [
+    "Approximate parcel and hydrostatic pool model; not a resolved free-surface solver",
+    "Initial hull depth and overlap inferred from source image",
+    "Contact-delayed rigid dynamics; sub-resolution film drainage and drag approximations",
+    "Constant registered nozzle; withdrawal and rendering are later checkpoints"
+  ]
+}

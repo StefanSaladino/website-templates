@@ -1,0 +1,424 @@
+--- a/s04b-render.generated.cpp
++++ b/s04c-render.generated.cpp
+@@ -1,8 +1,6 @@
+-// S02 continuous shot proxy. Original native can + tessellated stream.
+-// Same world for every sample; orthographic camera translates in world space.
+-// Provisional ballistic-style jet and fill; no claims of solved fluid or final materials.
++// S04C / serving. Same S02B lens and S03 physical cache.
+ #define ARANCIA_POUR_LIBRARY
+-#include "s04b-optics.generated.cpp"
++#include "s04c-optics.generated.cpp"
+ struct Gate{float x,y,z;};
+ float smooth(float a,float b,float t){float q=sat((t-a)/(b-a));return q*q*q*(q*(6*q-15)+10);}
+ constexpr float GX=1.48f,GR=.20714286f, FLOOR=.455f;
+@@ -114,97 +112,79 @@
+         float nearFoot=.49f+.51f*s(0,.012f,.511f-p.y);
+         return c*V{1,.99f,.95f}*mix(nearFoot,1.f,s(0,.08f,air));
+     }
+-    V glass(V bg,V w){
+-        float x=(w.x-GX)/GR,h=(FLOOR-w.y)/GR;
+-        V c=highball(x,h,bg);float r=.95f+.035f*s(footH,rimH,h);
+-        if(fabsf(x)<r&&h>footH-.12f&&h<rimH+.17f&&q.fill>footH+.001f){
+-            float z=sqrtf(max(0.f,r*r-x*x));
+-            float path=max(0.f,min(z,(q.fill-h)/.17f)-max(-z,(footH-h)/.17f));
+-            if(path>0){
+-                V tr={expf(-.24f*path),expf(-1.18f*path),expf(-2.6f*path)};
+-                c=c*tr+V{181,43,8}*(V{1,1,1}-tr);
+-                c=c+keyLight*(.13f*bell((h-(q.fill-.17f*z))*92));
+-            }
+-        }
+-        return c;
+-    }
+-    void applySurface(V color,bool depthTest=true){
+-        for(int k=0;k<w*w;k++)if(wet[k].z>-1){
+-            V n=unit(wet[k].normal);
+-            V p=rev(unproject(k%w,k/w)-q.canCenter);
+-            float lit=.68f+.28f*fabsf(n.z)+.12f*n.x;
+-            float detail=.013f*sin(650*p.x+21*sin(31*p.y))+.007f*sin(930*p.y);
+-            if(useS04Maps){
+-                float u=p.x*2.6f+.5f,v=(p.y+.49f)*5.f+.5f;
+-                u-=floorf(u);v-=floorf(v);
+-                detail=(metalDetail.sample(1+u*509,1+v*509).x/255.f-.5f)*.13f;
+-            }
+-            // Keep the recessed interior dark and metallic highlights
+-            // on the actual moving annulus/tab/panel only.
+-            float bright=s(35,150,color.x);
+-            base[k]=color*(lit+detail*bright)+keyLight*(bright*(.22f*bell((n.x+.47f)*8)+.08f*bell((p.x+.08f)*32)));
+-            if(depthTest)solid[k]=max(solid[k],wet[k].z);
+-        }
+-        fill(wet.begin(),wet.end(),Ray{});
+-    }
++    // All distances are in the original can's coordinates. Project the
++    // stamped end and score line in the same tilted plane as the aperture.
+     void lid(){
+-        if(q.lidView<.001f)return;
+-        // Recessed lid with actual aperture cutout; annular tessellation
+-        // from elliptical aperture to circular outer rim. Panel and tab
+-        // are separate moving geometric surfaces around fixed pivots.
+-        auto proj=[&](V p){V v=world(localToWorld(p,q));v.z+=.21f;return v;};
+-        constexpr float cx=.096f,rx=.049f,rz=.047f,R=.165f,Y=-.49f;
+-        surface(100,8,true,[&](float a,float v)->Vertex{
+-            float b=tau*a,dx=rx*cosf(b),dz=rz*sinf(b);
+-            float A=dx*dx+dz*dz,B=2*cx*dx,C=cx*cx-R*R;
+-            float e=(-B+sqrtf(B*B-4*A*C))/(2*A);
+-            float f=mix(1.f,e,v);
+-            return {proj({cx+f*dx,Y,f*dz}),{},.2f,1};
+-        });applySurface({170,165,153});
+-        // Hole floor lies behind the panel; dark volume, not moving oval.
+-        surface(80,6,true,[&](float a,float v)->Vertex{
+-            float b=tau*a;return {proj({cx+rx*cosf(b)*v,Y+.014f,rz*sinf(b)*v}),{},.1f,1};
+-        });applySurface({28,17,12});
+-        // Seal pivots into the can about its far edge.
+-        surface(80,8,true,[&](float a,float v)->Vertex{
+-            float b=tau*a;float x=cx+(rx-.0014f)*cosf(b)*v-(cx+rx);
+-            return {proj({cx+rx+x*cosf(q.seal),Y-x*sinf(q.seal),(rz-.0014f)*sinf(b)*v}),{},.2f,1};
+-        });applySurface({190,185,177});
+-        // Pull tab ring rotates up around the fixed rivet. Its opening is
+-        // a true hole in the tessellated annulus, not a painted ellipse.
+-        surface(100,8,true,[&](float a,float v)->Vertex{
+-            float b=tau*a,x=mix(-.045f+.039f*cosf(b),-.030f+.073f*cosf(b),v)-.012f;
+-            float z=mix(.025f,.041f,v)*sinf(b);
+-            return {proj({.012f+x*cosf(q.opening),Y-.009f+x*sinf(q.opening),z+.005f}),{},.2f,1};
+-        });applySurface({222,216,204});
+-        surface(48,6,true,[&](float a,float v)->Vertex{
+-            float b=tau*a;V p={.012f+.011f*cosf(b)*v,Y-.012f,.011f*sinf(b)*v};
+-            V pos=proj(p);pos.z+=.012f;return {pos,{},.2f,1};
+-        });applySurface({197,191,181});
+-    }
+-    void jet(){
+-        if(q.front<=q.tail||q.t<FLOW||q.t>=STOP+.32f)return;
+-        surface(72,116,true,[&](float a,float v)->Vertex{
+-            float u=mix(q.tail,q.front,v),ph=tau*a;
+-            V p=trajectory(q.mouth,q.contact,u);
+-            V d=unit(trajectory(q.mouth,q.contact,min(1.f,u+.001f))-trajectory(q.mouth,q.contact,max(0.f,u-.001f)));
+-            V n={-d.y,d.x,0};
+-            float radius=.024f/sqrtf(1+2*u)*(1+.075f*sin(3*ph+u*27-q.t*20));
+-            radius*=mix(.40f,1.f,smooth(FLOW,FLOW+.15f,q.t))*(1-.72f*smooth(STOP-.24f,STOP,q.t));
+-            return {world(p+(n*cosf(ph)+V{0,0,sinf(ph)})*radius),{},.32f+.12f*(1-u),1};
+-        });
++        const float pitch=q.lidView;
++        if(pitch<.001f||q.t>3.54f)return;
++        const float R=.167f,Y=-.49f,cx=.096f,rx=.049f,rz=.047f;
++        const float slope=sinf(q.opening),flat=cosf(q.opening);
++        const float opening=s(.001f,.035f,pitch);
++        auto proj=[&](float x,float y,float z){
++            V pt=world(localToWorld({x,y,z},q));
++            pt.z+=.49f;return pt;
++        };
+         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
+-            int k=j*w+i;if(wet[k].z<=-1)continue;
+-            V n=unit(wet[k].normal);if(n.z<0)n=n*(-1);
+-            V p=unproject(i,j);float u=sat((p.y-q.mouth.y)/(q.contact.y-q.mouth.y));
+-            float alpha=0;V tex=atlas.sample(640+390*sinf(8*u-q.t*3.8f+4*n.x),970+55*cosf(u*22-q.t*9),&alpha);
+-            float d=wet[k].depth;V behind=base[k];
+-            V tr={expf(-.6f*d),expf(-2.9f*d),expf(-5.8f*d)};
+-            V c=behind*tr+V{204,62,8}*(V{1,1,1}-tr);
+-            c=mix(c,tex,.32f*alpha);
+-            c=mix(c,white,sat(.38f*bell((n.x+.48f)*7)+.22f*powf(1-n.z,3)));
+-            base[k]=c;
+-        }
++            V p=rev(unproject(i,j)-q.canCenter);
++            if(fabsf(p.x)>R||fabsf(p.y-Y)>pitch*R)continue;
++            float x=p.x,z=(p.y-Y)/pitch;
++            float r=sqrtf(x*x+z*z)/R;
++            if(r>=1)continue;
++            float theta=atan2f(z,x), grain=0;
++            if(useS04Maps)grain=metalDetail.sample(255+theta*80.7f,1+509*r).x/255-.5f;
++            float h=.50f+.16f*cosf(2*theta-.7f)+.06f*cosf(4*theta+.7f)
++                +.26f*bell((x+.07f)*37)+.20f*bell((x-.121f)*71)
++                +.11f*bell((z+.115f)*30)+.18f*grain+.012f*sinf(790*r);
++            // Machined annular steps catch and interrupt the strip lights.
++            h+=.17f*bell((r-.69f)*68)-.17f*bell((r-.74f)*35)
++                -.32f*bell((r-.856f)*28)+.25f*bell((r-.807f)*61)
++                +.29f*bell((r-.913f)*48)-.21f*bell((r-.948f)*70)+.49f*bell((r-.979f)*85);
++            float hole=sqrtf(sq((x-cx)/rx)+sq(z/rz));
++            h-=.25f*bell((hole-1.05f)*18);
++            h+=.22f*bell((hole-1.13f)*22);
++            h*=1-.44f*bell((x+.033f)*12)*bell((z-.017f)*19);
++            V c=V{250,240,224}*h+V{10,11,14}+warm*(.20f*s(.68f,.96f,r)*sat(z/R));
++            if(hole<1){
++                // The pressed panel recedes through its own opening. Clip
++                // the hinge inside the score to prevent a stray silver shard.
++                float arc=cx+rx-(cx+rx-x)/max(.1f,cosf(q.seal));
++                float cover=sqrtf(sq((arc-cx)/rx)+sq(z/rz));
++                V panel=V{238,230,217}*(.85f*h+.15f+.18f*bell((cover-.78f)*12));
++                V cavity=V{19,9,6}+warm*(.21f*bell((hole-.93f)*19)*sat(-z/rz));
++                c=mix(cavity,panel,s(.99f,.90f,cover)*(1-s(.03f,1.28f,q.seal)));
++            }
++            int k=j*w+i;
++            base[k]=mix(base[k],c,opening);
++            // The stream is in front of the mouth, behind the rolled rim.
++            solid[k]=hole<1.02f?-.10f:.21f+z;
++        }
++        // Rounded, pressed pull-ring. The closed cross-section has a real
++        // edge even while the loop passes through its edge-on position.
++        surface(120,24,true,[&](float u,float v)->Vertex{
++            float a=tau*u,b=tau*v;
++            float x=-.042f+(.064f+.014f*cosf(b))*cosf(a);
++            float z=(.036f+.009f*cosf(b))*sinf(a);
++            float h=.0045f*sinf(b);
++            float turn=.65f*slope;
++            float xx=x*flat-h*slope;
++            return {proj(.012f+xx*cosf(turn)+z*sinf(turn),Y-.008f+x*slope+h,z*cosf(turn)-xx*sinf(turn)),{},.22f,1};
++        });
++        auto metal=[&](){
++            for(int k=0;k<w*w;k++)if(wet[k].z>-1){
++                V n=unit(wet[k].normal); if(n.z<0)n=n*(-1);
++                V spec=studio(mirror({0,0,-1},n));
++                V c=V{205,200,191}*(.28f+.47f*n.z+.16f*n.x)+spec*.27f
++                    +keyLight*(.33f*bell((n.x+.27f)*13)+.26f*bell((n.y+.49f)*14));
++                base[k]=mix(base[k],c,opening);solid[k]=wet[k].z;
++                wet[k]=Ray{};
++            }
++        };
++        metal();
++        surface(60,10,true,[&](float u,float v)->Vertex{
++            float a=tau*u;
++            V p=proj(.012f+.014f*cosf(a)*v,Y-.016f+.005f*v*v,.014f*sinf(a)*v);
++            p.z+=.07f;return {p,{},.23f,1};
++        });metal();
+     }
+     void projectParcels(){
+         // Adapt D2 optical mass splat to the actual S02B camera gate.
+@@ -276,8 +256,8 @@
+         auto filtered=bins;
+         for(int i=low;i<=high;i++)if(bins[i].n){
+             float total=0,x=0,z=0,r=0;
+-            for(int j=max(low,i-3);j<=min(high,i+3);j++)if(bins[j].n){
+-                float w=4-abs(j-i);total+=w;x+=w*bins[j].x;z+=w*bins[j].z;r+=w*sq(bins[j].rad);
++            for(int j=max(low,i-6);j<=min(high,i+6);j++)if(bins[j].n){
++                float w=bell((j-i)/3.7f);total+=w;x+=w*bins[j].x;z+=w*bins[j].z;r+=w*sq(bins[j].rad);
+             }
+             filtered[i].x=x/total;filtered[i].z=z/total;filtered[i].rad=sqrtf(r/total);
+         }
+@@ -286,7 +266,9 @@
+             Section b=filtered[i],c=filtered[j];if(!c.n)c=b;
+             float xx=mix(b.x,c.x,u),zz=mix(b.z,c.z,u),yy=(h+.5f)*dh;
+             float phase=tau*a;
+-            float r=mix(b.rad,c.rad,u)*radiusScale*(1+.045f*sin(3*phase+yy*24+elapsed*20)+.025f*sin(7*phase-yy*41+elapsed*29));
++            // Convect small undulations with the falling material.
++            float wave=yy+elapsed*5.1f;
++            float r=mix(b.rad,c.rad,u)*radiusScale*(1+.044f*sin(3*phase+wave*5.4f)+.015f*sin(5*phase+wave*8.3f)+.042f*noise(wave*2.9f,2*sinf(phase)));
+             float z=zz+r*sinf(phase),x=xx+r*cosf(phase);
+             return world({GX+x*GR,FLOOR-(yy-.12f*z)*GR,z*GR});
+         };
+@@ -298,7 +280,7 @@
+             if(b-a>=2){
+                 surface(64,max(8,(b-a)*3),true,[&](float u,float v)->Vertex{
+                     float h=mix(float(a),float(b),v);
+-                    float taper=.75f+.25f*s(0,.025f,v)*s(1,.975f,v);
++                    float taper=.25f+.75f*sqrtf(s(0,.018f,v)*s(1,.985f,v));
+                     return {point(h,u,taper),{},.28f,1};
+                 });
+             }
+@@ -317,26 +299,34 @@
+                     ray.x=-.10f*gx/max(.22f,z);o.x-=ray.x*(1-z);
+                 }
+                 Hit ice=iceHit(o,ray);
+-                if(ice.which>=0&&hit.z/GR<o.z+ray.z*ice.near)continue;
++                if(ice.which>=0&&hit.z/GR<o.z+ray.z*ice.near){
++                    // Transmit the occluded part of the jet through the top
++                    // ice. Attenuate by its real entry depth and incidence.
++                    float front=o.z+ray.z*ice.near;
++                    float film=expf(-3.8f*(front-hit.z/GR))*sat(ice.n.z+.25f);
++                    base[k]=mix(base[k],V{240,87,10},.59f*film);
++                    continue;
++                }
+             }
+             V n=unit(hit.normal);if(n.z<0)n=n*(-1);
+             float h=(FLOOR-p.y)/GR,phase=atan2f(n.x,max(.001f,n.z));
+-            float optical=.14f+.86f*n.z;
++            float optical=.18f+.82f*n.z;
+             V through=base[clamp(j-int(n.y*2.8f),0,w-1)*w+clamp(i-int(n.x*3.8f),0,w-1)];
+-            V tr={expf(-.46f*optical),expf(-1.85f*optical),expf(-4.2f*optical)};
+-            V c=through*tr+V{201,55,7}*(V{1,1,1}-tr);
++            V tr={expf(-.66f*optical),expf(-1.6f*optical),expf(-3.8f*optical)};
++            V c=through*tr+V{239,62,9}*(V{1,1,1}-tr);
+             float alpha=0;
+-            V tex=atlas.sample(640+390*sinf(phase*1.8f+h*2.4f),970+55*cosf(h*13+elapsed*15),&alpha);
++            V tex=atlas.sample(640+390*sinf(phase*1.25f+(h+elapsed*5.1f)*1.48f),970+55*cosf(h*5+elapsed*24),&alpha);
+             if(useS04Maps){
+                 float u=phase/tau+.5f,v=h*.65f+elapsed*3.4f;
+                 v-=floorf(v);float mapAlpha=0;V map=streamDetail.sample(1+sat(u)*509,1+v*1021,&mapAlpha);
+-                tex=mix(tex,map,.18f*mapAlpha);
++                tex=mix(tex,map,.37f*mapAlpha);
+             }
+             // Source image contributes fine optical color and highlights,
+             // not alpha, not silhouette, not emission position.
+-            c=mix(c,tex,.33f*alpha);
++            c=mix(c,tex,.38f*alpha);
++            c=c+warm*(.11f*bell((n.x-.41f)*3.2f)+.05f*bell(n.y*4));
+             float strip=bell((n.x+.67f)*13),rim=bell((fabsf(n.x)-.92f)*24);
+-            c=mix(c,white,sat(.36f*strip+.23f*rim+.18f*powf(1-n.z,4)+.16f*s(185,245,tex.y)*alpha));
++            c=mix(c,white,sat(.56f*strip+.39f*rim+.29f*powf(1-n.z,4)+.16f*s(185,245,tex.y)*alpha));
+             base[k]=mix(base[k],c,hit.coverage);
+         }
+         fill(wet.begin(),wet.end(),Ray{});
+@@ -347,10 +337,18 @@
+     }
+     void render(float t,unsigned char*out){
+         // Exact established opening via original dry renderer, prior to motion.
+-        if(t<=.15f&&aspect==1){Dry::renderDry(0,out);return;}
++        // Always sample S02B including the upright opening frame.
+         pose(t);q.fill=st->level;projectParcels();fill(solid.begin(),solid.end(),-2);fill(wet.begin(),wet.end(),Ray{});
+         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
+-            int k=j*w+i;V p=unproject(i,j);V bg=lighting(p.x,p.y);float z=-2;
++            int k=j*w+i;V p=unproject(i,j);V bg=lighting(p.x,p.y);
++            // The second pool of light is centered on the glass, in world
++            // space. It follows the same falloff as the reformed can set.
++            float gx=p.x-GX, d=p.y-FLOOR, front=s(1.7f,3.8f,t);
++            float halo=bell((gx+.046f)*3.15f)*bell((p.y-.05f)*1.9f);
++            float groundGlow=bell((gx+.065f)*3.45f)*bell((d-.018f)*14);
++            float shadow=.66f*bell(gx*4.7f)*bell((d-.008f)*33);
++            bg=bg+(V{86,19,6}*halo+V{85,28,8}*groundGlow)*front;
++            bg=bg*(1-shadow*front);float z=-2;
+             V c=body(bg,p,z);solid[k]=z;
+             if(fabsf(p.x-GX)<1.045f*GR)c=glassPixel((p.x-GX)/GR,(FLOOR-p.y)/GR,c,k);
+             else if(z<-1)c=stream(c,k);
+@@ -375,10 +373,11 @@
+     }
+ };
+ int main(int argc,char**argv){
+-    if(argc==2&&string(argv[1])=="--geometry"){
++    if(argc==3&&string(argv[1])=="--geometry"){
++        auto states=loadCache(argv[2]);
+         for(int i=0;i<=516;i++){
+             Shot a=shot(i/60.f);V mid=trajectory(a.mouth,a.contact,.53f); V tracked=trajectory(a.mouth,a.contact,smooth(2.25f,3.65f,a.t));
+-            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"tracked\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,tracked.x,tracked.y,a.front,a.tail,a.flow,a.fill*33,GX,FLOOR,GR);
++            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"tracked\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,tracked.x,tracked.y,a.front,a.tail,a.flow,states[i].level*33,GX,FLOOR,GR);
+         }return 0;
+     }
+     if(argc!=8)return 2;
+@@ -393,7 +392,7 @@
+         metalDetail.load(dir+"/metal-detail.rgba",512,512);
+         useS04Maps=true;
+     }
+-    fprintf(stderr,"S04B materials=%s\n",useS04Maps?"isolated image maps + original atlas":"original atlas, neutral procedural fallback");
++    fprintf(stderr,"S04C materials=%s\n",useS04Maps?"isolated image maps + original atlas":"original atlas, neutral procedural fallback");
+     #pragma omp parallel
+     {
+       Blocking b(size,aspect);vector<unsigned char> rgb(size*size*3);
+--- a/s04b-optics.generated.cpp
++++ b/s04c-optics.generated.cpp
+@@ -99,13 +99,17 @@
+             best.pt=local+direction*lo-h.center;
+             if(dot(entry,entry)<.5f)entry=unit(best.pt);
+             V point=local+direction*lo;
+-            V smooth{};
++            V smooth{}; float curvature=0;
+             for(int j=0;j<h.count;j++){
+                 const auto& q=h.planes[j];V n={q[0],q[1],q[2]};
+-                smooth=smooth+n*bell((dot(n,point)+q[3])/.034f);
++                float dist=dot(n,point)+q[3];
++                smooth=smooth+n*bell(dist/.067f);
++                curvature=max(curvature, sat(1-dot(n,entry))*bell(dist/.042f));
+             }
+             V rounded=dot(smooth,smooth)>1.e-6f?unit(smooth):entry;
+-            best.n=R.forward(unit(entry*.62f+rounded*.38f));
++            // Retreat sharp tips and weight the face normals across the bevel.
++            if(curvature>.75f && (hi-lo)<.022f) best.far=best.near;
++            best.n=R.forward(unit(entry*.12f+rounded*.88f));
+         }
+         return best;
+     }
+@@ -137,7 +141,12 @@
+             detail=.26f*noise(23*p.x+17*p.z,25*p.y)+.16f*noise(67*p.x,61*p.y+19*p.z);
+             crack=bell((p.x+.38f*p.y+.03f*noise(9*p.x,13*p.y))*135);
+         }
+-        V refr=bg*V{.95f,.96f,.98f};
++        float frost=detail*.094f+.04f*noise(13*p.x,13*p.y+11*p.z);
++        n=unit(n+V{frost,.065f*noise(11*p.y+7*p.x,11*p.z),0});
++        V refr=bg*V{.90f,.94f,.97f};
++        V exitRay=unit(ray+n*.67f);
++        float bevel=sat(1-ndv);
++        refr=mix(refr,studio(exitRay),.18f+.18f*bevel);
+         // A low-scattering interior, broad reflections and thin bright
+         // fracture lines rather than emissive frosted rocks.
+         V reflected=studio(mirror(ray,n));
+@@ -150,15 +159,18 @@
+         c=mix(c,neutral,(.39f+.13f*max(0.f,detail))*core*(1-.50f*submerged));
+         c=c*(1-.24f*max(0.f,-detail)*core);
+         float glint=.29f*bell((n.x+.48f)*6)*s(.05f,.8f,ndv)+.27f*crack*core;
+-        float edge=.17f*powf(1-ndv,2.2f);
++        float edge=.23f*powf(1-ndv,2.2f);
++        float facet=bell((n.x-.38f)*17)*bell((n.y+.16f)*3.2f);
++        c=c+keyLight*((.21f*facet+.24f*crack+.33f*max(0.f,detail))*core*(1-.40f*submerged));
+         c=c+keyLight*((.13f*max(0.f,detail)*core+glint+edge)*(1-.48f*submerged));
+         return c;
+     }
+     V liquid(V bg,float path,float x,float h){
+         if(path<=0)return bg;
+-        V tr={expf(-.37f*path),expf(-1.98f*path),expf(-4.1f*path)};
++        V tr={expf(-.94f*path),expf(-1.73f*path),expf(-3.8f*path)};
+         float glow=.45f+.55f*bell((x+.25f)*1.7f);
+-        V scatter={130+82*glow,17+36*glow,4+8*glow};
++        float caustic=bell((h-.62f)*3.4f)+.72f*bell((fabsf(x)-.80f)*11);
++        V scatter=V{134+99*glow,11+41*glow,4+6*glow}+V{48,34,7}*caustic;
+         // Optical approximation only: volume-derived waterline and
+         // ray-length absorption, without an artist-animated fill mask.
+         V c=bg*tr+scatter*(V{1,1,1}-tr);
+@@ -185,12 +197,12 @@
+         float left=i>0?mass[id-1]:m,right=i<w-1?mass[id+1]:m;
+         float up=id>=w?mass[id-w]:m,down=id+w<w*w?mass[id+w]:m;
+         float grad=sqrtf(sq(right-left)+sq(down-up))*.5f;
+-        float a=1-expf(-m*.29f);
++        float a=1-expf(-m*.89f);
+         V tr={expf(-.09f*m),expf(-.31f*m),expf(-.68f*m)};
+-        V c=bg*tr+V{180,44,5}*(V{1,1,1}-tr);
++        V c=bg*tr+V{236,70,7}*(V{1,1,1}-tr);
+         // Thickness gradient highlights and a shallow refractive core.
+         // They follow the solved projected stream rather than painted ribbons.
+-        float glint=.44f*(1-expf(-grad*.72f))*s(.05f,.85f,m);
++        float glint=.61f*(1-expf(-grad*1.3f))*s(.05f,.85f,m);
+         float core=s(.25f,2.7f,m);
+         c=c+keyLight*(glint*(.54f+.46f*s(0,.75f,right-left)))+warm*(.10f*core);
+         return mix(bg,c,sat(a+.14f*glint));
+@@ -198,6 +210,7 @@
+     V glassPixel(float x,float y,V bg,int id){
+         const float outer=.95f+.045f*s(0,rimH,y),ax=fabsf(x);
+         if(ax>1.04f||y<-.19f||y>5.05f)return stream(bg,id);
++        if(ax>outer && y<rimH-.025f)return bg;
+         float z=sqrtf(max(0.f,outer*outer-x*x)),rim=sqrtf(max(0.f,1-x*x));
+         bool above=y>rimH+.17f*rim+.022f;
+         bool wall=ax<outer&&y>=-.12f*z&&y<=rimH+.17f*rim;
+@@ -219,22 +232,38 @@
+             if(wet)c=liquid(c,max(0.f,min(hi,hit.near)-lo),x,h);
+         }else if(wet)c=liquid(c,hi-lo,x,h);
+         if(!streamBehind)c=stream(c,id);
++        if(hit.which>=0 && mass[id]>.012f){
++            float depth=max(0.f,origin.z+ray.z*hit.near-parcelZ);
++            float wetFilm=(1-expf(-mass[id]*.66f))*expf(-1.8f*depth);
++            c=mix(c,V{254,99,12},wetFilm*.38f);
++            c=c+keyLight*(.19f*wetFilm*bell((hit.n.x-.27f)*7));
++        }
+         if(wall&&!above){
+             float a=asinf(clamp(x/outer,-1.f,1.f));
+             V normal={sinf(a),.004f,cosf(a)};
+             float fres=.046f+.69f*powf(1-sat(z),3.1f);
+             c=mix(c,studio(mirror({0,-.141f,-1},normal)),fres);
+             float reflect=.30f*bell((x/outer+.85f)*30)+.23f*bell((x/outer-.83f)*46)+.10f*bell((x+.48f)*13);
+-            c=c+keyLight*(reflect+.24f*bell((ax/outer-.981f)*140));
++            float edge=ax/outer;
++            float glassStrip=(.48f+.52f*bell((h-2.9f)*.72f))*(.26f*bell((edge-.974f)*120)+.16f*bell((edge-.895f)*125));
++            c=c+keyLight*(reflect*(.61f+.39f*bell((h-3.1f)*.8f))+glassStrip);
++            // Reflections through the heavy foot share the moving drink's tint.
++            c=c+warm*(.28f*bell((h-.54f)*16)*s(0,50,st->ml));
+             c=c*(1-.43f*bell((ax/outer-.934f)*78));
+             float foot=s(footH+.025f,footH-.025f,h);
+             V glassBase=bg*V{.60f,.55f,.55f}+keyLight*(.14f+.36f*bell((h-.09f)*44)+.30f*bell((h-.36f)*52)+.10f*cosf(38*h+2*a));
++            float streak=bell((x+.72f+.028f*sinf(27*h))*24)+.73f*bell((x-.61f+.04f*cosf(16*h))*42);
++            glassBase=glassBase+warm*(.37f*bell((h-.28f+.052f*cosf(5*x))*14)*s(0,85,st->ml))
++                +keyLight*((.13f+.28f*bell((h-.18f)*28))*streak+.08f*noise(x*23,h*12));
+             c=mix(c,glassBase,foot);
+             c=c+keyLight*(.35f*bell((h-.04f)*105)+.34f*bell((h-footH)*82));
+-            c=c+keyLight*(.25f*bubbles(x,h,11,0,11)+.17f*bubbles(x,h,23,0,33));
++            c=c+keyLight*(.39f*bubbles(x,h,9,0,11)+.26f*bubbles(x,h,23,0,33)+.29f*bubbles(x,h,5,0,62));
+             if(st->ml>.05f){
+                 float dy=h-surfaceHeight(x);
+                 float meniscus=bell(dy*112);
++                float head=s(.0f,10.f,st->ml)*s(.20f,.015f,fabsf(dy));
++                float foamLine=bell((dy+.021f)*34);
++                c=c+warm*(head*(.18f*foamLine+.28f*bubbles(x,h,33,.024f,25)));
+                 float foam=bell((dy-.013f)*76)*impactEnergy*s(.04f,.55f,noise(28*x,12*elapsed)+.4f*noise(79*x,4*elapsed));
+                 c=c+keyLight*((.29f*meniscus+.13f*foam)*s(.05f,2.f,st->ml));
+             }

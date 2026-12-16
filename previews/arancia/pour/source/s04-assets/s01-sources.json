@@ -1,0 +1,100 @@
+{
+  "purpose": "Generated source imagery for ARANCIA native material proof; no final geometry or animation is baked in",
+  "assets": {
+    "ice": {
+      "source_file": "a_high_resolution_photorealistic_close_up_of_a_sin.png",
+      "source_sha256": "9012bce14ac1762aa3f5a5ed4eb102f5a0123b4faf5d56261ba04c459196ed0d",
+      "size": [
+        1312,
+        1199
+      ],
+      "zero_alpha_fraction": 0.5270576089830956,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    },
+    "stream": {
+      "source_file": "a_clean_isolated_png_style_asset_a_single_realis.png",
+      "source_sha256": "09d4e15fe4362774cc1a09b2e07d512a2ae556fe9374ed22312220454367aa51",
+      "size": [
+        1024,
+        1536
+      ],
+      "zero_alpha_fraction": 0.8352801005045573,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    },
+    "lid": {
+      "source_file": "a_highly_detailed_photorealistic_close_up_of_an_a.png",
+      "source_sha256": "8685790f86186303bd9fc47973b96ae9c17890d8ab8ab9484318215a7883c5dc",
+      "size": [
+        1536,
+        1024
+      ],
+      "zero_alpha_fraction": 0.4998556772867839,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    },
+    "impact": {
+      "source_file": "a_high_detail_photorealistic_product_style_splash.png",
+      "source_sha256": "cb30792d5a6ade8547645e610be0405e3b991ca1d1841f0b5a0d552e668f7b29",
+      "size": [
+        1536,
+        1024
+      ],
+      "zero_alpha_fraction": 0.5641320546468099,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    },
+    "bubbles": {
+      "source_file": "a_high_resolution_isolated_png_style_image_of_a_cl.png",
+      "source_sha256": "4e071f60be06fe39a5b18b3669d9bd09196beb932ee94ae8587294610c11b346",
+      "size": [
+        1024,
+        1536
+      ],
+      "zero_alpha_fraction": 0.5909996032714844,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    },
+    "condensation": {
+      "source_file": "a_high_resolution_isolated_png_style_image_on_a_tr.png",
+      "source_sha256": "8672c6bf535117e86f49dc336400e6439963557dcc779198abaa5489c317d5c3",
+      "size": [
+        1536,
+        1024
+      ],
+      "zero_alpha_fraction": 0.3506584167480469,
+      "provenance": "Generated for this project; visual source, not physical measurement"
+    }
+  },
+  "maps": {
+    "stream-uv.png": {
+      "size": [
+        512,
+        1024
+      ],
+      "channels": "sRGB photographic detail, longitudinal V, cross-section U",
+      "opaque_source_fraction": 1.0,
+      "note": "Native stream shape and transmission are independent of this texture; use local advected material coordinates."
+    },
+    "ice-detail.png": {
+      "size": [
+        512,
+        512
+      ],
+      "channels": "scalar detail; 128 neutral; not a measured height/normal map",
+      "source_crop_xyxy": [
+        420,
+        340,
+        800,
+        720
+      ],
+      "note": "Sample in per-body local coordinates, modulate scatter and specular only; wet ice attenuates detail."
+    }
+  },
+  "sha256": {
+    "ice-detail.png": "3083e79be38c1a443df279d645b04e810b76105e3410fc226810aab53d921602",
+    "stream.webp": "a776e25c5ddb65ca6ad103cc9a8737812d566ec750638989a10294b8cba05704",
+    "stream-uv.png": "1d85f7e759dc7ff534def060dc993898d4bbe592490454fc327541c476a31807",
+    "condensation.webp": "2aa705a212a2da52bd311534e817977bc77d74bd1dd84f3b863a673af7f4a4a6",
+    "lid.webp": "cae6b87fd6db1ba9687c433c2981312c326007f196859de8867a5e3c4d803849",
+    "ice.webp": "67a24fefe29206ea3e666ae542af55b32bbfcc6d570d4b0caafcfc9561bc0813",
+    "impact.webp": "be30e7462a09eeb38e12883452c3a9263ad76a454eb454db5c73ea9193f3860b",
+    "bubbles.webp": "9b435ac1072a19c40607d979fcae6a3a62b9f9969bcd2373d776a19ddfe4b90b"
+  }
+}

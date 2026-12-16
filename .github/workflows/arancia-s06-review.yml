@@ -1,0 +1,44 @@
+name: ARANCIA S06 serving review
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths:
+      - '.github/workflows/arancia-s06-review.yml'
+      - 'previews/arancia/pour/s04*'
+      - 'previews/arancia/pour/s04/**'
+      - 'previews/arancia/pour/s05*'
+      - 'previews/arancia/pour/source/test-s06.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-serving-s06
+  cancel-in-progress: true
+jobs:
+  serving:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            components
+            templates/arancia
+            templates/oltre-dolomiti/audit
+            previews/arancia/pour
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review browsers
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - name: Check responsive gestures, media and return paths
+        run: node previews/arancia/pour/source/test-s06.mjs "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s06-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30

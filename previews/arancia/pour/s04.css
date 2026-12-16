@@ -1,0 +1,17 @@
+/* Keep the table in its original layout while the lens travels. */
+.cellar[data-phase=pour] .table {will-change:transform}
+.cellar[data-phase=pour] .ritual,
+.cellar[data-phase=pour] .second-controls {pointer-events:none}
+.cellar[data-phase=glass] .ritual p {max-width:30ch}
+@media(max-aspect-ratio:1/1) {
+  .cellar[data-phase=glass] .ritual p {margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .table>*,.screen header {transition:none!important}
+}
+
+/* Do not expose the stationary studio plate underneath the zoom. */
+.table[data-view=served] .surface,.table[data-view=pouring] .surface,
+.cellar[data-phase=pour] .table[data-view=frames] .surface {opacity:0}
+.table[data-view=served][data-hold=pouring] #serveFilm,
+.table[data-view=served][data-hold=frames] #poolBackup {opacity:1}

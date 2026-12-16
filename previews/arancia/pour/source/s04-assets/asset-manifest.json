@@ -1,0 +1,29 @@
+{
+  "ice-detail": {
+    "source": "ice-detail.png",
+    "source_sha256": "3083e79be38c1a443df279d645b04e810b76105e3410fc226810aab53d921602",
+    "dimensions": [
+      512,
+      512
+    ],
+    "role": "body-local material detail"
+  },
+  "stream-uv": {
+    "source": "stream-uv.png",
+    "source_sha256": "1d85f7e759dc7ff534def060dc993898d4bbe592490454fc327541c476a31807",
+    "dimensions": [
+      512,
+      1024
+    ],
+    "role": "advected surface detail, not silhouette"
+  },
+  "metal-detail": {
+    "source": "lid.webp",
+    "source_sha256": "cae6b87fd6db1ba9687c433c2981312c326007f196859de8867a5e3c4d803849",
+    "dimensions": [
+      512,
+      512
+    ],
+    "role": "annular metal high-frequency luminance; no baked tab geometry"
+  }
+}
