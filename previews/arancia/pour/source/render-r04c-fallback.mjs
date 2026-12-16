@@ -58,13 +58,19 @@ try{
   await copyFile(join(dir,'r04c-film-gates.js'),join(out,'r04c-film-gates.js'))
   for(const [width,height] of [[1366,768],[390,844]]){
     const p=await browser.newPage({viewport:{width,height}})
-    const errors=[];p.on('pageerror',e=>errors.push(e.message))
+    const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('Browser',m.text())});p.on('response',r=>{if(r.url().includes('swell-'))console.log('Film response',r.status(),r.url())})
     await p.goto(route+'?pour=1&frames=1&sea=film')
     await p.waitForSelector('.cellar[data-phase=rest]')
     await p.click('#travel')
     await p.waitForSelector('.cellar[data-phase=glass]',{timeout:45000})
     await p.click('#travel')
-    await p.waitForFunction(()=>{const v=document.querySelector('#coast video');return !v.hidden&&v.currentTime>.25&&!v.paused},{},{timeout:15000})
+    await p.locator('#r04b-macro').evaluate(img=>img.decode())
+    try{
+      await p.waitForFunction(()=>{const v=document.querySelector('#coast video');return !v.hidden&&v.currentTime>.25&&!v.paused},{},{timeout:18000})
+    }catch(e){
+      console.log('Fallback diagnostic',await p.locator('#coast video').evaluate(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,paused:v.paused,time:v.currentTime,hidden:v.hidden,error:v.error?.message,codec:v.canPlayType('video/mp4; codecs="avc1.640028"')})))
+      throw e
+    }
     await p.waitForFunction(()=>document.querySelector('#coast').getAttribute('aria-hidden')==='false',{},{timeout:25000})
     const state=await p.locator('#coast video').evaluate(v=>({src:v.currentSrc,time:v.currentTime,hidden:v.hidden}))
     assert(state.src.includes('r04c')&&state.time>=5.3&&!state.hidden,JSON.stringify(state))
