@@ -3,3 +3,7 @@
 .pour-entry main:not([aria-hidden=false]) {visibility:hidden}
 #liftNotice:not(:empty){display:block;margin-top:.55rem;font-size:.8rem}
 #travel:disabled,#again:disabled{opacity:.65;cursor:default}
+
+/* Match the existing table plate stacking and masked square. */
+.table[data-view=served] .served{opacity:1}
+.table[data-view=served] #serveFilm,.table[data-view=served] #poolBackup{opacity:0}
