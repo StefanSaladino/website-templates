@@ -6,10 +6,11 @@ const screen=$('.screen'), cellar=$('.cellar'), table=$('.table'), type=$('.ritu
 const again=$('.second-controls'), follow=$('#follow'), bead=$('#bead')
 const poolMovie=$('#returnFilm'), pourMovie=$('#serveFilm'), backup=$('#poolBackup')
 let dropMovie=poolMovie
-// D1: a dedicated dry-only render; the complete movie ends before any emission.
-const DRY_FRAME=84, DRY_SAMPLE=42, DRY_END=DRY_FRAME/48
+// D2d: the lift and serving physics share one 48 fps timeline.
+const SERVE_FRAME=444, SERVE_SAMPLE=222, SERVE_END=SERVE_FRAME/48
+const finalStill=$('.served')
 const gallery='../../../templates/arancia/'
-let dryFailed=false
+let serveFailed=false
 const inFlight=()=>phase==='rise'||phase==='pour'
 const fps=()=>dropMovie===pourMovie?24:30
 const wash=$('.wash')
@@ -108,7 +109,7 @@ function measure(){
   goal={x:box.left+box.width*.5,y:box.top+box.width*.83456,size:box.width}
 }
 function resize(){
-  if(phase==='top'||phase==='rest'||phase==='pour'||phase==='dry')measure()
+  if(phase==='top'||phase==='rest'||phase==='pour'||phase==='glass')measure()
   else {
     // Restore the untransformed gate briefly, within one paint.
     const old=stage.style.translate
@@ -167,12 +168,12 @@ function getSheet(n){
     poolSheets.set(n,record)
     img.onload=()=>record.ready=true
     img.onerror=()=>record.bad=true
-    img.src=(dropMovie===pourMovie?'frames/dry-lift-':'../../../templates/arancia/frames/pool-')+n+'.webp'
+    img.src=(dropMovie===pourMovie?'frames/serving-continuous-':'../../../templates/arancia/frames/pool-')+n+'.webp'
   }
   return poolSheets.get(n)
 }
 function warm(){
-  if(reduced.matches&&dropMovie!==pourMovie)return
+  if(reduced.matches)return
   if(useFrames||sheetMode){sheetMode=true;getSheet(0);getSheet(1);return}
   preload(dropMovie)
 }
@@ -180,14 +181,14 @@ function preload(movie){
   if(movie.getAttribute('src'))return
   movie.preload='auto'
   movie.muted=movie.defaultMuted=movie.playsInline=true
-  movie.src=movie===pourMovie?'dry-lift.mp4':'../../../templates/arancia/pool.mp4?v=360'
+  movie.src=movie===pourMovie?'serving-continuous.mp4?v=d2d-1':'../../../templates/arancia/pool.mp4?v=360'
   movie.load()
 }
 function cue(movie){
   halt()
   dropMovie=movie
   shotTime=stall=loading=0
-  dryFailed=false
+  serveFailed=false
   painted=-1
   if(dropMovie.readyState>0)dropMovie.currentTime=0
   warm()
@@ -201,7 +202,7 @@ function fallback(id){
   if(id!==token||!inFlight()||sheetMode)return
   dropMovie.pause()
   sheetMode=true
-  getSheet(Math.min(dropMovie===pourMovie?2:7,Math.floor(shotTime*fps()/16)))
+  getSheet(Math.min(dropMovie===pourMovie?13:7,Math.floor(shotTime*fps()/16)))
 }
 function playShot(){
   const id=++token
@@ -215,7 +216,7 @@ for(const movie of [poolMovie,pourMovie])movie.addEventListener('error',()=>{
   else sheetMode=true
 })
 function readShot(dt){
-  const serving=dropMovie===pourMovie, end=serving?DRY_END:4.25
+  const serving=dropMovie===pourMovie, end=serving?SERVE_END:4.25
   if(!sheetMode){
     const now=dropMovie.currentTime
     stall=now>shotTime?0:stall+dt
@@ -223,23 +224,23 @@ function readShot(dt){
     if(now>.001&&dropMovie.readyState>=2)table.dataset.view=serving?'pouring':'video'
     if(serving&&now>=end){
       dropMovie.pause()
-      dropMovie.currentTime=DRY_END
+      dropMovie.currentTime=SERVE_END
       return true
     }
-    if(dropMovie.ended){if(serving&&now<end-.04)dryFailed=true;return true}
+    if(dropMovie.ended){if(serving&&now<end-.04)serveFailed=true;return true}
     if(stall>.82)fallback(token)
   }
   if(sheetMode){
-    const next=serving?Math.min(DRY_SAMPLE/24,shotTime+dt):shotTime+dt
+    const next=serving?Math.min(SERVE_SAMPLE/24,shotTime+dt):shotTime+dt
     if(!serving&&next>=end)return true
-    const f=serving?Math.min(DRY_SAMPLE,Math.floor(next*24+1e-7)):Math.floor(next*fps()),n=f>>4
-    const tile=getSheet(n),lastSheet=serving?2:7
+    const f=serving?Math.min(SERVE_SAMPLE,Math.floor(next*24+1e-7)):Math.floor(next*fps()),n=f>>4
+    const tile=getSheet(n),lastSheet=serving?13:7
     if(n<lastSheet)getSheet(n+1)
     if(n<lastSheet-1)getSheet(n+2)
     for(const key of poolSheets.keys())if(key<n)poolSheets.delete(key)
     if(!tile.ready){
       loading+=dt
-      if(tile.bad||loading>4){if(serving)dryFailed=true;return true}
+      if(tile.bad||loading>4){if(serving)serveFailed=true;return true}
       return false
     }
     loading=0
@@ -249,7 +250,7 @@ function readShot(dt){
       painted=f
       table.dataset.view='frames'
     }
-    return serving&&f===DRY_SAMPLE
+    return serving&&f===SERVE_SAMPLE
   }
   return !serving&&shotTime>=end-.01
 }
@@ -271,12 +272,12 @@ function setDark(dark){
 function studio(){cellar.classList.remove('studio')}
 const travel=$('#travel'), replayRitual=$('#again'), notice=$('#liftNotice')||document.createElement('span')
 function ritualCopy(){
-  const it=lang==='it', dry=phase==='dry', lifting=phase==='pour'
-  travel.disabled=lifting
-  travel.textContent=dry?(it?'Torna alla lattina':'Back to the can'):lifting?(it?'Sollevamento…':'Lifting…'):(it?'Versa sul ghiaccio':'Pour over ice')
-  replayRitual.disabled=lifting
-  replayRitual.textContent=dry?(it?'Rivedi il sollevamento':'Replay lift'):copy[lang].again
-  table.setAttribute('aria-label',dry?(it?'Lattina sollevata sopra un bicchiere con ghiaccio, prima della mescita.':'Can lifted above an iced glass, before pouring.'):lifting?(it?'La lattina si solleva mentre arriva il bicchiere.':'The can lifts as the iced glass enters.'): (it?'Lattina ghiacciata appoggiata sul tavolo.':'Chilled can resting on the table.'))
+  const it=lang==='it', filled=phase==='glass', pouring=phase==='pour'
+  travel.disabled=pouring
+  travel.textContent=filled?(it?'Torna alla lattina':'Back to the can'):pouring?(it?'La mescita…':'Serving…'):(it?'Versa sul ghiaccio':'Pour over ice')
+  replayRitual.disabled=pouring
+  replayRitual.textContent=filled?(it?'Rivedi la mescita':'Replay the pour'):copy[lang].again
+  table.setAttribute('aria-label',filled?(it?'Un bicchiere di aranciata rossa frizzante con ghiaccio.':'A filled glass of sparkling blood orange over ice.'):pouring?(it?'La lattina si solleva e versa l’aranciata sul ghiaccio.':'The can lifts and pours blood orange over ice.'): (it?'Lattina ghiacciata appoggiata sul tavolo.':'Chilled can resting on the table.'))
   cellar.dataset.phase=phase
 }
 window.onRitualLanguage=ritualCopy
@@ -307,13 +308,13 @@ function beginLift(focus=false){
   ritualCopy()
   if(focus)$('#ritual').focus({preventScroll:true})
   if(reduced.matches){
-    sheetMode=true
-    shotTime=DRY_SAMPLE/24
-  }else playShot()
+    finishLift();return
+  }
+  playShot()
   resetClock()
 }
 function finishLift(){
-  if(dryFailed){
+  if(serveFailed){
     at=1
     finish()
     align()
@@ -321,7 +322,12 @@ function finishLift(){
     return
   }
   halt()
-  phase='dry'
+  phase='glass'
+  // The end plate was exported from the last exact source frame. Retain
+  // the decoded video/sheet if the still is not yet ready, then swap once.
+  const showStill=()=>{if(phase==='glass'&&finalStill.naturalWidth)table.dataset.view='served'}
+  if(finalStill.complete)showStill()
+  else finalStill.addEventListener('load',showStill,{once:true})
   ritualCopy()
   if(focusNext)travel.focus({preventScroll:true})
   focusNext=false
@@ -441,8 +447,8 @@ function align(){
   anchor=offset()
   if(Math.abs(scrollY-anchor)>1)scrollTo({top:anchor,behavior:'instant'})
 }
-// Three active stops for dry review. Filled glass and coast return when
-// their matching integrated media exists; never chain to the old study.
+// Three active stops: hero, upright, filled glass. The final coastal
+// destination is deliberately inactive until its continuous handoff exists.
 const stops=[0,1,2]
 function visit(dest,focus=false){
   if(dest===at||!stops.includes(dest)||Math.abs(dest-at)!==1)return false
@@ -471,7 +477,7 @@ $('#back').onclick=()=>{
   jump(0)
 }
 replayRitual.onclick=()=>{
-  if(phase==='dry'){
+  if(phase==='glass'){
     at=1
     finish()
     jump(2)
@@ -480,7 +486,7 @@ replayRitual.onclick=()=>{
     goDown(true)
   }
 }
-travel.onclick=()=>jump(phase==='dry'?1:2)
+travel.onclick=()=>jump(phase==='glass'?1:2)
 $('#photo').onclick=()=>credit.showModal()
 function park(){
   clearTimeout(parking)
@@ -550,7 +556,7 @@ window.onHeroState=(done,close)=>{
 reduced.addEventListener('change',()=>{
   if(reduced.matches){
     if(at===2&&phase==='pour'){
-      dropMovie.pause();sheetMode=true;shotTime=DRY_SAMPLE/24;resetClock()
+      finishLift()
     }else if(at===1&&phase!=='rest')finish()
   }
   window.onHeroState(scene==='can',zoom)
