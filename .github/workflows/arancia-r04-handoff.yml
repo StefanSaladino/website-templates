@@ -1,0 +1,38 @@
+name: ARANCIA R04 provisional handoff registration
+on:
+  push:
+    branches: [arancia-r04-handoff-study]
+    paths: ['.github/workflows/arancia-r04-handoff.yml','previews/arancia/pour/source/prepare-r04-handoff.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r03-motion-review
+          run-id: 49785684451
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Register the real held glass and mean liquid interface
+        run: python previews/arancia/pour/source/prepare-r04-handoff.py "$RUNNER_TEMP/baseline/review/camera.ndjson" "$RUNNER_TEMP/physics/dynamics" "$RUNNER_TEMP/baseline/r03-last.webp" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arancia-r04-provisional-handoff
+          path: ${{ runner.temp }}/handoff
+          retention-days: 30
