@@ -10,15 +10,15 @@ Gate cameraGate(float t){
     // A single smooth curve through the continuous serving timeline.
     // Hold the registered opening, then gently approach while flow is active.
     // Delay the decisive reframe until the can has substantially withdrawn.
-    const float times[]={0,.73f,1.75f,2.2f,4.5f,6.93f,7.65f,8.55f,9.25f};
-    const Gate gates[]={{0,0,1},{0,0,1},{.025f,-.020f,1},{.045f,-.035f,1.04f},
-        {.075f,-.025f,1.10f},{.10f,0,1.14f},{.13f,.03f,1.19f},
+    const float times[]={0,.25f,.85f,1.75f,2.2f,4.5f,6.93f,7.65f,8.55f,9.25f};
+    const Gate gates[]={{0,0,1},{0,0,1},{0,-.15f,.94f},{.015f,-.065f,1},{.025f,-.055f,1.025f},
+        {.04f,-.045f,1.065f},{.045f,-.045f,1.075f},{.09f,.005f,1.14f},
         {.28f,.12f,1.55f},{.28f,.12f,1.55f}};
-    for(int i=1;i<9;i++)if(t<=times[i]){
+    for(int i=1;i<10;i++)if(t<=times[i]){
         float q=sat((t-times[i-1])/(times[i]-times[i-1]));q=q*q*(3-2*q);
         return {mix(gates[i-1].x,gates[i].x,q),mix(gates[i-1].y,gates[i].y,q),mix(gates[i-1].z,gates[i].z,q)};
     }
-    return gates[8];
+    return gates[9];
 }
 struct CameraStudy:Pour{
     CameraStudy(int w):Pour(w){}
@@ -103,7 +103,7 @@ int main(int argc,char** argv){
         Dry baseline(w);CameraStudy scene(w);vector<unsigned char> pixels(w*w*3);
         #pragma omp for ordered schedule(dynamic,1)
         for(int f=0;f<=444;f+=2){
-            if(f<=34)baseline.renderDry(f/48.f,pixels.data());
+            if(f<=12)baseline.renderDry(f/48.f,pixels.data());
             else scene.renderFrame(f,states,pixels.data());
             #pragma omp ordered
             fwrite(pixels.data(),1,pixels.size(),stdout);
