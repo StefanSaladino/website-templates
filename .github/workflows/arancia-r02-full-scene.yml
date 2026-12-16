@@ -1,0 +1,79 @@
+name: ARANCIA R02 full-scene diagnostic
+on:
+  push:
+    branches: [arancia-r02-material-study]
+    paths: ['.github/workflows/arancia-r02-full-scene.yml', 'previews/arancia/pour/source/prepare-r02-full-scene.py', 'previews/arancia/pour/source/r02-full-scene.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline render tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          python -m pip install numpy scipy scikit-image pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r02-material-comparison
+          run-id: 49729416034
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r02-scene-registration
+          run-id: 49729818640
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/poses
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r01-camera-review
+          run-id: 49723851546
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/r01
+      - name: Prepare registered scene and optical stream
+        run: |
+          python previews/arancia/pour/source/prepare-r02-full-scene.py "$RUNNER_TEMP/proof/geometry.json" "$RUNNER_TEMP/poses/scene-poses.ndjson" "$RUNNER_TEMP/physics/dynamics"
+      - name: Render registered full-scene diagnostic stills
+        run: |
+          mkdir -p "$RUNNER_TEMP/full"
+          blender -b -t 4 --python-exit-code 1 --python previews/arancia/pour/source/r02-full-scene.py -- "$RUNNER_TEMP/proof/geometry.json" "$RUNNER_TEMP/full" templates/arancia/rossa.webp
+      - name: Compare with actual R01 frames
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          r=Path(os.environ["RUNNER_TEMP"]);p=r/"full"
+          board=Image.new("RGB",(1024,1644),(32,12,14));d=ImageDraw.Draw(board)
+          for row,f in enumerate([84,216,444]):
+              y=row*548
+              a=Image.open(r/"r01/review"/f"frame-{f//2}.png").convert("RGB")
+              b=Image.open(p/f"full-{f}.png").convert("RGB")
+              assert a.size==b.size==(512,512)
+              board.paste(a,(0,y+36));board.paste(b,(512,y+36))
+              d.text((10,y+10),f"R01 / source frame {f}",fill="white")
+              d.text((522,y+10),"R02 / full-scene diagnostic, not approved",fill="white")
+          board.save(p/"full-scene-comparison.jpg",quality=94)
+          (p/"status.json").write_text(json.dumps({"visual_approval":False,"resolution":512,"samples":96,"limitations":["original frontal photo mapped to approximate cylindrical shell; rear unphotographed","approximate lid geometry and camera pitch","parcel-derived isosurface, not exact fluid surface","static pool approximation","not a production render or opening handoff"]},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r02-full-scene-diagnostic
+          path: ${{ runner.temp }}/full
+          retention-days: 30
