@@ -146,10 +146,17 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 | S00 | Direction locked; remaining binary asset persistence and baseline hash audit open |
 | S01A–D | Material R&D completed in several variants; lid diagnostic failed; no final visual approval |
 | S02 | S02B motion direction approved by owner; workflow 49885520495 passed all six browser checks. Final visual materials remain provisional. |
-| S03 | Implementation started after owner approval of S02B direction; new finite-aperture registration and 960 Hz coupled simulation workflow committed. Numerical/visual results pending. |
+| S03 | Simulation 49908282726 and native render 49910029832 passed; 517 cached states, 200 mL retained, zero simulated spill, first ice contact at 1.959 s. Both 259-frame/30 fps responsive motion proofs rendered and inspected; owner motion approval pending. S04 visual materials remain provisional. |
 | S04 | Scope locked; awaiting S03 and in-context material review |
 | S05 | Scope locked; awaiting approved held glass |
 | S06 | Scope locked; awaiting integrated experience |
 | S07 | Scope locked; awaiting regression, real-device review and explicit sign-off |
 
 For every checkpoint record commit, input hashes, renderer version/flags, frame/camera/physics manifest where applicable, real review output/route, automated results, known flaws, visual decision and next step. Do not mark a phase passed just because a workflow succeeds. Do not create additional exploratory passes outside the locked scope to avoid the actual shot. Preserve original gallery and older previews. If a required gate fails, fix it within that phase or obtain approval for a documented scope change. No asset, rendering or website code is changed by this lock itself.
+
+### S03 review findings (2026-12-16)
+
+- Simulation and render workflows passed. The 960 Hz parcel/rigid-body approximation retains 200 mL, reports zero escaped or airborne volume at final hold, final pool height 123.051 mm, and first impact at 1.959 s. These are model results, not measured real liquid.
+- Native source frames show continuous aperture-to-glass framing, a stream reaching the upper ice region, changing ice pose, retained-volume filling and a settled glass. Current optical defects: diffuse longitudinal stream bands, flat gray lid and simplified tab, coarse/frosted angular ice, synthetic glass edges and base, overly bright orange volume, and minimal impact-sheet detail. Do not confuse numerical pass with approval of these appearances.
+- S04 first visual deliverable should compare in-context texture-assisted surfaces at opening, first flow, contact, mid-fill and final hold at 1152 source resolution. Preserve the S02B camera and the S03 physical cache. Use the original Rossa and splash imagery, actual highball reference and separately supplied texture inputs only after their binary availability, provenance, and UV mapping have been verified. Test continuity of the reconstructed surface against registered parcels; no independent authored pour path. Keep generated textures out of the moving silhouette and do not bake a static highball photograph over moving ice bodies. No final full-length render or coast handoff until these material gates pass.
+- S03 review packaging uses first and last decoded primary frames; both encoded films have 259 frames at 30 fps and duration 8.633 s (the last frame is sampled at 8.6 s). Interactive package is an isolated review, not a production publication. Owner review still required.
