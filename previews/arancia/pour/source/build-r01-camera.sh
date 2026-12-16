@@ -17,8 +17,8 @@ convert "$ref/rossa.webp" -depth 8 "rgba:$tmp/rossa.rgba"
 g++ -std=c++17 -fopenmp -O3 -ffast-math -I "$tmp" "$here/r01-camera.cpp" -o "$tmp/camera"
 g++ -std=c++17 -fopenmp -O3 -ffast-math -I "$tmp" "$here/dry-lift.cpp" -o "$tmp/dry"
 "$tmp/camera" 512 "$tmp/cache.bin" "$tmp" geometry > "$out/review/camera.ndjson"
-"$tmp/camera" 512 "$tmp/cache.bin" "$tmp" frames | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 512x512 -r 24 -i - -vf 'scale=out_color_matrix=bt709,format=yuv420p' -an -c:v libx264 -crf 19 -threads 4 -movflags +faststart "$out/r01-serving.mp4"
-ffmpeg -v error -y -i "$out/r01-serving.mp4" -vf 'tile=4x4' -fps_mode passthrough -c:v libwebp -quality 83 -start_number 0 "$out/frames/r01-serving-%d.webp"
+"$tmp/camera" 512 "$tmp/cache.bin" "$tmp" frames | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 512x512 -r 24 -i - -vf 'scale=out_color_matrix=bt709,format=yuv420p' -an -c:v libx264 -crf 19 -threads 4 -colorspace bt709 -color_trc bt709 -color_primaries bt709 -movflags +faststart "$out/r01-serving.mp4"
+ffmpeg -v error -y -i "$out/r01-serving.mp4" -vf 'scale=512:512:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601,tile=4x4' -fps_mode passthrough -c:v libwebp -quality 83 -start_number 0 "$out/frames/r01-serving-%d.webp"
 ffmpeg -v error -y -i "$out/r01-serving.mp4" -vf 'select=eq(n\,222)' -frames:v 1 -c:v libwebp -quality 95 "$out/r01-last.webp"
 "$tmp/dry" 512 1 48 0 "$tmp" > "$tmp/first.rgb"
 ffmpeg -v error -i "$out/r01-serving.mp4" -frames:v 1 -f rawvideo -pix_fmt rgb24 "$tmp/decoded.rgb"
@@ -44,6 +44,7 @@ last=g[-1]
 assert abs(last['glass_foot_uv'][0]-.5)<1e-5
 assert all(0<x<1 for x in last['glass_bounds'])
 error=np.abs(np.fromfile(tmp/'first.rgb',np.uint8).astype(float)-np.fromfile(tmp/'decoded.rgb',np.uint8).astype(float))
+print('Encoded opening mean RGB error:',float(error.mean()),flush=True)
 assert error.mean()<5,'Encoded opening mismatch'
 clip=[q['frame'] for q in g[0:166] if min(q['can_bounds'][:2])<0 or max(q['can_bounds'][2:])>1]
 # Bounds are conservative; flag rather than silently accept for visual review.
