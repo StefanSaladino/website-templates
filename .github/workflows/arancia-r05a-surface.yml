@@ -1,0 +1,74 @@
+name: ARANCIA R05A photo-calibrated underwater study
+on:
+  push:
+    branches: [arancia-r04-surface-crossing]
+    paths: ['.github/workflows/arancia-r05a-surface.yml','previews/arancia/pour/source/prepare-r05-*.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-r05a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  crossing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review tools
+        run: |
+          python -m pip install numpy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r04b-surface-review
+          run-id: 49790193759
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Calibrate underwater lighting from the original coast photo
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          python previews/arancia/pour/source/prepare-r05-lighting.py templates/arancia/cefalu.jpg "$RUNNER_TEMP/review"
+      - name: Prepare underwater optical study on validated R04B base
+        run: |
+          p=previews/arancia/pour
+          python "$p/source/prepare-r05-underwater.py" "$p" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/review/r05-lighting.json"
+          node --check "$p/sea-r05a.js"
+          node --check "$p/r05a-controller.js"
+          cp "$p/sea-r05a.js" "$p/r05a-controller.js" "$p/r05a.html" "$RUNNER_TEMP/review"
+      - name: Capture live underwater and emergence states and validate navigation
+        run: node previews/arancia/pour/source/test-r05a.generated.mjs "$RUNNER_TEMP/review"
+      - name: Assemble actual rendered contact sheets
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          for res in ("1366x768","390x844","844x390","320x568"):
+              files=sorted(p.glob(f"{res}-*.png"))
+              if not files: continue
+              w,h=map(int,res.split("x"));tw=300;th=round(tw*h/w)
+              board=Image.new("RGB",(tw*5,(th+24)*2),(32,12,14));d=ImageDraw.Draw(board)
+              for i,f in enumerate(files):
+                  x=i%5*tw;y=i//5*(th+24)
+                  board.paste(Image.open(f).convert("RGB").resize((tw,th),Image.Resampling.LANCZOS),(x,y+24))
+                  d.text((x+8,y+5),f.stem.split("-")[-1]+" s",fill="white")
+              board.save(p/f"crossing-{res}.jpg",quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r05a-surface-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
