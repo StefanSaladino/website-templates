@@ -66,7 +66,7 @@ def cube_ice(body,c,R,mat):
     # Join coplanar triangles before beveling the actual crystal edges.
     bmesh.ops.dissolve_limit(bm,angle_limit=.025,verts=list(bm.verts),edges=list(bm.edges))
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(ob.data);bm.free()
-    bevel=ob.modifiers.new("Subtle rounded ice edges","BEVEL");bevel.width=.0011;bevel.segments=3;bevel.limit_method="ANGLE";bevel.angle_limit=.10
+    bevel=ob.modifiers.new("Subtle rounded ice edges","BEVEL");bevel.width=.00165;bevel.segments=4;bevel.limit_method="ANGLE";bevel.angle_limit=.10
     P=Matrix.Diagonal((1,-1,1));M=P@Matrix(R)@P
     ob.rotation_euler=M.to_euler();ob.location=(c[0]*.001,-c[1]*.001,c[2]*.001)
     return ob
@@ -80,27 +80,35 @@ def light(name,position,power,size,colour,target=(0,0,.075),shape="DISK",size_y=
 
 def scene(shot):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=192;sc.cycles.use_denoising=False
+    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=320;sc.cycles.use_denoising=False
     # Ubuntu Blender 4.0.2 was compiled without OpenImageDenoiser.
     # Use adaptive sampling without denoising for this comparison rather than
     # silently applying a post-process blur to the glass and ice details.
-    sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.015
+    sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.009
     sc.cycles.max_bounces=16;sc.cycles.transmission_bounces=12;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
     sc.render.resolution_x=sc.render.resolution_y=512;sc.render.resolution_percentage=100
     sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
-    sc.view_settings.view_transform="AgX";sc.view_settings.exposure=0
+    sc.view_settings.view_transform="AgX";sc.view_settings.exposure=-.35
     world=bpy.data.worlds.new("Neutral low studio ambient");sc.world=world;world.use_nodes=True
-    world.node_tree.nodes["Background"].inputs[0].default_value=(.42,.37,.35,1);world.node_tree.nodes["Background"].inputs[1].default_value=.17
+    world.node_tree.nodes["Background"].inputs[0].default_value=(.33,.30,.29,1);world.node_tree.nodes["Background"].inputs[1].default_value=.10
     # Burgundy is deliberately shaded by real scene lights; grade not final.
-    burg=surface("Burgundy lacquer",(.12,.005,.009),.26,.12)
-    back=surface("Warm burgundy backdrop",(.095,.004,.008),.65)
-    mesh("Floor",[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],burg)
-    mesh("Backdrop",[(-2,.55,0),(2,.55,0),(2,.55,2),(-2,.55,2)],[(0,1,2,3)],back)
-    glass,_=dielectric("Clear soda-lime glass",1.48,.018)
-    ice,ice_surface=dielectric("Clear crystalline ice",1.31,.045,(.996,.999,1),((.92,.97,1),.45),.045)
+    burg=surface("Burgundy lacquer",(.065,.0025,.0045),.34,.08)
+    # Continuous cyclorama: no horizontal horizon dividing the product plate.
+    profile=[(-2,0),(.18,0)]
+    radius=.26
+    for j in range(1,33):
+        a=math.pi*.5*j/32
+        profile.append((.18+radius*math.sin(a),radius*(1-math.cos(a))))
+    profile.append((.18+radius,2))
+    vs=[(x,y,z) for y,z in profile for x in [-2,2]]
+    fs=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(profile)-1)]
+    cyc=mesh("Seamless burgundy cyclorama",vs,fs,burg)
+    for face in cyc.data.polygons:face.use_smooth=True
+    glass,_=dielectric("Clear soda-lime glass",1.48,.028)
+    ice,ice_surface=dielectric("Clear crystalline ice",1.31,.032,(.998,.999,1),((.96,.985,1),.25),.018)
     nodes=ice.node_tree.nodes;links=ice.node_tree.links
     noise=nodes.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=19;noise.inputs["Detail"].default_value=3
-    bump=nodes.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.12;bump.inputs["Distance"].default_value=.00022
+    bump=nodes.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.075;bump.inputs["Distance"].default_value=.00016
     links.new(noise.outputs["Fac"],bump.inputs["Height"]);links.new(bump.outputs["Normal"],ice_surface.inputs["Normal"])
     # Real closed hollow lathe with 14.85 mm thick foot and rounded rim.
     h=data["rim_mm"];base=data["foot_mm"]
@@ -112,7 +120,7 @@ def scene(shot):
     if shot["pooled_mm3"]>50:
         level=shot["level_mm"]
         r=31+2*min(1,max(0,(level-base)/(h-base)))
-        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.035,(1,.995,.985),((.94,.23,.055),17))
+        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.035,(1,.995,.985),((.96,.47,.12),10))
         drink=lathe("Liquid at cached level",[(0,base+.15),(30.85,base+.15),(r-.12,level-.7),(r-.12,level-.15),(r-.65,level+.08),(0,level)],liquid)
         # Use exact Boolean on evaluated, beveled bodies. Report failures
         # rather than hiding bad topology; no change to the simulation.
@@ -122,10 +130,12 @@ def scene(shot):
             try:bpy.ops.object.modifier_apply(modifier=mod.name)
             except RuntimeError as e:raise RuntimeError("Liquid subtraction failed: "+ob.name) from e
         if len(drink.data.polygons)==0:raise RuntimeError("Empty liquid volume")
-    light("Left vertical softbox",(-.24,-.20,.19),19,.095,(1,.91,.78),shape="RECTANGLE",size_y=.27)
-    light("Right rim strip",(.21,.06,.16),13,.055,(.88,.94,1),shape="RECTANGLE",size_y=.25)
-    light("Overhead broad softbox",(-.015,-.045,.38),14,.20,(1,.97,.9))
-    light("Low neutral fill",(.04,-.35,.075),3,.17,(.93,.96,1))
+    # Offset key and narrow edge strips; avoid broad white bars in front.
+    light("Left edge strip",(-.27,-.035,.20),9,.045,(1,.94,.85),shape="RECTANGLE",size_y=.28)
+    light("Right rear strip",(.23,.12,.19),8,.028,(.91,.96,1),shape="RECTANGLE",size_y=.23)
+    light("Overhead softbox",(-.035,.035,.40),9,.22,(1,.97,.92))
+    light("Weak broad front fill",(.02,-.46,.14),.65,.26,(.95,.97,1))
+    light("Warm backdrop pool",(-.12,.05,.10),2.0,.095,(1,.38,.17),target=(0,.43,.16))
     # Match R01 relative orthographic framing. The original 2.5D ray model
     # is not an exact physical projection; pitch is a documented approximation.
     gx,gy,zoom=shot["camera"];unit=.033/.145
