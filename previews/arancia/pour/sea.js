@@ -8,7 +8,7 @@ function makeSea(coast,reduced,render=false){
     uniform vec2 size;
     uniform float T, clock;
     uniform vec3 gate;
-    uniform sampler2D landscape, product, grains;
+    uniform sampler2D landscape, product, grains, opening;
     const float tau=6.28318531;
     const vec3 sun=vec3(1.,.855,.624);
     const vec3 paper=vec3(1.,.98,.88);
@@ -23,20 +23,13 @@ function makeSea(coast,reduced,render=false){
       float crest=.54-.65*S(.15,1.21,T)+.068*m.y+.041*sin(19.*p.x-3.4*T)+.023*m.w;
       return S(-.074,.113,-p.y-crest)*S(.07,.26,T);
     }
-    vec3 label(vec2 st){
+    vec3 movingLabel(vec2 st){
       vec2 uv=(st-gate.xy)*vec2(size.x/size.y,1.)/gate.z+vec2(.705882353,.834558824);
       vec3 red=vec3(97.,14.,19.)/255.;
       vec2 p=uv-vec2(.705882353,.834558824);
       float frame=S(.5,.44,abs(uv.x-.5))*S(.5,.44,abs(uv.y-.5));
       if(frame==0.)return red;
-      // The held DOM plate is a bilinear image sample. Do not introduce a
-      // coarser mip level on the opening frame when the highball is small.
-      // Ease back to the ordinary derivative-selected sample during motion.
-      if(T<.07||abs(p.x)>.39||p.y>.13){
-        vec3 exact=textureLod(product,uv,0.).rgb;
-        vec3 filtered=texture(product,uv).rgb;
-        return mix(red,mix(exact,filtered,S(.07,.24,T)),frame);
-      }
+      if(T<.07||abs(p.x)>.39||p.y>.13)return mix(red,texture(product,uv).rgb,frame);
       vec4 a=field(p*vec2(29.,12.)-vec2(1.1,5.6)*T);
       vec4 b=field(p*vec2(86.,39.)+1.05*a.xy-vec2(.7,18.)*T);
       vec4 n=a+.44*b;
@@ -59,6 +52,14 @@ function makeSea(coast,reduced,render=false){
       c=mix(c,mix(setColor,water,rim*(1.-drain)),phase*affected);
       c+=.45*glint*rim*edge;
       return mix(red,c,frame);
+    }
+    // Start from the exact viewport-resampled plate, not a different GPU
+    // mipmap approximation. Transfer to the moving optical scene gradually.
+    vec3 label(vec2 st){
+      float m=S(.07,.28,T);
+      if(m==0.)return texture(opening,st).rgb;
+      if(m==1.)return movingLabel(st);
+      return mix(texture(opening,st).rgb,movingLabel(st),m);
     }
     vec2 project(vec3 p){
       float zoom=1./max(.16,1.-p.z*.92);
@@ -397,7 +398,7 @@ function makeSea(coast,reduced,render=false){
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
     gl.useProgram(program)
     const loc=name=>gl.getUniformLocation(program,name)
-    for(const [i,n] of ['landscape','product','grains'].entries())gl.uniform1i(loc(n),i)
+    for(const [i,n] of ['landscape','product','grains','opening'].entries())gl.uniform1i(loc(n),i)
     return {program,t:loc('T'),clock:loc('clock'),gate:loc('gate'),size:loc('size')}
   }
   function texture(slot,input,repeat=false){
@@ -505,6 +506,33 @@ function makeSea(coast,reduced,render=false){
     try{film.play()?.catch(e=>{if(e.name!=='AbortError'&&recorded)bad=true})}catch{bad=true}
   }
   if(film)film.addEventListener('error',()=>{bad=true})
+  let openingTexture;
+  const openingPlate=document.createElement('canvas'),openingLayer=document.createElement('canvas');
+  function registerOpening(){
+    if(!ready)return;
+    const w=canvas.width,h=canvas.height,sx=w/coast.clientWidth,sy=h/coast.clientHeight;
+    openingPlate.width=openingLayer.width=w;
+    openingPlate.height=openingLayer.height=h;
+    const ctx=openingPlate.getContext('2d'),layer=openingLayer.getContext('2d');
+    const left=(gate.x-.705882353*gate.size)*sx,top=(gate.y-.834558824*gate.size)*sy;
+    const width=gate.size*sx,height=gate.size*sy;
+    layer.drawImage(glass,left,top,width,height);
+    layer.globalCompositeOperation='destination-in';
+    for(const horizontal of [true,false]){
+      const grad=horizontal?layer.createLinearGradient(left,0,left+width,0):layer.createLinearGradient(0,top,0,top+height);
+      grad.addColorStop(0,'transparent');grad.addColorStop(.06,'black');grad.addColorStop(.94,'black');grad.addColorStop(1,'transparent');
+      layer.fillStyle=grad;layer.fillRect(0,0,w,h);
+    }
+    ctx.fillStyle='#610e13';ctx.fillRect(0,0,w,h);ctx.drawImage(openingLayer,0,0);
+    gl.activeTexture(gl.TEXTURE3);
+    if(!openingTexture)openingTexture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,openingTexture);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,openingPlate);
+  }
   function resize(box){
     gate=box
     if(!ongoing)return
@@ -513,7 +541,7 @@ function makeSea(coast,reduced,render=false){
     const d=Math.min(1.85,devicePixelRatio,Math.sqrt(1950000/(w*h)))*quality
     canvas.width=Math.round(w*d)
     canvas.height=Math.round(h*d)
-    if(ready)gl.viewport(0,0,canvas.width,canvas.height)
+    if(ready){gl.viewport(0,0,canvas.width,canvas.height);registerOpening()}
     paint()
   }
   function ease(a,b,t){
