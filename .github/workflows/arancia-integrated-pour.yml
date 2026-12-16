@@ -1,0 +1,54 @@
+name: ARANCIA D2c integrated serving render
+on:
+  push:
+    branches: [arancia-d2c-integrated-pour]
+    paths:
+      - 'previews/arancia/pour/source/**'
+      - '.github/workflows/arancia-integrated-pour.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-d2c-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/arancia-d2c-integrated-pour'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ ffmpeg imagemagick
+          python -m pip install numpy scipy pillow
+      - name: Retrieve the exact passed D2b cache
+        uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/arancia-d2b
+      - name: Verify the validated cache and render continuous serving
+        run: |
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'arancia-d2b/dynamics'
+          m=json.loads((p/'physics-check.json').read_text())
+          assert m['frames']==361 and m['initial_ice_count']==6
+          assert m['max_volume_residual_ml']<1e-6
+          assert m['final']['pool_ml']>199 and m['final']['escaped_ml']<.001
+          PY
+          bash previews/arancia/pour/source/build-integrated-pour.sh "$RUNNER_TEMP/arancia-d2b" "$RUNNER_TEMP/arancia-d2c"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-d2c-integrated-review
+          path: ${{ runner.temp }}/arancia-d2c/
+          retention-days: 14
