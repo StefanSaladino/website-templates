@@ -46,7 +46,7 @@ jobs:
         run: |
           p=previews/arancia/pour
           mkdir -p "$RUNNER_TEMP/review"
-          python "$p/source/prepare-r05b-fallback.py" "$p" "$RUNNER_TEMP/baseline"
+          python "$p/source/prepare-r05b-integrated.py" "$p" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/macro"
           node --check "$p/sea-r05b.js"
           node --check "$p/r05b-controller.js"
           cp "$p/r05b.html" "$p/sea-r05b.js" "$p/r05b-controller.js" "$p/r04b-macro.webp" "$RUNNER_TEMP/review/"
