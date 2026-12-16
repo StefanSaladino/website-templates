@@ -78,9 +78,9 @@ def light(name,position,power,size,colour,target=(0,0,.075),shape="DISK",size_y=
     ob.rotation_euler=(Vector(target)-ob.location).to_track_quat("-Z","Y").to_euler()
     return ob
 
-def scene(shot):
+def scene(shot, augment=None, samples=320, prefix='cycles'):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=320;sc.cycles.use_denoising=False
+    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=samples;sc.cycles.use_denoising=False
     # Ubuntu Blender 4.0.2 was compiled without OpenImageDenoiser.
     # Use adaptive sampling without denoising for this comparison rather than
     # silently applying a post-process blur to the glass and ice details.
@@ -179,8 +179,10 @@ def scene(shot):
     camera=bpy.data.cameras.new("R01 relative gate");camera.type="ORTHO";camera.ortho_scale=1.36*unit/zoom
     cam=bpy.data.objects.new("R01 relative gate",camera);bpy.context.collection.objects.link(cam)
     cam.location=target+Vector((0,-.85,.102));cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler();sc.camera=cam
-    sc.render.filepath=str(out/f"cycles-{shot['frame']}.png")
+    if augment:augment(shot,sc,cam)
+    sc.render.filepath=str(out/f"{prefix}-{shot['frame']}.png")
     bpy.ops.render.render(write_still=True)
     print("R02 rendered",shot["frame"],"level",shot["level_mm"],flush=True)
-for shot in data["shots"]:scene(shot)
-print("R02 Blender version",bpy.app.version_string,flush=True)
+if __name__=="__main__":
+    for shot in data["shots"]:scene(shot)
+    print("R02 Blender version",bpy.app.version_string,flush=True)
