@@ -33,6 +33,20 @@ dry=patch(dry,anchor,r"""    // Crystal highlights from rounded hull normals and
         c=mix(c,ref,min(.60f,fres)*mix(.76f,.28f,wet));
         float fracture=bell((u+.37f*v+.025f*noise(8*u,11*v))*77)*s(.12f,.54f,cloud);
         c=c+keyLight*(.055f*fracture*optical*mix(1.f,.25f,wet));
+        // The first naturalIce pass made the cubes nearly disappear.
+        // Reintroduce the source optical facet signal in a controlled
+        // amount, rather than restoring the original uniformly bright ice.
+        #ifndef R02_ICE_BLEND
+        #define R02_ICE_BLEND .48f
+        #endif
+        V legacy=ice(p,n,ray,behind,wet);
+        float facet=R02_ICE_BLEND*mix(1.f,.72f,wet);
+        c=mix(c,legacy,facet);
+        // A restrained directional key catches broad faces as well as
+        // grazing edges. Internal scatter still follows hull thickness.
+        float face=powf(sat(dot(normal,unit(V{-.52f,.58f,.63f}))),5.f);
+        float glint=optical*face*mix(.095f,.038f,wet);
+        c=c+keyLight*glint;
         return c;
     }
     V highball(float x,float y,V bg){""")
@@ -51,7 +65,7 @@ def glass_finish(s):
         ("float fres=.046f+.69f*powf(1-sat(z),3.1f);","float fres=.04f+.54f*powf(1-sat(z),4.f);"),
         ("float reflect=.37f*bell((x/outer+.85f)*34)+.28f*bell((x/outer-.83f)*51)+.14f*bell((x+.48f)*14);","float reflect=.22f*bell((x/outer+.85f)*41)+.17f*bell((x/outer-.83f)*54)+.065f*bell((x+.48f)*19);"),
         ("keyLight*(reflect+.24f*bell((ax/outer-.981f)*140))","keyLight*(reflect+.16f*bell((ax/outer-.981f)*140))"),
-        ("V glassBase=bg*V{.61f,.56f,.58f}+keyLight*(.22f+.38f*bell((h-.11f)*35)+.34f*bell((h-.36f)*43)+.16f*cosf(29*h+2*a));","V glassBase=bg*V{.80f,.78f,.80f}+keyLight*(.065f+.19f*bell((h-.11f)*37)+.20f*bell((h-.36f)*47)+.055f*cosf(29*h+2*a));"),
+        ("V glassBase=bg*V{.61f,.56f,.58f}+keyLight*(.22f+.38f*bell((h-.11f)*35)+.34f*bell((h-.36f)*43)+.16f*cosf(29*h+2*a));","V glassBase=bg*V{.75f,.72f,.75f}+keyLight*(.10f+.24f*bell((h-.11f)*37)+.25f*bell((h-.36f)*47)+.075f*cosf(29*h+2*a));"),
         ("keyLight*(.35f*bell((h-.04f)*105)+.34f*bell((h-footH)*82))","keyLight*(.24f*bell((h-.04f)*105)+.23f*bell((h-footH)*82))"),
         ("(.70f+.22f*cosf(12*x))*bell((lip-.009f)*164)+.30f*bell(lip*105)","(.46f+.13f*cosf(12*x))*bell((lip-.009f)*164)+.19f*bell(lip*105)")
     ]:s=patch(s,a,b)
