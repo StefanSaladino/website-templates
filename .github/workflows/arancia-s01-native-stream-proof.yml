@@ -1,0 +1,79 @@
+name: ARANCIA S01 original-asset optical proof
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s01-native-stream-proof.yml','previews/arancia/pour/source/s01-native-stream-proof.cpp']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-s01-native-stream
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install original native toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python3 -m pip install --break-system-packages numpy scipy pillow
+      - name: Render actual original reference and controlled optical samples
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour/source
+          a=templates/arancia
+          t="$RUNNER_TEMP/asset-proof"
+          mkdir -p "$t" "$RUNNER_TEMP/review"
+          for name in fruit splash rossa; do convert "$a/$name.webp" -depth 8 "rgba:$t/$name.rgba"; done
+          python3 "$p/prepare-ice.py" "$a/source/calibrate-glass.py" "$t/dry-ice.hpp"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp -I "$t" "$p/s01-native-stream-proof.cpp" -o "$t/proof"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp "$a/source/scene.cpp" -o "$t/original"
+          export OMP_NUM_THREADS=2
+          for pair in split:1.25 wrap:2.85 release:4.35; do
+            "$t/original" 1152 1 60 "${pair#*:}" "$t" | ffmpeg -v error -y -f rawvideo -pixel_format rgb24 -s 1152x1152 -i - -frames:v 1 -update 1 "$RUNNER_TEMP/review/original-${pair%:*}.png"
+          done
+          for phase in 0 .06 .12; do
+            for atlas in 0 1; do
+              "$t/proof" 1152 "$atlas" "$phase" "$t" | ffmpeg -v error -y -f rawvideo -pixel_format rgb24 -s 1152x1152 -i - -frames:v 1 -update 1 "$RUNNER_TEMP/review/stream-$phase-$atlas.png"
+            done
+          done
+          sha256sum "$a/fruit.webp" "$a/splash.webp" "$a/rossa.webp" "$a/source/scene.cpp" "$p/s01-native-stream-proof.cpp" > "$RUNNER_TEMP/review/source-hashes.txt"
+          git diff --exit-code -- templates/arancia previews/arancia/pour/r05b.html
+      - name: Compare identical geometry with and without image detail
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import os,json,numpy as np
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          board=Image.new("RGB",(1440,1056),(36,9,10));d=ImageDraw.Draw(board)
+          for i,name in enumerate(("split","wrap","release")):
+              im=Image.open(p/f"original-{name}.png").convert("RGB")
+              assert im.size==(1152,1152)
+              board.paste(im.resize((480,480),Image.Resampling.LANCZOS),(i*480,32))
+              d.text((i*480+12,10),"Original / "+name,fill="white")
+          a,b=[Image.open(p/f"stream-0-{j}.png").convert("RGB") for j in (0,1)]
+          for i,(label,im) in enumerate((("Native optics only",a),("Same geometry + original atlas",b))):
+              board.paste(im.resize((480,480),Image.Resampling.LANCZOS),(i*480,560))
+              d.text((i*480+12,538),label,fill="white")
+          delta=np.abs(np.asarray(a,dtype=float)-np.asarray(b,dtype=float))
+          changed=np.any(delta>0,axis=2)
+          assert changed.any(),"Atlas must affect the actual material"
+          ys,xs=np.where(changed)
+          bounds=(max(0,int(xs.min())-40),max(0,int(ys.min())-40),min(1152,int(xs.max())+41),min(1152,int(ys.max())+41))
+          crop=b.crop(bounds)
+          crop.thumbnail((440,440),Image.Resampling.LANCZOS)
+          board.paste(crop,(980,560))
+          d.text((972,538),"Atlas variant / native detail crop",fill="white")
+          board.save(p/"asset-led-comparison.jpg",quality=95)
+          (p/"material-status.json").write_text(json.dumps({"source_resolution":[1152,1152],"changed_pixels":int(changed.sum()),"mean_changed_rgb_error":float(delta[changed].mean()),"visual_approval":False,"limitations":["Analytic material coupon, not physically solved flow","Legacy dry highball optics not approved","No new lid opening or camera follow yet","Image detail does not determine the stream silhouette"]},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s01-native-asset-proof
+          path: ${{ runner.temp }}/review
+          retention-days: 30
