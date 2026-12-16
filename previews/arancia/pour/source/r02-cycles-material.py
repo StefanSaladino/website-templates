@@ -85,14 +85,18 @@ def scene(shot):
     # Use adaptive sampling without denoising for this comparison rather than
     # silently applying a post-process blur to the glass and ice details.
     sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.009
-    sc.cycles.max_bounces=16;sc.cycles.transmission_bounces=12;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
+    sc.cycles.max_bounces=24;sc.cycles.transmission_bounces=20;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
     sc.render.resolution_x=sc.render.resolution_y=512;sc.render.resolution_percentage=100
     sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
     sc.view_settings.view_transform="AgX";sc.view_settings.exposure=-.35
     world=bpy.data.worlds.new("Neutral low studio ambient");sc.world=world;world.use_nodes=True
     world.node_tree.nodes["Background"].inputs[0].default_value=(.33,.30,.29,1);world.node_tree.nodes["Background"].inputs[1].default_value=.10
     # Burgundy is deliberately shaded by real scene lights; grade not final.
-    burg=surface("Burgundy lacquer",(.065,.0025,.0045),.34,.08)
+    burg=surface("Burgundy lacquer",(.045,.0018,.003),.66,0)
+    stage_shader=burg.node_tree.nodes.get("Principled BSDF")
+    stage_shader.inputs["Specular IOR Level"].default_value=.06
+    stage_shader.inputs["Emission Color"].default_value=(.022,.0008,.0014,1)
+    stage_shader.inputs["Emission Strength"].default_value=.35
     # Continuous cyclorama: no horizontal horizon dividing the product plate.
     profile=[(-2,0),(.18,0)]
     radius=.26
@@ -114,22 +118,24 @@ def scene(shot):
     h=data["rim_mm"];base=data["foot_mm"]
     lathe("Hollow highball",[(0,0),(30.5,0),(32.1,.8),(32.7,2.0),(32.7,base),(34.4,h-1.3),(34.4,h-.45),(34.0,h),(33.45,h),(33,h-.55),(33,h-1.3),(31,base+1.3),(30.2,base+.3),(29.1,base),(0,base)],glass)
     ice_objects=[cube_ice(b,c,r,ice) for b,c,r in zip(data["bodies"],shot["centers_mm"],shot["rotations"])]
-    # Static waterline diagnostic: subtract the rendered ice hulls from the
-    # liquid volume. This is a geometric approximation, not a solved meniscus
-    # or physically exact ice/liquid dielectric boundary.
+    # Read the closed mesh reconstructed from the actual cached level and
+    # transformed collision hulls. Validate its volume before any render.
     if shot["pooled_mm3"]>50:
-        level=shot["level_mm"]
-        r=31+2*min(1,max(0,(level-base)/(h-base)))
-        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.035,(1,.995,.985),((.96,.47,.12),10))
-        drink=lathe("Liquid at cached level",[(0,base+.15),(30.85,base+.15),(r-.12,level-.7),(r-.12,level-.15),(r-.65,level+.08),(0,level)],liquid)
-        # Use exact Boolean on evaluated, beveled bodies. Report failures
-        # rather than hiding bad topology; no change to the simulation.
-        bpy.context.view_layer.objects.active=drink
-        for ob in ice_objects:
-            mod=drink.modifiers.new("Displace "+ob.name,"BOOLEAN");mod.operation="DIFFERENCE";mod.solver="EXACT";mod.object=ob
-            try:bpy.ops.object.modifier_apply(modifier=mod.name)
-            except RuntimeError as e:raise RuntimeError("Liquid subtraction failed: "+ob.name) from e
-        if len(drink.data.polygons)==0:raise RuntimeError("Empty liquid volume")
+        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.022,(1,.998,.99),((.98,.28,.035),30))
+        vertices=[];faces=[]
+        for line in (src.parent/shot["liquid_mesh"]).read_text().splitlines():
+            fields=line.split()
+            if fields[0]=="v":vertices.append(tuple(map(float,fields[1:])))
+            elif fields[0]=="f":faces.append(tuple(int(i)-1 for i in fields[1:]))
+        drink=mesh("Cached liquid free volume",vertices,faces,liquid)
+        bm=bmesh.new();bm.from_mesh(drink.data)
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        assert all(e.is_manifold for e in bm.edges),"Liquid surface must be closed"
+        vol=abs(bm.calc_volume(signed=True))*1e9
+        assert abs(vol-shot["liquid_mesh_mm3"])/shot["liquid_mesh_mm3"]<.005
+        bm.to_mesh(drink.data);bm.free()
+        for face in drink.data.polygons:face.use_smooth=True
+        print("R02 closed liquid volume mL:",vol/1000,flush=True)
     # Offset key and narrow edge strips; avoid broad white bars in front.
     light("Left edge strip",(-.27,-.035,.20),9,.045,(1,.94,.85),shape="RECTANGLE",size_y=.28)
     light("Right rear strip",(.23,.12,.19),8,.028,(.91,.96,1),shape="RECTANGLE",size_y=.23)
