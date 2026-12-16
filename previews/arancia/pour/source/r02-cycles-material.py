@@ -85,6 +85,7 @@ def scene(shot):
     # Use adaptive sampling without denoising for this comparison rather than
     # silently applying a post-process blur to the glass and ice details.
     sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.009
+    sc.cycles.sample_clamp_indirect=3.0
     sc.cycles.max_bounces=24;sc.cycles.transmission_bounces=20;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
     sc.render.resolution_x=sc.render.resolution_y=512;sc.render.resolution_percentage=100
     sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
@@ -92,11 +93,11 @@ def scene(shot):
     world=bpy.data.worlds.new("Neutral low studio ambient");sc.world=world;world.use_nodes=True
     world.node_tree.nodes["Background"].inputs[0].default_value=(.33,.30,.29,1);world.node_tree.nodes["Background"].inputs[1].default_value=.10
     # Burgundy is deliberately shaded by real scene lights; grade not final.
-    burg=surface("Burgundy lacquer",(.045,.0018,.003),.66,0)
+    burg=surface("Burgundy lacquer",(.045,.0013,.0021),.50,0)
     stage_shader=burg.node_tree.nodes.get("Principled BSDF")
-    stage_shader.inputs["Specular IOR Level"].default_value=.06
-    stage_shader.inputs["Emission Color"].default_value=(.022,.0008,.0014,1)
-    stage_shader.inputs["Emission Strength"].default_value=.35
+    stage_shader.inputs["Specular IOR Level"].default_value=.045
+    stage_shader.inputs["Emission Color"].default_value=(.014,.0003,.00055,1)
+    stage_shader.inputs["Emission Strength"].default_value=.25
     # Continuous cyclorama: no horizontal horizon dividing the product plate.
     profile=[(-2,0),(.18,0)]
     radius=.26
@@ -117,11 +118,39 @@ def scene(shot):
     # Real closed hollow lathe with 14.85 mm thick foot and rounded rim.
     h=data["rim_mm"];base=data["foot_mm"]
     lathe("Hollow highball",[(0,0),(30.5,0),(32.1,.8),(32.7,2.0),(32.7,base),(34.4,h-1.3),(34.4,h-.45),(34.0,h),(33.45,h),(33,h-.55),(33,h-1.3),(31,base+1.3),(30.2,base+.3),(29.1,base),(0,base)],glass)
+    # Optical proxy at the wet interface: the reconstructed meshes have
+    # sub-millimetre air clearance, so an unmodified air/ice BSDF produces
+    # exaggerated internal reflections below the waterline. Use the
+    # relative-index approximation on submerged surfaces, smoothly blend
+    # across a .8 mm wet band. Not a true nested dielectric solution.
+    if shot["pooled_mm3"]>50:
+        geo=nodes.new("ShaderNodeNewGeometry")
+        sep=nodes.new("ShaderNodeSeparateXYZ")
+        links.new(geo.outputs["Position"],sep.inputs[0])
+        wet=nodes.new("ShaderNodeMapRange")
+        wet.clamp=True
+        wet.inputs["From Min"].default_value=(shot["level_mm"]-.4)*.001
+        wet.inputs["From Max"].default_value=(shot["level_mm"]+.4)*.001
+        wet.inputs["To Min"].default_value=1.055
+        wet.inputs["To Max"].default_value=1.31
+        links.new(sep.outputs["Z"],wet.inputs["Value"])
+        links.new(wet.outputs["Result"],ice_surface.inputs["IOR"])
     ice_objects=[cube_ice(b,c,r,ice) for b,c,r in zip(data["bodies"],shot["centers_mm"],shot["rotations"])]
     # Read the closed mesh reconstructed from the actual cached level and
     # transformed collision hulls. Validate its volume before any render.
     if shot["pooled_mm3"]>50:
-        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.022,(1,.998,.99),((.98,.28,.035),30))
+        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.022,(1,.998,.99),((.99,.35,.035),25))
+        # Weak forward scattering makes the orange volume readable under
+        # transmitted studio light, without turning the beverage opaque.
+        ln=liquid.node_tree.nodes;ll=liquid.node_tree.links
+        absorb=next(n for n in ln if n.type=="VOLUME_ABSORPTION")
+        output=next(n for n in ln if n.type=="OUTPUT_MATERIAL")
+        scatter=ln.new("ShaderNodeVolumeScatter")
+        scatter.inputs["Color"].default_value=(1,.41,.08,1)
+        scatter.inputs["Density"].default_value=3.5
+        scatter.inputs["Anisotropy"].default_value=.35
+        add=ln.new("ShaderNodeAddShader")
+        ll.new(absorb.outputs[0],add.inputs[0]);ll.new(scatter.outputs[0],add.inputs[1]);ll.new(add.outputs[0],output.inputs["Volume"])
         vertices=[];faces=[]
         for line in (src.parent/shot["liquid_mesh"]).read_text().splitlines():
             fields=line.split()
@@ -137,11 +166,12 @@ def scene(shot):
         for face in drink.data.polygons:face.use_smooth=True
         print("R02 closed liquid volume mL:",vol/1000,flush=True)
     # Offset key and narrow edge strips; avoid broad white bars in front.
-    light("Left edge strip",(-.27,-.035,.20),9,.045,(1,.94,.85),shape="RECTANGLE",size_y=.28)
-    light("Right rear strip",(.23,.12,.19),8,.028,(.91,.96,1),shape="RECTANGLE",size_y=.23)
-    light("Overhead softbox",(-.035,.035,.40),9,.22,(1,.97,.92))
+    light("Left edge strip",(-.27,-.035,.20),5.0,.035,(1,.94,.85),shape="RECTANGLE",size_y=.28)
+    light("Right rear strip",(.23,.12,.19),5.0,.025,(.91,.96,1),shape="RECTANGLE",size_y=.23)
+    light("Overhead softbox",(-.035,.035,.40),5,.22,(1,.97,.92))
+    light("Transmission key",(-.055,.145,.105),4.0,.085,(1,.79,.48),target=(0,0,.068),shape="RECTANGLE",size_y=.13)
     light("Weak broad front fill",(.02,-.46,.14),.65,.26,(.95,.97,1))
-    light("Warm backdrop pool",(-.12,.05,.10),2.0,.095,(1,.38,.17),target=(0,.43,.16))
+    light("Warm backdrop pool",(-.12,.05,.10),1.25,.095,(1,.26,.11),target=(0,.43,.16))
     # Match R01 relative orthographic framing. The original 2.5D ray model
     # is not an exact physical projection; pitch is a documented approximation.
     gx,gy,zoom=shot["camera"];unit=.033/.145
