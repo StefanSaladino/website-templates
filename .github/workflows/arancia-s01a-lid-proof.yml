@@ -1,0 +1,58 @@
+name: ARANCIA S01A original can opening asset proof
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s01a-lid-proof.yml','previews/arancia/pour/source/s01a-lid-proof.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: arancia-s01a-lid-proof
+  cancel-in-progress: true
+jobs:
+  lid:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline rendering tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          python -m pip install pillow
+          blender --version
+      - name: Render three states of the original can lid
+        run: |
+          mkdir -p "$RUNNER_TEMP/lid"
+          blender -b -t 4 --python-exit-code 1 --python previews/arancia/pour/source/s01a-lid-proof.py -- templates/arancia/rossa.webp "$RUNNER_TEMP/lid"
+      - name: Review sheet and asset provenance
+        run: |
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import os,json,hashlib
+          p=Path(os.environ["RUNNER_TEMP"])/"lid"
+          board=Image.new("RGB",(1536,480),(35,8,10));d=ImageDraw.Draw(board)
+          for i,state in enumerate(("closed","part-open","open")):
+              im=Image.open(p/f"lid-{state}.png").convert("RGB")
+              assert im.size==(1024,896)
+              board.paste(im.resize((512,448),Image.Resampling.LANCZOS),(i*512,32))
+              d.text((i*512+12,10),state.upper(),fill="white")
+          board.save(p/"lid-review.jpg",quality=95)
+          m=json.loads((p/"lid-proof.json").read_text())
+          assert m["artwork_sha256"]==hashlib.sha256(Path("templates/arancia/rossa.webp").read_bytes()).hexdigest()
+          assert [s["tab_angle_deg"] for s in m["states"]]==[0,28,61]
+          assert len({tuple(s["aperture_center_m"]) for s in m["states"]})==1
+          assert not m["visual_approval"]
+          print(json.dumps(m,indent=2))
+          PY
+          git diff --exit-code -- templates/arancia previews/arancia/pour/r05b.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s01a-original-lid-proof
+          path: ${{ runner.temp }}/lid
+          retention-days: 30
