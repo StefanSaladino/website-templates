@@ -1,0 +1,78 @@
+name: ARANCIA R04C responsive crossing and fallback
+on:
+  push:
+    branches: [arancia-r04-surface-crossing]
+    paths: ['.github/workflows/arancia-r04c-fallback.yml','previews/arancia/pour/source/prepare-r04c-fallback.py','previews/arancia/pour/source/render-r04c-fallback.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-r04c-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install render and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install numpy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r04b-surface-review
+          run-id: 49790193759
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Prepare same-source live and fallback study
+        run: |
+          p=previews/arancia/pour
+          mkdir -p "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04c-fallback.py" "$p" "$RUNNER_TEMP/baseline"
+          node --check "$p/sea-r04c.js"
+          node --check "$p/r04c-controller.js"
+          cp "$p/r04c.html" "$p/sea-r04c.js" "$p/r04c-controller.js" "$p/r04b-macro.webp" "$RUNNER_TEMP/review/"
+      - name: Render both responsive films and test real playback
+        run: node previews/arancia/pour/source/render-r04c-fallback.mjs "$RUNNER_TEMP/review"
+      - name: Verify encoded frames against live reference
+        run: |
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          result=[]
+          for aspect in ("tall","wide"):
+              path=p/f"swell-{aspect}-r04c.mp4"
+              m=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height,avg_frame_rate,nb_frames","-of","json",str(path)]))["streams"][0]
+              assert m["avg_frame_rate"]=="24/1" and int(m["nb_frames"])==129
+              for i in (0,72,128):
+                  ref=np.asarray(Image.open(p/f"{aspect}-live-{i}.png").convert("RGB"),dtype=float)
+                  raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(path),"-vf",f"select=eq(n\\,{i})","-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
+                  decoded=np.frombuffer(raw,np.uint8).reshape(ref.shape).astype(float)
+                  err=np.abs(ref-decoded)
+                  mae=float(err.mean());over=float((err>15).mean())
+                  assert mae<3.5 and over<.025,(aspect,i,mae,over)
+                  result.append({"aspect":aspect,"frame":i,"mean_rgb_error":mae,"fraction_over_15":over})
+          (p/"film-parity.json").write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r04c-fallback-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
