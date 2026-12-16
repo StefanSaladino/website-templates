@@ -1,0 +1,87 @@
+name: ARANCIA final integrated draft gate
+on:
+  push:
+    branches: [arancia-d3-final-integration]
+    paths: ['.github/workflows/arancia-final-integration.yml', 'previews/arancia/pour/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: arancia-d3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.ref == 'refs/heads/arancia-d3-final-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install render and browser dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2d-continuous-serving-review
+          run-id: 49700874934
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/serving
+      - name: Stage the exact verified serving assets
+        run: |
+          root=previews/arancia/pour
+          cp "$RUNNER_TEMP/serving/serving-continuous.mp4" "$RUNNER_TEMP/serving/serving-last.webp" "$root/"
+          cp "$RUNNER_TEMP/serving/frames/"serving-continuous-*.webp "$root/frames/"
+      - name: Build both fallback films from the same shader and filled glass
+        run: |
+          set -euo pipefail
+          repo="$PWD"
+          out="$RUNNER_TEMP/d3"
+          mkdir -p "$out"
+          cp previews/arancia/pour/sea.js previews/arancia/pour/serving-last.webp templates/arancia/cefalu.jpg "$out/"
+          cp previews/arancia/pour/source/sea-d3.cjs "$out/"
+          cd "$out"
+          NODE_PATH="$repo/components/node_modules" node sea-d3.cjs
+          for shape in tall wide; do
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames -of json "swell-$shape-d3.mp4" > "$shape.json"
+            ffmpeg -v error -y -i "swell-$shape-d3.mp4" -frames:v 1 -update 1 "$shape-first.png"
+            ffmpeg -v error -y -ss 2.0 -i "swell-$shape-d3.mp4" -frames:v 1 -update 1 "$shape-underwater.png"
+            ffmpeg -v error -y -ss 5.0 -i "swell-$shape-d3.mp4" -frames:v 1 -update 1 "$shape-shore.png"
+            cp "swell-$shape-d3.mp4" "$repo/previews/arancia/pour/"
+          done
+      - name: Verify coast and reverse navigation
+        run: |
+          node previews/arancia/pour/source/test-coast-d3.mjs
+          BROWSER=webkit node previews/arancia/pour/source/test-coast-d3.mjs
+      - name: Validate the actual registered shader across four viewports
+        run: node previews/arancia/pour/source/audit-coast-opening.mjs "$RUNNER_TEMP/d3/registration"
+      - name: Stress test serving navigation and viewport rotation on both engines
+        run: |
+          node previews/arancia/pour/source/audit-serving-runtime.mjs "$RUNNER_TEMP/d3/runtime"
+          BROWSER=webkit node previews/arancia/pour/source/audit-serving-runtime.mjs "$RUNNER_TEMP/d3/runtime"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-final-integrated-review
+          path: ${{ runner.temp }}/d3/
+          retention-days: 14
+      - name: Commit the reviewed preview media to D3 branch only
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = arancia-d3-final-integration
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          root=previews/arancia/pour
+          git add -- "$root/serving-continuous.mp4" "$root/serving-last.webp" "$root"/frames/serving-continuous-{0..13}.webp "$root/swell-tall-d3.mp4" "$root/swell-wide-d3.mp4"
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'ARANCIA D3 final: verified corrected coastal fallback media'
+          git push origin HEAD:refs/heads/arancia-d3-final-integration
