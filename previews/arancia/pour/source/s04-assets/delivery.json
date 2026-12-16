@@ -1,0 +1,56 @@
+{
+  "serve.mp4": {
+    "codec_name": "h264",
+    "width": 960,
+    "height": 960,
+    "avg_frame_rate": "60/1",
+    "nb_read_frames": "517",
+    "seconds": 8.616667
+  },
+  "s05-tall.mp4": {
+    "codec_name": "h264",
+    "width": 576,
+    "height": 1152,
+    "avg_frame_rate": "30/1",
+    "nb_read_frames": "162",
+    "seconds": 5.4
+  },
+  "s05-tall.webm": {
+    "codec_name": "vp9",
+    "width": 576,
+    "height": 1152,
+    "avg_frame_rate": "30/1",
+    "nb_read_frames": "162",
+    "seconds": 5.4
+  },
+  "s05-wide.mp4": {
+    "codec_name": "h264",
+    "width": 1152,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "nb_read_frames": "162",
+    "seconds": 5.4
+  },
+  "s05-wide.webm": {
+    "codec_name": "vp9",
+    "width": 1152,
+    "height": 720,
+    "avg_frame_rate": "30/1",
+    "nb_read_frames": "162",
+    "seconds": 5.4
+  },
+  "held_mae_rgb8": {
+    "video": 1.768,
+    "tiles": 1.22
+  },
+  "fallback_mae_rgb8": {
+    "0": 1.572,
+    "38": 1.732,
+    "120": 1.207,
+    "178": 0.903,
+    "218": 1.465,
+    "312": 1.312,
+    "426": 1.295,
+    "516": 1.281
+  }
+}

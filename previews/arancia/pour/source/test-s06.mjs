@@ -27,7 +27,7 @@ async function review(engine,width,height,sea,frames,reduced=false){
   try{
     await p.goto(route+'?sea='+sea+(frames?'&frames=1':''))
     assert.equal(await p.getAttribute('html','lang'),'en')
-    if(!reduced&&width>600){
+    if(!reduced&&width>600&&!frames){
       await p.waitForSelector('main[data-scene=film]')
       await p.waitForSelector('main[data-scene=can]',{timeout:25000})
     }else await p.click('#skip')
@@ -46,7 +46,9 @@ async function review(engine,width,height,sea,frames,reduced=false){
       await phase('pour')
       await p.waitForFunction(()=>['pouring','frames'].includes(document.querySelector('.table').dataset.view))
       if(frames)assert.equal(await p.getAttribute('.table','data-view'),'frames')
+      console.log('Active renderer',label,await p.getAttribute('.table','data-view'))
       if(!frames&&engine==='chromium'){
+        assert.equal(await p.getAttribute('.table','data-view'),'pouring')
         await p.waitForFunction(()=>document.querySelector('#serveFilm').currentTime>.3)
         assert.equal(await p.getAttribute('.table','data-view'),'pouring')
       }
@@ -62,7 +64,7 @@ async function review(engine,width,height,sea,frames,reduced=false){
       }
       await p.waitForTimeout(1550)
       await shot('contact')
-      await phase('pour')
+      assert.equal(await p.getAttribute('.cellar','data-phase'),'pour')
       await p.waitForTimeout(1600)
       await shot('fill')
     }
@@ -71,7 +73,7 @@ async function review(engine,width,height,sea,frames,reduced=false){
     await p.locator('.served').evaluate(img=>img.decode())
     assert.equal(await p.locator('.served').evaluate(img=>img.naturalWidth),1792)
     assert.equal(await p.locator('#serveFilm').evaluate(v=>v.paused),true)
-    assert.equal(await p.getAttribute('#coast','hidden'),'')
+    assert.equal(await p.locator('#coast').evaluate(c=>c.hidden),true)
     const stats=await p.locator('#serveFilm').evaluate(v=>{
       const q=v.getVideoPlaybackQuality?.()
       return {src:v.currentSrc,t:v.currentTime,width:v.videoWidth,decoded:q?.totalVideoFrames,dropped:q?.droppedVideoFrames}
@@ -125,11 +127,20 @@ try{
   let ok=false
   for(let i=0;i<60;i++){try{if((await fetch(route)).ok){ok=true;break}}catch{}await delay(200)}
   assert(ok,'range server')
+  const checks=[]
+  async function check(...args){
+    try{await review(...args)}catch(err){console.error(err);checks.push(err)}
+  }
+  // The bundled open-source shell lacks H.264 on some Linux runners.
+  // Use the runner's stable Chrome for the required primary decode assertion.
+  browser=await chromium.launch({channel:'chrome'})
+  await check('chromium',1366,768,'film',false)
+  await browser.close()
   browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
-  await review('chromium',1366,768,'film',false)
-  await review('chromium',844,390,'live',true)
-  await review('chromium',390,844,'film',true)
+  await check('chromium',844,390,'live',true)
+  await check('chromium',390,844,'film',true)
   await browser.close();browser=await webkit.launch()
-  await review('webkit',1366,768,'film',false)
-  await review('webkit',320,568,'film',true,true)
+  await check('webkit',1366,768,'film',false)
+  await check('webkit',320,568,'film',true,true)
+  if(checks.length)throw new AggregateError(checks,'Serving regressions')
 }finally{await writeFile(join(out,'full-regression.json'),JSON.stringify(reports,null,2));await browser?.close();server.kill()}
