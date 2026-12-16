@@ -37,7 +37,8 @@ s=patch(s,"    const aspect=tall?.5:1.6\n    const fill=Math.max(h,w/aspect)\n  
     const x=mix(gate.x-q.x/q.width*filmWidth,(w-filmWidth)*.5,k)
     const y=mix(gate.y-q.y/q.height*filmHeight,(h-filmHeight)*.5,k)""")
 # Preserve held frame while decoder starts and only reveal a playable film.
-s=patch(s,"    if(film)film.hidden=!recorded","    if(film)film.hidden=!recorded\n    if(recorded)placeFilm()")
+# resize(box) sets the actual gate before placing the recorded film.
+# Do not place the film earlier while the gate may still be undefined.
 s=patch(s,"if(recorded&&seconds<1.27)placeFilm()","if(recorded&&seconds<1.90)placeFilm()")
 # Explicit film mode must work even if the macro has not loaded yet.
 s=patch(s,"    if(ready||failed||reduced.matches||!shore.naturalWidth||!glass.naturalWidth||!macro?.naturalWidth)return","    if(ready||failed||reduced.matches)return\n    if(mode==='film'&&!render){failed=true;return}\n    if(!shore.naturalWidth||!glass.naturalWidth||!macro?.naturalWidth)return")
