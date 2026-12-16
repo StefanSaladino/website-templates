@@ -8,7 +8,7 @@ const poolMovie=$('#returnFilm'), pourMovie=$('#serveFilm'), backup=$('#poolBack
 let dropMovie=poolMovie
 // D2d: the lift and serving physics share one 48 fps timeline.
 const SERVE_FRAME=444, SERVE_SAMPLE=222, SERVE_END=SERVE_FRAME/48
-const finalStill=$('.served')
+const finalStill=$('.served'), coast=$('#coast'), voyage=makeSea(coast,reduced)
 const gallery='../../../templates/arancia/'
 let serveFailed=false
 const inFlight=()=>phase==='rise'||phase==='pour'
@@ -109,6 +109,9 @@ function measure(){
   goal={x:box.left+box.width*.5,y:box.top+box.width*.83456,size:box.width}
 }
 function resize(){
+  if(phase==='voyage'||phase==='sea'){
+    measure();positionPool(4.25);voyage.resize(glassGate());return
+  }
   if(phase==='top'||phase==='rest'||phase==='pour'||phase==='glass')measure()
   else {
     // Restore the untransformed gate briefly, within one paint.
@@ -274,7 +277,7 @@ const travel=$('#travel'), replayRitual=$('#again'), notice=$('#liftNotice')||do
 function ritualCopy(){
   const it=lang==='it', filled=phase==='glass', pouring=phase==='pour'
   travel.disabled=pouring
-  travel.textContent=filled?(it?'Torna alla lattina':'Back to the can'):pouring?(it?'La mescita…':'Serving…'):(it?'Versa sul ghiaccio':'Pour over ice')
+  travel.textContent=filled?(it?'Portami al mare':'Take me to the coast'):pouring?(it?'La mescita…':'Serving…'):(it?'Versa sul ghiaccio':'Pour over ice')
   replayRitual.disabled=pouring
   replayRitual.textContent=filled?(it?'Rivedi la mescita':'Replay the pour'):copy[lang].again
   table.setAttribute('aria-label',filled?(it?'Un bicchiere di aranciata rossa frizzante con ghiaccio.':'A filled glass of sparkling blood orange over ice.'):pouring?(it?'La lattina si solleva e versa l’aranciata sul ghiaccio.':'The can lifts and pours blood orange over ice.'): (it?'Lattina ghiacciata appoggiata sul tavolo.':'Chilled can resting on the table.'))
@@ -282,6 +285,7 @@ function ritualCopy(){
 }
 window.onRitualLanguage=ritualCopy
 function finish(){
+  hideCoast()
   halt()
   stopDrips()
   phase='rest'
@@ -323,6 +327,7 @@ function finishLift(){
   }
   halt()
   phase='glass'
+  voyage.warm()
   // The end plate was exported from the last exact source frame. Retain
   // the decoded video/sheet if the still is not yet ready, then swap once.
   const showStill=()=>{if(phase==='glass'&&finalStill.naturalWidth)table.dataset.view='served'}
@@ -330,6 +335,55 @@ function finishLift(){
   else finalStill.addEventListener('load',showStill,{once:true})
   ritualCopy()
   if(focusNext)travel.focus({preventScroll:true})
+  focusNext=false
+}
+// The new highball foot is not at the square centre: use the actual
+// displayed plate, including responsive crop, rather than a guessed viewport point.
+function glassGate(){
+  const b=table.getBoundingClientRect(),r=screen.getBoundingClientRect()
+  return {x:b.left-r.left+b.width*.705882353,y:b.top-r.top+b.width*.834558824,size:b.width}
+}
+function hideCoast(){
+  voyage.stop()
+  coast.hidden=true
+  coast.inert=true
+  coast.setAttribute('aria-hidden','true')
+}
+function restoreGlass(focus=false){
+  hideCoast()
+  halt()
+  phase='glass'
+  cellar.style.visibility='visible'
+  cellar.inert=false
+  cellar.setAttribute('aria-hidden','false')
+  table.dataset.view='served'
+  positionPool(4.25)
+  setDark(true)
+  ritualCopy()
+  if(focus)travel.focus({preventScroll:true})
+}
+function beginCoast(focus=false){
+  if(phase!=='glass'||!finalStill.naturalWidth)return
+  halt()
+  phase='voyage'
+  focusNext=focus
+  cellar.dataset.phase=phase
+  cellar.inert=true
+  cellar.setAttribute('aria-hidden','true')
+  coast.hidden=false
+  coast.inert=true
+  coast.setAttribute('aria-hidden','true')
+  voyage.begin(glassGate())
+  if(reduced.matches){finishCoast();return}
+  resetClock()
+}
+function finishCoast(){
+  phase='sea'
+  voyage.complete()
+  cellar.style.visibility='hidden'
+  coast.inert=false
+  coast.setAttribute('aria-hidden','false')
+  if(focusNext)$('#salute').focus({preventScroll:true})
   focusNext=false
 }
 function descend(){
@@ -381,6 +435,8 @@ function tickCamera(now){
     if(shotTime>0)bead.hidden=true
   }else if(phase==='pour'){
     if(readShot(dt)){finishLift();return}
+  }else if(phase==='voyage'){
+    if(voyage.frame(clock)){finishCoast();return}
   }else return
   nextFrame()
 }
@@ -415,6 +471,7 @@ function goDown(focus=false){
 }
 function goUp(focus=false,replay=false){
   if(!bottom)return
+  hideCoast()
   bottom=false
   phase='top'
   cellar.dataset.phase=phase
@@ -447,19 +504,21 @@ function align(){
   anchor=offset()
   if(Math.abs(scrollY-anchor)>1)scrollTo({top:anchor,behavior:'instant'})
 }
-// Three active stops: hero, upright, filled glass. The final coastal
-// destination is deliberately inactive until its continuous handoff exists.
-const stops=[0,1,2]
+// Four deliberate resting destinations, one movement per fresh gesture.
+const stops=[0,1,2,3]
 function visit(dest,focus=false){
   if(dest===at||!stops.includes(dest)||Math.abs(dest-at)!==1)return false
   if(dest>at&&at===1&&phase!=='rest')return false
+  if(dest>at&&at===2&&(phase!=='glass'||!finalStill.naturalWidth))return false
   const old=at
   at=dest
   notice.textContent=''
   if(dest===0)goUp(focus)
   else if(dest===1&&old===0)goDown(focus)
   else if(dest===1){focusNext=focus;finish()}
-  else if(dest===2)beginLift(focus)
+  else if(dest===2&&old===1)beginLift(focus)
+  else if(dest===2)restoreGlass(focus)
+  else if(dest===3)beginCoast(focus)
   return true
 }
 function jump(dest,focus=true){
@@ -469,7 +528,7 @@ function jump(dest,focus=true){
 }
 $('.skip-link').onclick=event=>{
   event.preventDefault()
-  ;(at?$('#ritual'):main).focus({preventScroll:true})
+  ;(at===3&&phase==='sea'?$('#salute'):at?$('#ritual'):main).focus({preventScroll:true})
 }
 follow.onclick=()=>jump(1)
 $('#back').onclick=()=>{
@@ -486,7 +545,10 @@ replayRitual.onclick=()=>{
     goDown(true)
   }
 }
-travel.onclick=()=>jump(phase==='glass'?1:2)
+travel.onclick=()=>jump(phase==='glass'?3:2)
+$('#return').onclick=()=>jump(2)
+$('#wave').onclick=()=>{restoreGlass();beginCoast(true);align();park()}
+$('#restart').onclick=()=>{at=0;goUp(true);align();park()}
 $('#photo').onclick=()=>credit.showModal()
 function park(){
   clearTimeout(parking)
@@ -557,7 +619,8 @@ reduced.addEventListener('change',()=>{
   if(reduced.matches){
     if(at===2&&phase==='pour'){
       finishLift()
-    }else if(at===1&&phase!=='rest')finish()
+    }else if(at===3&&phase==='voyage')finishCoast()
+    else if(at===1&&phase!=='rest')finish()
   }
   window.onHeroState(scene==='can',zoom)
 })
