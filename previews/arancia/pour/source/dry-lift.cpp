@@ -1,4 +1,4 @@
-// D1.1 dry-lift optical refinement. Uses original can texture, camera coordinates and light.
+// D1 dry-lift render. Uses original can texture, camera coordinates and light.
 // The highball hulls derive from the approved reference's six calibrated outlines.
 // No fluid emission, no CSS geometry, no independent studio cut.
 #define main gallery_serve_main
@@ -11,7 +11,7 @@ struct Dry:Serve {
     float lift,enterGlass,tip,camera,glassX,glassRadius,footX,footY,air;
     vector<V> platePixels,reflection;
     Dry(int size):Serve(size),platePixels(size*size),reflection(size*size){}
-    void poseDry(float t){
+    virtual void poseDry(float t){
         time=t;
         lift=k(.31f,.79f);
         tip=k(.73f,1.58f);
@@ -56,8 +56,8 @@ struct Dry:Serve {
         return c*mix(nearFoot,1.f,s(0,.08f,air));
     }
     // Convex intersections in the original photo-calibrated glass coordinates.
-    bool hullHit(const DryHull& hull,V o,V ray,float &depth,V &pt,V &n,float &thickness){
-        float near=0,far=4.f;V entry{};
+    bool hullHit(const DryHull& hull,V o,V ray,float &depth,V &pt,V &n){
+        float near=0,far=depth;V entry{};
         for(int i=0;i<hull.count;i++){
             const auto &p=hull.planes[i];V normal={p[0],p[1],p[2]};
             float side=dot(normal,o)+p[3],den=dot(normal,ray);
@@ -68,60 +68,9 @@ struct Dry:Serve {
             if(near>far)return false;
         }
         if(near<0||near>=depth||far<0)return false;
-        depth=near;
-        V world=o+ray*near;
-        pt=world-hull.center;
-        thickness=max(0.f,far-near)*sqrtf(dot(ray,ray));
-        // Collision planes define the silhouette. Blend adjacent optical
-        // normals near seams rather than displaying triangulated collision faces.
-        V smooth{};
-        for(int i=0;i<hull.count;i++){
-            const auto &p=hull.planes[i];V normal={p[0],p[1],p[2]};
-            float d=dot(normal,world)+p[3];
-            float weight=bell(d/.075f);
-            smooth=smooth+normal*weight;
-        }
-        n=dot(smooth,smooth)>1.e-5f?unit(smooth):entry;
+        depth=near;pt=o+ray*near-hull.center;n=entry;
         if(dot(n,n)<.5f)n=unit(pt);
-        V round=unit(pt+V{.00001f,0,0});
-        n=unit(n*.74f+round*.26f);
         return true;
-    }
-    // Optical approximation: cooler transmission, scattered light inside
-    // the crystal, softbox glints, and fine surface irregularities. The
-    // geometry and depth interval are shared with the dry collision hull.
-    V dryIce(V pt,V n,V ray,V behind,float thickness,int cube){
-        float u=pt.x+.57f*pt.z+cube*.187f;
-        float v=pt.y-.73f*pt.z+cube*.311f;
-        float rough=noise(19*u,16*v),grain=noise(122*u,105*v);
-        float crystal=noise(48*u,62*v);
-        V normal=unit(n+V{.11f*rough+.025f*grain,
-                            .08f*noise(14*u,21*v)+.018f*crystal,
-                            .045f*noise(23*u,28*v)});
-        float incidence=sat(fabsf(dot(ray,normal)));
-        float fres=.036f+.46f*powf(1-incidence,3);
-        float core=1-expf(-1.35f*thickness);
-        float cloud=s(.08f,.45f,noise(6*u,8*v)+.39f*noise(17*u,19*v));
-        float scatter=.36f+.37f*core+.11f*cloud;
-        // The clear interior retains some burgundy transmission, but the
-        // ice itself reflects a neutral/cooler key, not an opaque red centre.
-        V transmitted=behind*V{.78f,.95f,1.02f};
-        V internal=V{196,207,213}+V{37,35,30}*(.35f*crystal+.24f*grain);
-        V c=mix(transmitted,internal,sat(scatter));
-        V reflection=studio(mirror(ray,normal));
-        float luminance=.24f*reflection.x+.65f*reflection.y+.11f*reflection.z;
-        reflection=mix(reflection,V{luminance,luminance,luminance},.68f);
-        c=mix(c,reflection,fres*.65f);
-        float f1=bell((u+.34f*v+.04f*noise(9*u,12*v)+.013f*crystal)*135);
-        float f2=bell((v-.55f*u+.05f*noise(8*u,13*v)-.035f)*115);
-        float breakage=s(-.25f,.23f,noise(17*u,14*v));
-        float fractures=(.22f*f1+.13f*f2)*breakage*core;
-        float frost=s(.24f,.58f,crystal+.65f*grain)*(.14f+.22f*cloud)*core;
-        float edge=powf(1-incidence,2)*s(.015f,.11f,thickness);
-        float shine=bell((normal.x+.45f)*4)*bell((normal.y-.34f)*3);
-        c=c+keyLight*(fractures+frost+.19f*edge+.16f*shine);
-        c=c+V{12,20,24}*core;
-        return c;
     }
     V highball(float x,float y,V bg){
         const float outer=.95f+.045f*s(0,rimH,y),ax=fabsf(x);
@@ -133,11 +82,11 @@ struct Dry:Serve {
         float lip=abs(abs(y-rimH)-.17f*rim);
         V ray={0,-.12f,-1},origin={x*.965f,y+.12f,1.15f};
         if(wall){ray.x=-.10f*x/max(.22f,z);origin.x-=ray.x*(1-z);}
-        V p{},n{};float depth=4,thickness=0;int which=-1;
-        for(int i=0;i<dryHullCount;i++)if(hullHit(dryHulls[i],origin,ray,depth,p,n,thickness))which=i;
+        V p{},n{};float depth=4;int which=-1;
+        for(int i=0;i<dryHullCount;i++)if(hullHit(dryHulls[i],origin,ray,depth,p,n))which=i;
         if(!wall&&which<0&&!(ax<=1.015f&&lip<.026f))return bg;
         V c=bg*V{.91f,.91f,.94f};
-        if(which>=0)c=dryIce(p,n,unit(ray),c,thickness,which);
+        if(which>=0)c=ice(p,n,unit(ray),c,0.f);
         if(wall&&!above){
             float a=asinf(clamp(x/outer,-1.f,1.f));
             V normal={sinf(a),.004f,cosf(a)};
@@ -159,15 +108,18 @@ struct Dry:Serve {
         }
         return c;
     }
+    virtual V scenePixel(float x,float y){
+        V c=movingCan(lighting(x,y),x,y);
+        float u=(x-glassX)/glassRadius,h=(ground-y)/glassRadius;
+        if(enterGlass>0&&fabsf(u)<1.045f)c=highball(u,h,c);
+        return c;
+    }
     void renderDry(float stamp,unsigned char* out){
         poseDry(stamp);
         int floorIndex=idx(ground);
         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
             float x=coord(i),y=coord(j);
-            V c=movingCan(lighting(x,y),x,y);
-            float u=(x-glassX)/glassRadius,h=(ground-y)/glassRadius;
-            if(enterGlass>0&&fabsf(u)<1.045f)c=highball(u,h,c);
-            platePixels[j*w+i]=c;
+            platePixels[j*w+i]=scenePixel(x,y);
         }
         // The floor reflection is derived from the same moving scene, not a stale
         // still. At the upright pose it follows the original pool's lacquer.
@@ -196,6 +148,7 @@ struct Dry:Serve {
         }
     }
 };
+#ifndef ARANCIA_DRY_LIBRARY
 int main(int argc,char** argv){
     if(argc==3&&string(argv[1])=="--registration"){
         can.load(string(argv[2])+"/rossa.rgba",1024,1536);
@@ -228,3 +181,5 @@ int main(int argc,char** argv){
         }
     }
 }
+
+#endif
