@@ -1,5 +1,7 @@
 # ARANCIA — cinematic refinement roadmap
 
+> **Historical plan.** The owner has superseded the serving direction with the [locked stream-follow rebuild roadmap (S00–S07)](ARANCIA-STREAM-FOLLOW-ROADMAP.md). Preserve this R-series work as the rollback/reference; do not implement further old pour or coastal refinements in place of the S-series.
+
 **Status:** Proposed implementation plan; R00 baseline preparation.  
 **Baseline:** `12e891bef6873c5011ca81282ea0c7db5dbd117a` (D3 four-stop draft, refreshed entry).  
 **Scope:** Unlisted `previews/arancia/pour/` only. The published gallery, shared reference assets, and original A04.1 remain unchanged.  
