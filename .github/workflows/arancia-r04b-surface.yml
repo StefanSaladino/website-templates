@@ -1,0 +1,111 @@
+name: ARANCIA R04B registered macro crossing
+on:
+  push:
+    branches: [arancia-r04-surface-crossing]
+    paths: ['.github/workflows/arancia-r04b-surface.yml','previews/arancia/pour/source/prepare-r04b-*.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-r04b-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  crossing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick
+          python -m pip install numpy scipy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r03b-motion-review
+          run-id: 49786911327
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Render exact final source frame at 2048 square
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour
+          t="$RUNNER_TEMP/macro"
+          mkdir -p "$t" "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04b-macro.py" "$p"
+          python "$p/source/pack-r03b-cache.generated.py" "$RUNNER_TEMP/physics/dynamics" "$t/cache.bin"
+          python "$p/source/prepare-ice.py" templates/arancia/source/calibrate-glass.py "$t/dry-ice.hpp"
+          convert templates/arancia/rossa.webp -depth 8 "rgba:$t/rossa.rgba"
+          g++ -std=c++17 -O3 -ffast-math -fopenmp -DR02_ICE_BLEND=0.72f -I "$t" "$p/source/r04b-macro.generated.cpp" -o "$t/macro"
+          "$t/macro" 2048 "$t/cache.bin" "$t" frames > "$t/macro.rgb"
+          git restore -- "$p/r03.html" "$p/r03-controller.js" "$p/r03b.html" "$p/r03b-controller.js"
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import numpy as np,os,json
+          p=Path("previews/arancia/pour")
+          t=Path(os.environ["RUNNER_TEMP"])
+          a=np.fromfile(t/"macro/macro.rgb",np.uint8).reshape(2048,2048,3)
+          im=Image.fromarray(a)
+          im.save(p/"r04b-macro.webp",quality=94,method=6)
+          im.save(t/"review/macro-detail.jpg",quality=94)
+          ref=np.asarray(Image.open(p/"r03b-last.webp").convert("RGB"),dtype=float)
+          detail=np.asarray(im.resize((512,512),Image.Resampling.LANCZOS),dtype=float)
+          mae=float(np.abs(detail-ref).mean())
+          assert mae<8,"Macro plate inconsistent with held frame"
+          (t/"review/macro-validation.json").write_text(json.dumps({"source_frame":444,"resolution":[2048,2048],"downsample_mean_rgb_error":mae,"same_camera_and_physics":True},indent=2))
+          print("Macro downsample mean RGB difference",mae)
+          PY
+          cp "$p/r04b-macro.webp" "$RUNNER_TEMP/review"
+      - name: Generate from actual R03B plate and final physical level
+        run: |
+          p=previews/arancia/pour
+          mkdir -p "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04-handoff.py" "$RUNNER_TEMP/baseline/review/camera.ndjson" "$RUNNER_TEMP/physics/dynamics" "$p/r03b-last.webp" "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04b-surface.py" "$p" "$RUNNER_TEMP/review/handoff.json"
+          node --check "$p/sea-r04b.js"
+          node --check "$p/r04b-controller.js"
+          cp "$p/sea-r04b.js" "$p/r04b-controller.js" "$p/r04b.html" "$RUNNER_TEMP/review"
+      - name: Validate actual WebGL surface crossing and browser controls
+        run: node previews/arancia/pour/source/test-r04b-surface.generated.mjs "$RUNNER_TEMP/review"
+      - name: Assemble actual rendered contact sheets
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          for res in ("1366x768","390x844","844x390","320x568"):
+              files=sorted(p.glob(f"{res}-*.png"))
+              if not files: continue
+              w,h=map(int,res.split("x"));tw=300;th=round(tw*h/w)
+              board=Image.new("RGB",(tw*5,(th+24)*2),(32,12,14));d=ImageDraw.Draw(board)
+              for i,f in enumerate(files):
+                  x=i%5*tw;y=i//5*(th+24)
+                  board.paste(Image.open(f).convert("RGB").resize((tw,th),Image.Resampling.LANCZOS),(x,y+24))
+                  d.text((x+8,y+5),f.stem.split("-")[-1]+" s",fill="white")
+              board.save(p/f"crossing-{res}.jpg",quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r04b-surface-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
