@@ -1,0 +1,78 @@
+name: ARANCIA R04A registered optical surface crossing
+on:
+  push:
+    branches: [arancia-r04-surface-crossing]
+    paths: ['.github/workflows/arancia-r04a-surface.yml','previews/arancia/pour/source/prepare-r04-*.py','previews/arancia/pour/source/test-r04a-surface.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-r04a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  crossing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install review tools
+        run: |
+          python -m pip install numpy pillow
+          cd components
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2-physics-diagnostics
+          run-id: 49698214150
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/physics
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-r03b-motion-review
+          run-id: 49786911327
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/baseline
+      - name: Generate from actual R03B plate and final physical level
+        run: |
+          p=previews/arancia/pour
+          mkdir -p "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04-handoff.py" "$RUNNER_TEMP/baseline/review/camera.ndjson" "$RUNNER_TEMP/physics/dynamics" "$p/r03b-last.webp" "$RUNNER_TEMP/review"
+          python "$p/source/prepare-r04-surface.py" "$p" "$RUNNER_TEMP/review/handoff.json"
+          node --check "$p/sea-r04a.js"
+          node --check "$p/r04a-controller.js"
+          cp "$p/sea-r04a.js" "$p/r04a-controller.js" "$p/r04a.html" "$RUNNER_TEMP/review"
+      - name: Validate actual WebGL surface crossing and browser controls
+        run: node previews/arancia/pour/source/test-r04a-surface.mjs "$RUNNER_TEMP/review"
+      - name: Assemble actual rendered contact sheets
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path(os.environ["RUNNER_TEMP"])/"review"
+          for res in ("1366x768","390x844","844x390","320x568"):
+              files=sorted(p.glob(f"{res}-*.png"))
+              if not files: continue
+              w,h=map(int,res.split("x"));tw=300;th=round(tw*h/w)
+              board=Image.new("RGB",(tw*5,(th+24)*2),(32,12,14));d=ImageDraw.Draw(board)
+              for i,f in enumerate(files):
+                  x=i%5*tw;y=i//5*(th+24)
+                  board.paste(Image.open(f).convert("RGB").resize((tw,th),Image.Resampling.LANCZOS),(x,y+24))
+                  d.text((x+8,y+5),f.stem.split("-")[-1]+" s",fill="white")
+              board.save(p/f"crossing-{res}.jpg",quality=92)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r04a-surface-review
+          path: ${{ runner.temp }}/review
+          retention-days: 30
