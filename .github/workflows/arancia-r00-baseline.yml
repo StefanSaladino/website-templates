@@ -1,0 +1,77 @@
+name: ARANCIA R00 baseline capture
+on:
+  push:
+    branches: [arancia-r00-cinematic-refinement]
+    paths: ['.github/workflows/arancia-r00-baseline.yml', 'previews/arancia/pour/source/capture-r00-baseline.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 12e891bef6873c5011ca81282ea0c7db5dbd117a
+      - name: Immutable baseline manifest
+        run: |
+          mkdir -p "$RUNNER_TEMP/r00"
+          git rev-parse HEAD > "$RUNNER_TEMP/r00/revision.txt"
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path('previews/arancia/pour')
+          files=[p/x for x in ['index.html','condensation.js','sea.js','preview.css','serving-continuous.mp4','serving-last.webp','swell-tall-d3.mp4','swell-wide-d3.mp4']]
+          files+=sorted((p/'frames').glob('serving-continuous-*.webp'))
+          files += [Path('templates/arancia')/x for x in ['rossa.webp','ice.webp','cefalu.jpg','pool.mp4','hero.css']]
+          assert len(list((p/'frames').glob('serving-continuous-*.webp')))==14
+          result=[dict(path=str(f),bytes=f.stat().st_size,sha256=hashlib.sha256(f.read_bytes()).hexdigest()) for f in files]
+          out=Path(os.environ['RUNNER_TEMP'])/'r00/manifest.json'
+          out.write_text(json.dumps(result,indent=2)+'\n')
+          print(out.read_text())
+          PY
+          for f in serving-continuous swell-tall-d3 swell-wide-d3; do
+            ffprobe -v error -select_streams v:0 -show_entries stream=width,height,avg_frame_rate,nb_frames,duration -of json "previews/arancia/pour/$f.mp4" > "$RUNNER_TEMP/r00/$f.json"
+          done
+          mkdir -p "$RUNNER_TEMP/r00/source-frames"
+          for frame in 0 22 53 84 108 216 328 398 444; do
+            ffmpeg -v error -i previews/arancia/pour/serving-continuous.mp4 -vf "select=eq(n\\,$frame)" -frames:v 1 -update 1 "$RUNNER_TEMP/r00/source-frames/$frame.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arancia-r00-immutable-source-baseline
+          path: ${{ runner.temp }}/r00
+          retention-days: 30
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ensure the preview remains identical to baseline
+        run: |
+          git fetch origin main --depth=1
+          git diff --exit-code 12e891bef6873c5011ca81282ea0c7db5dbd117a HEAD -- previews/arancia/pour/index.html previews/arancia/pour/condensation.js previews/arancia/pour/sea.js previews/arancia/pour/preview.css previews/arancia/pour/frames previews/arancia/pour/serving-continuous.mp4 previews/arancia/pour/serving-last.webp previews/arancia/pour/swell-tall-d3.mp4 previews/arancia/pour/swell-wide-d3.mp4 templates/arancia
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install capture dependencies
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Record four responsive in-page sequences
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node previews/arancia/pour/source/capture-r00-baseline.mjs "$RUNNER_TEMP/r00"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-r00-capture-${{ matrix.browser }}
+          path: ${{ runner.temp }}/r00
+          retention-days: 30
