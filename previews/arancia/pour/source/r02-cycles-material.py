@@ -1,0 +1,136 @@
+"""R02 offline optics candidate. Run with Blender's Python.
+Three matched glass studies, not a full can/jet render or solved fluid surface.
+"""
+import bpy, bmesh, json, math, sys
+from mathutils import Vector, Matrix
+from pathlib import Path
+
+src,out=map(Path,sys.argv[sys.argv.index("--")+1:])
+data=json.loads(src.read_text())
+out.mkdir(parents=True,exist_ok=True)
+
+def mesh(name, verts, faces, mat):
+    m=bpy.data.meshes.new(name);m.from_pydata(verts,[],faces);m.update()
+    ob=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(ob)
+    if mat:ob.data.materials.append(mat)
+    return ob
+
+def dielectric(name,ior,roughness,transmission=(1,1,1),absorb=None,scatter=0):
+    mat=bpy.data.materials.new(name);mat.use_nodes=True
+    n=mat.node_tree.nodes;n.clear();l=mat.node_tree.links
+    output=n.new("ShaderNodeOutputMaterial")
+    glass=n.new("ShaderNodeBsdfGlass");glass.distribution="BECKMANN"
+    glass.inputs["Color"].default_value=(*transmission,1)
+    glass.inputs["Roughness"].default_value=roughness
+    glass.inputs["IOR"].default_value=ior
+    l.new(glass.outputs["BSDF"],output.inputs["Surface"])
+    if absorb:
+        vol=n.new("ShaderNodeVolumeAbsorption");vol.inputs["Color"].default_value=(*absorb[0],1);vol.inputs["Density"].default_value=absorb[1]
+        if scatter:
+            sc=n.new("ShaderNodeVolumeScatter");sc.inputs["Color"].default_value=(.89,.95,1,1);sc.inputs["Density"].default_value=scatter;sc.inputs["Anisotropy"].default_value=.15
+            add=n.new("ShaderNodeAddShader");l.new(vol.outputs[0],add.inputs[0]);l.new(sc.outputs[0],add.inputs[1]);l.new(add.outputs[0],output.inputs["Volume"])
+        else:l.new(vol.outputs[0],output.inputs["Volume"])
+    return mat,glass
+
+def surface(name,color,rough,metallic=0):
+    m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True
+    p=m.node_tree.nodes.get("Principled BSDF");p.inputs["Base Color"].default_value=(*color,1);p.inputs["Roughness"].default_value=rough;p.inputs["Metallic"].default_value=metallic
+    return m
+
+def lathe(name,profile,mat,n=160):
+    # Closed meridian. Axis endpoints are represented by single vertices;
+    # mesh normals are recalculated after construction to avoid inverted glass.
+    v=[];rings=[]
+    for r,z in profile:
+        ring=[]
+        for j in range(n if r>0 else 1):
+            a=2*math.pi*j/n;ring.append(len(v));v.append((r*.001*math.cos(a),r*.001*math.sin(a),z*.001))
+        rings.append(ring)
+    faces=[]
+    for a,b in zip(rings,rings[1:]):
+        for j in range(n):
+            if len(a)==1:faces.append((a[0],b[(j+1)%n],b[j]))
+            elif len(b)==1:faces.append((a[j],a[(j+1)%n],b[0]))
+            else:faces.append((a[j],a[(j+1)%n],b[(j+1)%n],b[j]))
+    ob=mesh(name,v,faces,mat)
+    bm=bmesh.new();bm.from_mesh(ob.data);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(ob.data);bm.free()
+    for p in ob.data.polygons:p.use_smooth=True
+    return ob
+
+def cube_ice(body,c,R,mat):
+    # Physics local hulls preserve identity; render mesh receives small bevels.
+    verts=[(x*.001,-y*.001,z*.001) for x,y,z in body["vertices_mm"]]
+    faces=[tuple(reversed(f)) for f in body["faces"]]
+    ob=mesh(body["name"],verts,faces,mat)
+    bm=bmesh.new();bm.from_mesh(ob.data)
+    # Join coplanar triangles before beveling the actual crystal edges.
+    bmesh.ops.dissolve_limit(bm,angle_limit=.025,verts=list(bm.verts),edges=list(bm.edges))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(ob.data);bm.free()
+    bevel=ob.modifiers.new("Subtle rounded ice edges","BEVEL");bevel.width=.0011;bevel.segments=3;bevel.limit_method="ANGLE";bevel.angle_limit=.10
+    P=Matrix.Diagonal((1,-1,1));M=P@Matrix(R)@P
+    ob.rotation_euler=M.to_euler();ob.location=(c[0]*.001,-c[1]*.001,c[2]*.001)
+    return ob
+
+def light(name,position,power,size,colour,target=(0,0,.075),shape="DISK",size_y=None):
+    d=bpy.data.lights.new(name,"AREA");d.energy=power;d.shape=shape;d.size=size;d.color=colour
+    if shape=="RECTANGLE":d.size_y=size_y
+    ob=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(ob);ob.location=position
+    ob.rotation_euler=(Vector(target)-ob.location).to_track_quat("-Z","Y").to_euler()
+    return ob
+
+def scene(shot):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc=bpy.context.scene;sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=64;sc.cycles.use_denoising=True
+    sc.cycles.max_bounces=16;sc.cycles.transmission_bounces=12;sc.cycles.glossy_bounces=8;sc.cycles.transparent_max_bounces=12;sc.cycles.volume_bounces=2
+    sc.render.resolution_x=sc.render.resolution_y=512;sc.render.resolution_percentage=100
+    sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB"
+    sc.view_settings.view_transform="AgX";sc.view_settings.exposure=0
+    world=bpy.data.worlds.new("Neutral low studio ambient");sc.world=world;world.use_nodes=True
+    world.node_tree.nodes["Background"].inputs[0].default_value=(.42,.37,.35,1);world.node_tree.nodes["Background"].inputs[1].default_value=.17
+    # Burgundy is deliberately shaded by real scene lights; grade not final.
+    burg=surface("Burgundy lacquer",(.12,.005,.009),.26,.12)
+    back=surface("Warm burgundy backdrop",(.095,.004,.008),.65)
+    mesh("Floor",[(-2,-2,0),(2,-2,0),(2,2,0),(-2,2,0)],[(0,1,2,3)],burg)
+    mesh("Backdrop",[(-2,.55,0),(2,.55,0),(2,.55,2),(-2,.55,2)],[(0,1,2,3)],back)
+    glass,_=dielectric("Clear soda-lime glass",1.48,.018)
+    ice,ice_surface=dielectric("Clear crystalline ice",1.31,.045,(.996,.999,1),((.92,.97,1),.45),.045)
+    nodes=ice.node_tree.nodes;links=ice.node_tree.links
+    noise=nodes.new("ShaderNodeTexNoise");noise.inputs["Scale"].default_value=19;noise.inputs["Detail"].default_value=3
+    bump=nodes.new("ShaderNodeBump");bump.inputs["Strength"].default_value=.12;bump.inputs["Distance"].default_value=.00022
+    links.new(noise.outputs["Fac"],bump.inputs["Height"]);links.new(bump.outputs["Normal"],ice_surface.inputs["Normal"])
+    # Real closed hollow lathe with 14.85 mm thick foot and rounded rim.
+    h=data["rim_mm"];base=data["foot_mm"]
+    lathe("Hollow highball",[(0,0),(30.5,0),(32.1,.8),(32.7,2.0),(32.7,base),(34.4,h-1.3),(34.4,h-.45),(34.0,h),(33.45,h),(33,h-.55),(33,h-1.3),(31,base+1.3),(30.2,base+.3),(29.1,base),(0,base)],glass)
+    ice_objects=[cube_ice(b,c,r,ice) for b,c,r in zip(data["bodies"],shot["centers_mm"],shot["rotations"])]
+    # Static waterline diagnostic: subtract the rendered ice hulls from the
+    # liquid volume. This is a geometric approximation, not a solved meniscus
+    # or physically exact ice/liquid dielectric boundary.
+    if shot["pooled_mm3"]>50:
+        level=shot["level_mm"]
+        r=31+2*min(1,max(0,(level-base)/(h-base)))
+        liquid,_=dielectric("Blood orange absorbing liquid",1.335,.035,(1,.995,.985),((.94,.23,.055),17))
+        drink=lathe("Liquid at cached level",[(0,base+.15),(30.85,base+.15),(r-.12,level-.7),(r-.12,level-.15),(r-.65,level+.08),(0,level)],liquid)
+        # Use exact Boolean on evaluated, beveled bodies. Report failures
+        # rather than hiding bad topology; no change to the simulation.
+        bpy.context.view_layer.objects.active=drink
+        for ob in ice_objects:
+            mod=drink.modifiers.new("Displace "+ob.name,"BOOLEAN");mod.operation="DIFFERENCE";mod.solver="EXACT";mod.object=ob
+            try:bpy.ops.object.modifier_apply(modifier=mod.name)
+            except RuntimeError as e:raise RuntimeError("Liquid subtraction failed: "+ob.name) from e
+        if len(drink.data.polygons)==0:raise RuntimeError("Empty liquid volume")
+    light("Left vertical softbox",(-.24,-.20,.19),19,.095,(1,.91,.78),shape="RECTANGLE",size_y=.27)
+    light("Right rim strip",(.21,.06,.16),13,.055,(.88,.94,1),shape="RECTANGLE",size_y=.25)
+    light("Overhead broad softbox",(-.015,-.045,.38),14,.20,(1,.97,.9))
+    light("Low neutral fill",(.04,-.35,.075),3,.17,(.93,.96,1))
+    # Match R01 relative orthographic framing. The original 2.5D ray model
+    # is not an exact physical projection; pitch is a documented approximation.
+    gx,gy,zoom=shot["camera"];unit=.033/.145
+    target=Vector(((gx-.28)*unit,0,(.455-gy)*unit))
+    camera=bpy.data.cameras.new("R01 relative gate");camera.type="ORTHO";camera.ortho_scale=1.36*unit/zoom
+    cam=bpy.data.objects.new("R01 relative gate",camera);bpy.context.collection.objects.link(cam)
+    cam.location=target+Vector((0,-.85,.102));cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler();sc.camera=cam
+    sc.render.filepath=str(out/f"cycles-{shot['frame']}.png")
+    bpy.ops.render.render(write_still=True)
+    print("R02 rendered",shot["frame"],"level",shot["level_mm"],flush=True)
+for shot in data["shots"]:scene(shot)
+print("R02 Blender version",bpy.app.version_string,flush=True)
