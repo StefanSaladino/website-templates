@@ -10,7 +10,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +21,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y blender
           blender --version
-          python -m pip install numpy scipy pillow
+          python -m pip install numpy scipy pillow scikit-image
       - uses: actions/download-artifact@v4
         with:
           name: arancia-d2-physics-diagnostics
@@ -35,6 +35,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/r01
       - name: Export calibrated geometry and exact selected states
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
         run: |
           mkdir -p "$RUNNER_TEMP/r02"
           python previews/arancia/pour/source/prepare-r02-material.py "$RUNNER_TEMP/physics/dynamics" templates/arancia/source/calibrate-glass.py "$RUNNER_TEMP/r01/review/camera.ndjson" "$RUNNER_TEMP/r02/geometry.json"
@@ -57,7 +60,7 @@ jobs:
               d.text((10,y+10),'R01 current scene — '+label,fill='white')
               d.text((522,y+10),'R02 Cycles — glass-only candidate',fill='white')
           board.save(p/'material-comparison.jpg',quality=94)
-          (p/'review-status.json').write_text(json.dumps({'visual_approval':False,'scope':'glass-only material stills; not full scene registration or animation','limitations':['approximate camera pitch','Boolean-displaced static liquid volume','no can, jet, carbonation or final studio color match','candidate optical materials only']},indent=2))
+          (p/'review-status.json').write_text(json.dumps({'visual_approval':False,'scope':'glass-only material stills; not full scene registration or animation','limitations':['approximate camera pitch','volume-validated static reconstructed liquid mesh with optical clearance','no can, jet, carbonation or final studio color match','candidate optical materials only']},indent=2))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
