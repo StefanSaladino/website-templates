@@ -33,7 +33,7 @@ vector<State> loadCache(const char* path){
 struct Hit {float near=4,far=4;V pt,n;int which=-1;};
 struct Pour:Dry{
     const State* st=nullptr;int stateIndex=0;
-    float elapsed=0;
+    float elapsed=0,impactEnergy=0,impactX=0;
     vector<float> mass,depthMass;
     Pour(int w):Dry(w),mass(w*w),depthMass(w*w){}
     void poseDry(float t)override{
@@ -51,7 +51,13 @@ struct Pour:Dry{
         // Gaussian support is normalized so it represents thickness, not
         // independent hand-drawn droplets or an authored fill animation.
         const float mmPerPixel=33.f*pix/glassRadius;
+        impactEnergy=impactX=0;
+        float energyWeight=0;
         for(const auto& parcel:st->parcels){
+            if(parcel.p.y<rimH+.6f&&parcel.p.y>st->level-.12f){
+                float e=parcel.volume*sqrtf(dot(parcel.v,parcel.v));
+                impactX+=parcel.p.x*e;energyWeight+=e;
+            }
             float sigmaMM=max(.56f,.78f*cbrtf(3.f*parcel.volume/(4*pi)));
             float sigma=max(.65f,sigmaMM/mmPerPixel);
             int r=max(2,int(ceilf(2.65f*sigma)));
@@ -69,6 +75,8 @@ struct Pour:Dry{
                 }
             }
         }
+        impactX=energyWeight>0?impactX/energyWeight:0;
+        impactEnergy=sat(energyWeight/90000.f);
     }
     Hit iceHit(V o,V ray){
         Hit best;
@@ -89,9 +97,37 @@ struct Pour:Dry{
             best.near=lo;best.far=hi;best.which=i;
             best.pt=local+direction*lo-h.center;
             if(dot(entry,entry)<.5f)entry=unit(best.pt);
-            best.n=R.forward(entry);
+            V point=local+direction*lo;
+            V smooth{};
+            for(int j=0;j<h.count;j++){
+                const auto& q=h.planes[j];V n={q[0],q[1],q[2]};
+                smooth=smooth+n*bell((dot(n,point)+q[3])/.034f);
+            }
+            V rounded=dot(smooth,smooth)>1.e-6f?unit(smooth):entry;
+            best.n=R.forward(unit(entry*.62f+rounded*.38f));
         }
         return best;
+    }
+    float surfaceHeight(float x){
+        // A small optical ripple approximation driven by the current
+        // parcel energy; no change to the conserved mean volume.
+        float radial=fabsf(x-impactX);
+        float ripple=.014f*impactEnergy*sin(23*radial-18*elapsed)*bell(radial*1.25f);
+        return st->level+.024f*powf(sat(fabsf(x)),10)+ripple;
+    }
+    V crystal(Hit hit,V ray,V bg,float submerged){
+        V c=ice(hit.pt,hit.n,unit(ray),bg,submerged);
+        float blend=s(0,.28f,elapsed);
+        // Preserve D1 contrast, but avoid flat, opaque frosting. A modest
+        // thickness-dependent cool scattering term leaves internal facets visible.
+        float thickness=max(0.f,hit.far-hit.near);
+        float core=(1-expf(-1.8f*thickness));
+        float u=hit.pt.x+.57f*hit.pt.z+hit.which*.19f,v=hit.pt.y-.74f*hit.pt.z;
+        float cloud=s(.05f,.38f,noise(12*u,14*v)+.42f*noise(37*u,44*v));
+        V neutral=V{168,181,189}*mix(V{1,1,1},V{1,.71f,.48f},submerged);
+        c=mix(c,neutral,blend*core*(.08f+.18f*cloud)*(1-.35f*submerged));
+        float crack=bell((u+.38f*v+.025f*noise(9*u,13*v))*142)*s(.08f,.4f,noise(17*u,19*v));
+        return c+keyLight*(blend*.12f*crack*core);
     }
     V liquid(V bg,float path,float x,float h){
         if(path<=0)return bg;
@@ -112,7 +148,7 @@ struct Pour:Dry{
         float disc=b*b-4*a*c;
         if(disc<=0)return false;
         lo=max(0.f,(-b-sqrtf(disc))/(2*a));hi=min(4.f,(-b+sqrtf(disc))/(2*a));
-        float water=st->level+.024f*powf(sat(fabsf(x)),10);
+        float water=surfaceHeight(x);
         // Clip the cylinder ray to liquid height and glass interior floor.
         float t0=(water-o.y)/d.y,t1=(footH-o.y)/d.y;
         lo=max(lo,min(t0,t1));hi=min(hi,max(t0,t1));return hi>lo;
@@ -121,11 +157,18 @@ struct Pour:Dry{
         float m=mass[id]*fraction;
         if(m<.008f)return bg;
         int i=id%w;
-        float grad=i>0?max(0.f,mass[id]-mass[id-1]):0;
-        float a=1-expf(-m*.30f);
-        float glint=.30f*(1-expf(-grad*.72f))*s(.08f,1.1f,m);
-        V c=V{205,58,7}+keyLight*glint+warm*(.22f*s(.3f,3.f,m));
-        return mix(bg,c,a);
+        float left=i>0?mass[id-1]:m,right=i<w-1?mass[id+1]:m;
+        float up=id>=w?mass[id-w]:m,down=id+w<w*w?mass[id+w]:m;
+        float grad=sqrtf(sq(right-left)+sq(down-up))*.5f;
+        float a=1-expf(-m*.29f);
+        V tr={expf(-.09f*m),expf(-.31f*m),expf(-.68f*m)};
+        V c=bg*tr+V{180,44,5}*(V{1,1,1}-tr);
+        // Thickness gradient highlights and a shallow refractive core.
+        // They follow the solved projected stream rather than painted ribbons.
+        float glint=.44f*(1-expf(-grad*.72f))*s(.05f,.85f,m);
+        float core=s(.25f,2.7f,m);
+        c=c+keyLight*(glint*(.54f+.46f*s(0,.75f,right-left)))+warm*(.10f*core);
+        return mix(bg,c,sat(a+.14f*glint));
     }
     V glassPixel(float x,float y,V bg,int id){
         const float outer=.95f+.045f*s(0,rimH,y),ax=fabsf(x);
@@ -147,7 +190,7 @@ struct Pour:Dry{
         if(hit.which>=0){
             if(wet)c=liquid(c,max(0.f,hi-max(lo,hit.far)),x,h);
             float submerged=wet?sat((min(hi,hit.far)-max(lo,hit.near))/max(.001f,hit.far-hit.near)):0;
-            c=ice(hit.pt,hit.n,unit(ray),c,submerged);
+            c=crystal(hit,ray,c,submerged);
             if(wet)c=liquid(c,max(0.f,min(hi,hit.near)-lo),x,h);
         }else if(wet)c=liquid(c,hi-lo,x,h);
         if(!streamBehind)c=stream(c,id);
@@ -165,8 +208,10 @@ struct Pour:Dry{
             c=c+keyLight*(.35f*bell((h-.04f)*105)+.34f*bell((h-footH)*82));
             c=c+keyLight*(.25f*bubbles(x,h,11,0,11)+.17f*bubbles(x,h,23,0,33));
             if(st->ml>.05f){
-                float meniscus=bell((h-st->level-.024f*powf(sat(ax),10))*112);
-                c=c+keyLight*(.24f*meniscus*s(.05f,2.f,st->ml));
+                float dy=h-surfaceHeight(x);
+                float meniscus=bell(dy*112);
+                float foam=bell((dy-.013f)*76)*impactEnergy*s(.04f,.55f,noise(28*x,12*elapsed)+.4f*noise(79*x,4*elapsed));
+                c=c+keyLight*((.29f*meniscus+.13f*foam)*s(.05f,2.f,st->ml));
             }
         }
         if(ax<1.015f&&lip<.028f&&(!above||hit.which<0||hit.near>1.4f)){
