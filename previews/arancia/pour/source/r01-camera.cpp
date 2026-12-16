@@ -1,9 +1,8 @@
 // R01 camera blocking. Original renderer and D2b cache remain immutable.
 // The camera changes ray/sample coordinates, not can/glass/ice world poses.
 // This is orthographic-style framing, not a new perspective ray tracer.
-#define main arancia_old_pour_main
+#define ARANCIA_POUR_LIBRARY
 #include "integrated-pour.cpp"
-#undef main
 struct Gate {
     float x,y,z;
 };
