@@ -1,0 +1,46 @@
+name: ARANCIA visual registration audit
+on:
+  push:
+    branches: [arancia-final-visual-audit]
+    paths:
+      - 'previews/arancia/pour/source/audit-coast-opening.mjs'
+      - '.github/workflows/arancia-visual-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/arancia-final-visual-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        working-directory: components
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: arancia-d2d-continuous-serving-review
+          run-id: 49700874934
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/serving
+      - name: Stage verified serving assets
+        run: |
+          root=previews/arancia/pour
+          cp "$RUNNER_TEMP/serving/serving-continuous.mp4" "$RUNNER_TEMP/serving/serving-last.webp" "$root/"
+          cp "$RUNNER_TEMP/serving/frames/"serving-continuous-*.webp "$root/frames/"
+      - name: Compare actual shader and held glass
+        run: |
+          node previews/arancia/pour/source/audit-coast-opening.mjs "$RUNNER_TEMP/visual-review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-coast-opening-visual-review
+          path: ${{ runner.temp }}/visual-review/
+          retention-days: 14
