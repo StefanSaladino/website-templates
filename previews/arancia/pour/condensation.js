@@ -444,6 +444,7 @@ let at=0,anchor=0,parking=0,inTouch=false,locked=false,range=0
 function extent(){return Math.max(0,document.documentElement.scrollHeight-innerHeight)}
 function offset(){return Math.round(at*extent()/(stops.length-1))}
 function align(){
+  range=extent()
   anchor=offset()
   if(Math.abs(scrollY-anchor)>1)scrollTo({top:anchor,behavior:'instant'})
 }
@@ -501,7 +502,9 @@ function scroll(){
   const span=extent()
   if(!span||credit.open)return
   const pos=clamp(scrollY/span)*span
-  if(range!==span){range=span;anchor=offset()}
+  // A layout-induced scroll clamp is not visitor input. WebKit can
+  // dispatch this before resize; realign the selected stop and consume it.
+  if(range!==span){locked=true;align();park();return}
   if(!locked){
     const distance=pos-anchor,down=distance>0
     if(Math.abs(distance)>=Math.min(down?22:34,span*.024)){
@@ -523,7 +526,7 @@ window.addEventListener('touchstart',()=>{
 function release(){inTouch=false;park()}
 window.addEventListener('touchend',release,{passive:true})
 window.addEventListener('touchcancel',release,{passive:true})
-window.addEventListener('resize',()=>{resize();park()},{passive:true})
+window.addEventListener('resize',()=>{locked=true;resize();align();park()},{passive:true})
 window.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||credit.open)return
   if(at&&event.key==='Escape'){event.preventDefault();jump(at-1);return}
@@ -561,6 +564,7 @@ reduced.addEventListener('change',()=>{
   }
   window.onHeroState(scene==='can',zoom)
 })
+range=extent()
 cellar.style.visibility='hidden'
 // Direct diagnostic entry is stationary, never auto-starts a lift.
 if(pourEntry){
