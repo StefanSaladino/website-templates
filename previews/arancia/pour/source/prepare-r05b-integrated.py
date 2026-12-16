@@ -16,7 +16,12 @@ s=patch(s,"vec3 deep=waterDark*vec3(.42,.77,1.04);","vec3 deep=waterDark*vec3(.5
 s=patch(s,"vec3 shallow=waterMid*vec3(.76,1.04,1.07);","vec3 shallow=waterMid*vec3(.88,1.12,1.15);")
 s=patch(s,"c+=waterHighlight*light*.065*exp(-depth*.64);","c+=waterHighlight*light*.095*exp(-depth*.64);")
 s=patch(s,"  const film=null // R04B diagnostic: no mismatched D3 video fallback","  const film=coast.querySelector('video')")
-s=patch(s,"    const src=portrait?'swell-tall-d3.mp4?v=1':'swell-wide-d3.mp4?v=1'","    const src=portrait?'swell-tall-r05b.mp4?v=1':'swell-wide-r05b.mp4?v=1'")
+s=patch(s,"    const src=portrait?'swell-tall-d3.mp4?v=1':'swell-wide-d3.mp4?v=1'","""    const base=portrait?'swell-tall-r05b':'swell-wide-r05b'
+    const h264=film.canPlayType('video/mp4; codecs="avc1.640028"')
+    const vp9=film.canPlayType('video/webm; codecs="vp9"')
+    const codec=h264?'mp4':vp9?'webm':null
+    if(!codec){bad=true;return}
+    const src=base+'.'+codec+'?v=2'""")
 # The calibration is written by the actual full-page film renderer and
 # injected before use. Both values describe source viewport coordinates.
 s=patch(s,"    const aspect=tall?.5:1.6\n    const fill=Math.max(h,w/aspect)\n    const k=ease(.31,1.17,seconds)\n    const filmHeight=mix(gate.size/(tall?.47:.88),fill,k)\n    const filmWidth=filmHeight*aspect\n    const x=mix(gate.x,w*.5,k)-filmWidth*mix(tall?.693529412:.833235294,.5,k)\n    const y=mix(gate.y,h*.5,k)-filmHeight*mix(tall?.44:.7944,.5,k)","""    const q=window.ARANCIA_R05B_FILM_GATES?.[tall?'tall':'wide']
