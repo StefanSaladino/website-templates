@@ -5,7 +5,7 @@
 #include "dry-lift.cpp"
 struct Gate{float x,y,z;};
 float smooth(float a,float b,float t){float q=sat((t-a)/(b-a));return q*q*q*(q*(6*q-15)+10);}
-constexpr float GX=.94f,GR=.20714286f, FLOOR=.455f;
+constexpr float GX=1.48f,GR=.20714286f, FLOOR=.455f;
 constexpr float FLOW=1.85f,STOP=7.0f, END=8.6f;
 struct Shot{
     float t,ang,opening,seal,lidView,flow,fill,front,tail;
@@ -59,12 +59,13 @@ Shot shot(float t){
     q.g=gate(t,q);return q;
 }
 struct Blocking:Dry{
-    Shot q{}; vector<float> canDepth;
-    Blocking(int w):Dry(w),canDepth(w*w){}
+    Shot q{}; float aspect=1;
+    Blocking(int w,float a):Dry(w),aspect(a){}
+    Shot sample(float t){Shot b=shot(t);if(aspect>1)b.g.z/=aspect;return b;}
     V world(V p)const{return {(p.x-q.g.x)*q.g.z,(p.y-q.g.y)*q.g.z,p.z};}
     V unproject(int i,int j)const{return {q.g.x+coord(i)/q.g.z,q.g.y+coord(j)/q.g.z,0};}
     void pose(float t){
-        q=shot(t);time=t;ex=q.canCenter.x;ey=q.canCenter.y;angle=q.ang;
+        q=sample(t);time=t;ex=q.canCenter.x;ey=q.canCenter.y;angle=q.ang;
         rot=Rotation(angle);rev=Rotation(-angle);cs=1;glassX=GX;glassRadius=GR;enterGlass=1;
         V foot=q.canCenter+rot({0,.511f,0});footX=foot.x;footY=foot.y;air=max(0.f,ground-footY);
     }
@@ -79,7 +80,9 @@ struct Blocking:Dry{
         float x=p.x+.005f;if(x<l||x>r)return bg;
         float u=(2*x-l-r)/(r-l);z=.181f*sqrtf(max(0.f,1-u*u));
         V uv=Rotation(.115f)({p.x,p.y,0});
-        return can.sample(512+(uv.x-.005f)*1204.706f,727+uv.y*1204.706f);
+        V c=can.sample(512+(uv.x-.005f)*1204.706f,727+uv.y*1204.706f);
+        float nearFoot=.49f+.51f*s(0,.012f,.511f-p.y);
+        return c*V{1,.99f,.95f}*mix(nearFoot,1.f,s(0,.08f,air));
     }
     V glass(V bg,V w){
         float x=(w.x-GX)/GR,h=(FLOOR-w.y)/GR;
@@ -108,7 +111,7 @@ struct Blocking:Dry{
         // Recessed lid with actual aperture cutout; annular tessellation
         // from elliptical aperture to circular outer rim. Panel and tab
         // are separate moving geometric surfaces around fixed pivots.
-        auto proj=[&](V p){return world(localToWorld(p,q));};
+        auto proj=[&](V p){V v=world(localToWorld(p,q));v.z+=.21f;return v;};
         constexpr float cx=.096f,rx=.049f,rz=.047f,R=.165f,Y=-.49f;
         surface(100,8,true,[&](float a,float v)->Vertex{
             float b=tau*a,dx=rx*cosf(b),dz=rz*sinf(b);
@@ -133,6 +136,10 @@ struct Blocking:Dry{
             float z=mix(.025f,.041f,v)*sinf(b);
             return {proj({.012f+x*cosf(q.opening),Y-.009f+x*sinf(q.opening),z+.005f}),{},.2f,1};
         });applySurface({222,216,204});
+        surface(48,6,true,[&](float a,float v)->Vertex{
+            float b=tau*a;V p={.012f+.011f*cosf(b)*v,Y-.012f,.011f*sinf(b)*v};
+            V pos=proj(p);pos.z+=.012f;return {pos,{},.2f,1};
+        });applySurface({197,191,181});
     }
     void jet(){
         if(q.front<=q.tail||q.t<FLOW||q.t>=STOP+.32f)return;
@@ -160,7 +167,7 @@ struct Blocking:Dry{
     }
     void render(float t,unsigned char*out){
         // Exact established opening via original dry renderer, prior to motion.
-        if(t<=.15f){Dry::renderDry(0,out);return;}
+        if(t<=.15f&&aspect==1){Dry::renderDry(0,out);return;}
         pose(t);fill(solid.begin(),solid.end(),-2);fill(wet.begin(),wet.end(),Ray{});
         for(int j=0;j<w;j++)for(int i=0;i<w;i++){
             int k=j*w+i;V p=unproject(i,j);V bg=lighting(p.x,p.y);float z=-2;
@@ -171,17 +178,35 @@ struct Blocking:Dry{
         // Lid uses depth-tested geometry. This proxy's body is native
         // orthographic artwork projection, not full perspective cylinder.
         lid();jet();
-        for(V c:base){*out++=clamp(c.x+.5f,0.f,255.f);*out++=clamp(c.y+.5f,0.f,255.f);*out++=clamp(c.z+.5f,0.f,255.f);}
+        // Reflect the currently evaluated world, including camera travel.
+        int floorIndex=idx((FLOOR-q.g.y)*q.g.z);
+        for(int j=floorIndex;j<w;j++)for(int i=0;i<w;i++){
+            float d=max(0.f,unproject(i,j).y-FLOOR);int src=idx((FLOOR-1.15f*d-q.g.y)*q.g.z);
+            int r=min(48,max(1,int(scale*q.g.z*(.004f+.22f*d))));V sum{};
+            for(int k=-r;k<=r;k++)sum=sum+base[src*w+clamp(i+k,0,w-1)]*(r+1-abs(k));
+            reflection[j*w+i]=sum*(1/sq(r+1));
+        }
+        for(int j=0;j<w;j++)for(int i=0;i<w;i++){
+            V p=unproject(i,j),c=base[j*w+i];float d=p.y-FLOOR;
+            if(j>=floorIndex&&d>0){float mask=max(s(.24f,.14f,fabsf(p.x-footX)),s(GR*1.4f,GR*.85f,fabsf(p.x-GX)));c=mix(c,reflection[j*w+i]*V{1,.74f,.63f},.36f*bell(d*11.8f)*s(0,.012f,d)*mask);}
+            *out++=clamp(c.x+.5f,0.f,255.f);*out++=clamp(c.y+.5f,0.f,255.f);*out++=clamp(c.z+.5f,0.f,255.f);
+        }
     }
 };
 int main(int argc,char**argv){
-    if(argc!=6)return 2;
+    if(argc==2&&string(argv[1])=="--geometry"){
+        for(int i=0;i<=516;i++){
+            Shot a=shot(i/60.f);V mid=trajectory(a.mouth,a.contact,.53f);
+            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,a.front,a.tail,a.flow,a.fill*33,GX,FLOOR,GR);
+        }return 0;
+    }
+    if(argc!=7)return 2;
     int size=atoi(argv[1]),n=atoi(argv[2]);float fps=atof(argv[3]),start=atof(argv[4]);
-    string dir=argv[5];if(size<64||n<1||fps<=0)return 2;
+    string dir=argv[5];float aspect=atof(argv[6]);if(size<64||n<1||fps<=0||aspect<=0)return 2;
     can.load(dir+"/rossa.rgba",1024,1536);atlas.load(dir+"/splash.rgba",1254,1254);
     #pragma omp parallel
     {
-      Blocking b(size);vector<unsigned char> rgb(size*size*3);
+      Blocking b(size,aspect);vector<unsigned char> rgb(size*size*3);
       #pragma omp for ordered schedule(dynamic,1)
       for(int i=0;i<n;i++){
         b.render(start+i/fps,rgb.data());
