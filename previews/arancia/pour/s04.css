@@ -15,3 +15,19 @@
 .cellar[data-phase=pour] .table[data-view=frames] .surface {opacity:0}
 .table[data-view=served][data-hold=pouring] #serveFilm,
 .table[data-view=served][data-hold=frames] #poolBackup {opacity:1}
+
+/* The right square is the unchanged tabletop. The extra 80% to its left
+   lets the bottom of the real can exit the viewport during the tilt. */
+.table #serveFilm,
+.cellar[data-phase=pour] .table #poolBackup,
+.table[data-hold=frames] #poolBackup {
+  width:180%; left:-80%; right:auto;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 3.333% 96.667%,transparent),linear-gradient(transparent,#000 6% 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 3.333% 96.667%,transparent),linear-gradient(transparent,#000 6% 94%,transparent)
+}
+.table:not([data-wing]) #serveFilm,
+.cellar[data-phase=pour] .table:not([data-wing]) #poolBackup,
+.table[data-hold=frames]:not([data-wing]) #poolBackup {
+  -webkit-mask-image:linear-gradient(90deg,transparent 44.444%,#000 47.777% 96.667%,transparent),linear-gradient(transparent,#000 6% 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent 44.444%,#000 47.777% 96.667%,transparent),linear-gradient(transparent,#000 6% 94%,transparent)
+}

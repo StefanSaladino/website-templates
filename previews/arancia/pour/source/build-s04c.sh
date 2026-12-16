@@ -32,9 +32,10 @@ fi
 "$t/render" 1152 517 60 0 "$t" 1 "$t/physics.bin" | ffmpeg -hide_banner -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 1152x1152 -r 60 -i - -compression_level 1 -threads 3 -start_number 0 "$t/master/%04d.png"
 cp "$t/s04-glass.webp" "$p/s04-glass.webp"
 cp "$t/camera.ndjson" "$d/s04-assets/camera.ndjson"
-# Each of the 259 samples has the exact source pose. Last tile is repeated
-# only to pad the atlas, never displayed past sample 258.
-ffmpeg -y -v error -framerate 60 -i "$t/master/%04d.png" \
- -vf "scale=960:960:flags=lanczos:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset fast -crf 16 -g 60 -threads 5 -movflags +faststart -color_primaries bt709 -colorspace bt709 -color_trc bt709 -an "$p/s04/serve.mp4" \
- -vf "select='not(mod(n,2))',setpts=N/30/TB,scale=560:560:flags=lanczos,tpad=stop_mode=clone:stop=13,tile=4x4" -fps_mode passthrough -c:v libwebp -quality 84 -start_number 0 "$p/s04/frames-%d.webp"
-ls -lh "$p/s04"
+mkdir -p "$t/left"
+"$t/render" --left "$t" "$t/left"
+# Preserve original 960 px vertical resolution. Include a second viewing
+# area for the left end of the tilted can, with a single shared decoder.
+python3 "$d/extend-s04.py" "$t" | ffmpeg -y -v error -f rawvideo -pix_fmt rgb24 -s 2074x1152 -r 60 -i - \
+ -vf "scale=1728:960:flags=lanczos:out_color_matrix=bt709,setsar=1,format=yuv420p" -c:v libx264 -preset fast -crf 16 -g 60 -threads 5 -movflags +faststart -color_primaries bt709 -colorspace bt709 -color_trc bt709 -an "$p/s04/serve.mp4" \
+ -vf "select='not(mod(n,2))',setpts=N/30/TB,scale=1008:560:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop=13,tile=4x4" -fps_mode passthrough -c:v libwebp -quality 84 -start_number 0 "$p/s04/frames-%d.webp"

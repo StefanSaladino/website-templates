@@ -195,11 +195,15 @@ function cue(movie){
   painted=-1
   sheetMode=manualFrames||useFrames||!!movie.error
   const size=movie===pourMovie?560:512
-  if(backup.width!==size)backup.width=backup.height=size
+  if(backup.height!==size){
+    backup.height=size
+    backup.width=movie===pourMovie?1008:512
+  }
   if(dropMovie.readyState>0)dropMovie.currentTime=0
   warm()
 }
 function halt(){
+  table.removeAttribute("data-wing")
   delete table.dataset.hold
   token++
   dropMovie.pause()
@@ -253,8 +257,8 @@ function readShot(dt){
     loading=0
     shotTime=next
     if(f!==painted){
-      const size=backup.width
-      backup.getContext('2d').drawImage(tile.img,(f%4)*size,((f%16)>>2)*size,size,size,0,0,size,size)
+      const w=backup.width,h=backup.height
+      backup.getContext('2d').drawImage(tile.img,(f%4)*w,((f%16)>>2)*h,w,h,0,0,w,h)
       painted=f
       table.dataset.view='frames'
     }
@@ -276,12 +280,13 @@ function positionPool(time){
 // The original tabletop is also the viewport for the entire serving shot.
 // Transform around the existing 83.46% foot anchor, avoiding layout reads in RAF.
 function framePour(time){
-  const push=ease(.10,.96,time)*(1-ease(7.18,8.57,time))
+  table.toggleAttribute("data-wing",time>1.42&&time<3.15)
+  const push=ease(.10,.96,time)*(1-ease(7.34,8.57,time))
   const clear=ease(.04,.44,time)
   // Overscan the ends of the stream so it always enters from the
   // viewport edge. Preserve the tab and the base on narrow handsets.
-  const follow=ease(1.30,2.03,time)*(1-ease(4.18,4.82,time))
-  const full=height*1.15
+  const follow=ease(1.62,2.12,time)
+  const full=Math.max(height*1.15,width*.42)
   const size=lerp(goal.size,lerp(Math.min(full,width*1.70),full,follow),push)
   const x=lerp(goal.x,width*.5,push)
   const y=lerp(goal.y-goal.size*.3346,height*.5,push)+size*.3346

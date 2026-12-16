@@ -254,8 +254,25 @@
              base[k]=mix(base[k],c,hit.coverage);
          }
          fill(wet.begin(),wet.end(),Ray{});
-@@ -347,10 +337,18 @@
+@@ -345,12 +335,35 @@
+         st=&state;stateIndex=f;elapsed=max(0.f,f/60.f-FLOW);
+         render(f/60.f,out);
      }
++    // The camera moves past the can while the base still projects outside
++    // the original square. Compute the adjacent left gate in world space.
++    // Only the opaque can can reach this area. The liquid and the glass
++    // are always in the central aperture. Keep the same film scale.
++    void overscan(int f,unsigned char*out){
++        pose(f/60.f);
++        const int extra=int(roundf(.80f*w));
++        for(int j=0;j<w;j++)for(int i=-extra;i<0;i++){
++            V p=unproject(i,j);float z=-2;
++            V c=body(wine,p,z);
++            *out++=clamp(c.x+.5f,0.f,255.f);
++            *out++=clamp(c.y+.5f,0.f,255.f);
++            *out++=clamp(c.z+.5f,0.f,255.f);
++        }
++    }
      void render(float t,unsigned char*out){
          // Exact established opening via original dry renderer, prior to motion.
 -        if(t<=.15f&&aspect==1){Dry::renderDry(0,out);return;}
@@ -275,7 +292,7 @@
              V c=body(bg,p,z);solid[k]=z;
              if(fabsf(p.x-GX)<1.045f*GR)c=glassPixel((p.x-GX)/GR,(FLOOR-p.y)/GR,c,k);
              else if(z<-1)c=stream(c,k);
-@@ -375,10 +373,11 @@
+@@ -375,12 +388,29 @@
      }
  };
  int main(int argc,char**argv){
@@ -288,8 +305,26 @@
 +            printf("{\"frame\":%d,\"t\":%.9g,\"camera\":[%.9g,%.9g,%.9g],\"can\":[%.9g,%.9g,%.9g],\"tab\":%.9g,\"seal\":%.9g,\"mouth\":[%.9g,%.9g],\"contact\":[%.9g,%.9g],\"stream_mid\":[%.9g,%.9g],\"tracked\":[%.9g,%.9g],\"front\":%.9g,\"tail\":%.9g,\"flow\":%.9g,\"level_mm\":%.9g,\"glass\":[%.9g,%.9g,%.9g]}\n",i,a.t,a.g.x,a.g.y,a.g.z,a.canCenter.x,a.canCenter.y,a.ang,a.opening,a.seal,a.mouth.x,a.mouth.y,a.contact.x,a.contact.y,mid.x,mid.y,tracked.x,tracked.y,a.front,a.tail,a.flow,states[i].level*33,GX,FLOOR,GR);
          }return 0;
      }
++    if(argc==4&&string(argv[1])=="--left"){
++        int size=1152;
++        can.load(string(argv[2])+"/rossa.rgba",1024,1536);
++        Blocking b(size,1);
++        vector<unsigned char> rgb(size*922*3);
++        for(int i=82;i<=194;i++){
++            string file=string(argv[3])+"/"+to_string(i)+".rgb";
++            b.overscan(i,rgb.data());
++            FILE* out=fopen(file.c_str(),"wb");
++            if(!out)return 2;
++            auto bytes=fwrite(rgb.data(),1,rgb.size(),out);
++            fclose(out);
++            if(bytes!=rgb.size())return 3;
++        }
++        return 0;
++    }
      if(argc!=8)return 2;
-@@ -393,7 +392,7 @@
+     int size=atoi(argv[1]),n=atoi(argv[2]);float fps=atof(argv[3]),start=atof(argv[4]);
+     string dir=argv[5];float aspect=atof(argv[6]);if(size<64||n<1||fps<=0||aspect<=0)return 2;
+@@ -393,7 +423,7 @@
          metalDetail.load(dir+"/metal-detail.rgba",512,512);
          useS04Maps=true;
      }

@@ -28,7 +28,7 @@ for f in [p/'s04/serve.mp4',*sorted(p.glob('s05-*.*'))]:
     assert row['avg_frame_rate']==('60/1' if serving else '30/1')
     assert abs(row['seconds']-(517/60 if serving else 162/30))<.005
     if serving:
-        assert (row['width'],row['height'])==(960,960)
+        assert (row['width'],row['height'])==(1728,960)
     else:
         assert (row['width'],row['height'])==((576,1152) if 'tall' in f.name else (1152,720))
 assert len(report)==5
@@ -39,14 +39,14 @@ assert glass.size==(1792,1792)
 assert len(list((p/'s04').glob('frames-*.webp')))==17
 for n in range(17):
     with Image.open(p/f's04/frames-{n}.webp') as tiles:
-        assert tiles.size==(2240,2240)
+        assert tiles.size==(4032,2240)
         tiles.load()
 def sample(f):
     n=f//2
     assert f%2==0
-    x=560*(n%4);y=560*((n%16)//4)
+    x=1008*(n%4)+448;y=560*((n%16)//4)
     return rgb(Image.open(p/f's04/frames-{n//16}.webp').crop((x,y,x+560,y+560)),(560,560))
-final=frame(p/'s04/serve.mp4',516).reshape(960,960,3)
+final=frame(p/'s04/serve.mp4',516).reshape(960,1728,3)[:,768:,:]
 report['held_mae_rgb8']={'video':mae(final,rgb(glass,(960,960))),'tiles':mae(sample(516),rgb(glass,(560,560)))}
 assert max(report['held_mae_rgb8'].values())<5
 if len(sys.argv)>1:
