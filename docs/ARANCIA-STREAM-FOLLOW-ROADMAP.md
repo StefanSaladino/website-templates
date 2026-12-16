@@ -5,6 +5,8 @@
 **Working branch:** `arancia-pour-rebuild`. New isolated route under `previews/arancia/pour/`.  
 **Authority:** supersedes R01–R06's serving choreography and material-selection gates; the prior [refinement roadmap](ARANCIA-CINEMATIC-REFINEMENT-ROADMAP.md), [implementation guide](ARANCIA-ANIMATION-GUIDE.md) and checkpoint log remain historical engineering references, not authorization to repeat the old shot. No gallery promotion.
 
+**Review build, December 16** — The integrated S04C and S05 candidate is in [s04.html](../previews/arancia/pour/s04.html) on this branch. Start at `?pour=1` to check the reformed can directly. [Reproduction, measurements and test record](ARANCIA-SERVING-REVIEW.md) cover the current implementation. The phase descriptions below are the original acceptance criteria. No gallery promotion or owner sign-off is implied.
+
 ## 1. Creative contract
 
 The next gesture from the existing upright can triggers one uninterrupted serving shot. The actual ARANCIA can's pull tab opens visibly; the can lifts and tilts; liquid emerges from that physical opening; the camera follows the stream downward into the existing ice-filled highball; the stream continues to fill the glass; the can tapers and stops; the camera settles on a premium, full glass. Hold indefinitely. Only a **new deliberate gesture after the fill has completed** starts the coastal transition. No automatic chaining, scrolling through a video timeline, separate user gestures to advance internal shot beats, frozen slide montage, or arbitrary cut to a new clip.
@@ -78,7 +80,7 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 - Record hashes for the original source imagery and renderer, and the exact preserved upright-can boundary. Keep an inventory of isolated generated assets and their provenance, alpha, dimensions, intended use and prepared texture maps. Commit actual binary assets to the rebuild branch, verify hashes, and document reproducible conversion; no inaccessible local-only paths in the production build.
 - Record why the old pour failed: fixed composition, synthetic angular ice, screen-space splats, inconsistent optics and poor macro resolution.
 
-**Deliverable:** baseline manifest, defect register, asset inventory and rollback reference. **Gate:** originals unchanged; required source inputs available and reproducible before production rendering. Direction locked; remaining asset persistence/hash audit is open.
+**Deliverable:** baseline manifest, defect register, asset inventory and rollback reference. **Gate:** originals unchanged; required source inputs available and reproducible before production rendering. The S04C build now has versioned source maps, a physical cache and a 70-file checksum inventory. See the linked test record for remaining review work.
 
 ### S01 — Asset and material R&D (retain, do not restart static polish)
 
@@ -88,7 +90,7 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 
 **Deliverable:** named source assets and material candidates, with closed/open mechanism proof where needed. **Gate for S02:** adequate provisional inputs and an explicit unresolved-issues list; no final material approval implied. **Final visual gate:** S04.
 
-### S02 — Continuous stream-follow camera blocking (immediate next task)
+### S02 — Continuous stream-follow camera blocking
 
 - Work in one shared scene with stable can, lid, aperture, glass, ice, floor and stream coordinate conventions. Author a continuous camera trajectory, a can transform, separate tab/seal transforms and provisional stream centerline/contact path. Camera starts exactly at existing upright rest; opening must read before tilt; no flow before opening.
 - A: upright can and initial registered frame. B: visible tab and seal opening. C: lift/tilt starts. D: first attached liquid exits mouth. E: camera travels downward alongside the stream, can leaves the upper frame; the stream remains the subject. F: glass and ice enter view as the stream arrives. G: glass-focused composition with continuing flow and rising fill. H: taper/withdrawal and settled full-glass hero. Do not hold a wide composition across D–G. The glass is not a new shot or a translated image that pops into view.
@@ -143,18 +145,18 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 
 | Checkpoint | State |
 |---|---|
-| S00 | Direction locked; remaining binary asset persistence and baseline hash audit open |
+| S00 | Frozen S03 physical cache and the three optical maps are now versioned. Input and delivery checksums are in `source/s06.sha256`. |
 | S01A–D | Material R&D completed in several variants; lid diagnostic failed; no final visual approval |
 | S02 | S02B motion direction approved by owner; workflow 49885520495 passed all six browser checks. Final visual materials remain provisional. |
 | S03 | Simulation 49908282726 and native render 49910029832 passed; 517 cached states, 200 mL retained, zero simulated spill, first ice contact at 1.959 s. Both 259-frame/30 fps responsive motion proofs rendered and inspected; owner motion approval pending. S04 visual materials remain provisional. |
-| S04 | Scope locked; awaiting S03 and in-context material review |
-| S05 | Scope locked; awaiting approved held glass |
-| S06 | Scope locked; awaiting integrated experience |
-| S07 | Scope locked; awaiting regression, real-device review and explicit sign-off |
+| S04 | S04C full shot, high-resolution hold and fallback sheets implemented. Visual review open. |
+| S05 | Provisional coast transition registered against the S04C candidate. Re-bake if the glass changes. |
+| S06 | See the [test record](ARANCIA-SERVING-REVIEW.md). Real-device playback review remains open. |
+| S07 | Owner-private review build staged separately. Publishing to the main branch still requires visual approval. |
 
 For every checkpoint record commit, input hashes, renderer version/flags, frame/camera/physics manifest where applicable, real review output/route, automated results, known flaws, visual decision and next step. Do not mark a phase passed just because a workflow succeeds. Do not create additional exploratory passes outside the locked scope to avoid the actual shot. Preserve original gallery and older previews. If a required gate fails, fix it within that phase or obtain approval for a documented scope change. No asset, rendering or website code is changed by this lock itself.
 
-### S03 review findings (2026-12-16)
+### Historical S03 review findings (2026-12-16)
 
 - Simulation and render workflows passed. The 960 Hz parcel/rigid-body approximation retains 200 mL, reports zero escaped or airborne volume at final hold, final pool height 123.051 mm, and first impact at 1.959 s. These are model results, not measured real liquid.
 - Native source frames show continuous aperture-to-glass framing, a stream reaching the upper ice region, changing ice pose, retained-volume filling and a settled glass. Current optical defects: diffuse longitudinal stream bands, flat gray lid and simplified tab, coarse/frosted angular ice, synthetic glass edges and base, overly bright orange volume, and minimal impact-sheet detail. Do not confuse numerical pass with approval of these appearances.
