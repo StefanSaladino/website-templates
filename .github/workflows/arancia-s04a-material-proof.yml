@@ -1,0 +1,83 @@
+name: ARANCIA S04A native surface and material proof
+on:
+  push:
+    branches: [arancia-pour-rebuild]
+    paths: ['.github/workflows/arancia-s04a-material-proof.yml','previews/arancia/pour/source/prepare-s04a-render.py','previews/arancia/pour/source/pack-s04-cache.py','previews/arancia/pour/source/prepare-s04-assets.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arancia-s04a-material-proof
+  cancel-in-progress: true
+jobs:
+  optical-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native offline dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ imagemagick ffmpeg
+          python -m pip install numpy scipy pillow
+      - name: Retrieve validated S03 physical cache
+        uses: actions/download-artifact@v4
+        with:
+          name: arancia-s03-physics
+          run-id: 49908282726
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/physics
+      - name: Reconstruct S04A without changing camera or physics
+        run: |
+          set -euo pipefail
+          p=previews/arancia/pour/source
+          a=templates/arancia
+          ph="$RUNNER_TEMP/physics"
+          t="$RUNNER_TEMP/s04"
+          o="$RUNNER_TEMP/review"
+          mkdir -p "$t" "$o/source"
+          sha256sum --check "$ph/source-hashes.txt"
+          python "$p/pack-s04-cache.py" "$ph/dynamics" "$t/physics.bin"
+          python "$p/prepare-ice.py" "$a/source/calibrate-glass.py" "$t/dry-ice.hpp"
+          python "$p/prepare-s04a-render.py" "$p"
+          for n in rossa splash; do convert "$a/$n.webp" -depth 8 "rgba:$t/$n.rgba"; done
+          g++ -std=c++17 -O3 -fopenmp -I "$t" "$p/s04-render.generated.cpp" -o "$t/render"
+          # Original atlas proof here. Optional isolated texture maps are
+          # rendered locally using the bundled identical source and cache.
+          sha256sum "$p/s02-blocking.cpp" "$p/prepare-s04a-render.py" "$t/physics.bin" > "$o/provenance.txt"
+          cp "$ph/dynamics/physics-check.json" "$o/"
+          cp "$t/physics.bin" "$o/source/"
+          cp --parents "$p/"{dry-lift.cpp,s02-blocking.cpp,integrated-pour.cpp,prepare-s03-render.py,prepare-s04a-render.py,prepare-s04-assets.py,prepare-ice.py,pack-s04-cache.py,s04-render.generated.cpp,s04-optics.generated.cpp} "$a/"{rossa.webp,splash.webp,source/scene.cpp,source/serve.cpp,source/calibrate-glass.py} "$o/source/"
+          cp "$t/dry-ice.hpp" "$o/source/"
+      - name: Render matching native-size in-context material samples
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/s04"
+          o="$RUNNER_TEMP/review"
+          export OMP_NUM_THREADS=3
+          for pair in opening:.65 impact:2.1 follow:2.966666667 contact:3.65 half:5 settled:8.6; do
+            for gate in wide tall; do
+              if [ "$gate" = wide ]; then aspect=1.7777778; crop=1152:648; else aspect=.5625; crop=648:1152; fi
+              "$t/render" 1152 1 60 "${pair#*:}" "$t" "$aspect" "$t/physics.bin" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1152x1152 -i - -vf "crop=$crop" -frames:v 1 -update 1 "$o/$gate-${pair%:*}.png"
+            done
+          done
+      - name: Render short stream-follow motion proof
+        run: |
+          set -euo pipefail
+          t="$RUNNER_TEMP/s04"
+          o="$RUNNER_TEMP/review"
+          export OMP_NUM_THREADS=3
+          for gate in wide tall; do
+            if [ "$gate" = wide ]; then aspect=1.7777778; crop=768:432; else aspect=.5625; crop=432:768; fi
+            "$t/render" 768 132 60 1.85 "$t" "$aspect" "$t/physics.bin" | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 768x768 -r 60 -i - -vf "crop=$crop,format=yuv420p" -c:v libx264 -crf 18 -threads 3 -movflags +faststart "$o/s04a-$gate-contact.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arancia-s04a-material-proof
+          path: ${{ runner.temp }}/review
+          retention-days: 30
