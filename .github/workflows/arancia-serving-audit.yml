@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/arancia-serving-audit.yml'
       - 'previews/arancia/pour/source/audit-serving-runtime.mjs'
+      - 'previews/arancia/pour/condensation.js'
   workflow_dispatch:
 permissions:
   contents: read
