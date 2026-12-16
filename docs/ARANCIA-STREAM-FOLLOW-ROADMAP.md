@@ -1,6 +1,6 @@
 # ARANCIA — stream-follow serving rebuild (S00–S07)
 
-**Direction locked:** 2026-12-16, owner-approved creative direction; individual shots/materials are not yet approved.  
+**Direction and all phase scopes locked:** 2026-12-16, owner-approved stream-follow creative direction and execution order. Individual shots, materials and implementation results are not yet approved.  
 **Rollback:** `fb992d74eb3063a57ee48c3f0700c6d03a00d4b4` — [R06 integrated preview](https://stefansaladino.github.io/website-templates/previews/arancia/pour/r05b.html).  
 **Working branch:** `arancia-pour-rebuild`. New isolated route under `previews/arancia/pour/`.  
 **Authority:** supersedes R01–R06's serving choreography and material-selection gates; the prior [refinement roadmap](ARANCIA-CINEMATIC-REFINEMENT-ROADMAP.md), [implementation guide](ARANCIA-ANIMATION-GUIDE.md) and checkpoint log remain historical engineering references, not authorization to repeat the old shot. No gallery promotion.
@@ -19,14 +19,16 @@ R06 automated validation proves delivery/navigation, not photorealism. The prior
 
 ## 3. One shot, one world
 
+**Controlling clarification:** The camera follows the liquid, not the setup. Start on the can, visibly open it, tilt, establish the attached stream, travel downward alongside that stream, reveal the iced glass as the destination, continue filling, and settle on the full glass. Only a fresh gesture after the stable hold triggers Sicilia. Do not maintain a static wide view of the can and glass during the descent. The glass may be outside the opening camera gate; it is present in the same world and must enter naturally through camera travel, not a pop-in or a cut. Internal beats are not separate scroll events.
+
 Provisional shot timings, to be approved with real blocking, not hard-coded final frame counts. Seconds are relative to the new gesture. Camera follows a physical emitter/stream/impact target, never a fabricated screen-space ribbon.
 
 | Beat | Approx. seconds | Camera / visible action | Acceptance |
 |---|---:|---|---|
 | A — exact upright rest | 0.00–0.20 | Existing registered can and floor, no position change | No handoff snap or new product |
 | B — opening | 0.20–0.90 | Subtle camera attention to actual lid; hinge/rivet and seal move, aperture opens | Recognizable mechanical pop; no pre-open emission |
-| C — lift and tilt | 0.90–1.85 | Establish clearance and see destination glass beneath; real pivot and contact shadow | Can, glass, aperture share world; no teleport |
-| D — first flow | 1.85–2.25 | Enough time to read liquid leaving opening and heading to ice | Visible attached stream and real first contact |
+| C — lift and tilt | 0.90–1.85 | Establish the source and clearance; destination exists beneath the camera gate; real pivot and contact shadow | Can, glass, aperture share world; no teleport |
+| D — first flow | 1.85–2.25 | Enough time to read liquid leaving opening and heading to ice | Visible attached stream travels toward the destination; its leading edge and first contact follow actual or provisional trajectory timing |
 | E — follow liquid | 2.25–3.65 | Continuous camera translation/tilt down the stream, can gradually leaves upper frame, ice enters focal region | Stream remains visible; no 2D zoom or hard cut; preserve source/destination relationship |
 | F — fill | 3.65–7.00 | Camera eases into glass-dominant framing, flow persists, level rises, ice reacts | Real optical depth, retained liquid and coherent flow; no hidden state jump |
 | G — cutoff and hero hold | 7.00–8.60 | Last drops; can withdraws above frame; glass settles in centered composition | No overflow unless explicitly approved; exact final plate; no automatic coastline |
@@ -51,7 +53,7 @@ This is continuous playback of a coherent 3D scene, whether rendered offline or 
 1. **Asset first:** reuse the exact Rossa image and splash atlas. Establish the actual calibrated highball/ice reference and separately sample or create only missing isolated optical detail assets (clear ice interior, glass imperfections, detailed liquid if the existing atlas is insufficient). Confirm silhouette, lighting, alpha and resolution in the actual scene; no replacement logo, generic can, or full composite image.
 2. **Geometry second:** use native camera-space/world-space transforms, tessellated surfaces, normals, depth ordering and registered aperture/contact geometry as in the original. For pull-tab and seal, build a discrete geometric mechanism, borrowing Blender geometry only if useful; composite/sample original can artwork with the native renderer. Preserve front-photo mapping, not generic 3D can shading.
 3. **Optics third:** adapt the original atlas-driven surface shader to the stream (material coordinates advect with actual motion), retain analytic thickness, refraction, reflected strips, small bubbles and local impact sheet. Never use a warped still as the entire flow. Compare native untextured and asset-assisted variants at identical geometry, exposure and camera. For glass/ice use actual high-quality isolated imagery as calibrated detail, with geometric depth/refraction and wetness; retain body identities. Do not use uniformly emissive or heavily frosted hulls.
-4. **Motion fourth:** retain a single stream-follow camera and continuous flow, then the held glass. Compute emission/contact/volume with registered physics, not a decorative fill mask. Physics guides the moving geometry; it cannot replace the art-direction and high-resolution material proof. Only after asset and optics approval proceed to short moving sample and full shot.
+4. **Motion fourth:** retain a single stream-follow camera and continuous flow, then the held glass. Compute emission/contact/volume with registered physics, not a decorative fill mask. Physics guides the moving geometry; it cannot replace the art-direction and high-resolution material proof. Proceed now to a low-cost continuous camera-blocking proxy with the existing material R&D, which remains unapproved. Approval of the actual motion composition precedes physical simulation and final visual integration. No full-quality render until both motion and in-context optics pass their respective gates.
 5. **Output:** target original source fidelity: 1152px/60 fps baseline, 960px delivered primary, exact high-resolution rest plate at least 1408px, 30fps fallback sampled from same source; any alternate frame rate/resolution must have a reviewed performance and quality reason. No browser enlargement of low-resolution proof media. The actual output and original split/pool frames must be compared at equal displayed size on desktop and phone.
 
 The first S01 native proof isolates the existing atlas on a tessellated stream with actual Rossa art and calibrated dry glass. It is a material A/B experiment only, not solved motion, a finished lid, or an approved serving shot. Compare actual image quality before proceeding. Blender/Cycles remains a targeted comparison or geometry authoring tool, never a required engine switch.
@@ -63,35 +65,91 @@ The first S01 native proof isolates the existing atlas on a tessellated stream w
 - Glass: closed hollow lathe with physically credible normals, rim curvature, thick base, measured dimensions; dielectric IOR starting 1.48. Use bevelled irregular render ice corresponding to each calibrated collision body, not six glossy convex rocks. Subtle internal cracks/inclusions and weak roughness; use true transmission/refraction. Ice IOR starting 1.31; liquid ~1.333. Handle nested dielectric boundaries explicitly or document and visually validate approximations. Do not brighten ice by emission.
 - Liquid: reconstruct a temporally coherent 3D jet/free surface with actual volume and velocity; start by proving a physical stream under the same lights and camera. Use tested MuJoCo/parcel data only where nozzle, trajectory, timings, glass and bodies match. If the new opening/tilt path changes emission, rerun fixed-step registration/dynamics, or compare a Blender Mantaflow/alternative mesh solver at controlled resolution. No 2D ribbon or purely cosmetic fill. Track emitted, airborne, retained, escaped and volume error separately. Target previous ~200 mL (199–201 mL emitted); verify fill height and freeboard, no pretend brim-full overflow. Use liquid absorption and restrained forward scattering; bubbles track coherent buoyant motion and actual wet surfaces. No generated footage as the pour.
 - Lighting: lock the original warm burgundy set, match exact upright plate and floor, avoid rectangular glow at plate edges, preserve consistent exposure and color management. Use actual area lights and realistic reflections, warm transmission through blood-orange liquid, no over-saturated orange or blown ice. Separate render light geometry from collision geometry.
-- Rendering: Native C++ asset-led rendering is the default; Blender/Cycles offline is a targeted comparison/geometry tool, not preapproved as production renderer. Pin actual Blender version, samples, denoiser, color transform and CPU/GPU settings. Compare improved native C++17/OpenMP renderer on matched camera and lighting if it can reach the target. Do not choose based only on speed or test counts. Use simple proxy blocking after material proof, then 1-second motion crop before any full render. Python 3.12/NumPy/SciPy/scikit-image/MuJoCo, Blender Python, FFmpeg/FFprobe, Node 22/Playwright Chromium/WebKit. Keep render/simulation tools off client.
+- Rendering: Native C++ asset-led rendering is the default; Blender/Cycles offline is a targeted comparison/geometry tool, not preapproved as production renderer. Pin actual Blender version, samples, denoiser, color transform and CPU/GPU settings. Compare improved native C++17/OpenMP renderer on matched camera and lighting if it can reach the target. Do not choose based only on speed or test counts. Use simple proxy blocking now, retaining material proofs as unapproved R&D, then a one-second contact/motion crop and in-context material approval before any full-quality render. Python 3.12/NumPy/SciPy/scikit-image/MuJoCo, Blender Python, FFmpeg/FFprobe, Node 22/Playwright Chromium/WebKit. Keep render/simulation tools off client.
 - Delivery: continuous native 60 fps master (48 fps only if reviewed and justified) at sufficient source resolution for the approved macro, 30 fps alternate media/sheets with exactly the same timeline, codec-tested MP4/WebM where needed. Use responsive encodes/crops only after source fidelity approval; no enlargement of 512px macro. Export exact last source plate and all registration metadata; web controls remain real DOM. Track measured resource weights, decoding costs, device cadence, first-frame quality and memory; no promise of 48 fps device playback without measurement.
 
-## 5. Ordered checkpoints and approval gates
+## 5. Locked phases and acceptance gates
 
-| ID | Work and deliverable | Gate |
-|---|---|---|
-| S00 | Lock original assets, rollback, requirements; extract existing pour frames and verify asset hashes. Compare actual current upright/half/full frames; build a defect register. | Existing version retained and new direction documented. |
-| S01A | Real production-asset proof: use original can profile/artwork; construct actual pull tab, rivet and scored panel; render matched closed/part-open/open states from one scene with local transforms and aperture validation. | Tab and seal readable; correct brand and dimensions; no visible opening mismatch. |
-| S01B | High-fidelity stills of actual empty iced highball, first contact, half-fill, full glass; matched legacy and proposed rendering. Optional simple isolated material map only if warranted; preserve original assets. | Owner approves the actual scene's ice, glass, liquid, reflections, color and lighting at 100% crop, desktop and mobile. Technical metrics alone do not pass. |
-| S02 | Block one continuous camera path, using same scene and geometry. Export camera, can, tab, aperture, glass, stream centerline and contact points; produce 6–8 real blocking frames and a short in-page proxy. | Owner approves camera follow-down, can opening and continuous framing. |
-| S03 | Re-register emitter and validate physics on approved blocking. Re-simulate as required, reconstruct jet/impact/pool, check volume, ice collision, clearance, waterline, no pre-open flow. | Actual recorded simulation/cache + representative 0.5–1.0s close-up; visible believable flow, not just conservation. |
-| S04 | Full-quality single-shot serve; render both responsive gates, compare temporal stability and motion blur, exact opening/final plates; integrate on isolated preview. | User approves full serving shot at actual website scale; no quality regression. |
-| S05 | Re-register next-scroll coastal transition to new final plate and camera. Reuse R05B only when actual source geometry, color, first frame and motion match; regenerate otherwise. | Coastline starts only on a new gesture after stable glass; exact responsive handoff and user visual review. |
-| S06 | End-to-end regression and delivery: live/recorded modes, codec parity, mobile/desktop, language, touch/wheel/keyboard, replay/back, cancellation/rotation, reduced motion, actual pixel comparison, resource/cadence audit. | All automated tests + actual device review; no silent fallback substituted in a test. |
-| S07 | Publish unlisted draft only, verify deployed build marker and assets, record exact commit and rollback; explicit owner approval required before separate gallery promotion. | Verified deployed draft and signed-off experience. |
+**Execution order:** S00 → S01 R&D → S02 blocking → S03 flow/contact → S04 in-context visual integration → S05 Sicilia → S06 regression → S07 unlisted release. Each gate requires recorded evidence and owner visual approval where specified. Scope approval is not implementation approval. No further isolated static fill-polish loop before S02. Do not silently approve rejected materials; they are provisional inputs for the blocking proof only. Any necessary changes to the locked creative direction require explicit owner agreement.
 
-**Do not advance S01B/S02 merely because a CI render finishes.** A still must be visually inspected against the original can/glass and confirmed by the owner before full motion. A failing visual proof is revised or discarded, not treated as an approved checkpoint. No repeated theoretical passes that hide an unapproved material behind new camera work.
+### S00 — Baseline and rollback
 
-## 6. First implementation and review packet
+- Retain the R06 preview and all approved original orange-split, splash, can-reformation and coastline assets. No gallery changes.
+- Record hashes for the original source imagery and renderer, and the exact preserved upright-can boundary. Keep an inventory of isolated generated assets and their provenance, alpha, dimensions, intended use and prepared texture maps. Commit actual binary assets to the rebuild branch, verify hashes, and document reproducible conversion; no inaccessible local-only paths in the production build.
+- Record why the old pour failed: fixed composition, synthetic angular ice, screen-space splats, inconsistent optics and poor macro resolution.
 
-Begin S01A with a native original-asset and optical surface study alongside a small lid geometry study using the actual can dimensions and texture; do not render an invented product. The legacy R02 `r02-full-scene.py` includes an original profile meridian and photo mapping that may be extracted/reused (not its old open-lid-only approximation). Export the closed and open aperture states, render three matching poses from one actual model, and compare with the old still. Preserve the exact upright plate as the authoritative boundary until matched. Do not imply that a close-up lid render validates the full can, glass, or motion.
+**Deliverable:** baseline manifest, defect register, asset inventory and rollback reference. **Gate:** originals unchanged; required source inputs available and reproducible before production rendering. Direction locked; remaining asset persistence/hash audit is open.
 
-Every checkpoint records source commit, input hashes, renderer version and flags, camera/physics manifest, raw preview frames, actual review route or artifact, automated results, known flaws, visual decision and next step. A generated texture must be individually named with source and purpose. Keep older R06 route and public gallery intact. One bounded checkpoint per review; do not commit during a media workflow's push step.
+### S01 — Asset and material R&D (retain, do not restart static polish)
+
+- S01A: original branded can, native artwork mapping, real pull tab, rivet, scored seal, aperture and rolled metal rim; isolated lid image may inform metal detail but cannot replace mechanical geometry. Existing Blender diagnostic failed because its build lacks denoising; it is not an accepted production render.
+- S01B–D: existing native image-led stream, ice, highball and fill studies remain useful material experiments, not accepted finals. The owner explicitly did not approve the static fill composition. Retain the six generated assets (ice, stream, lid, impact, carbonation, condensation) as separate, single-focus inputs; integrate only assets that visibly help. Do not use a composite splash or glass image as an animated scene. Preserve calibrated geometry; distinguish inferred photographic optics from measured transmission.
+- Candidate materials may be used for S02 proxy framing. Do not block the blocking study on final materials, and do not spend another pass polishing a rejected static wide shot. Final material approval moves to S04, where assets are seen in the actual shot.
+
+**Deliverable:** named source assets and material candidates, with closed/open mechanism proof where needed. **Gate for S02:** adequate provisional inputs and an explicit unresolved-issues list; no final material approval implied. **Final visual gate:** S04.
+
+### S02 — Continuous stream-follow camera blocking (immediate next task)
+
+- Work in one shared scene with stable can, lid, aperture, glass, ice, floor and stream coordinate conventions. Author a continuous camera trajectory, a can transform, separate tab/seal transforms and provisional stream centerline/contact path. Camera starts exactly at existing upright rest; opening must read before tilt; no flow before opening.
+- A: upright can and initial registered frame. B: visible tab and seal opening. C: lift/tilt starts. D: first attached liquid exits mouth. E: camera travels downward alongside the stream, can leaves the upper frame; the stream remains the subject. F: glass and ice enter view as the stream arrives. G: glass-focused composition with continuing flow and rising fill. H: taper/withdrawal and settled full-glass hero. Do not hold a wide composition across D–G. The glass is not a new shot or a translated image that pops into view.
+- Produce 8 actual rendered key frames (6–8 if adjacent beats share a meaningful frame), plus one uninterrupted rough in-page motion proxy with the exact same timeline. Key frames alone do not approve motion. Render both portrait and landscape framing using the same world and timeline, without modifying physics for crop.
+- Export timestamps, camera transforms/projections, can/tab/seal pose, nozzle, stream centerline, glass rim/foot and provisional first-contact/level data. Label proxy flow and fill as provisional. Test frame-to-frame trajectory continuity, visible stream tracking through descent, actual object entry and no unintended clipping. Camera descent must be measurable in scene space, not an enlarged static plate.
+- One scroll starts A–H. Mid-animation repeated wheel/touch input cannot queue Sicilia. Hold on H indefinitely. Do not implement the coastal motion in this proof; a separate subsequent gesture can expose a diagnostic next-stage state only.
+
+**Deliverable:** isolated S02 review route, rendered frames/contact sheet, uninterrupted motion proof, manifest, opening/ending frames and findings. **Gate:** owner approves the actual motion and both compositions: opening → tilt → stream → follow-down → contact → fill → settled glass. No S03 production physics before this approval.
+
+### S03 — Stream-contact and fill timing
+
+- Freeze approved S02 blocking; update the actual finite aperture and nozzle pose, including the tab/seal state. Register stream emission in world coordinates at simulation substeps, independent of camera and render frame rate. Rerun dynamics if emitter geometry/timing changes; reuse prior D2 cache only after compatibility checks.
+- Solve or validate coherent gravity-driven trajectory, mass/velocity, thinning, local breakup, first impact against the actual ice, wetness/runoff, continuing flow, realistic ice reaction/buoyancy and rising free surface. Keep the stream attached to the can mouth at emission and visible during camera follow; no hidden cut, disconnected spout, decorative fill mask or fluid clipping through glass. Establish safe freeboard.
+- Record emitted, airborne, pooled and escaped volume over time. Target 199–201 mL emitted; reconcile conservation using a stated, validated numerical tolerance. Show any deliberate spill and get approval; baseline expected no spill. Validate aperture opening before emission, first-contact position/time, actual mass-driven waterline, collision stability, cutoff and final settling. Use the old ~123.51 mm final level only if the updated physical geometry and volume actually reproduce it.
+- Render representative close-up motion of first flow, impact, continued filling and cutoff in the approved camera path. Any substantial change to S02 camera path returns for blocking approval.
+
+**Deliverable:** versioned physical cache, registration manifest, conservation and collision report, short rendered motion clips plus continuous lower-cost serving preview. **Gate:** owner approves plausible flow/contact/timing and glass filling; quantitative checks pass. No final render based only on conservation.
+
+### S04 — Final visual integration
+
+- Apply the original orange/splash asset-led methodology to the approved continuous shot: native custom tessellated surfaces, depth-tested geometry, original Rossa artwork, source-image detail advected with stream motion, transmission, depth, reflected strips, controlled highlights and shutter sampling. Use generated isolated textures as optical inputs, not precomposed footage.
+- Finish lid mechanics, glass curvature/base, rounded and differentiated ice, actual contact/wetness, submerged ice clarity, warm blood-orange depth, meniscus, subtle condensation and restrained coherent carbonation. Remove pasted halos, angular glowing ice, frozen photo projections that break under camera motion, noisy/flat stream, excessive synthetic reflections and washed-out product label. Compare against original orange-split/splash at equal display size and at 100% crops, not merely against the previous pour.
+- Approve representative in-context frames and moving crops before the full-quality render. Target 1152px/60 fps source, 960px delivered primary, high-res rest plate ≥1408px, 30 fps alternate from the same timeline; deviations require reviewed rationale. Render portrait and landscape gates of the same scene. Match first frame to prior upright can and export exact held glass plus camera/geometry metadata. No interpolation of disconnected stills, unrelated video cuts or automatic coastline.
+- Integrate one uninterrupted serving shot in an isolated review route with live HTML controls and reduced-motion equivalent. The user must be able to watch the actual animation at website scale; a storyboard alone cannot pass S04.
+
+**Deliverable:** full-quality source sequence, delivery encodes and alternate sheets, opening/final plates, in-page preview and original-quality comparisons. **Gate:** owner visually approves whole shot on desktop and mobile; actual materials meet the original animation standard; technical checks pass. No S05 final handoff from an unapproved glass.
+
+### S05 — Sicilia transition (separate gesture)
+
+- Start from the exact approved full-glass rest plate/camera, not an earlier R05B or S01 study. Re-register actual responsive glass bounds, foot, rim, liquid level and composition. Reuse the earlier coastal treatment only if its optics and geometry match; otherwise regenerate. Retain original Cefalù image, location identity, and overall warm-to-Mediterranean palette.
+- Hold the glass indefinitely until a genuinely new scroll/gesture after the completed pour. Inertial scrolling, held input and queued events during filling must not trigger Sicilia. Keyboard/touch/button equivalents should also require a new action. No timer or automatic chaining.
+- Make the drink-to-coast progression coherent with the existing cinematic language; no artificial blue screen wipe, jagged crown, unrelated video cut or low-resolution enlargement. Match first rendered frame at actual viewport scale to the held glass; settle on the original coastline. Generate responsive fallback media from the same approved scene with frame/timeline parity; preserve reverse navigation.
+
+**Deliverable:** isolated integrated serving + Sicilia route, registered opening/rest plates, live and fallback media, handoff measurements and visual review. **Gate:** owner approves the coastline reveal and clean separate gesture on desktop/mobile; exact handoff and navigation tests pass.
+
+### S06 — Full experience regression and delivery
+
+- Test original orange split, splash, reformation and new serving path together. Cover desktop Chromium/WebKit, portrait, landscape/rotation, small mobile, reduced motion, touch/wheel/keyboard, language, forward/back/replay, repeated gestures, interruption, resize and focus/aria/inert state. Verify the four intended resting states and no automatic chain. Test actual browser media playback, not a silently substituted poster.
+- Verify supported H.264/MP4 and VP9/WebM where needed, same master timeline/duration, frame count, decoded image fidelity and first/last plate registration. Log source/encoded dimensions, asset hashes, bytes, load/decode behavior and observed frame cadence. Audit memory/performance with cold/warm cache; no unsupported claims about real device frame rate.
+- Review actual browser captures and owner device playback; no gallery release based solely on CI. If a visual change is needed, return to the relevant phase and repeat affected gates.
+
+**Deliverable:** test matrix, actual capture clips/screenshots, resource/performance report, source/output hashes, known limitations and rollback. **Gate:** all required automated checks and real-device visual review, with no unresolved blocker.
+
+### S07 — Unlisted draft release and sign-off
+
+- Publish only the approved isolated rebuild preview to main, never the public gallery automatically. Verify expected deployment/build marker and actual media URLs, then run deployed route smoke tests on responsive viewports. Record exact commit, stable preview URL, artifact inventory, and rollback pointer.
+- Preserve the old preview and original live template. A separate explicit owner approval is required to promote the rebuilt sequence into the public template gallery or replace its existing animation.
+
+**Deliverable:** verified unlisted interactive website, release notes and rollback reference. **Gate:** owner final sign-off. Gallery promotion is outside this roadmap until separately authorized.
+
+## 6. Current state and execution control
 
 | Checkpoint | State |
 |---|---|
-| S00 direction / baseline lock | Locked; capture/hash audit pending |
-| S01A original asset/lid proof | Blender diagnostic failed; native asset-led proof is the immediate next gate |
-| S01B material proof | Not started |
-| S02–S07 | Blocked on visual gates |
+| S00 | Direction locked; remaining binary asset persistence and baseline hash audit open |
+| S01A–D | Material R&D completed in several variants; lid diagnostic failed; no final visual approval |
+| S02 | Scope locked; immediate next implementation: actual continuous blocking proof |
+| S03 | Scope locked; awaiting S02 motion approval |
+| S04 | Scope locked; awaiting S03 and in-context material review |
+| S05 | Scope locked; awaiting approved held glass |
+| S06 | Scope locked; awaiting integrated experience |
+| S07 | Scope locked; awaiting regression, real-device review and explicit sign-off |
 
+For every checkpoint record commit, input hashes, renderer version/flags, frame/camera/physics manifest where applicable, real review output/route, automated results, known flaws, visual decision and next step. Do not mark a phase passed just because a workflow succeeds. Do not create additional exploratory passes outside the locked scope to avoid the actual shot. Preserve original gallery and older previews. If a required gate fails, fix it within that phase or obtain approval for a documented scope change. No asset, rendering or website code is changed by this lock itself.
