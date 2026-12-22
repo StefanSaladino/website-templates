@@ -1,0 +1,35 @@
+name: Boomer B24b refinement review
+on:
+  push:
+    branches: [boomer-b24b-refinement]
+    paths:
+      - templates/_drafts/boomer-automation/**
+      - .github/workflows/boomer-refinement-review.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [refinement, editorial, services, systems, about, integrated, navigation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-b24b.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node templates/_drafts/boomer-automation/smoke-${{ matrix.check }}.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-b24b-${{ matrix.check }}-evidence
+          path: boomer-*-evidence/

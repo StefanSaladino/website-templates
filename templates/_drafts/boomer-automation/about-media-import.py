@@ -1,4 +1,4 @@
-"""Vendor exactly the three verified CC BY-SA photographs in about-media.json."""
+"""Vendor the verified CC BY-SA photographs in about-media.json."""
 from pathlib import Path
 import json, subprocess, tempfile, hashlib
 from PIL import Image, ImageOps

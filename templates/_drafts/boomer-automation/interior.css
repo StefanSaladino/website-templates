@@ -4,3 +4,11 @@
 @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:block;position:relative}.mobile-nav summary{gap:9px;padding:6px 12px;list-style:none}.mobile-nav summary::-webkit-details-marker{display:none}.menu-mark{width:17px;height:10px;border-block:1px solid var(--metal)}.mobile-nav nav{position:absolute;right:0;top:100%;width:min(300px,calc(100vw - 40px));z-index:30;background:#131619;border:1px solid var(--line);padding:12px 20px;box-shadow:0 16px 40px #0008}.mobile-nav nav a{border-bottom:1px solid #ad8d5529}.mobile-nav nav a:last-child{border:0}.footer-inner{grid-template-columns:1fr 1fr}.footer-contact{grid-column:1/-1}}
 @media(max-width:700px){.interior-header{padding-block:13px;gap:10px}.interior-brand{font-size:15px}.interior-brand img{width:38px;height:38px}.interior-wrap h2{font-size:clamp(39px,10vw,65px)}.footer-inner{grid-template-columns:1fr;gap:18px}.footer-contact{grid-column:auto}.interior-actions{gap:10px 20px}.interior-closing>p:not(.page-kicker){font-size:17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}@media(forced-colors:active){a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid Highlight;outline-offset:3px}}
+
+/* B24b typography fit: avoid clipped glyphs and oversized desktop headings. */
+main h1,main h2,main h3{overflow-wrap:break-word}
+@media(min-width:901px){
+ main h1{line-height:1.03}
+ main h2{line-height:1.06}
+ .interior-wrap{--measure:1260px}
+}
