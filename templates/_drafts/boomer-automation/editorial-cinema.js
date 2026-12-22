@@ -33,8 +33,35 @@ function makePieces(){
  });
 }
 function clearPieces(){fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
+/* Find the largest complete 16:10 exhibition that fits the measured content.
+   This runs on layout changes, never for each scroll frame. Shrinking can wrap
+   the navigation, so remeasure its true height before settling the final width. */
+function fitGallery(){
+ const head=work.querySelector('.gallery-head'),gallery=work.querySelector('.gallery'),plane=arts[0].querySelector('.art-plane');
+ const style=getComputedStyle(work),px=k=>parseFloat(style.getPropertyValue(k))||0;
+ const available=work.clientHeight-px('padding-top')-px('padding-bottom');
+ const limit=Math.max(1,Math.min(1080,work.clientWidth-px('padding-left')-px('padding-right')));
+ let width=limit;
+ const gap=()=>parseFloat(getComputedStyle(head).marginBottom)||0;
+ for(let pass=0;pass<7;pass++){
+  prop(work,'--gallery-width',Math.floor(width)+'px');
+  const overhead=head.offsetHeight+gap()+gallery.offsetHeight-plane.offsetHeight;
+  const next=Math.min(width,Math.max(1,(available-overhead-8)*1.6));
+  if(width-next<1)break;
+  width=next;
+ }
+ prop(work,'--gallery-width',Math.floor(width)+'px');
+}
 function measure(){
- const s=stage.getBoundingClientRect(),a=arts[0].getBoundingClientRect(),im=arts[0].querySelector('img');
+ fitGallery();
+ if(innerWidth>700){
+  const copy=hero.querySelector('.hero-copy'),offer=copy.querySelector('.hero-offer'),header=document.querySelector('[data-site-header]');
+  // Use the real rendered offer position; offsetParent differs between engines.
+  const copyShift=parseFloat(getComputedStyle(stage).getPropertyValue('--hero-copy-y'))||0;
+  const height=Math.max(120,offer.getBoundingClientRect().top-hero.getBoundingClientRect().top-copyShift-(header?.offsetHeight||72)-28);
+  prop(hero,'--hero-emblem-width',Math.floor(height*.89)+'px');
+ }else hero.style.removeProperty('--hero-emblem-width');
+ const s=stage.getBoundingClientRect(),a=arts[0].querySelector('.art-plane').getBoundingClientRect(),im=arts[0].querySelector('img');
  const bounds=cinema.getBoundingClientRect(),guide=bridgeGuide.getBoundingClientRect();
  geometry={distance:readDistances(),origin:scrollY+bounds.top,stageHeight:s.height,guide:{left:guide.left-s.left,right:guide.right-s.left,top:guide.top-s.top}};frameMotionKey='';
  // Measure the resting emblem, not a pointer-tilted bounding box. CSS uses right:50% + translateX(50%) on mobile.
@@ -208,7 +235,7 @@ buttons.forEach((b,i)=>b.addEventListener('click',()=>seek(i+1)));document.query
 function pointer(e){if(motionReduced()||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
 hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)},{passive:true});hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tx=ty=0;request()}},{passive:true});hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);pointer(e);touchTimer=setTimeout(()=>{tx=ty=0;request()},1150)}},{passive:true});hero.addEventListener('pointercancel',()=>{tx=ty=0;request()},{passive:true});
 addEventListener('scroll',request,{passive:true});addEventListener('resize',()=>{dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;request()}}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
-setup();if('ResizeObserver' in window)new ResizeObserver(()=>{dirty=true;request()}).observe(stage);if(location.hash==='#work'&&enabled())requestAnimationFrame(()=>seek(1));
+setup();if('ResizeObserver' in window){const layoutObserver=new ResizeObserver(()=>{dirty=true;request()});layoutObserver.observe(stage);layoutObserver.observe(hero.querySelector('.hero-copy'));layoutObserver.observe(hero.querySelector('.hero-offer'))}document.fonts?.ready.then(()=>{dirty=true;request()});if(location.hash==='#work'&&enabled())requestAnimationFrame(()=>seek(1));
 /* B12r: a reversible travelling light on the actual document rail.
    All service text is static and visible, including reduced motion and no JS. */
 const connected=document.querySelector('.connected-experience'),chapters=[...connected.querySelectorAll('[data-chapter]')];
