@@ -23,3 +23,28 @@ html.gallery-motion .exhibit:not(.is-entered){min-height:165svh}html.gallery-mot
 
 /* B18r.1: use the same measured viewport for sticky geometry and scroll travel. */
 html.gallery-motion .exhibit:not(.is-entered){min-height:calc(var(--gallery-vh,100vh) * 1.65)}html.gallery-motion .exhibit:not(.is-entered)>.exhibit-stage{height:calc(var(--gallery-vh,100vh) - 55px)}@media(max-width:700px){html.gallery-motion .exhibit:not(.is-entered){min-height:calc(var(--gallery-vh,100vh) * 1.4)}}
+
+/* B24c: the plaque owns its natural height. The frame consumes only the actual
+   remaining stage, including header + directory, so it cannot collide with text. */
+html.gallery-motion .exhibit:not(.is-entered)>.exhibit-stage{
+ gap:clamp(10px,2svh,18px);padding-block:clamp(12px,2.2svh,25px);
+ justify-content:safe center;
+}
+html.gallery-motion .exhibit-frame-zone{
+ flex:1 1 0;min-height:0;min-width:0;max-height:none;container-type:size;
+}
+html.gallery-motion .exhibit-frame{
+ box-sizing:border-box;width:min(100%,1000px,calc(100cqh * 1.6 - 9px));
+ max-height:100%;flex:none;
+}
+.exhibit-plaque{align-items:center}
+.exhibit-plaque h2{font-size:clamp(26px,min(4vw,6.4svh),51px);line-height:1.12;letter-spacing:-.04em;margin-bottom:5px}
+.exhibit-plaque p{line-height:1.4}
+.exhibit-plaque .exhibit-art-credit{margin-top:3px}
+.project-mast h3{font-size:clamp(40px,6vw,86px);line-height:1.09;letter-spacing:-.045em}
+@media(max-width:700px){
+ .exhibit-plaque h2{font-size:clamp(25px,7vw,37px)}
+ html.gallery-motion .exhibit-frame{width:min(100%,calc(100cqh * 1.6 - 5px))}
+ .exhibit-plaque{padding-top:9px}
+ .exhibit-plaque .enter-link{margin-top:3px;min-height:44px}
+}

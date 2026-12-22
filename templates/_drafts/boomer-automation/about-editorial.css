@@ -24,3 +24,21 @@ html.documentary-motion .convergence{min-height:calc(var(--doc-vh,100vh) * 1.9);
 @media(max-width:700px){.enterprise-project img{object-fit:cover;object-position:center}}
 .enterprise-project{background:#101416}
 .enterprise-project img{transform:none!important}
+
+/* B24c: use the actual remaining convergence row, not a percentage of the
+   entire viewport; the logo and three scenes stay between heading and note. */
+html.documentary-motion .convergence-stage{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.4svh,16px)}
+html.documentary-motion .convergence-art{container-type:size;align-items:center;align-content:center;min-height:0;max-height:none}
+html.documentary-motion .convergence-panel{height:min(100cqh,380px);min-height:0}
+.convergence-art>.convergence-identity{grid-column:1/-1}
+html.documentary-motion .convergence-art>.convergence-identity{inset:0;max-height:100%;width:100%;transform:scale(var(--identity-scale));position:absolute}
+html.documentary-motion .convergence-identity img{width:min(145px,30cqh)}
+html.documentary-motion .convergence-identity strong{font-size:clamp(27px,min(4.3vw,12cqh),54px);line-height:1.13}
+html.documentary-motion .convergence-identity>span{font-size:clamp(11px,min(1.5vw,5cqh),16px)}
+html.documentary-motion .convergence-intro h2{font-size:clamp(34px,min(5vw,8.5svh),67px);line-height:1.09;letter-spacing:-.04em}
+@media(max-height:700px) and (min-width:701px){
+ .about-hero .hero-copy{padding-block:36px 44px}
+ .electrical-copy{padding-block:40px 38px}
+ .enterprise-layout{padding-block:26px}
+ .enterprise-copy h2{font-size:clamp(36px,5vw,58px);line-height:1.1;margin-bottom:16px}
+}

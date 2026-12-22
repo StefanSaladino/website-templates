@@ -1,0 +1,51 @@
+name: Boomer B24c deep visual review
+on:
+  push:
+    branches: [boomer-b24c-visual-audit]
+    paths:
+      - templates/_drafts/boomer-automation/**
+      - .github/workflows/boomer-visual-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [baseline, chromium-desktop, chromium-compact, webkit-desktop, webkit-compact, editorial, about, portfolio, integrated, navigation, services, systems, process]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium webkit
+      - name: Run observed viewport and interaction audit
+        shell: bash
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/boomer-b24c.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          case "${{ matrix.check }}" in
+            baseline)
+              git checkout 8688c8bb3a6142fa4223f9605c93b06ad521669e -- templates/_drafts/boomer-automation/editorial.html templates/_drafts/boomer-automation/editorial-cinema.css templates/_drafts/boomer-automation/editorial-cinema.js templates/_drafts/boomer-automation/site-chrome.css
+              node templates/_drafts/boomer-automation/smoke-visual-audit.mjs --baseline
+              ;;
+            chromium-*|webkit-*)
+              check="${{ matrix.check }}"
+              node templates/_drafts/boomer-automation/smoke-visual-audit.mjs --engine="${check%-*}" --group="${check#*-}"
+              ;;
+            *)
+              node templates/_drafts/boomer-automation/smoke-${{ matrix.check }}.mjs
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boomer-b24c-${{ matrix.check }}-evidence
+          path: boomer-*-evidence/

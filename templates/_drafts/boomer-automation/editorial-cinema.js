@@ -33,8 +33,28 @@ function makePieces(){
  });
 }
 function clearPieces(){fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
+/* Find the largest complete 16:10 exhibition that fits the measured content.
+   This runs on layout changes, never for each scroll frame. Shrinking can wrap
+   the navigation, so remeasure its true height before settling the final width. */
+function fitGallery(){
+ const head=work.querySelector('.gallery-head'),gallery=work.querySelector('.gallery'),plane=arts[0].querySelector('.art-plane');
+ const style=getComputedStyle(work),px=k=>parseFloat(style.getPropertyValue(k))||0;
+ const available=work.clientHeight-px('padding-top')-px('padding-bottom');
+ const limit=Math.max(1,Math.min(1080,work.clientWidth-px('padding-left')-px('padding-right')));
+ let width=limit;
+ const gap=()=>parseFloat(getComputedStyle(head).marginBottom)||0;
+ for(let pass=0;pass<7;pass++){
+  prop(work,'--gallery-width',Math.floor(width)+'px');
+  const overhead=head.offsetHeight+gap()+gallery.offsetHeight-plane.offsetHeight;
+  const next=Math.min(width,Math.max(1,(available-overhead-8)*1.6));
+  if(width-next<1)break;
+  width=next;
+ }
+ prop(work,'--gallery-width',Math.floor(width)+'px');
+}
 function measure(){
- const s=stage.getBoundingClientRect(),a=arts[0].getBoundingClientRect(),im=arts[0].querySelector('img');
+ fitGallery();
+ const s=stage.getBoundingClientRect(),a=arts[0].querySelector('.art-plane').getBoundingClientRect(),im=arts[0].querySelector('img');
  const bounds=cinema.getBoundingClientRect(),guide=bridgeGuide.getBoundingClientRect();
  geometry={distance:readDistances(),origin:scrollY+bounds.top,stageHeight:s.height,guide:{left:guide.left-s.left,right:guide.right-s.left,top:guide.top-s.top}};frameMotionKey='';
  // Measure the resting emblem, not a pointer-tilted bounding box. CSS uses right:50% + translateX(50%) on mobile.
