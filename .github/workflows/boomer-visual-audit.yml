@@ -33,6 +33,7 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           case "${{ matrix.check }}" in
             baseline)
+              git cat-file -e 8688c8bb3a6142fa4223f9605c93b06ad521669e^{commit} || git fetch --depth=1 origin 8688c8bb3a6142fa4223f9605c93b06ad521669e
               git checkout 8688c8bb3a6142fa4223f9605c93b06ad521669e -- templates/_drafts/boomer-automation/editorial.html templates/_drafts/boomer-automation/editorial-cinema.css templates/_drafts/boomer-automation/editorial-cinema.js templates/_drafts/boomer-automation/site-chrome.css
               node templates/_drafts/boomer-automation/smoke-visual-audit.mjs --baseline
               ;;

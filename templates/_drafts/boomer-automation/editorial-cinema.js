@@ -54,6 +54,11 @@ function fitGallery(){
 }
 function measure(){
  fitGallery();
+ if(innerWidth>700){
+  const copy=hero.querySelector('.hero-copy'),offer=copy.querySelector('.hero-offer'),header=document.querySelector('[data-site-header]');
+  const height=Math.max(120,copy.offsetTop+offer.offsetTop-(header?.offsetHeight||72)-28);
+  prop(hero,'--hero-emblem-width',Math.floor(height*.89)+'px');
+ }else hero.style.removeProperty('--hero-emblem-width');
  const s=stage.getBoundingClientRect(),a=arts[0].querySelector('.art-plane').getBoundingClientRect(),im=arts[0].querySelector('img');
  const bounds=cinema.getBoundingClientRect(),guide=bridgeGuide.getBoundingClientRect();
  geometry={distance:readDistances(),origin:scrollY+bounds.top,stageHeight:s.height,guide:{left:guide.left-s.left,right:guide.right-s.left,top:guide.top-s.top}};frameMotionKey='';

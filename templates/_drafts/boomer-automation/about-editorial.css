@@ -42,3 +42,15 @@ html.documentary-motion .convergence-intro h2{font-size:clamp(34px,min(5vw,8.5sv
  .enterprise-layout{padding-block:26px}
  .enterprise-copy h2{font-size:clamp(36px,5vw,58px);line-height:1.1;margin-bottom:16px}
 }
+
+/* A client website is evidence, not ambient photography. Give its typography
+   an independent plane so it never competes with the About chapter's copy. */
+.enterprise-chapter{background:radial-gradient(ellipse at 8% 45%,#252820,#101416 65%,#080b0e)}
+.enterprise-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);align-items:center;gap:clamp(25px,4.7vw,68px);min-height:0;padding-block:clamp(44px,7vw,92px)}
+.enterprise-photo.enterprise-project{position:relative;inset:auto;z-index:0;align-self:center;min-width:0;border:1px solid #bd9a60;background:#101416;box-shadow:0 18px 50px #0007}
+.enterprise-photo.enterprise-project::after{display:none}
+.enterprise-photo.enterprise-project img{height:auto;width:100%;aspect-ratio:1.6;object-fit:contain}
+.enterprise-copy{max-width:none;min-width:0}
+.enterprise-copy h2{max-width:none}
+@media(max-height:700px) and (min-width:701px){.enterprise-layout{padding-block:clamp(30px,6svh,60px)}}
+@media(max-width:700px){.enterprise-layout{grid-template-columns:1fr;padding-block:36px;gap:25px}.enterprise-copy{max-width:none}}

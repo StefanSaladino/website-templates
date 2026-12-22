@@ -89,6 +89,10 @@ for(const [engineName,engine] of [['chromium',chromium],['webkit',webkit]].filte
   const image=async name=>{if(captures)await page.screenshot({path:out+'/'+prefix+'-'+name+'.png',scale:'css',animations:'allow'})};
   await setUp(page,'editorial');
   await bounded(page,'.hero',['.hero-copy','.hero h1','.hero-offer','.scroll-note'],prefix+' hero');
+  if(width>700){
+   const d=await page.evaluate(()=>{const lion=document.querySelector('.signature-emblem').getBoundingClientRect(),offer=document.querySelector('.hero-offer').getBoundingClientRect(),header=document.querySelector('[data-site-header]').getBoundingClientRect();return{lion:[lion.top,lion.bottom],offer:offer.top,header:header.bottom}});
+   verify(d.lion[0]>=d.header+6&&d.lion[1]<=d.offer-4,prefix+' hero artwork / offer separation',d);
+  }
   await image('home-hero');
   for(const q of [.43,.72,.86,1,1.8,2,2.8,3,3.8,4,4.8,5,5.42,5.85]){
    await seek(page,q);

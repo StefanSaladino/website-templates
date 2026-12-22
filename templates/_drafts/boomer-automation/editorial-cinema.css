@@ -420,3 +420,13 @@ html.cinema-active .build-bridge .bridge-description{margin-top:14px;font-size:c
  html.cinema-active .project-nav{gap:0 10px}
  html.cinema-active .art-caption h3{font-size:20px}
 }
+
+/* Keep the full signature above the offer line on desktop, rather than
+   allowing the metallic edge to intersect the primary call to action. */
+@media(min-width:701px){
+ .hero h1{letter-spacing:-.04em}
+ html.cinema-active .signature-emblem{
+  top:calc(var(--site-header-h,72px) + 16px);right:7vw;
+  width:min(49vw,var(--hero-emblem-width,61svh));
+ }
+}

@@ -40,3 +40,25 @@
 
 /* B16r.3 — definite pixel geometry, not interpolated intrinsic grid sizing. */
 .device-stage{display:flex;justify-content:center;align-items:center}.device-shell{flex:none;transition:none!important;max-width:100%}.device-screen{flex:none}.device-shell[data-live] .device-screen{aspect-ratio:auto!important}.device-shell[data-live] .device-chrome{flex:none}
+
+/* The five core offers read as a concise editorial index. Supporting systems
+   are distinct, subordinate and keep their existing anchor/diagnostic links. */
+.capability-group-label{color:#d4b983;font-size:14px;padding:22px 0 10px;margin:0;max-width:none}
+.capability-list article{align-items:start;padding:17px 0}
+.capability-list article h3{font-size:clamp(24px,2.35vw,33px);letter-spacing:-.036em;line-height:1.16;margin-bottom:7px}
+.capability-list article p{font-size:clamp(15px,1.27vw,17px);line-height:1.48}
+.capability-list .capability-no{padding-top:7px}
+.capability-list .match-marker{grid-column:2;max-width:none;margin-top:0}
+@media(min-width:901px){
+ .capability-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:30px}
+ .capability-list article{grid-column:span 3;grid-template-columns:27px minmax(0,1fr);gap:4px 12px}
+ .capability-list article[data-capability=content]{grid-column:1/-1}
+ .capability-group-label{grid-column:1/-1}
+ .capability-list article:is([data-capability=capture],[data-capability=automation],[data-capability=tracking]){
+  grid-column:span 2;grid-template-columns:25px minmax(0,1fr)
+ }
+ .capability-list article:is([data-capability=capture],[data-capability=automation],[data-capability=tracking]) h3{font-size:clamp(20px,1.9vw,27px)}
+}
+@media(max-width:900px){
+ .capability-list article{grid-template-columns:25px minmax(0,1fr);gap:4px 12px;padding-block:16px}
+}

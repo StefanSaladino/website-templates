@@ -44,7 +44,9 @@ html.gallery-motion .exhibit-frame{
 .project-mast h3{font-size:clamp(40px,6vw,86px);line-height:1.09;letter-spacing:-.045em}
 @media(max-width:700px){
  .exhibit-plaque h2{font-size:clamp(25px,7vw,37px)}
- html.gallery-motion .exhibit-frame{width:min(100%,calc(100cqh * 1.6 - 5px))}
+ html.gallery-motion .exhibit-frame{width:min(100%,calc(100cqh * 1.6 - 7px))}
  .exhibit-plaque{padding-top:9px}
  .exhibit-plaque .enter-link{margin-top:3px;min-height:44px}
 }
+
+.exhibit-plaque{background:linear-gradient(90deg,#0b0e10cc 0%,#0b0e1066 45%,transparent 100%)}
