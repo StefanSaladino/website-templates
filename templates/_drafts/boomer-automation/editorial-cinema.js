@@ -192,7 +192,7 @@ function buildHandoff(p){
 function draw(now){raf=0;if(document.hidden||!visible||playing)return;const dt=last?Math.min(48,now-last):16;last=now;const on=enabled();if(on&&(dirty||!geometry))measure();targetPhase=on?progress():0;
  // At the actual end of the pinned stage, finish rather than leave stale animation behind.
  const exiting=targetPhase>=5.999&&geometry&&scrollY>geometry.origin+geometry.distance.run+2;
- const q=exiting?6:easedPhase(targetPhase,dt);phase=q;cinema.dataset.targetPhase=targetPhase.toFixed(4);
+ const candidate=exiting?6:easedPhase(targetPhase,dt),q=Math.abs(candidate-targetPhase)<.0015?targetPhase:candidate;phase=q;cinema.dataset.targetPhase=targetPhase.toFixed(4);
  const intro=clamp(q),gallery=smooth((intro-.32)/.47),artReveal=smooth((intro-.81)/.18),heroCopy=1-smooth((intro-.17)/.23),labels=smooth((intro-.47)/.24);if(on&&(frameMotionKey===''||q!==lastRenderedPhase||paletteDirty)){lastRenderedPhase=q;paletteDirty=false;
 prop(stage,'--stage-light',gallery);prop(stage,'--hero-copy-opacity',heroCopy);prop(stage,'--hero-copy-y',(-18*(1-heroCopy))+'px');prop(stage,'--hero-copy-visible',intro<.40?'visible':'hidden');prop(stage,'--hero-visible',q<.98?'visible':'hidden');prop(stage,'--hero-events',q<.36?'auto':'none');prop(stage,'--lion-opacity',1-smooth((intro-.15)/.07));prop(stage,'--gallery-label-opacity',labels);prop(stage,'--gallery-label-y',(14*(1-labels))+'px');prop(stage,'--gallery-visible',q>.28?'visible':'hidden');prop(stage,'--gallery-events',q>.97?'auto':'none');hero.inert=q>=.36;work.inert=q<=.97;
 const frameKey=intro<1?intro.toFixed(5):q>5?'bridge-'+(q-5).toFixed(5):'assembled';

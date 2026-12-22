@@ -24,7 +24,7 @@ for(const [engineName,engine] of [['chromium',chromium],['webkit',webkit]]){
      assert(g.header<=g.title+1&&g.imageBottom<=g.captionTop+1&&g.controlsBottom<=height+1,JSON.stringify({width,height,g}));assert.equal(g.imageHref,g.captionHref);assert(g.imageHit,'image is not clickable');
      if(i===0||i===4)await page.screenshot({path:out+'/'+engineName+'-gallery-'+width+'-'+i+'.png'});
     }
-    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForFunction(()=>Number(document.querySelector('.cinema').dataset.phase)<.01);
+    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForFunction(()=>{const d=document.querySelector('.cinema').dataset;return Number(d.phase)===0&&Number(d.targetPhase)===0});
     const before=await page.locator('.cinema').getAttribute('data-phase');await page.waitForTimeout(500);assert.equal(await page.locator('.cinema').getAttribute('data-phase'),before);
    }
    assert.deepEqual(errors,[],name+' '+width);errors.length=0;

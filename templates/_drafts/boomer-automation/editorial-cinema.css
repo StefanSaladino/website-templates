@@ -326,7 +326,7 @@ html.motion-reduced .company-heading::before{transform:scaleX(1)}
 html.cinema-active .work{padding:calc(var(--site-header-h,72px) + 12px) var(--pad) 14px;justify-content:center}
 html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,1080px,calc((var(--stage-h) - var(--site-header-h,72px) - 234px) * 1.6))}
 html.cinema-active .gallery-head{margin-bottom:14px;flex:none}
-html.cinema-active .gallery-head h2{font-size:clamp(31px,4vw,58px);line-height:1.03}
+html.cinema-active .gallery-head h2{font-size:clamp(31px,4vw,58px);line-height:1.03;letter-spacing:-.05em}
 html.cinema-active .gallery-head p{font-size:14px}
 html.cinema-active .artwork{gap:10px}
 html.cinema-active .art-caption{padding-bottom:5px;min-height:58px}
@@ -335,10 +335,10 @@ html.cinema-active .project-nav{margin-top:3px;gap:0 10px}
 html.cinema-active .project-nav button{font-size:13px}
 html.cinema-active .artworks{filter:none}
 html.cinema-active .art-plane{box-shadow:0 14px 32px #0009}
-.hero h1{line-height:.93}
+.hero h1{line-height:.93;letter-spacing:-.055em}
 .hero-offer p{font-size:clamp(18px,1.65vw,23px)}
 .hero-offer{margin-top:24px;padding-top:18px}
-.services-intro h2,.chapter-heading h3,.company-heading h2,.connected-closing h2,.build-bridge .bridge-copy h2{line-height:1.04;overflow-wrap:break-word}
+.services-intro h2,.chapter-heading h3,.company-heading h2,.connected-closing h2,.build-bridge .bridge-copy h2{line-height:1.04;letter-spacing:-.05em;overflow-wrap:break-word}
 .services-intro>p:not(.chapter-kicker){margin-top:18px;color:var(--connected-text);font-size:clamp(17px,1.7vw,21px)}
 .services-intro .company-link{margin-top:8px}
 @media(min-width:701px){
