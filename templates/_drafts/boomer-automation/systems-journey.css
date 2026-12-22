@@ -19,3 +19,15 @@
 .improvement-loop{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;border-top:1px solid var(--metal);gap:20px}.improvement-loop li{padding-top:25px;position:relative}.loop-number{font-size:13px;color:#d4b983}.improvement-loop h3{margin:8px 0 10px}
 @media(max-width:900px){.systems-opening,.journey-title{grid-template-columns:1fr}.systems-opening h1{font-size:clamp(61px,12vw,110px)}.bottleneck-list article{grid-template-columns:1fr 1fr}.bottleneck-list article a{grid-column:2}.improvement-loop{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.systems-opening{padding-block:55px 48px;gap:20px}.systems-opening h1{font-size:clamp(55px,13vw,83px)}.journey-title{gap:17px}.journey-title>p,.systems-lead p{font-size:17px}.journey-experience{margin-inline:-8px}.journey-top{padding:15px 13px}.journey-modes{width:100%}.journey-modes button{padding:8px 8px;font-size:13px}.journey-stations{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px;padding:20px 9px 8px}.journey-stations button:nth-child(3)::after{display:none}.journey-stations button{min-height:50px}.journey-action{padding:12px 15px 22px}.parallel-paths{grid-template-columns:1fr}.path-lane.connected{border-left:0;border-top:1px solid var(--line)}.path-lane{padding:18px 15px}.journey-controls{padding:15px 10px;gap:8px;justify-content:space-between}.journey-controls .interior-cta{padding:12px 13px;font-size:14px}.journey-secondary{padding:8px 4px;font-size:13px}.bottleneck-list article,.system-principles dl>div{grid-template-columns:1fr;gap:8px}.bottleneck-list article a{grid-column:auto}.manual-chapter{grid-template-columns:1fr;gap:14px;padding-left:20px}.manual-index{display:flex;align-items:baseline;gap:12px}.manual-index span{font-size:38px}.manual-index p{margin:0}.manual-chapter h3{font-size:32px}.manual-principle{font-size:18px}.improvement-loop{gap:20px 14px}.improvement-loop h3{font-size:25px}}
+
+/* B24b single-path journey, with all stages naturally readable without JS. */
+.systems-opening h1{line-height:1.02;font-size:clamp(48px,7vw,98px);overflow-wrap:break-word}
+.journey-title h2{line-height:1.05}
+.connected-stages{border-block:1px solid var(--line)}
+.journey-panel{padding:clamp(22px,4vw,44px);min-width:0;scroll-margin-top:calc(var(--site-header-h) + 16px)}
+.journey-panel+.journey-panel:not([hidden]){border-top:1px solid var(--line)}
+.journey-panel h3{font-size:clamp(28px,4vw,46px);line-height:1.12;letter-spacing:-.05em;margin:8px 0 12px;max-width:28ch}
+.journey-panel>p:not(.page-kicker){font-size:clamp(16px,1.6vw,20px);color:var(--muted);max-width:65ch;margin-bottom:12px}
+.journey-panel .interior-text-link{width:fit-content}
+.journey-controls{justify-content:space-between}
+@media(min-width:901px){.systems-opening{padding-block:clamp(55px,6vw,95px)}.journey-section{padding-block:clamp(40px,5vw,72px)}}

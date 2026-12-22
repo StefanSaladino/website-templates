@@ -319,3 +319,47 @@ html.motion-reduced .company-heading::before{transform:scaleX(1)}
 @media(max-width:700px){footer{align-items:flex-start}footer nav{width:100%}}
 
 #motion-control:disabled{opacity:.8;cursor:default}
+
+/* B24b: fit the entire exhibition between the persistent header and viewport edge. */
+.art-image-link{display:block;width:100%;height:100%}
+.art-image-link:focus-visible{outline:2px solid #f4ddb0;outline-offset:-4px}
+html.cinema-active .work{padding:calc(var(--site-header-h,72px) + 12px) var(--pad) 14px;justify-content:center}
+html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,1080px,calc((var(--stage-h) - var(--site-header-h,72px) - 234px) * 1.6))}
+html.cinema-active .gallery-head{margin-bottom:14px;flex:none}
+html.cinema-active .gallery-head h2{font-size:clamp(31px,4vw,58px);line-height:1.03;letter-spacing:-.05em}
+html.cinema-active .gallery-head p{font-size:14px}
+html.cinema-active .artwork{gap:10px}
+html.cinema-active .art-caption{padding-bottom:5px;min-height:58px}
+html.cinema-active .art-caption h3{font-size:clamp(22px,2.5vw,35px);line-height:1.12}
+html.cinema-active .project-nav{margin-top:3px;gap:0 10px}
+html.cinema-active .project-nav button{font-size:13px}
+html.cinema-active .artworks{filter:none}
+html.cinema-active .art-plane{box-shadow:0 14px 32px #0009}
+.hero h1{line-height:.93;letter-spacing:-.055em}
+.hero-offer p{font-size:clamp(18px,1.65vw,23px)}
+.hero-offer{margin-top:24px;padding-top:18px}
+.services-intro h2,.chapter-heading h3,.company-heading h2,.connected-closing h2,.build-bridge .bridge-copy h2{line-height:1.04;letter-spacing:-.05em;overflow-wrap:break-word}
+.services-intro>p:not(.chapter-kicker){margin-top:18px;color:var(--connected-text);font-size:clamp(17px,1.7vw,21px)}
+.services-intro .company-link{margin-top:8px}
+@media(min-width:701px){
+ .hero h1{font-size:clamp(76px,min(10.6vw,17svh),158px)}
+ .connected-services{padding-top:clamp(55px,6vw,92px)}
+ .services-intro{margin-bottom:clamp(36px,5vw,75px)}
+ .services-intro h2,.chapter-heading h3,.company-heading h2,.connected-closing h2,.build-bridge .bridge-copy h2{font-size:clamp(47px,6.2vw,88px)}
+ .service-chapter,.company-section{padding-block:clamp(36px,5vw,75px)}
+ .connected-closing{padding-block:clamp(64px,8vw,110px);min-height:0}
+}
+@media(max-width:700px){
+ html.cinema-active .work{padding:calc(var(--site-header-h,64px) + 8px) 12px 12px}
+ html.cinema-active .gallery,html.cinema-active .gallery-head{width:min(100%,calc((var(--stage-h) - var(--site-header-h,64px) - 252px)*1.6))}
+ html.cinema-active .gallery-head h2{font-size:clamp(31px,9.6vw,47px)}
+ html.cinema-active .gallery-head p{font-size:12px}
+ html.cinema-active .project-nav button{font-size:12px;min-height:40px}
+ .hero-offer p{font-size:17px}
+ .hero-offer{gap:12px;margin-top:16px;padding-top:12px}
+}
+@media(max-height:650px) and (max-width:700px){.hero-offer p{font-size:15px;line-height:1.3}.hero h1{font-size:clamp(50px,15vw,72px)}.hero-offer{margin-top:12px}}
+html.cinema-active .artwork[data-visible=true] .art-plane{will-change:clip-path}
+html.opening-active .opening-travel{will-change:transform}
+.continuity-fill{height:100%;transform:scaleY(var(--rail-scale,1));transform-origin:top}
+html.motion-reduced .continuity-fill{transform:none}

@@ -1,5 +1,5 @@
 {
-  "purpose": "Independent contextual photographs; not Boomer staff, premises or clients. CC BY-SA 4.0. Local WebP copies resized from verified Commons originals; responsive crops and contrast overlays in CSS. Original files remain available through their Commons pages.",
+  "purpose": "Independent workbench and circuit photographs; not Boomer staff, premises or clients. CC BY-SA 4.0. Local WebP copies resized from verified Commons originals; responsive crops and overlays in CSS.",
   "license": "https://creativecommons.org/licenses/by-sa/4.0/",
   "photos": [
     {
@@ -25,18 +25,6 @@
       "alt": "Close-up photograph of capacitors, transistors and resistors on a circuit board",
       "original": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Macro_circuit_board.JPG",
       "local": "media/about-circuit.webp"
-    },
-    {
-      "id": "craft",
-      "url": "media/about-craft.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:Handcraft_designer_at_her_workshop.jpg",
-      "author": "Deo photographer (Deo Surah)",
-      "title": "Handcraft designer at her workshop",
-      "width": 1280,
-      "height": 853,
-      "alt": "A handcraft designer working with beads in her workshop in Tanzania",
-      "original": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Handcraft_designer_at_her_workshop.jpg",
-      "local": "media/about-craft.webp"
     }
   ],
   "sourceExcerpt": {
@@ -60,5 +48,10 @@
     "fallback": "../../oltre-dolomiti/assets/edit/apertura.jpg",
     "evidence": "media/about-oltre-opening-b20r2.json"
   },
-  "logo": "media/brand-mark.png, existing provenance in media/sources.json"
+  "logo": "media/brand-mark.png, existing provenance in media/sources.json",
+  "enterpriseCapture": {
+    "file": "media/longonot-clean.webp",
+    "source": "https://longonotgroup.com/",
+    "provenance": "Existing verified client capture; see media/sources.json."
+  }
 }
