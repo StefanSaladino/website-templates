@@ -427,6 +427,6 @@ html.cinema-active .build-bridge .bridge-description{margin-top:14px;font-size:c
  .hero h1{letter-spacing:-.04em}
  html.cinema-active .signature-emblem{
   top:calc(var(--site-header-h,72px) + 16px);right:7vw;
-  width:min(49vw,var(--hero-emblem-width,61svh));
+  width:min(49vw,57svh,var(--hero-emblem-width,57svh));
  }
 }

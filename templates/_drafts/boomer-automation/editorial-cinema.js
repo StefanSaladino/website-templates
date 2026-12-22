@@ -56,7 +56,9 @@ function measure(){
  fitGallery();
  if(innerWidth>700){
   const copy=hero.querySelector('.hero-copy'),offer=copy.querySelector('.hero-offer'),header=document.querySelector('[data-site-header]');
-  const height=Math.max(120,copy.offsetTop+offer.offsetTop-(header?.offsetHeight||72)-28);
+  // Use the real rendered offer position; offsetParent differs between engines.
+  const copyShift=parseFloat(getComputedStyle(stage).getPropertyValue('--hero-copy-y'))||0;
+  const height=Math.max(120,offer.getBoundingClientRect().top-hero.getBoundingClientRect().top-copyShift-(header?.offsetHeight||72)-28);
   prop(hero,'--hero-emblem-width',Math.floor(height*.89)+'px');
  }else hero.style.removeProperty('--hero-emblem-width');
  const s=stage.getBoundingClientRect(),a=arts[0].querySelector('.art-plane').getBoundingClientRect(),im=arts[0].querySelector('img');
