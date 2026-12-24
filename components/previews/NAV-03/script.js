@@ -16,14 +16,14 @@ document.addEventListener('keydown',event=>{
 const sync=()=>{head.classList.toggle('scrolled',window.scrollY>45);if(window.innerWidth>850&&!menu.hidden){const wasInside=menu.contains(document.activeElement);close();if(wasInside)(document.querySelector('.n3-nav a')||brand)?.focus();}};addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 (() => {
  const option = new URLSearchParams(location.search).get('mobile');
  if (option === 'M-NAV-04') document.body.dataset.mobileTreatment = option;
 })();
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 document.querySelectorAll('img').forEach(image=>{
  image.addEventListener('error',()=>{
    image.classList.add('pending-image');

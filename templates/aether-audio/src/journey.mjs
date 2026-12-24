@@ -1,4 +1,4 @@
-// A04: geometric shared element handoff. The particle clock remains separate.
+// Geometric shared element handoff. The particle clock remains separate.
 export const START=.88, END=.03;
 export const clamp=(v)=>Math.max(0,Math.min(1,v));
 export function journeyProgress(edge,height){if(edge>=height*START)return 0;if(edge<=height*END)return 1;return clamp((height*START-edge)/(height*(START-END)))}

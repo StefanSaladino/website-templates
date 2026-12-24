@@ -59,7 +59,7 @@ for(const component of components){
   if(component.id==='ANIM-13' && /photo-1503686982867-43fb1b9fb691|photo-1774516534119-7324f9948176/.test(html))addError('ANIM-13 must not restore unrelated geographically misleading photos');
   if(component.id==='ANIM-12'&&/photo-1481349518771-20055b2a7b24|photo-1483985988355-763728e1935b|photo-1494438639946-1ebd1d20bf85|photo-1496747611176-843222e1e57c|photo-1531123897727-8f129e1688ce|photo-1534528741775-53994a69daeb/.test(html))addError('ANIM-12 may not restore old FRAME stock');
   if(component.id==='ANIM-13'&&/drift-house-concept\.svg|glass-point-concept\.svg/.test(html))addError('ANIM-13 cannot restore generated synthetic property SVGs');
-  // Include poster images as well as src. Scan in-review previews, not just live ones:
+  // Include poster and src assets for both in-review and live previews:
   // otherwise remote assets could silently bypass review metadata until launch.
   for(const tag of html.match(/<(?:img|video|source)\b[^>]*>/gi)||[]){
     for(const match of tag.matchAll(/\b(?:src|poster)\s*=\s*(["'])(.*?)\1/gi)){

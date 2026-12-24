@@ -1,4 +1,4 @@
-// T07: restrained architectural light study, in display color space.
+// Restrained architectural light study, in display color space.
 // Analytic aperture spill, not ray-traced global illumination or volumetric fog.
 export const LIGHTING_GLSL=`
 float ambientIntensity(vec3 p,float phase){

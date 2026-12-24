@@ -1,7 +1,7 @@
 
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 document.querySelectorAll('img').forEach(image=>{
  image.addEventListener('error',()=>{
    image.classList.add('pending-image');

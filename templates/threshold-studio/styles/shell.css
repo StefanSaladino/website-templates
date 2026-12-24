@@ -1,4 +1,4 @@
-/* T11: one responsive, full-bleed opening; independent portrait and wide compositions. */
+/* One responsive, full-bleed opening; independent portrait and wide compositions. */
 body { position: relative; min-block-size: 100vh; min-block-size: 100svh; display: flex; flex-direction: column; }
 .masthead, footer { position: absolute; inset-inline: 0; z-index: 2; padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right)); }
 .masthead { inset-block-start: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; padding-block: max(.65rem, env(safe-area-inset-top)) .4rem; }
@@ -77,7 +77,7 @@ footer { inset-block-end: 0; pointer-events: none; display: flex; flex-wrap: wra
   .wordmark { font-size: 1rem; }
 }
 
-/* T12a: final editorial refinement, no new overlay or obstructive timeline. */
+/* Final editorial refinement, no new overlay or obstructive timeline. */
 @media (max-aspect-ratio: 1199/1000) {
   .display-wordmark { inset-block-start: max(68px, 13%); }
   .opening-copy h1 { font-weight: 600; letter-spacing: -.055em; }
@@ -96,7 +96,7 @@ footer { inset-block-end: 0; pointer-events: none; display: flex; flex-wrap: wra
   :root[data-journey="on"] .journey-stage { position: relative; }
 }
 
-/* T15: art-directed exits inside the existing stage. No extra scroll track.
+/* Art-directed exits inside the existing stage. No extra scroll track.
    Individual translate composes with the authored desktop centering transform.
    Clip only main, not the sticky ancestor or keyboard focusable navigation. */
 :root[data-journey="on"] main { overflow: clip; }
@@ -124,7 +124,7 @@ footer { opacity: var(--footer-opacity, 1); }
   outline-color: #242321;
 }
 
-/* T22 — one exhibition label, not a service-card grid.
+/* One exhibition label, not a service-card grid.
    The same semantic section lives in normal flow when graphics are unavailable. */
 .opening { position: relative; min-block-size: inherit; }
 .perspective-editorial {
@@ -201,7 +201,7 @@ footer { opacity: var(--footer-opacity, 1); }
   :root:not([data-journey="on"]) .journey-stage:has(.scene-study[data-renderer="static"]) footer { inset-block-start: max(330px, 100svh); }
 }
 
-/* T23: a restrained exhibition label with a smaller footprint.
+/* A restrained exhibition label with a smaller footprint.
    Preserve a dedicated lower margin in portrait; keep the sculpture to the
    right of the editorial zone in wide views. No new scroll or overlay controls. */
 :root[data-journey="on"] .perspective-editorial {
@@ -236,7 +236,7 @@ footer { opacity: var(--footer-opacity, 1); }
   :root[data-journey="on"] .perspective-capabilities { font-size: .63rem; }
 }
 
-/* T23a — the narrow, short portrait label must fit its reserved lower third.
+/* The narrow, short portrait label must fit its reserved lower third.
    Keep all three capabilities and readable text; reclaim padding/line spacing
    and width rather than clipping content or covering the installation. */
 @media (max-aspect-ratio: 1199/1000) and (max-height: 640px) {
@@ -260,7 +260,7 @@ footer { opacity: var(--footer-opacity, 1); }
 
 
 
-/* P01: editorial typography belongs to the room, not a museum caption box. */
+/* Editorial typography belongs to the room, not a museum caption box. */
 :root[data-journey="on"] .journey-stage[data-direction="graphic"] .perspective-editorial {
   background: transparent; border: 0; color: #161618; padding: 0;
   inline-size: min(33vw, 26rem);
@@ -279,7 +279,7 @@ footer { opacity: var(--footer-opacity, 1); }
   :root[data-journey="on"] .journey-stage[data-direction="graphic"] .perspective-editorial h2 {font-size:clamp(1.35rem,4.6vw,2rem)}
 }
 
-/* P02: a typographic diptych with a separate right editorial column.
+/* A typographic diptych with a separate right editorial column.
    Portrait keeps the lower editorial zone. No caption panel or scroll layer. */
 @media (min-aspect-ratio:6/5) {
   :root[data-journey="on"] .journey-stage[data-direction="graphic"] .perspective-editorial {
@@ -302,7 +302,7 @@ footer { opacity: var(--footer-opacity, 1); }
   }
 }
 
-/* P02a: the moving cobalt aperture can cross the wordmark in compact
+/* The moving cobalt aperture can cross the wordmark in compact
    landscape. Give the two existing navigation labels a restrained matte
    registration tab during graphic Perspective only. No header bar,
    changed hit areas, layout movement or changes to Arrival. */
@@ -320,7 +320,7 @@ footer { opacity: var(--footer-opacity, 1); }
   pointer-events: none;
 }
 
-/* P03: one editorial index, not a card collection. Semantic disclosures
+/* One editorial index, not a card collection. Semantic disclosures
    work without WebGL or JavaScript; the live stage uses the same content. */
 .exploration {
   color: #eeece5; background: #243fce; padding: clamp(1.25rem,5vw,5rem);
@@ -378,7 +378,7 @@ details[open] .project-toggle::after { transform: none; }
   :root[data-journey="on"] .exploration { gap: 5vw; }
 }
 
-/* P04: an optical workshop in the same cobalt room; not a modal or new
+/* An optical workshop in the same cobalt room; not a modal or new
    scroll track. The project index returns with its native disclosure state. */
 .study-launch,.study-return,.parallax-controls button {
   color: inherit; background: none; border: 0; font: inherit;
@@ -416,7 +416,7 @@ details[open] .project-toggle::after { transform: none; }
   :root[data-journey="on"] .parallax-art { max-height: 36vh; }
 }
 
-/* P05: the same glyph nodes recompose; no duplicate art or render loop. */
+/* The same glyph nodes recompose; no duplicate art or render loop. */
 .form-study[hidden] { display: none; }
 .exploration[data-study="form"] > .exploration-intro,
 .exploration[data-study="form"] > .exploration-projects { display: none; }
@@ -451,7 +451,7 @@ details[open] .project-toggle::after { transform: none; }
   .form-art [data-glyph] { transition: none; }
 }
 
-/* P06: original network diagram; computed connectivity drives each link. */
+/* Original network diagram; computed connectivity drives each link. */
 .signal-study[hidden] { display: none; }
 .exploration[data-study="signal"] > .exploration-intro,
 .exploration[data-study="signal"] > .exploration-projects { display: none; }
@@ -520,7 +520,7 @@ details[open] .project-toggle::after { transform: none; }
  :root[data-journey="on"] .possibility-contact label { min-height:30px; }
 }
 
-/* P07a: give the center doorway its own negative space. Keep the entire
+/* Give the center doorway its own negative space. Keep the entire
    project list and controls on the right rather than straddling its edge. */
 @media (min-aspect-ratio:6/5) {
   :root[data-journey="on"] .exploration:not([data-study]) {
@@ -552,7 +552,7 @@ details[open] .project-toggle::after { transform: none; }
 @media (min-aspect-ratio:6/5) { :root[data-journey="on"] :is(.parallax-copy,.form-copy,.signal-copy) h3 { font-size:clamp(1.8rem,5.7vw,5.2rem); } }
 
 
-/* P07c: editorial typography belongs directly to the architecture.
+/* Editorial typography belongs directly to the architecture.
    No matte text panels, text-box shadows, or registration blocks in the
    two final rooms. A lit aperture is revealed only in the final chamber. */
 :root[data-journey="on"] .journey-stage:is([data-room="exploration"],[data-room="possibility"]) .masthead a {
@@ -609,10 +609,10 @@ details[open] .project-toggle::after { transform: none; }
   .possibility-contact h3 {font-size:clamp(1.4rem,3.6vw,2.6rem);}
 }
 
-/* P08a: the earlier short-height rule was more specific than P07c. */
+/* Match the short-height selector specificity so this override takes effect. */
 @media(max-height:640px){ :root[data-journey="on"] .possibility-contact label{min-height:44px;} }
 
-/* P08h — three related, but individually art-directed exhibition prints.
+/* Three related, but individually art-directed exhibition prints.
    Only the artwork has a paper surface; editorial copy stays unbacked.
    No changes to the world, quality, opening or closing composition. */
 :root[data-journey="on"] :is(.parallax-study,.form-study,.signal-study):not([hidden]) {
@@ -648,7 +648,7 @@ details[open] .project-toggle::after { transform: none; }
  .parallax-register,.parallax-pin,.form-rule > path,.form-art [data-glyph],.signal-links path,.signal-relays rect {transition:none;}
 }
 
-/* P08i — final editorial interaction. The darkened room is the background,
+/* Final editorial interaction. The darkened room is the background,
    not a text panel. Radio controls remain native and keyboard-accessible. */
 :root[data-journey="on"] .journey-stage:has(.possibility[data-contact="on"]:not([hidden])) .scene-surface {filter:brightness(.12);}
 .possibility-contact .contact-intro p:last-child {max-width:36ch;line-height:1.5;}
@@ -678,5 +678,5 @@ details[open] .project-toggle::after { transform: none; }
   .possibility-contact label {font-size:.8rem;}
 }
 
-/* P08j — complete readable ending when enhancement is unavailable. */
+/* Complete readable ending when enhancement is unavailable. */
 .possibility-cta[hidden] {display:none;}

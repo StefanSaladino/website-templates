@@ -19,7 +19,7 @@
 @media(max-width:350px){.cs-wordmark span{display:none}.cs-topnav{gap:9px}.cs-hero-grid h1{font-size:49px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cs-category-list button{transition:none}}
 
-/* Development gallery: working, visual component previews, not just text-only entries. */
+/* Working component previews in the development catalogue. */
 .cs-grid{column-gap:26px;row-gap:18px}
 .cs-item--preview{padding:17px 0 29px}
 .cs-preview-window{width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;background:#d8d8d0;border:1px solid #c3c6bd;--cs-preview-scale:.45}

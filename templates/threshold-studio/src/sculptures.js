@@ -1,4 +1,4 @@
-// T20: two grounded folded sculptures. Cross-sections use authored x,y,s.
+// Two grounded folded sculptures. Cross-sections use authored x,y,s.
 // Mitered pairs are explicit, allowing later fixed-hinge choreography without
 // regenerating topology. These are closed solids, not double-sided flat cards.
 export const FOLDS=[
@@ -26,7 +26,7 @@ export function sculptureBounds(fold){
   return {id:fold.id,min:[0,1,2].map(k=>Math.min(...points.map(v=>v[k]))),max:[0,1,2].map(k=>Math.max(...points.map(v=>v[k])))};
 }
 
-// T21: fixed terminal cross-sections and a continuous reshape of the
+// Fixed terminal cross-sections and a continuous reshape of the
 // intermediate folds. Both sides of every ring move together, preserving
 // thickness and connectivity; this is an authored morph, not rigid hinges.
 const SHIFTS=Object.freeze({crease:[0,-.65,.80,0],offset:[0,.85,-.70,0]});

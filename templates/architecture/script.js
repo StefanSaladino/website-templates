@@ -17,7 +17,7 @@
   }
 
 
-  /* ANIM-03: a genuine photo reveal inside Morrow, not just a showroom graphic. */
+  /* ANIM-03: full-page photo reveal; preserve the catalogue integration contract. */
   const mask=document.querySelector('[data-motion-pattern="ANIM-03"]');
   const replay=document.querySelector('[data-replay-motion="ANIM-03"]');
   let maskTimer;

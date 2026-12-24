@@ -1,6 +1,6 @@
 # THRESHOLD — isolated draft
 T19 / Perspective architecture; sculpture development pending. Not a registered template or finished opening.
-Design specification: [THRESHOLD roadmap](../../../docs/THRESHOLD-STUDIO-ROADMAP.md).
+Design specification: [THRESHOLD roadmap](../../docs/THRESHOLD-STUDIO-ROADMAP.md).
 Baseline: bae30bc87bb96c64b7dacce3d67d1d057fc00b83.
 
 ## Stack decision

@@ -56,7 +56,7 @@ export function openingComposition(aspect,desktopComposition=false){
   return desktopComposition?'desktop':aspect>=1.2?'landscape':'portrait';
 }
 
-// T14: approach-only track. Its local 0–1 interval temporarily spans the
+// Approach-only track. Its local 0–1 interval temporarily spans the
 // reachable draft scroll range; later journey chapters will extend the track.
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -80,7 +80,7 @@ export function approachPose(aspect,desktopComposition=false,progress=0){
   return {eye,aim,fov,shiftX:lens[8],shiftY:lens[9],vp:multiply(lens,lookAt(eye,aim))};
 }
 
-// T16: physically traverse the red cut and stop inside its throat, before
+// Physically traverse the red cut and stop inside its throat, before
 // the ivory reveal. Hermite depth has matching nonzero tangent at the join.
 export const APPROACH_END=.45, THROAT_END_Z=-4.8;
 export function approachProgress(progress){
@@ -116,8 +116,8 @@ export function crossingPose(aspect,desktopComposition=false,progress=0,exitVelo
   return {eye,aim,fov,shiftX:lens[8],shiftY:lens[9],vp:multiply(lens,lookAt(eye,aim))};
 }
 
-// T17: continuous extension from the enclosed throat into Perspective.
-// Temporary draft allocation, before the exhibition and final room are built.
+// Continuous extension from the enclosed throat into Perspective.
+// The local allocation is extended by the subsequent camera segments.
 export const REVEAL_JOIN=.72,REVEAL_END_Z=-11.5,REVEAL_VELOCITY=17;
 export function revealPose(aspect,desktopComposition=false,progress=0,exitVelocity=0){
   const p=Number.isFinite(progress)?clamp01(progress):0;
@@ -133,7 +133,7 @@ export function revealPose(aspect,desktopComposition=false,progress=0,exitVeloci
   return {eye,aim,fov,shiftX:0,shiftY:0,vp:multiply(lens,lookAt(eye,aim))};
 }
 
-// T24: physical exit from Perspective, with continuous depth velocity.
+// Physical exit from Perspective, with continuous depth velocity.
 export const EXHIBITION_JOIN=.60,EXHIBITION_END_Z=-25.5,EXHIBITION_VELOCITY=12;
 export function exhibitionPose(aspect,desktopComposition=false,progress=0){
   const p=Number.isFinite(progress)?clamp01(progress):0;
@@ -148,7 +148,7 @@ export function exhibitionPose(aspect,desktopComposition=false,progress=0){
   return {eye,aim,fov,shiftX:0,shiftY:0,vp:multiply(perspective(fov,aspect),lookAt(eye,aim))};
 }
 
-// P02: moving editorial spread; optical shift only, physical path unchanged.
+// Moving editorial spread; optical shift only, physical path unchanged.
 export function graphicComposition(pose,aspect,localProgress,presence=1){
   const t=clamp01((localProgress-.72)/.14);
   const amount=t*t*(3-2*t)*clamp01(presence);
@@ -159,7 +159,7 @@ export function graphicComposition(pose,aspect,localProgress,presence=1){
   return {...pose,shiftX:lens[8],vp:multiply(lens,lookAt(pose.eye,pose.aim))};
 }
 
-// P07: extend the existing route with a dwell at Exploration and a second
+// Extend the existing route with a dwell at Exploration and a second
 // physical passage. Earlier camera samples remain exactly unchanged.
 export const CLOSING_ARRIVE=.64,CLOSING_DEPART=.79,CLOSING_END_Z=-46.5;
 export function closingPose(aspect,desktopComposition=false,progress=0){
