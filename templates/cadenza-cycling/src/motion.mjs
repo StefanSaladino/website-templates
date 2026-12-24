@@ -1,4 +1,4 @@
-// C01: pure geometry and autonomous, reversible elapsed-time state.
+// Pure geometry and autonomous, reversible elapsed-time state.
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const ease=t=>{const p=clamp(t);return p*p*(3-2*p)};
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -36,7 +36,7 @@ export function wheelFromRect(rect,natural,calibration=FRONT_WHEEL){
  return {x:rect.left+(rect.width-w)/2+calibration.x*w,y:rect.top+(rect.height-h)/2+calibration.y*h,r:calibration.r*w};
 }
 
-// C06a: the real photographed tire and the iris share one uniform camera transform.
+// The real photographed tire and the iris share one uniform camera transform.
 export function wheelJourney(rect,natural,viewport,p){
  const t=clamp(p),w=viewport.w,h=viewport.h;
  const fit=Math.min(rect.width/natural.width,rect.height/natural.height);

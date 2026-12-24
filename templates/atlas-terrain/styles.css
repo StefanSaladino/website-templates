@@ -1043,7 +1043,7 @@ html:not(.atlas-no-js):not(.atlas-no-webgl):not([data-still="true"]) .chapter-ca
 }
 @media(max-height:480px) and (min-width:821px){.chapter-card[data-chapter="archive"] .vp-desc{display:none}}
 
-/* A40 — localized summit editorial contrast. The feather follows the
+/* Localized summit editorial contrast. The feather follows the
    chapter's existing opacity; it is not a panel or a full-screen darkening.
    Keep static, reduced-motion and map/folio compositions unchanged. */
 @media(min-width:821px){

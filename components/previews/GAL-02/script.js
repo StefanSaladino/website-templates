@@ -8,14 +8,14 @@ cards.forEach(c=>c.addEventListener('click',()=>show(c)));close.addEventListener
 document.addEventListener('keydown',e=>{if(dialog.hidden)return;if(e.key==='Escape'){e.preventDefault();dismiss()}else if(e.key==='ArrowRight'){e.preventDefault();change(1)}else if(e.key==='ArrowLeft'){e.preventDefault();change(-1)}else if(e.key==='Tab'){const focus=[close,prev,next];let i=focus.indexOf(document.activeElement);if(i===-1){e.preventDefault();close.focus()}else{e.preventDefault();focus[(i+(e.shiftKey?-1:1)+focus.length)%focus.length].focus()}}});
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 (() => {
  const option = new URLSearchParams(location.search).get('mobile');
  if (option === 'M-GAL-02') document.body.dataset.mobileTreatment = option;
 })();
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 (() => {
  const rail=document.querySelector('.g2-grid');
  const controls=document.querySelector('.g2-mobile-rail-controls');
@@ -33,7 +33,7 @@ document.addEventListener('keydown',e=>{if(dialog.hidden)return;if(e.key==='Esca
 })();
 
 
-/* Phase 2 preview-mode selection */
+/* Preview mode selection */
 document.querySelectorAll('img').forEach(image=>{
  image.addEventListener('error',()=>{
    image.classList.add('pending-image');

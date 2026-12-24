@@ -5,7 +5,7 @@
 @media(min-width:761px){.art{margin-left:-1.5vw}.hero .copy{max-width:100%}}
 @media(max-width:360px){.hero h1{font-size:10.3vw}.accent{font-size:8.5vw}.hero .lead{margin:.65rem 0 .35rem}.art{margin-top:.4rem}}
 
-/* N03 — distinct intact photographic chapters; fixed proportions, no synthesized objects. */
+/* Distinct intact photographic chapters; fixed proportions, no synthesized objects. */
 .photo-chapter{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;align-items:center;padding:clamp(5rem,10vw,9rem) var(--edge);background:#150c09;color:var(--paper)}
 .chapter-photo{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .chapter-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:52% center;transform:none}
@@ -42,7 +42,7 @@
 @media(min-width:761px){.ritual .chapter-copy{justify-self:end;width:min(48%,41rem)}.ritual::after{background:linear-gradient(270deg,#100907f7 0%,#100907e3 22%,#100907a0 43%,#10090708 68%),linear-gradient(180deg,#10090744,transparent 18%,transparent 85%,#10090780)}.ritual h2{font-size:clamp(3rem,6.2vw,7rem)}.closing .chapter-copy{justify-self:start}}
 @media(max-width:760px){.chapter-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,#100907 100%);pointer-events:none}.ritual .chapter-copy,.closing .chapter-copy{justify-self:start}.ritual .chapter-photo img{object-position:31% center}}
 
-/* N04 — art direction: photographic layers only, never deformed. */
+/* Art direction: photographic layers only, never deformed. */
 .hero{background:radial-gradient(ellipse at 76% 44%,#8c5029 0%,#482312 28%,#21110b 53%,#100907 82%)}
 .hero::before{background:linear-gradient(90deg,#100907ed 0%,#10090770 34%,transparent 67%),linear-gradient(0deg,#100907 0%,transparent 23%)}
 .product{filter:drop-shadow(16px 23px 20px #10090799)}
@@ -99,7 +99,7 @@ body[data-pouch-owner="hero"] .roast-art img,body[data-pouch-owner="transit"] .r
 @media(min-width:761px) and (max-height:600px){.art .pouch{width:min(56%,calc(100svh * .39))}.art .cup{width:min(44%,calc(100svh * .31))}.ritual h2{font-size:clamp(2.5rem,5vw,5rem)}}
 @media(prefers-reduced-motion:reduce){.travel-pouch{display:none!important}.closing h2 span{transform:none!important}}
 
-/* N04a — remove ornamental editorial metadata; retain useful product details and controls. */
+/* Remove ornamental editorial metadata; retain useful product details and controls. */
 .hero-meta{justify-content:center;text-transform:none;letter-spacing:0;font-size:.85rem}
 .text-link{text-transform:none;letter-spacing:0;font-size:.95rem}
 .roast-options button{border-top:0;min-height:48px;flex:0 1 auto;padding:.6rem 1rem .6rem 0;font-size:1rem;letter-spacing:0}
@@ -107,24 +107,24 @@ body[data-pouch-owner="hero"] .roast-art img,body[data-pouch-owner="transit"] .r
 .format{font-size:.95rem;letter-spacing:0;text-transform:none;line-height:1.6}
 @media(max-width:760px){.hero-meta{font-size:.78rem}.hero{padding-bottom:4.25rem}}
 
-/* N04b: inactive roast plates must never contribute a second visible contour. */
+/* Inactive roast plates must never contribute a second visible contour. */
 .roasts[data-enhanced][data-active="espresso"] .roast-art img[data-photo="filter"],.roasts[data-enhanced][data-active="filter"] .roast-art img[data-photo="espresso"]{visibility:hidden}
 
-/* N04c — soft ground-plane ambience, not a large image-shaped filter.
+/* Soft ground-plane ambience, not a large image-shaped filter.
    No blur surface or rectangular filter boundary in the roast scene. */
 .roast-art::before{content:"";position:absolute;left:53%;bottom:2.5%;width:min(42%,15rem);height:7%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(73,44,25,.19) 0%,rgba(73,44,25,.10) 35%,rgba(73,44,25,0) 72%);pointer-events:none;z-index:0;opacity:1}
 .roast-art img{z-index:1}
 .roasts[data-active=filter] .roast-art::before{background:radial-gradient(ellipse at center,rgba(52,59,38,.19) 0%,rgba(52,59,38,.10) 35%,rgba(52,59,38,0) 72%)}
 body[data-pouch-owner="hero"] .roast-art::before,body[data-pouch-owner="transit"] .roast-art::before{opacity:0}
 
-/* N05: anchor both photographic products to a common desktop centerline.
+/* Anchor both photographic products to a common desktop centerline.
    Their original size, rotation, independent hover and mobile layout are retained. */
 @media(min-width:761px){
  .art .pouch{left:calc(50% - min(6%,4svh));right:auto}
  .art .cup{left:auto;right:calc(50% - min(9%,6svh))}
 }
 
-/* N07 — portrait tablet: maintain the approved desktop product composition.
+/* Portrait tablet: maintain the approved desktop product composition.
    The tall viewport previously enlarged the art box without enlarging the
    photographs, leaving the top-anchored pouch and bottom-anchored cup apart.
    Size the composition from its available width, not the viewport height. */

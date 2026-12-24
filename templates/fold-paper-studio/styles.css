@@ -234,7 +234,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)
 @media(max-width:360px){.opening h1{font-size:clamp(48px,15vw,58px)}.presets button{padding-inline:8px}}
 @media(forced-colors:active){.edition-mark,.print-stripe{background:CanvasText}.crease-path,.crease-guide{stroke:CanvasText}.crease-dot{fill:CanvasText}}
 
-/* F10 — minimal warm-stone studio. One broad, smooth folded ribbon.
+/* Minimal warm-stone studio. One broad, smooth folded ribbon.
    No grid, line field, room, neon, or video. A single compositor transform
    moves the artwork as a whole; the foreground has no shared animation. */
 :root{--paper:#f3f1ed;--ink:#262724;--muted:#555650;--line:#a6a39a7a;--print:#fffaf0;--red:#b84831}

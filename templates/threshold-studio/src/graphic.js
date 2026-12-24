@@ -1,4 +1,4 @@
-// P02: original, intentionally graphic modular letterforms, not a sculpture scan.
+// Original, intentionally graphic modular letterforms, not a sculpture scan.
 // Three floor-to-ceiling visual planes use one consistent spatial axis.
 // S and E are bespoke rectilinear stencil forms: the voids are real negative space.
 const clamp=v=>Math.max(0,Math.min(1,v));

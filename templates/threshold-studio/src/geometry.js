@@ -26,7 +26,7 @@ export function architecturalSolids(closing=false){
     solid('ivory-far-left',[-9,0,20],[-2.8,6.5,20.4],ivory),
     solid('ivory-far-right',[2.8,0,20],[9,6.5,20.4],ivory),
     solid('ivory-far-head',[-9,6.5,20],[9,10,20.4],ivory),
-    // T19: asymmetrical stone architecture; all upright masses remain outside
+    // Asymmetrical stone architecture; all upright masses remain outside
     // the central aisle and leave room for the future independent folded sculptures.
     solid('perspective-left-return',[-9,0,9.8],[-5.8,8.8,10.35],[.74,.72,.67]),
     solid('perspective-right-return',[5.65,0,12.9],[9,8.8,13.65],[.76,.74,.69]),

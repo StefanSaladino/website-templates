@@ -799,7 +799,7 @@ try{
  }
 
 
- // Phase 4: genuinely distinct, selectable phone treatments in the existing review system.
+ // Verify each selectable phone treatment renders a distinct layout.
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+'previews/NAV-01/?mobile=M-NAV-01',{waitUntil:'domcontentloaded'});
  assert(await page.locator('body').getAttribute('data-mobile-treatment')==='M-NAV-01','M-NAV-01 mobile variant explicitly selected');
@@ -1027,7 +1027,7 @@ try{
  assert(await page.locator('#f1-date').count()===0,'FORM-01 default does not show scheduling inputs');
 
 
- // Phase 4 next batch: original commerce/booking parents and six truly functional phone alternatives.
+ // Exercise commerce and booking previews and their selectable phone layouts.
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+'previews/PROD-01/',{waitUntil:'domcontentloaded'});
  await page.locator('[data-inspect=sand]').click();
@@ -3168,7 +3168,7 @@ try{
  const after=await page.evaluate(()=>scrollY);
  assert(Math.abs(after-before)<30,'catalogue scroll stays steady while previews initialize');
 
- // Real controls in newly built Phase 3 examples and optional motion specimens.
+ // Exercise interactive controls and optional motion specimens.
  // Images remain network-blocked here; this suite checks interaction truthfulness,
  // not photography rights or final client image crops.
  await page.setViewportSize({width:390,height:844});
