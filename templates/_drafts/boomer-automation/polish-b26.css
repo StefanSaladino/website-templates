@@ -359,14 +359,24 @@ html.gallery-motion[data-interior=portfolio] .exhibit-frame{
  height:auto;will-change:transform;
  transform:translateX(var(--offset)) rotateY(var(--angle)) scale(var(--zoom));
 }
-html[data-interior=portfolio] .exhibit{scroll-margin-top:var(--directory-h,55px)}
-html[data-interior=portfolio] .project-interior{scroll-margin-top:var(--directory-h,55px)}
-html[data-interior=portfolio] .hall-directory{background:#0b0e10}
+html[data-interior=portfolio] .exhibit{scroll-margin-top:calc(var(--directory-h,55px) - 14px)}
+html[data-interior=portfolio] .project-interior{scroll-margin-top:calc(var(--directory-h,55px) - 14px)}
+html[data-interior=portfolio] .hall-directory{background:#0b0e10;z-index:75}
 html[data-interior=portfolio] .project-interior.is-transferring .project-mast,
-html[data-interior=portfolio] .project-interior.is-transferring .window-border{opacity:0}
+html[data-interior=portfolio] .project-interior.is-transferring .window-border{opacity:0;transition:none}
 html[data-interior=portfolio] .project-mast{transition:opacity 220ms ease}
 @media(max-width:700px){
  html.gallery-motion[data-interior=portfolio] .exhibit:not(.is-entered){
  min-height:calc(var(--gallery-vh,100vh) * 1.38 - var(--site-header-h) - var(--directory-h,55px))}
  html.gallery-motion[data-interior=portfolio] .exhibit:not(.is-entered)>.exhibit-stage{padding-inline:16px}
+}
+
+/* B27a: the animated rail and the service rail share the exact centerline. */
+html.cinema-active .home-polish{--continuity-rail:calc(var(--pad) / 2)}
+html.cinema-active .home-polish .continuity-rail{
+ display:block;left:calc(var(--continuity-rail) - var(--metal-width) / 2);
+ width:var(--metal-width);opacity:1;
+}
+@media(max-width:700px){
+ html.cinema-active .home-polish{--metal-width:2.5px}
 }
