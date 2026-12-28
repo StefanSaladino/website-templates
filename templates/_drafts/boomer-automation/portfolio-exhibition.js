@@ -21,7 +21,19 @@ function fitLive(){if(!active?.live||!active.live.mode)return;const l=active.liv
 function stopLive(){loading++;observer?.disconnect();observer=null;if(active?.live){active.live.el.hidden=true;active.live.el.querySelector('iframe').removeAttribute('src');active.live=null}}
 function loadLive(p,interior){const el=interior.querySelector('[data-live-project]');if(!el)return;el.hidden=false;active.live={el,mode:'desktop'};const f=el.querySelector('iframe'),status=el.querySelector('.live-status'),token=++loading;el.querySelectorAll('[data-viewport]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewport==='desktop')));status.textContent='Loading the actual concept.';fitLive();f.onload=()=>{if(token!==loading||active?.id!==p.id)return;try{if(!f.contentDocument?.querySelector('h1'))throw Error();status.textContent='Live desktop, tablet and mobile layouts are available. Open the full experience to interact with it.'}catch{status.textContent='Live preview unavailable. Use the full experience link.'}};f.src=p.url;if('ResizeObserver'in window){observer=new ResizeObserver(fitLive);observer.observe(el.querySelector('.live-stage'))}}
 function leave({restore=true,history=true}={}){if(!active)return;cancelTransfer();const {id,scroll,trigger}=active;stopLive();const el=find(id);panel(id).hidden=true;el.classList.remove('is-entered');el.querySelector('.exhibit-stage').hidden=false;active=null;if(history)window.history.replaceState(null,'','#exhibit-'+id);if(restore){window.scrollTo({top:scroll,behavior:'instant'});trigger?.focus({preventScroll:true})}queue()}
-function enter(id,trigger,updateHistory=true){const p=byId(id);if(!p)return;if(active?.id===id)return;if(active)leave({restore:false,history:false});cancelTransfer();const el=find(id),stage=el.querySelector('.exhibit-stage'),source=stage.querySelector('.exhibit-frame img'),from=stage.querySelector('.exhibit-frame').getBoundingClientRect(),scroll=scrollY;active={id,scroll,trigger,live:null};el.classList.add('is-entered');stage.hidden=true;const inside=panel(id);inside.hidden=false;if(updateHistory)history.replaceState(null,'','#inside-'+id);inside.scrollIntoView({block:'start',behavior:'instant'});inside.querySelector('h3').focus({preventScroll:true});const target=inside.querySelector('.window-border').getBoundingClientRect();animateFrame(from,target,source);loadLive(p,inside);queue()}
+function enter(id,trigger,updateHistory=true){const p=byId(id);if(!p)return;if(active?.id===id)return;if(active)leave({restore:false,history:false});cancelTransfer();const el=find(id),stage=el.querySelector('.exhibit-stage'),source=stage.querySelector('.exhibit-frame img'),from=stage.querySelector('.exhibit-frame').getBoundingClientRect(),scroll=scrollY;active={id,scroll,trigger,live:null};el.classList.add('is-entered');stage.hidden=true;const inside=panel(id);inside.hidden=false;if(updateHistory)history.replaceState(null,'','#inside-'+id);inside.scrollIntoView({block:'start',behavior:'instant'});inside.querySelector('h3').focus({preventScroll:true});const target=inside.querySelector('.window-border').getBoundingClientRect();// The B26 exhibition is unpinned. Animate the actual destination frame,
+ // not a viewport-fixed clone crossing the heading and navigation.
+ if(root.dataset.layout==='b26'){
+  if(motion()){
+   const a=inside.querySelector('.window-border').animate(
+    [{opacity:.64,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],
+    {duration:650,easing:'cubic-bezier(.22,.75,.25,1)'}
+   );
+   transition=a;
+   a.finished.then(()=>{if(transition===a)transition=null}).catch(()=>{});
+  }
+ }else animateFrame(from,target,source);
+ loadLive(p,inside);queue()}
 document.querySelectorAll('[data-interior-project]').forEach(p=>p.hidden=true);
 document.querySelectorAll('[data-enter]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();enter(a.dataset.enter,a)}));
 document.querySelectorAll('[data-leave]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();leave()}));
