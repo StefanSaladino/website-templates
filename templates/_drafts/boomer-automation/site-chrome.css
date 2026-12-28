@@ -96,3 +96,6 @@ html[data-interior] main h3{line-height:1.17}
 .site-chrome .mobile-nav .nav-submenu a{font-size:15px}
 .site-chrome:has(.desktop-nav .nav-group[open]){background:#080b0ef5;border-bottom-color:#ad8d5552}
 @media(min-width:1001px) and (max-width:1180px){.site-chrome .desktop-nav{gap:10px;font-size:13px}.site-chrome .site-brand{font-size:15px;gap:4px}.site-chrome .site-brand img{width:36px;height:36px}.site-chrome .nav-contact{padding-inline:10px}.site-chrome{padding-inline:26px}}
+
+/* A scrolled sticky header must never expose moving body text behind its labels. */
+.site-chrome[data-scrolled]{background:#080b0e;backdrop-filter:none;-webkit-backdrop-filter:none}
