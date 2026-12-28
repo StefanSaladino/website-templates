@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Launch-only additions: merge into production sitemap after routes, canonicals and indexing are approved. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://boomerautomation.com/services/website-design</loc></url>
+  <url><loc>https://boomerautomation.com/services/digital-advertising</loc></url>
+  <url><loc>https://boomerautomation.com/services/search-optimization</loc></url>
+  <url><loc>https://boomerautomation.com/services/automation-systems</loc></url>
+  <url><loc>https://boomerautomation.com/resources/advertising-planner</loc></url>
+</urlset>

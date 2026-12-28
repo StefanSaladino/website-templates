@@ -136,7 +136,7 @@ function easedPhase(target,dt){
  // More deliberate motion across the first phase, including fast/reverse swipes.
  // Project browsing catches up quickly; do not slow normal page scrolling.
  const crossing=phase<1&&target>phase||phase>0&&target<1||phase>=5&&target>phase||phase>5&&target<phase;
- const tau=crossing?90:55,rate=crossing?3.5:14;
+ const tau=crossing?180:115,rate=crossing?1.55:5.5;
  return phase+Math.sign(delta)*Math.min(Math.abs(delta),Math.abs(delta)*(1-Math.exp(-dt/tau)),rate*dt/1000);
 }
 /* B10f — light reflected from the actual artwork, not another image or scene.

@@ -430,3 +430,7 @@ html.cinema-active .build-bridge .bridge-description{margin-top:14px;font-size:c
   width:min(49vw,57svh,max(120px,calc(89svh - 214px)),var(--hero-emblem-width,57svh));
  }
 }
+
+/* B25a: allow more scroll distance for the signature transition and project changes. */
+html.cinema-active .cinema{--intro-run:1.9;--project-run:.88}
+@media(max-width:700px){html.cinema-active .cinema{--intro-run:1.85;--project-run:.78}}

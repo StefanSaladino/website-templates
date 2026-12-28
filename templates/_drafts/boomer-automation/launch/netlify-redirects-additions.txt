@@ -1,0 +1,8 @@
+# Review-only launch mapping. Merge before any catch-all rule; verify target files exist.
+/systems                    /services/automation-systems       301
+/systems.html               /services/automation-systems       301
+/services/website-design    /website-design.html               200
+/services/digital-advertising /digital-advertising.html         200
+/services/search-optimization /search-optimization.html         200
+/services/automation-systems /automation-systems.html           200
+/resources/advertising-planner /resources/advertising-planner.html 200

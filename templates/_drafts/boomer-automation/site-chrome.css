@@ -76,3 +76,23 @@ html[data-interior] main h3{line-height:1.17}
  html[data-interior] main .interior-closing{padding-block:clamp(45px,8svh,78px)}
  html[data-interior] main .process-hero h1{max-width:17ch}
 }
+
+/* B25: nested navigation. Native disclosures remain usable without JavaScript. */
+.site-chrome .desktop-nav{gap:clamp(10px,1.2vw,22px)}
+.site-chrome .nav-group{position:relative;min-width:0}
+.site-chrome .nav-group>summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#f4f1e9;font:inherit}
+.site-chrome .nav-group>summary::-webkit-details-marker{display:none}
+.site-chrome .nav-group>summary.nav-current,.site-chrome .nav-group[open]>summary{color:#ebcd91}
+.site-chrome .nav-caret{width:7px;height:7px;border-bottom:1px solid currentColor;border-right:1px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.site-chrome .nav-group[open]>.nav-submenu{display:flex}
+.site-chrome .nav-group[open] .nav-caret{transform:translateY(2px) rotate(225deg)}
+.site-chrome .desktop-nav .nav-submenu{display:none;flex-direction:column;position:absolute;top:100%;left:0;min-width:260px;max-width:340px;padding:8px 14px;background:#0e1317;border:1px solid #b38c5266;box-shadow:0 12px 28px #0007;white-space:normal}
+.site-chrome .desktop-nav .nav-group:last-of-type .nav-submenu{left:auto;right:0}
+.site-chrome .nav-submenu a{min-height:44px;padding:7px 6px;line-height:1.35;white-space:normal;border-bottom:1px solid #ad8d552b}
+.site-chrome .nav-submenu a:last-child{border-bottom:0}
+.site-chrome .mobile-nav .nav-group>summary{justify-content:space-between;width:100%;padding:8px 3px;border-bottom:1px solid #ad8d5533;min-height:48px}
+.site-chrome .mobile-nav .nav-submenu{display:none;flex-direction:column;padding-left:16px;border-left:1px solid #ad8d5552}
+.site-chrome .mobile-nav .nav-group[open]>.nav-submenu{display:flex}
+.site-chrome .mobile-nav .nav-submenu a{font-size:15px}
+.site-chrome:has(.desktop-nav .nav-group[open]){background:#080b0ef5;border-bottom-color:#ad8d5552}
+@media(min-width:1001px) and (max-width:1180px){.site-chrome .desktop-nav{gap:10px;font-size:13px}.site-chrome .site-brand{font-size:15px;gap:4px}.site-chrome .site-brand img{width:36px;height:36px}.site-chrome .nav-contact{padding-inline:10px}.site-chrome{padding-inline:26px}}
