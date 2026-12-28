@@ -97,3 +97,22 @@ main.guide-reader section h2{font-size:clamp(25px,3vw,36px);line-height:1.2}
   html[data-interior=about] :is(.documentary-chapter,#convergence,#image-credits),
   html[data-interior=portfolio] :is(.exhibit,.project-interior){scroll-margin-top:0}
 }
+
+/* B28a: the natural-flow opening must reserve full glyph metrics as well as
+   its line boxes. Preserve the cinematic phase geometry separately. */
+html:not(.cinema-active) .home-polish .hero h1{line-height:1.13}
+html[data-interior=about] .convergence-intro .page-kicker{margin-inline:auto;text-align:center}
+html[data-interior=about] #convergence{scroll-margin-top:max(0px,calc(var(--doc-nav,60px) - 14px))}
+html[data-interior=about] #image-credits{scroll-margin-top:0}
+/* Real website captures are evidence, not background photography. Keep the
+   entire screenshot visible within the documentary triptych. */
+.convergence-panel:is([data-panel=software],[data-panel=enterprise]){
+  background:radial-gradient(ellipse at 50% 45%,#263133,#0d1316 72%);
+  border:1px solid #ad8d5538;
+}
+.convergence-panel:is([data-panel=software],[data-panel=enterprise]) img{
+  object-fit:contain;object-position:center;
+}
+@media(max-height:540px){
+ html[data-interior=about] #convergence{scroll-margin-top:0}
+}

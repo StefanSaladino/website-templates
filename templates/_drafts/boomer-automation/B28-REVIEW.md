@@ -31,3 +31,19 @@ updates the old homepage/section assumptions and checks the active route set at
 multiple desktop, tablet, phone and landscape viewports in Chromium and WebKit.
 Browser results and rendered evidence are separate from these static checks; do
 not infer a complete production-release audit from publication of the draft.
+
+## B28a — follow-up to first browser run
+
+The first integrated browser run checked 216 route/viewport combinations (205 passed,
+11 failed). Every failure was the reduced-motion homepage headline's tight line box,
+not a missing page or an interior heading. Live inspection reproduced 248px scroll
+height in a 240px line box. Give the natural-flow title full glyph clearance while
+preserving the original cinematic geometry. Also center the About convergence kicker,
+prevent an anchor from shifting the sticky stage past the viewport, and contain the
+two real website screenshots so their internal lettering is not cropped. The About
+regression now verifies that the sticky nav releases before the actual following
+section rather than requiring it to cross the fixed header despite deliberate
+scroll-padding. Portfolio, contact and privacy review jobs passed in B28; several
+legacy scripts still target the previously superseded comparison, five-step process,
+old offers, or prior benchmark values. A passing integrated audit is not a claim
+that every legacy script passed.
