@@ -8,7 +8,7 @@ function paint(){
  frame=0;let closest=null,dist=Infinity;const vh=innerHeight,wide=innerWidth,hr=hall.getBoundingClientRect(),offset=(document.querySelector('[data-site-header]')?.offsetHeight||0)+55,on=motion(),updates=[];
  // Read all visible exhibit geometry before writing transforms.
  for(const el of exhibits){const r=el.getBoundingClientRect(),s=el.querySelector('.exhibit-stage');if(r.bottom<0||r.top>vh*1.5)continue;const d=Math.abs(r.top+r.height*.5-vh*.5);if(d<dist){dist=d;closest=el.dataset.exhibit}
- const sticky=parseFloat(getComputedStyle(s).top)||55,span=Math.max(1,r.height-s.getBoundingClientRect().height),p=clamp((sticky-r.top)/span),ease=p*p*(3-2*p),side=el.dataset.side==='left'?-1:1,moving=on&&!el.classList.contains('is-entered');
+ const sticky=parseFloat(getComputedStyle(s).top)||55,span=Math.max(1,r.height-s.getBoundingClientRect().height),p=clamp((sticky-r.top)/span),ease=p*p*(3-2*p),side=el.dataset.side==='left'?-1:1,moving=on&&root.dataset.layout!=='b26'&&!el.classList.contains('is-entered');
  updates.push({el,p,angle:moving?side*(wide<=700?22:43)*(1-ease):0,x:moving?side*Math.min(wide*.14,160)*(1-ease):0,zoom:moving?.70+.30*ease:1})}
  progress.style.width=(clamp((offset-hr.top)/Math.max(1,hr.height-vh+offset))*100)+'%';
  for(const {el,p,angle,x,zoom} of updates){el.style.setProperty('--approach',p.toFixed(4));el.style.setProperty('--angle',angle.toFixed(3)+'deg');el.style.setProperty('--offset',x.toFixed(2)+'px');el.style.setProperty('--zoom',zoom.toFixed(4))}
