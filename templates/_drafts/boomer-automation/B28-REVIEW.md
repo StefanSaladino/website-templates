@@ -47,3 +47,14 @@ scroll-padding. Portfolio, contact and privacy review jobs passed in B28; severa
 legacy scripts still target the previously superseded comparison, five-step process,
 old offers, or prior benchmark values. A passing integrated audit is not a claim
 that every legacy script passed.
+
+## B28b — final static composition
+
+B28a integrated review (run 52387977846, integrated job 162045000158) passed all
+216 route/viewport checks in Chromium and WebKit; sampled automated axe checks
+reported zero violations. Portfolio, About, Contact and Privacy jobs also passed.
+Rendered mobile screenshots were reviewed. The desktop reduced-motion screenshot
+showed the oversized decorative lion behind the CTA, so reduce only that static
+desktop emblem to keep the offer separate. No normal-motion size or timing changes.
+The current suite does not establish physical-device performance or production
+release readiness, and the superseded legacy tests are not all green.

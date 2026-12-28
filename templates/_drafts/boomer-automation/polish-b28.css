@@ -116,3 +116,10 @@ html[data-interior=about] #image-credits{scroll-margin-top:0}
 @media(max-height:540px){
  html[data-interior=about] #convergence{scroll-margin-top:0}
 }
+/* The static desktop emblem occupies the visual field above the offer rather
+   than intersecting the CTA. The animated hero keeps its measured emblem. */
+@media(min-width:701px) and (min-height:620px){
+ html:not(.cinema-active) .home-polish .signature-emblem{
+   width:min(45vw,44svh,460px);
+ }
+}
