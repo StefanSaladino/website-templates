@@ -77,7 +77,6 @@ html[data-interior=planner] .planner-intro{margin-bottom:22px}
 .tier-at-a-glance dt{font-weight:700;color:#e1c797}
 .tier-at-a-glance dd{margin:0;color:var(--offer-copy)}
 .tier-at-a-glance>p{margin-top:18px}
-.chapter-audit{background:#171c1f;--chapter-accent:#e3c28b;--chapter-copy:#d0cdc5;--chapter-line:#ad8d5552}
 @media(min-width:701px){.stage-navigation-inner{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:clamp(8px,1.2vw,17px)!important}}
 .planner-explain{padding:10px 0;color:#d0cdc5;font-size:14px;line-height:1.5}
 .planner-result-note{font-size:14px;color:#d0cdc5;margin:8px 0 14px;line-height:1.5}

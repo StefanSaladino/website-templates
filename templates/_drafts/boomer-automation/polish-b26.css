@@ -122,29 +122,7 @@ html[data-interior=service] main .service-related h2{font-size:clamp(24px,2.7vw,
 .journey-section{padding-block:40px!important}
 html[data-interior=service] main .journey-section h2{font-size:var(--section-title)}
 
-/* Process: a compact stage rail; alternating paper and graphite remain. */
-.process-hero{padding-block:clamp(38px,5vw,68px) 34px}
-html[data-interior=process] main .process-hero h1{max-width:20ch;margin-top:14px}
-.hero-bottom{margin-top:22px;padding-top:16px}
-.hero-bottom p{font-size:18px;max-width:56ch;line-height:1.5}
-.journey-heading{padding-block:35px 22px}
-.journey-heading h2{margin-top:10px}
-.stage-navigation-inner{gap:8px!important}
-.stage-navigation a{min-height:61px;padding:9px 0}
-.process-stage{scroll-margin-top:calc(var(--site-header-h) + 70px)}
-.chapter-inner{min-height:0;padding-block:clamp(30px,4.3vw,58px);gap:clamp(24px,5vw,65px)}
-.stage-meta{margin-bottom:18px;gap:12px}
-.stage-number{font-size:clamp(39px,4.3vw,58px);line-height:1.05;letter-spacing:-.045em}
-.chapter-title h3,.chapter-3 .chapter-title h3{font-size:clamp(28px,3.3vw,44px);max-width:20ch;line-height:1.14}
-.stage-description{font-size:17px;line-height:1.55;max-width:55ch}
-.stage-outcome{margin-top:15px;padding-top:12px}
-.stage-outcome p{font-size:15px}
-.chapter-5 .chapter-inner{padding-bottom:clamp(30px,4.3vw,58px)}
-.working-together{padding-block:clamp(38px,5vw,68px)}
-.together-heading{gap:16px 40px;align-items:start}
-.together-heading>p:last-child{font-size:17px}
-.together-notes{margin-top:30px;gap:24px}
-.together-notes h3{font-size:clamp(20px,2.2vw,28px)}
+/* Process (B29): original B19r chapter geometry restored in process-build.css. */
 
 /* Exhibition: natural-flow fallback; the cinematic approach retains its own bounded stage. */
 .hall-entry{min-height:clamp(430px,65svh,670px);padding-block:clamp(42px,6vw,80px)}
@@ -252,14 +230,7 @@ html[data-interior=privacy] main .policy-layout h2{font-size:clamp(25px,2.7vw,34
  .service-hero-grid figure{max-width:540px}
  .service-detail-list article{padding:21px 0}
  .service-method ol{padding-left:22px}
- .stage-navigation-inner{display:flex!important;overflow-x:auto;gap:16px!important}
- .stage-navigation a{min-width:max-content;padding-inline:3px;min-height:53px}
- .process-stage{scroll-margin-top:56px}
- .chapter-inner{gap:14px!important;min-height:0;padding-block:30px}
- .chapter-2 .chapter-title,.chapter-4 .chapter-title,.chapter-2 .stage-details,.chapter-4 .stage-details{grid-column:auto;grid-row:auto}
- .together-heading,.together-notes,.library-intro{grid-template-columns:1fr;gap:20px}
- .together-notes{margin-top:22px}
- .together-heading .page-kicker{grid-column:1}
+ .library-intro{grid-template-columns:1fr;gap:20px}
  .hall-entry{min-height:430px;padding-block:45px 65px}
  html:not(.gallery-motion) .exhibit-frame{width:100%}
  .about-hero{min-height:470px}
