@@ -2,7 +2,7 @@
 // The glass sheet, beads and distant surface share one camera and light.
 function makeSea(coast,reduced,render=false){
   const canvas=coast.querySelector('canvas'), shore=coast.querySelector('img')
-  const glass=document.querySelector('.glass'), header=document.querySelector('.screen header')
+  const can=document.querySelector('.cold'), header=document.querySelector('.screen header')
   const glsl=`
     precision highp float;
     uniform vec2 size;
@@ -17,41 +17,10 @@ function makeSea(coast,reduced,render=false){
     float spot(float x){return exp(-x*x);}
     float hash(float x){return fract(sin(x*73.12+1.721)*16759.431);}
     vec4 field(vec2 p){return texture(grains,p/256.)-.5;}
-    // Let the rim and ice break into refracting rivulets. The field travels
-    // down the glass and meets the expanding crown at the contact line.
-    float melt(vec2 p,vec4 m){
-      float crest=.67-.78*S(.15,1.21,T)+.068*m.y+.041*sin(19.*p.x-3.4*T)+.023*m.w;
-      return S(-.074,.113,-p.y-crest)*S(.07,.26,T);
-    }
     vec3 label(vec2 st){
       vec2 uv=(st-gate.xy)*vec2(size.x/size.y,1.)/gate.z+vec2(.5,.83456);
       vec3 red=vec3(.38,.055,.075);
-      vec2 p=uv-vec2(.5,.83456);
-      float frame=S(.5,.44,max(abs(uv.x-.5),abs(uv.y-.5)));
-      if(frame==0.)return red;
-      if(T<.07||abs(p.x)>.39||p.y>.13)return mix(red,texture(product,uv).rgb,frame);
-      vec4 a=field(p*vec2(29.,12.)-vec2(1.1,5.6)*T);
-      vec4 b=field(p*vec2(86.,39.)+1.05*a.xy-vec2(.7,18.)*T);
-      vec4 n=a+.44*b;
-      float phase=melt(p,n);
-      float edge=4.*phase*(1.-phase);
-      float radius=.201-.036*clamp(p.y,-.6,0.);
-      float u=abs(p.x)/radius;
-      float affected=S(1.6,1.,u)*S(.1,0.,p.y);
-      vec2 warp=vec2(.048,.084)*n.xz*affected*phase;
-      warp.y-=.073*affected*phase*phase;
-      vec3 c=texture(product,uv+warp).rgb;
-      vec3 pool=textureLod(landscape,vec2(.43,.842)+.21*p+vec2(.061,.054)*n.xz,1.7).rgb;
-      float rim=S(1.06,.9,u+.13*n.x)*S(.057,.01,p.y)*S(-.666,-.56,p.y-.032*n.z);
-      vec3 clear=vec3(.054,.16,.179)+pool*vec3(.68,.6,.52);
-      vec3 glint=sun*(spot((n.x-.34)*14.)+.62*spot((n.y+.27)*36.));
-      vec3 water=mix(vec3(.47,.077,.053),clear,S(.21,.88,T+.27*n.z));
-      water+=.37*glint+.13*n.z;
-      float drain=S(.65,1.36,T-.56*p.y+.12*n.x);
-      vec3 setColor=red+vec3(.28,.05,.02)*spot(p.x*3.2)*spot((p.y+.25)*2.5);
-      c=mix(c,mix(setColor,water,rim*(1.-drain)),phase*affected);
-      c+=.45*glint*rim*edge;
-      return mix(red,c,frame);
+      return mix(red,texture(product,uv).rgb,S(.5,.44,max(abs(uv.x-.5),abs(uv.y-.5))));
     }
     vec2 project(vec3 p){
       float zoom=1./max(.16,1.-p.z*.92);
@@ -235,7 +204,7 @@ function makeSea(coast,reduced,render=false){
       height+=launch*v*v*(.022*cos(24.*a-t*5.)+.013*sin(34.*a+t*4.)+.025*finger);
       height+=surge*face*.16*v;
       height+=launch*(v*(ripples+.011*sin(26.*a+5.*v))+.024*sin(3.14*v));
-      float r=mix(.203*gate.z,.128,launch)+.069*launch+.16*spread+.44*surge;
+      float r=.128+.069*launch+.16*spread+.44*surge;
       r+=spread*(.167*pow(v,3.)-.079*sin(3.14*v)+ripples+.025*finger*v*v+.04*cos(a*5.+v*4.+t)*v);
       r+=launch*.026*sin(9.*a+t+v*6.)*v;
       r+=launch*(.051*sin(5.*a-1.4*t)*v+.012*cos(21.*a-t+v*4.1)*v);
@@ -307,8 +276,8 @@ function makeSea(coast,reduced,render=false){
       vec2 st=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
       if(pos.z<0.){
         vec2 occluder=(st-gate.xy)*vec2(size.x/size.y,1.)/gate.z;
-        float glassRadius=.2-.036*clamp(occluder.y,-.6,0.);
-        if(abs(occluder.x)<glassRadius&&occluder.y>-.6&&occluder.y<.012&&T<.83)discard;
+        float canRadius=.136-.015*S(.67,.735,-occluder.y)-.014*S(-.043,-.005,occluder.y);
+        if(abs(occluder.x)<canRadius&&occluder.y>-.744&&occluder.y<.002)discard;
       }
       vec3 n;
       float density;
@@ -407,7 +376,7 @@ function makeSea(coast,reduced,render=false){
     }
   }
   function init(){
-    if(ready||failed||reduced.matches||!shore.naturalWidth||!glass.naturalWidth)return
+    if(ready||failed||reduced.matches||!shore.naturalWidth||!can.naturalWidth)return
     try{
       if(mode==='film'&&!render){failed=true;return}
       gl=canvas.getContext('webgl2',{alpha:false,antialias:false,stencil:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:!render&&mode!=='live'})
@@ -423,7 +392,7 @@ function makeSea(coast,reduced,render=false){
       splash=compile(geometry+sheet,water)
       particles=compile(geometry+spray,'#define DROPS\n'+water)
       texture(0,shore)
-      texture(1,glass)
+      texture(1,can)
       const random=new Uint8Array(256*256*4)
       let seed=1107
       for(let n=0;n<random.length;n++){
@@ -460,7 +429,7 @@ function makeSea(coast,reduced,render=false){
   function preload(){
     if(ready||render||reduced.matches||!film)return
     const portrait=innerWidth<innerHeight*.88
-    const src=portrait?'swell-tall.mp4?v=503':'swell-wide.mp4?v=503'
+    const src=portrait?'swell-tall.mp4?v=504':'swell-wide.mp4?v=504'
     if(track===src)return
     tall=portrait
     track=src

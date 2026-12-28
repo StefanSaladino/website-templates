@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Follow a sparkling blood orange from the first cut to an ice-cold glass on the coast of Cefalù. A bilingual design concept by Boomer Automation.">
+<meta name="description" content="Follow a sparkling blood orange from the first cut to a chilled can and the coast of Cefalù. A bilingual design concept by Boomer Automation.">
 <meta property="og:title" content="ARANCIA — Summer in a sip">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://stefansaladino.github.io/website-templates/templates/arancia/gallery-opening.webp">
@@ -12,7 +12,7 @@
 <title>ARANCIA — Sparkling Blood Orange</title>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="type/BodoniModa_400Regular_Italic.woff2">
-<link rel="stylesheet" href="hero.css?v=503">
+<link rel="stylesheet" href="hero.css?v=504">
 </head>
 <body>
 <div class="stops" aria-hidden="true"><div></div><div></div><div></div></div>
@@ -62,8 +62,6 @@
   <div class="table" role="img">
     <img src="surface.webp" class="surface" alt="" width="640" height="640">
     <video id="returnFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
-    <video id="serveFilm" muted playsinline webkit-playsinline aria-hidden="true" disablepictureinpicture preload="none"></video>
-    <img src="glass.webp?v=503" class="glass" alt="" width="1408" height="1408" fetchpriority="low">
     <canvas id="poolBackup" width="512" height="512" aria-hidden="true"></canvas>
     <img src="ice.webp?v=360" class="cold" alt="" width="1408" height="1408" fetchpriority="low">
     <canvas id="coldDew" width="1152" height="1152" aria-hidden="true"></canvas>
@@ -106,10 +104,10 @@ const copy = {
   en: {
     hero: ['Sparkling blood orange','Summer','in a sip.','The bite of blood orange, fine bubbles and a hint of bitter peel.','Explore the label'],
     detail: ['The illustration','The coast','up close.','Follow the arches along the water to the little church tucked into the hillside.','View the can'],
-    ritual:['The serving ritual','Best served','ice cold.','Pour slowly over ice in a chilled glass. Let the bubbles rise.','Back to the orange'],
-    pool:'A bead of condensation splashes into a pool. The water draws together to form a chilled can that pours sparkling blood orange over ice.',
-    coast:['Take me to the coast','From Sicily,','with love.','Start again','Back to the glass','Replay the wave','Photo credits','The waterfront of Cefalù, Sicily, seen from the sea.','Adapted with animated water, colour grading and a responsive crop.','Close'],
-    again:'Replay the ritual', queued:'To the coast after the pour', skipLink:'Skip to content', onward:'Scroll to follow a drop', still:'Serving suggestion',
+    ritual:['The serving ritual','Best served','ice cold.','Pour slowly over ice in a chilled glass. Finish with a twist of blood orange peel.','Back to the orange'],
+    pool:'A bead of condensation splashes into a pool. The water draws together to form a chilled can.',
+    coast:['Take me to the coast','From Sicily,','with love.','Start again','Back to the can','Replay the wave','Photo credits','The waterfront of Cefalù, Sicily, seen from the sea.','Adapted with animated water, colour grading and a responsive crop.','Close'],
+    again:'Replay the drop', skipLink:'Skip to content', onward:'Scroll to follow a drop', still:'Serving suggestion',
     language:'Language', controls:'Film controls', skip:'Skip', pause:'Pause', resume:'Resume', play:'Play', replay:'Replay',
     viewCan:'View can', watch:'Play film', retry:'Try again', loading:'Loading…',
     fruit:'A fresh blood orange glistening with dew', film:'A blood orange splits open and a splash of sparkling juice reveals a chilled can.',
@@ -118,10 +116,10 @@ const copy = {
   it: {
     hero: ['Aranciata rossa frizzante','L’estate','in un sorso.','Il gusto vivace dell’arancia rossa, bollicine fini e una nota amara di scorza.','Scopri l’etichetta'],
     detail: ['L’illustrazione','La costa','da vicino.','Segui gli archi sul mare fino alla chiesetta tra le case arroccate sul pendio.','Vedi la lattina'],
-    ritual:['Il rituale','Da servire','ben fredda.','Versa lentamente sul ghiaccio e lascia salire le bollicine.','Torna all’arancia'],
-    pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. L’acqua si raccoglie e prende la forma di una lattina ghiacciata. L’aranciata scende nel bicchiere colmo di ghiaccio.',
-    coast:['Portami al mare','Dalla Sicilia,','con amore.','Ricomincia','Torna al bicchiere','Rivedi l’onda','Crediti foto','Il lungomare di Cefalù, in Sicilia, visto dal mare.','Fotografia adattata con acqua animata, correzione del colore e inquadratura variabile.','Chiudi'],
-    again:'Rivedi il rituale', queued:'Al mare dopo il brindisi', skipLink:'Vai al contenuto', onward:'Scorri per seguire una goccia', still:'Come servirla',
+    ritual:['Il rituale','Da servire','ben fredda.','Versa sul ghiaccio in un bicchiere freddo. Aggiungi una scorza d’arancia rossa.','Torna all’arancia'],
+    pool:'Una goccia di condensa cade e si allarga in una pozza d’acqua. L’acqua si raccoglie e prende la forma di una lattina ghiacciata.',
+    coast:['Portami al mare','Dalla Sicilia,','con amore.','Ricomincia','Torna alla lattina','Rivedi l’onda','Crediti foto','Il lungomare di Cefalù, in Sicilia, visto dal mare.','Fotografia adattata con acqua animata, correzione del colore e inquadratura variabile.','Chiudi'],
+    again:'Rivedi la goccia', skipLink:'Vai al contenuto', onward:'Scorri per seguire una goccia', still:'Come servirla',
     language:'Lingua', controls:'Comandi del filmato', skip:'Salta', pause:'Pausa', resume:'Riprendi', play:'Avvia', replay:'Rivedi',
     viewCan:'Vedi la lattina', watch:'Guarda il filmato', retry:'Riprova', loading:'Caricamento…',
     fruit:'Un’arancia rossa coperta di gocce di rugiada', film:'Un’arancia rossa si apre e uno spruzzo di succo frizzante rivela una lattina ghiacciata.',
@@ -151,7 +149,7 @@ function language(){
   $('#again').textContent=c.again
   const [travel,first,second,start,back,wave,credits,alt,production,dismiss]=c.coast
   $('.skip-link').textContent=c.skipLink
-  $('#travel').textContent=$('#travel').hasAttribute('data-queued')?c.queued:travel
+  $('#travel').textContent=travel
   $('#salute span').textContent=first
   $('#salute i').textContent=second
   $('#restart').textContent=start
@@ -390,7 +388,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 language()
 schedule()
 </script>
-<script src="sea.js?v=503"></script>
-<script src="condensation.js?v=503"></script>
+<script src="sea.js?v=504"></script>
+<script src="condensation.js?v=504"></script>
 </body>
 </html>

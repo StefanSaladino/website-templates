@@ -162,7 +162,7 @@ main[aria-hidden=true],.cellar[aria-hidden=true]{pointer-events:none}
   mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 6% 94%,transparent);
   mask-composite:intersect
 }
-.table .surface,.table[data-view=video] #returnFilm,.table[data-view=pouring] #serveFilm,.table[data-view=glass] .glass,.table[data-view=frames] #poolBackup,.table[data-view=still] .cold,.table[data-view=still] #coldDew{opacity:1}
+.table .surface,.table[data-view=video] video,.table[data-view=frames] #poolBackup,.table[data-view=still] .cold,.table[data-view=still] #coldDew{opacity:1}
 .table[data-view=still] #coldDew{transition:opacity .53s}
 .ritual{width:46%;margin:11svh 0 7svh 8%;position:relative}
 #ritual{outline:none}

@@ -1,5 +1,7 @@
 # ARANCIA — stream-follow serving rebuild (S00–S07)
 
+**Release decision — 2026-12-28:** The owner paused the glass-pour experience for the public template. The main ARANCIA route restores the A04.1 preview sequence (orange → can → condensation → chilled can → Sicilia). Keep this roadmap and the `arancia-pour-rebuild` branch as research history; do not reintegrate the glass pour without fresh owner approval.
+
 **Direction and all phase scopes locked:** 2026-12-16, owner-approved stream-follow creative direction and execution order. Individual shots, materials and implementation results are not yet approved.  
 **Rollback:** `fb992d74eb3063a57ee48c3f0700c6d03a00d4b4` — [R06 integrated preview](https://stefansaladino.github.io/website-templates/previews/arancia/pour/r05b.html).  
 **Working branch:** `arancia-pour-rebuild`. New isolated route under `previews/arancia/pour/`.  
