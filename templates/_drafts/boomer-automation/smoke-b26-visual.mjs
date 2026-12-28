@@ -37,6 +37,7 @@ for (const [name, engine] of [['chromium',chromium],['webkit',webkit]]) {
           for(let i=0;i<5;i++) {
             const button=page.locator('[data-project="'+i+'"]');
             await button.click();
+            await page.waitForFunction(i=>document.querySelector('[data-project="'+i+'"]').getAttribute('aria-pressed')==='true',i);
             assert.equal(await button.getAttribute('aria-pressed'),'true');
             const artwork=page.locator('.artwork[data-art="'+i+'"]');
             assert(await artwork.isVisible());
@@ -44,11 +45,21 @@ for (const [name, engine] of [['chromium',chromium],['webkit',webkit]]) {
           }
           await page.locator('[data-project="0"]').focus();
           await page.keyboard.press('ArrowRight');
+          await page.waitForFunction(()=>document.querySelector('[data-project="1"]').getAttribute('aria-pressed')==='true');
           assert.equal(await page.locator('[data-project="1"]').getAttribute('aria-pressed'),'true');
         }
         if(slug==='services') assert.equal(await page.locator('.offer-cards .offer-row').count(),4);
         if(slug==='process') assert.equal(await page.locator('.process-stage:visible').count(),6);
-        if(slug==='portfolio') assert.equal(await page.locator('.exhibit-stage:visible').count(),7);
+        if(slug==='portfolio') {
+          assert.equal(await page.locator('.exhibit-stage:visible').count(),7);
+          const overlap=await page.locator('.exhibit-stage').evaluateAll(stages=>stages.some(s=>{
+            const label=s.querySelector('.exhibit-ident').getBoundingClientRect();
+            const frame=s.querySelector('.exhibit-frame').getBoundingClientRect();
+            const plaque=s.querySelector('.exhibit-plaque').getBoundingClientRect();
+            return frame.top<label.bottom-2||frame.bottom>plaque.top+2||frame.height<40;
+          }));
+          assert.equal(overlap,false,'exhibit image intersects its heading or plaque');
+        }
         assert.deepEqual(errors,[],slug+' runtime errors');
         page.off('pageerror',onError);
         if(width===1440||width===390) {

@@ -234,10 +234,11 @@ function setup(){geometry=null;frameMotionKey='';lastRenderedPhase=NaN;const on=
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:motionReduced()?'instant':'smooth'})}
 // On the current homepage, project changes are deliberate events rather than
 // a mandatory scroll sequence. Keep the old study pages' cinema intact.
-let selectedProject=0;
+let selectedProject=0,requestedProject=0,projectRequest=0;
 const workAccents=['37 69 76','46 58 79','84 49 32','70 65 55','46 73 63'];
 function showProject(index){
  selectedProject=(index+arts.length)%arts.length;
+ requestedProject=selectedProject;
  work.style.setProperty('--work-accent',workAccents[selectedProject]);
  arts.forEach((article,i)=>{
   const selected=i===selectedProject;
@@ -250,14 +251,25 @@ function showProject(index){
  nav.hidden=false;
  nav.closest('.gallery').setAttribute('data-gallery-ready','');
 }
-buttons.forEach((b,i)=>b.addEventListener('click',()=>eventGallery?showProject(i):seek(i+1)));
+// Preload the small, already-authorized local portfolio images. Leave the
+// previous project visible until its replacement decodes; never flash a blank frame.
+if(eventGallery)arts.forEach(article=>{const img=article.querySelector('img');img.loading='eager';img.decode().catch(()=>{});});
+async function chooseProject(index){
+ const next=(index+arts.length)%arts.length;
+ requestedProject=next;
+ const token=++projectRequest;
+ const img=arts[next].querySelector('img');
+ try{if(!img.complete||!img.naturalWidth)await img.decode()}catch{}
+ if(token===projectRequest)showProject(next);
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>eventGallery?chooseProject(i):seek(i+1)));
 if(eventGallery)nav.addEventListener('keydown',e=>{
  const keys=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Home','End'];
  if(!keys.includes(e.key))return;
  e.preventDefault();
- const next=e.key==='Home'?0:e.key==='End'?arts.length-1:selectedProject+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
- showProject(next);
- buttons[selectedProject].focus({preventScroll:true});
+ const next=e.key==='Home'?0:e.key==='End'?arts.length-1:requestedProject+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+ chooseProject(next);
+ buttons[(next+arts.length)%arts.length].focus({preventScroll:true});
 });
 document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));
 function pointer(e){if(motionReduced()||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
