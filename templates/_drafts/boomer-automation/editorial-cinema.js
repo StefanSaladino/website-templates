@@ -15,7 +15,7 @@ function svgElement(tag,attrs,parent){const e=document.createElementNS(ns,tag);O
    At the end the strips themselves ARE the border; no independent outline is faded in. */
 function makePieces(){
  fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];
- const defs=svgElement('defs',{},fragmentSvg),shape=document.querySelector('#hero-shape').getAttribute('d');
+ const batch=document.createDocumentFragment(),defs=svgElement('defs',{},batch),shape=document.querySelector('#hero-shape').getAttribute('d');
  const grad=svgElement('linearGradient',{id:'piece-metal',x1:'.12',y1:'.08',x2:'.89',y2:'.92'},defs);
  for(const [offset,color] of [[0,'#65512b'],[.21,'#b8944d'],[.36,'#f1d49a'],[.43,'#957137'],[.63,'#5b4425'],[.81,'#d2af66'],[1,'#8b6b35']])svgElement('stop',{offset,'stop-color':color},grad);
  const rail=svgElement('linearGradient',{id:'rail-metal',x1:'0',y1:'0',x2:'0',y2:'1'},defs);
@@ -25,13 +25,14 @@ function makePieces(){
  cells.forEach(([row,col],i)=>{
   const xx=180+col*890/3,yy=100+row*250,cx=xx+890/6,cy=yy+125;
   const clip=svgElement('clipPath',{id:'fragment-'+i},defs);svgElement('rect',{x:xx,y:yy,width:890/3+.25,height:250.25},clip);
-  const group=svgElement('g',{'data-frame-piece':i},fragmentSvg);
+  const group=svgElement('g',{'data-frame-piece':i},batch);
   const slice=svgElement('g',{},group),inner=svgElement('g',{'clip-path':'url(#fragment-'+i+')',transform:'translate('+(-cx)+' '+(-cy)+')'},slice);
   svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'#4b3922',transform:'translate(6 9)'},inner);
   svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'url(#piece-metal)',stroke:'#cfb071','stroke-width':2.3},inner);
   const strip=svgElement('rect',{'data-frame-strip':i,fill:'url(#rail-metal)',opacity:0,rx:0},group);
   framePieces.push({group,slice,strip,cx,cy,row,col})
  });
+ fragmentSvg.append(batch);
 }
 function clearPieces(){fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
 /* Find the largest complete 16:10 exhibition that fits the measured content.
@@ -137,7 +138,8 @@ function easedPhase(target,dt){
  // More deliberate motion across the first phase, including fast/reverse swipes.
  // Project browsing catches up quickly; do not slow normal page scrolling.
  const crossing=phase<1&&target>phase||phase>0&&target<1||phase>=5&&target>phase||phase>5&&target<phase;
- const tau=crossing?180:115,rate=crossing?1.55:5.5;
+ const distant=Math.abs(delta)>1.25;
+ const tau=distant?95:crossing?180:115,rate=distant?7.5:crossing?1.55:5.5;
  return phase+Math.sign(delta)*Math.min(Math.abs(delta),Math.abs(delta)*(1-Math.exp(-dt/tau)),rate*dt/1000);
 }
 /* B10f — light reflected from the actual artwork, not another image or scene.
@@ -217,7 +219,7 @@ function buildHandoff(p){
  });
  fragmentSvg.dataset.bridgeAssembled=String(t>=.74);
 }
-function draw(now){raf=0;if(document.hidden||!visible||playing)return;const dt=last?Math.min(40,now-last):16;last=now;const on=enabled();if(on&&(dirty||!geometry))measure();targetPhase=on?progress():0;
+function draw(now){raf=0;if(document.hidden||!visible||playing)return;const dt=last?Math.min(50,now-last):16;last=now;const on=enabled();if(on&&(dirty||!geometry))measure();targetPhase=on?progress():0;
  // At the actual end of the pinned stage, finish rather than leave stale animation behind.
  const end=geometry?.distance.bridge?6:5,exiting=targetPhase>=end-.001&&geometry&&scrollY>geometry.origin+geometry.distance.run+2;
  const candidate=exiting?end:easedPhase(targetPhase,dt),q=Math.abs(candidate-targetPhase)<.0015?targetPhase:candidate;phase=q;cinema.dataset.targetPhase=targetPhase.toFixed(4);

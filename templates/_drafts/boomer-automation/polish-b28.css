@@ -1,0 +1,99 @@
+/* B28: optical spacing, legible surfaces and responsive refinement.
+   The B27 lion-to-frame, shutters, rail and exhibition geometry remain intact. */
+html body header.site-chrome[data-site-header],
+html.cinema-active body header.site-chrome[data-site-header][data-scrolled] {
+  background:#080b0e;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-interior] :is(.documentary-nav,.stage-navigation,.hall-directory) {
+  backdrop-filter:none;-webkit-backdrop-filter:none;background:#0b0e10;
+}
+
+/* A coherent offer: equal rows, readable tags, one accessible full-card link. */
+.offer-cards .offer-row {
+  grid-template-rows:auto 1fr;gap:12px;padding:clamp(20px,2.2vw,30px);
+  overflow:visible;align-content:stretch;isolation:isolate;
+}
+.offer-cards .offer-row>div{min-width:0}
+.offer-cards .offer-row>div:last-child{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+.offer-cards .offer-row h3{font-size:clamp(22px,2.15vw,31px);line-height:1.18;text-wrap:balance}
+.offer-cards .offer-row h3 span{color:var(--offer-gold,#cba568)}
+.offer-cards .offer-row>div:first-child p{max-width:none;font-size:14px;line-height:1.55}
+.offer-cards .offer-row>div:last-child p{margin-bottom:8px}
+.offer-cards .offer-row .offer-link{margin-top:auto;align-self:flex-start;position:static}
+.offer-cards .offer-row .offer-link::before{content:"";position:absolute;inset:0;z-index:1}
+.offer-cards .offer-row:focus-within{outline:2px solid #e0c58e;outline-offset:-2px}
+.offer-cards .offer-row:nth-child(2){background:#171c1e}
+.offer-cards .offer-row:nth-child(3){background:#171b18}
+.offer-cards .offer-row:nth-child(4){background:#211e18}
+.offer-cards .offer-row:hover,.offer-cards .offer-row:focus-within{background:#28261f}
+.home-polish .offer-section,.home-polish .why-section{padding-block:clamp(40px,4.6vw,65px)}
+.home-polish .home-process{grid-template-columns:minmax(0,1fr) minmax(0,.42fr);align-items:center;gap:clamp(20px,4vw,48px)}
+.home-polish .home-process .company-link{justify-self:start;align-self:center}
+.service-lead{padding-bottom:clamp(20px,3vw,42px)}
+.service-detail{padding-block:clamp(27px,3.3vw,48px)}
+.service-hero-grid>div,.service-detail-list article>*{min-width:0}
+.service-hero-grid figure img{display:block;width:100%;height:auto}
+
+/* Secondary sticky navigation must reserve its own actual height, in
+   addition to the site-wide scroll padding. */
+html[data-interior=process] .process-stage{scroll-margin-top:var(--stage-nav-h,65px)}
+html[data-interior=about] :is(.documentary-chapter,#convergence,#image-credits){scroll-margin-top:var(--doc-nav,60px)}
+html[data-interior=about] .documentary-nav{z-index:75}
+/* Restore the documentary visual conclusion as a short, reversible sequence.
+   Only the art region can shrink; headings and the foot remain in flow. */
+.convergence-intro{text-align:center}
+.convergence-intro .chapter-label{text-align:center}
+html.documentary-motion[data-interior=about] .convergence{
+  min-height:calc(var(--doc-vh,100vh)*1.48 - var(--site-header-h) - var(--doc-nav,60px));
+}
+html.documentary-motion[data-interior=about] .convergence-stage{
+  top:calc(var(--site-header-h) + var(--doc-nav,60px));
+  height:calc(var(--doc-vh,100vh) - var(--site-header-h) - var(--doc-nav,60px));
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding-block:clamp(12px,2svh,22px);gap:12px;
+}
+html.documentary-motion[data-interior=about] .convergence-panel{height:min(100cqh,340px)}
+html.documentary-motion[data-interior=about] .convergence-identity img{width:min(105px,30cqh)!important}
+html.documentary-motion[data-interior=about] .convergence-intro h2{
+  font-size:clamp(30px,min(4.4vw,7.2svh),58px);line-height:1.14;
+}
+
+/* Input and output are complementary, not two competing channel offers. */
+.planner-workspace{border:0;gap:clamp(15px,2vw,24px);align-items:start}
+.planner-controls,.planner-results{border:1px solid var(--line);min-width:0}
+.planner-results{background:linear-gradient(145deg,#20241f,#151a1d 58%);border-color:#ad8d5580}
+.recommended-value{font-size:clamp(30px,4vw,54px);font-variant-numeric:tabular-nums;line-height:1.15}
+.result-metrics>*{min-width:0}
+.investment dl div>*{min-width:0;overflow-wrap:anywhere}
+.planner-jump{display:none}
+main.guide-reader h1,
+html[data-interior] main.brief-page h1,html[data-interior] .brief-page h1{
+  font-size:clamp(32px,4vw,52px);line-height:1.13;text-wrap:balance;
+}
+main.guide-reader section h2{font-size:clamp(25px,3vw,36px);line-height:1.2}
+.book{min-width:0;min-height:min-content}
+.book strong,.book em{overflow-wrap:break-word}
+
+@media(max-width:900px){
+  .planner-jump{display:inline-flex;min-height:44px;align-items:center;color:#e5c995;text-decoration:underline;text-underline-offset:4px;align-self:flex-start}
+}
+@media(max-width:700px){
+  .home-polish .home-process{grid-template-columns:minmax(0,1fr);gap:15px}
+  .offer-cards .offer-row{gap:10px}
+  html.documentary-motion[data-interior=about] .convergence{min-height:calc(var(--doc-vh,100vh)*1.40 - var(--site-header-h) - var(--doc-nav,60px))}
+}
+@media(max-width:480px){
+  .publication{grid-template-columns:minmax(0,1fr);gap:12px}
+  .publication .book{grid-row:auto;aspect-ratio:auto;min-height:176px;padding:18px}
+  .publication .book strong{font-size:25px;max-width:19ch}
+  .publication .book em{font-size:18px}
+  .publication .book-brand,.publication .book-edition{font-size:11px}
+  .publication h3{margin-top:3px}
+  .publication p{font-size:15px}
+}
+@media(max-height:540px){
+  html[data-interior] :is(.hall-directory,.documentary-nav,.stage-navigation){position:relative;top:auto!important}
+  html[data-interior=process] .process-stage,
+  html[data-interior=about] :is(.documentary-chapter,#convergence,#image-credits),
+  html[data-interior=portfolio] :is(.exhibit,.project-interior){scroll-margin-top:0}
+}

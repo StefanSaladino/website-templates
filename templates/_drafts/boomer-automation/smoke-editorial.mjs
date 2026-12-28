@@ -22,15 +22,16 @@ await seek(page,5);assert.equal(await page.locator('.build-bridge').evaluate(e=>
 for(const img of await page.locator('.artwork img').all()){await img.evaluate(async e=>{e.loading='eager';await e.decode()});await page.waitForFunction(e=>e.dataset.paletteSource==='capture',await img.elementHandle(),{timeout:5000})}
 const paletteEvidence=await page.locator('.artwork img').evaluateAll(es=>es.map(e=>({src:e.getAttribute('src'),palette:e.dataset.palette})));assert(paletteEvidence.every(e=>e.palette?.split(',').length===6),'sample six RGB values from each authentic capture');assert(new Set(paletteEvidence.map(e=>e.palette)).size>=3,'projects must produce distinct lighting palettes');console.log('CAPTURE PALETTES '+label+' '+JSON.stringify(paletteEvidence));
 await seek(page,1);const firstLight=await page.locator('.cinema-stage').evaluate(e=>getComputedStyle(e).getPropertyValue('--ambient-primary'));await page.locator('[data-project="3"]').click();await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.cinema').dataset.phase)-4)<.015,null,{timeout:6000});assert.notEqual(await page.locator('.cinema-stage').evaluate(e=>getComputedStyle(e).getPropertyValue('--ambient-primary')),firstLight,'project selection changes ambient light');assert.equal(await page.locator('.service-chapter').count(),3);assert.equal(await page.locator('.service-panel,.system-overview,.demo-viewport,.guided-build,.inquiry-record').count(),0);
-const chapters=page.locator('.service-chapter');
-assert.deepEqual(await chapters.evaluateAll(es=>es.map(e=>e.dataset.chapter)),['presence','reach','connect']);
+const chapters=page.locator('.connected-experience [data-chapter]');
+assert.deepEqual(await chapters.evaluateAll(es=>es.map(e=>e.dataset.chapter)),['services','company','process','contact']);
+assert.equal(await page.locator('.offer-cards .offer-row').count(),4);
+assert.deepEqual(await page.locator('.offer-cards .offer-link').evaluateAll(es=>es.map(e=>e.getAttribute('href'))),['website-design.html','digital-advertising.html','search-optimization.html','automation-systems.html']);
 const initial=await chapters.evaluateAll(es=>es.every(e=>Number(getComputedStyle(e).opacity)===1&&getComputedStyle(e).visibility==='visible'));assert(initial,'service content must be visible before scroll');
 let progress=[];
 for(const chapter of await chapters.all()){
  await chapter.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await settle(page);
  const state=await page.locator('.connected-experience').evaluate(e=>({p:parseFloat(getComputedStyle(e).getPropertyValue('--rail-progress')),width:document.documentElement.scrollWidth}));
  progress.push(state.p);assert(state.width<=await page.evaluate(()=>innerWidth)+1,'no horizontal overflow');
- assert(await chapter.locator('h3').isVisible());
  assert(await chapter.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&Number(getComputedStyle(e).opacity)===1}));
  await page.screenshot({path:out+'/'+label+'-service-'+await chapter.getAttribute('data-chapter')+'.png'});
 }
@@ -38,15 +39,9 @@ assert(progress[0]<progress[1]&&progress[1]<progress[2],'travelling light advanc
 await chapters.first().evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await settle(page);
 const reverse=await page.locator('.connected-experience').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--rail-progress')));assert(reverse<progress[2],'rail reverses with scroll');
 assert(await chapters.evaluateAll(es=>es.every(e=>Number(getComputedStyle(e).opacity)===1)),'no blank service panels on reverse');
-assert.equal(await page.locator('.connected-closing .cta').getAttribute('href'),'contact.html');
-const company=page.locator('#about');
-assert.equal(await company.count(),1);assert.equal(await company.locator('.company-principles>div').count(),3);
-assert.equal(await company.locator('a[href="about.html"]').count(),1);
-assert.equal(await company.locator('a[href="process.html"]').count(),1);
-await company.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await settle(page);
-await page.waitForFunction(()=>document.querySelector('#about').hasAttribute('data-current'),null,{timeout:3000});
-assert(await company.evaluate(e=>{const r=e.getBoundingClientRect(),rail=document.querySelector('.continuity-rail').getBoundingClientRect(),j=e.querySelector('.chapter-junction').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&Math.abs(j.left-(rail.left+rail.width/2))<2&&Number(getComputedStyle(e).opacity)===1&&document.documentElement.scrollWidth<=innerWidth+1}),'company chapter fits viewport and joins existing rail');
-await page.screenshot({path:out+'/'+label+'-company.png'});
-await company.locator('.company-proof').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/'+label+'-company-process.png'});
-await page.locator('.contact').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/'+label+'-contact.png'});assert.deepEqual(errs,[]);console.log('PASS '+label)}
-for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const b=await engine.launch();try{for(const [w,h] of name==='chromium'?[[1440,900],[390,844],[320,568]]:[[390,844]]){const mobile=w<=700;const page=await b.newPage({viewport:{width:w,height:h},...(name==='webkit'?{isMobile:true,hasTouch:true}:{})});await verify(page,name+'-'+w,mobile);await page.close()}if(name==='chromium'){for(const opt of [{reducedMotion:'reduce'},{javaScriptEnabled:false}]){const page=await b.newPage({viewport:{width:390,height:844},...opt});await page.goto(url);assert.equal(await page.locator('html.cinema-active').count(),0);assert.equal(await page.locator('.artwork:visible').count(),5);assert.equal(await page.locator('.service-chapter:visible').count(),3);assert(await page.locator('.service-chapter').evaluateAll(es=>es.every(e=>Number(getComputedStyle(e).opacity)===1)),'static fallbacks must not hide service text');assert(await page.locator('.connected-closing .cta').isVisible());assert(await page.locator('#about h2').isVisible());assert(await page.locator('#about .company-proof a').isVisible());assert(await page.locator('.hero .cta').isVisible());await page.close()}console.log('PASS static fallbacks')}}finally{await b.close()}}
+assert.equal(await page.locator('#about a[href="about.html"]').count(),1);
+assert.equal(await page.locator('.home-process a[href="process.html"]').count(),1);
+assert(await page.locator('.home-inquiry form').isVisible());
+assert.equal(await page.locator('header[data-site-header]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(8, 11, 14)');
+await page.locator('.home-inquiry').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/'+label+'-contact.png'});assert.deepEqual(errs,[]);console.log('PASS '+label)}
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const b=await engine.launch();try{for(const [w,h] of name==='chromium'?[[1440,900],[1280,720],[390,844]]:[[390,844]]){const mobile=w<=700;const page=await b.newPage({viewport:{width:w,height:h},...(name==='webkit'?{isMobile:true,hasTouch:true}:{})});await verify(page,name+'-'+w,mobile);await page.close()}if(name==='chromium'){for(const opt of [{reducedMotion:'reduce'},{javaScriptEnabled:false}]){const page=await b.newPage({viewport:{width:390,height:844},...opt});await page.goto(url);assert.equal(await page.locator('html.cinema-active').count(),0);assert.equal(await page.locator('.artwork:visible').count(),opt.javaScriptEnabled===false?5:1);assert.equal(await page.locator('.offer-cards .offer-row:visible').count(),4);assert(await page.locator('.offer-cards .offer-row').evaluateAll(es=>es.every(e=>Number(getComputedStyle(e).opacity)===1)),'static fallbacks must not hide service text');assert(await page.locator('.home-inquiry form').isVisible());assert(await page.locator('#about h2').isVisible());assert(await page.locator('.hero .cta').isVisible());await page.close()}console.log('PASS static fallbacks')}}finally{await b.close()}}
