@@ -48,3 +48,11 @@ html[data-interior="process"] .stage-label{border-left:0;padding-left:0;font-siz
 @media (max-width:374px){
  html[data-interior] main .process-hero h1{font-size:33px}
 }
+@media (max-width:400px){
+ html[data-interior="portfolio"] .entry-works img{top:12%;filter:brightness(.4)}
+ html[data-interior="portfolio"] .entry-works img:first-child{left:-36%}
+ html[data-interior="portfolio"] .entry-works img:last-child{right:-36%}
+}
+/* Resources: guide links readable on the cream shelf */
+html[data-interior] main .publication-links a.interior-text-link{color:#65481e;border-bottom-color:#65481e70;text-decoration-color:#65481e70}
+html[data-interior] main .publication-links a.interior-text-link:hover{color:#2b2418}
