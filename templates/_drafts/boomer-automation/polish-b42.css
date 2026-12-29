@@ -34,3 +34,8 @@ html[data-interior] main .chapter-title h3{line-height:1.02;text-wrap:balance}
 .ab-founder>.ab-photo{grid-column:1;grid-row:1}
 .ab-founder>.ab-founder-body{grid-column:2;grid-row:1;padding-top:0}
 }
+/* Process: stage numbers removed (B42c) */
+html[data-interior="process"] .stage-navigation a>span{font-size:14px;color:inherit}
+html[data-interior="process"] .stage-meta{gap:0}
+html[data-interior="process"] .stage-label{border-left:0;padding-left:0;font-size:15px;letter-spacing:0}
+@media (max-width:700px){html[data-interior="process"] .stage-navigation a>span{font-size:13px}html[data-interior="process"] .stage-navigation a{min-height:50px}}

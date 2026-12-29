@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>vp</title>
+<style>
+body{margin:0;background:#333;color:#eee;font:12px/1.3 monospace}
+#bar{padding:4px 6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:12px monospace;padding:4px 8px}
+#f{display:block;border:0;background:#fff;margin:0 6px}
+#out{padding:6px;white-space:pre-wrap}
+</style></head><body>
+<div id="bar"><span id="lbl"></span>
+<button id="up">Up</button><button id="dn">Down</button><button id="top">Top</button><button id="chk">Check</button></div>
+<iframe id="f"></iframe>
+<div id="out"></div>
+<script>
+const q=new URLSearchParams(location.search);
+const p=q.get('p')||'editorial.html',w=+(q.get('w')||390),h=+(q.get('h')||700);
+const f=document.getElementById('f');f.style.width=w+'px';f.style.height=h+'px';
+document.getElementById('lbl').textContent=p+' '+w+'x'+h;
+if(q.get('rm'))try{sessionStorage.setItem('boomer-motion-reduced','1')}catch(e){}
+f.src=p;
+const win=()=>f.contentWindow;
+document.getElementById('dn').onclick=()=>win().scrollBy(0,Math.round(h*.85));
+document.getElementById('up').onclick=()=>win().scrollBy(0,-Math.round(h*.85));
+document.getElementById('top').onclick=()=>win().scrollTo(0,0);
+function check(){
+  const d=win().document,vw=d.documentElement.clientWidth,res=[];
+  res.push('scrollWidth '+d.documentElement.scrollWidth+' / '+vw+'  bodySW '+d.body.scrollWidth+'  height '+d.documentElement.scrollHeight);
+  d.querySelectorAll('body *').forEach(el=>{
+    const r=el.getBoundingClientRect();if(!r.width)return;
+    const cs=win().getComputedStyle(el);if(cs.position==='fixed'||cs.visibility==='hidden')return;
+    if(r.right>vw+1||r.left<-1){
+      let a=el.parentElement,clip=false;while(a&&a!==d.body){const s=win().getComputedStyle(a);if(/(hidden|clip|auto|scroll)/.test(s.overflowX)){clip=true;break}a=a.parentElement}
+      if(!clip)res.push('OVER '+el.tagName.toLowerCase()+'.'+[...el.classList].join('.')+' L'+Math.round(r.left)+' R'+Math.round(r.right));
+    }
+    if(el.scrollWidth>el.clientWidth+2&&cs.overflowX==='visible'&&el.children.length===0&&el.textContent.trim())res.push('TEXTOVER '+el.tagName.toLowerCase()+'.'+[...el.classList].join('.')+' "'+el.textContent.trim().slice(0,40)+'"');
+  });
+  document.getElementById('out').textContent=res.slice(0,40).join('\n')+(res.length>40?'\n…'+res.length:'');
+}
+document.getElementById('chk').onclick=check;
+f.onload=()=>setTimeout(check,1500);
+</script></body></html>
