@@ -45,12 +45,12 @@ html.cinema-active body header.site-chrome[data-site-header][data-scrolled]{
   box-shadow:inset 0 1px 0 rgba(255,236,190,.45),0 8px 20px -14px rgba(217,154,29,.7);
   transition:transform .3s var(--b29-ease),box-shadow .3s var(--b29-ease),filter .3s;
 }
-a.cta::after,a.interior-cta::after{content:"\2192";font-weight:400;font-size:17px;line-height:1;transform:translateX(0);transition:transform .3s var(--b29-ease)}
+
 .cta:hover,.interior-cta:hover,.cta:focus-visible,.interior-cta:focus-visible{
   background:linear-gradient(180deg,#eab944 0%,#d69c22 100%);color:#16120a;filter:none;transform:translateY(-1px);
   box-shadow:inset 0 1px 0 rgba(255,236,190,.55),0 12px 26px -14px rgba(217,154,29,.85);
 }
-a.cta:hover::after,a.interior-cta:hover::after{transform:translateX(4px)}
+
 .cta:focus-visible,.interior-cta:focus-visible{outline:2px solid #f4e1b9;outline-offset:3px;text-decoration:none}
 .cta:active,.interior-cta:active{transform:translateY(0);opacity:1}
 button.cta:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:inset 0 1px 0 rgba(255,236,190,.3)}
