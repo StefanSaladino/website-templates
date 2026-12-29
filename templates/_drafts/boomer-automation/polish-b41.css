@@ -5,48 +5,58 @@
 .service-lead:has(.service-hero-solo){padding-bottom:clamp(34px,5vw,64px)}
 .service-lead:has(.service-hero-solo){padding-bottom:clamp(18px,2.5vw,30px)}
 
-/* ===== Services overview: numbered service index ===== */
-html[data-interior="services"] .offer-index.offer-cards{display:block;counter-reset:svc;border-top:1px solid #ad8d5566;border-left:0;border-right:0;background:none;gap:0}
-html[data-interior="services"] .offer-cards .offer-row{counter-increment:svc;position:relative;display:grid;grid-template-columns:clamp(54px,6vw,88px) minmax(0,1.05fr) minmax(0,1fr) 44px;gap:clamp(14px,2.4vw,36px);align-items:center;align-content:center;padding:clamp(20px,2.4vw,32px) clamp(8px,1.2vw,18px);border:0;border-bottom:1px solid #ad8d5566;border-radius:0;background:none;transition:background .35s ease}
-html[data-interior="services"] .offer-cards .offer-row::before{content:counter(svc,decimal-leading-zero);font-size:clamp(30px,3.6vw,54px);font-weight:650;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1px #d99a1d;transition:color .35s ease}
-html[data-interior="services"] .offer-cards .offer-row::after{content:"";grid-column:4;grid-row:1;justify-self:end;width:40px;height:40px;border:1px solid #ad8d5580;border-radius:50%;background:no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h9M8.5 4.5 12 8l-3.5 3.5' fill='none' stroke='%23d99a1d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");transition:transform .35s ease,background-color .35s ease,border-color .35s ease}
-html[data-interior="services"] .offer-cards .offer-row>div:first-child{grid-column:2}
-html[data-interior="services"] .offer-cards .offer-row>div:last-child{grid-column:3}
-html[data-interior="services"] .offer-cards .offer-row h3{font-size:clamp(26px,2.9vw,42px);line-height:1.08;margin:0 0 10px}
-html[data-interior="services"] .offer-cards .offer-row>div:first-child p{color:#d4b983;font-size:14px;letter-spacing:.01em}
-html[data-interior="services"] .offer-cards .offer-row>div p{margin-bottom:0}
-html[data-interior="services"] .offer-cards .offer-row>div:last-child p{margin:0;font-size:clamp(16px,1.35vw,19px);line-height:1.5}
-html[data-interior="services"] .offer-cards .offer-link{position:static;margin-top:6px;min-height:36px}
+/* ===== Services overview: editorial service list (no numbers, no boxes) ===== */
+html[data-interior="services"] .offer-index.offer-cards{display:block;border:0;background:none;gap:0;border-top:1px solid #ad8d5566}
+html[data-interior="services"] .offer-cards .offer-row{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,4vw,72px);align-items:end;padding:clamp(28px,3.4vw,46px) 0;border:0;border-bottom:1px solid #ad8d5566;border-radius:0;background:none}
+html[data-interior="services"] .offer-cards .offer-row::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:#d99a1d;transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+html[data-interior="services"] .offer-cards .offer-row>div:first-child,html[data-interior="services"] .offer-cards .offer-row>div:last-child{grid-column:auto}
+html[data-interior="services"] .offer-cards .offer-row h3{font-size:clamp(32px,4vw,58px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px;transition:color .35s ease}
+html[data-interior="services"] .offer-cards .offer-row>div:first-child p{color:#b9a17a;font-size:15px;line-height:1.5;margin:0}
+html[data-interior="services"] .offer-cards .offer-row>div:last-child p{margin:0 0 6px;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:#e9e2d4}
+html[data-interior="services"] .offer-cards .offer-link{position:static;margin-top:8px;min-height:40px;gap:10px;text-decoration:none;color:#e5c995}
 html[data-interior="services"] .offer-cards .offer-link::after{content:"";position:absolute;inset:0;z-index:1}
-html[data-interior="services"] .offer-cards .offer-link::before{display:none}
-html[data-interior="services"] .offer-cards .offer-row:hover,html[data-interior="services"] .offer-cards .offer-row:focus-within{background:linear-gradient(90deg,#d99a1d12,transparent 70%)}
-html[data-interior="services"] .offer-cards .offer-row:hover::before,html[data-interior="services"] .offer-cards .offer-row:focus-within::before{color:#d99a1d}
-html[data-interior="services"] .offer-cards .offer-row:hover::after,html[data-interior="services"] .offer-cards .offer-row:focus-within::after{transform:translateX(4px);background-color:#d99a1d22;border-color:#d99a1d}
+html[data-interior="services"] .offer-cards .offer-link::before{content:"\2192";order:2;display:inline-block;position:static;inset:auto;z-index:auto;transition:transform .35s ease}
+html[data-interior="services"] .offer-cards .offer-row:hover::before,html[data-interior="services"] .offer-cards .offer-row:focus-within::before{transform:scaleX(1)}
+html[data-interior="services"] .offer-cards .offer-row:hover h3,html[data-interior="services"] .offer-cards .offer-row:focus-within h3{color:#f3dfb4}
+html[data-interior="services"] .offer-cards .offer-row:hover .offer-link::before,html[data-interior="services"] .offer-cards .offer-row:focus-within .offer-link::before{transform:translateX(6px)}
+html[data-interior="services"] .offer-cards .offer-row:focus-within{outline:0}
 html[data-interior="services"] .offer-cards .offer-link:focus-visible{outline:2px solid #d99a1d;outline-offset:4px}
 
-/* ===== Services overview: problem -> start-here rows ===== */
-html[data-interior="services"] #diagnosis .service-detail-list article{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:clamp(14px,2.4vw,36px)}
+/* ===== Services overview: problem -> where to start ===== */
+html[data-interior="services"] #diagnosis .service-detail-list article{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:clamp(14px,2.4vw,36px)}
 html[data-interior="services"] #diagnosis .service-detail-list article h3{grid-column:1;margin:0;font-size:clamp(22px,2.2vw,32px)}
-html[data-interior="services"] #diagnosis .service-detail-list article::after{content:"";grid-column:2;grid-row:1;height:1px;background:linear-gradient(90deg,#ad8d5566,#d99a1d);position:relative}
+html[data-interior="services"] #diagnosis .service-detail-list article::after{content:"";grid-column:2;grid-row:1;height:10px;background:no-repeat right center/10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 1l4 4-4 4' fill='none' stroke='%23d99a1d' stroke-width='1.3'/%3E%3C/svg%3E"),linear-gradient(#d99a1d,#d99a1d) no-repeat left center/calc(100% - 4px) 1px}
 html[data-interior="services"] #diagnosis .service-detail-list article>div{grid-column:3}
 html[data-interior="services"] #diagnosis .service-detail-list article>div p{margin:0 0 8px}
-html[data-interior="services"] #diagnosis .service-detail-list article>div::before{content:"Start with";display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d4b983;font-weight:600;margin-bottom:8px}
-html[data-interior="services"] #diagnosis .service-detail-list article>div{order:3}
 html[data-interior="services"] #diagnosis .interior-text-link{font-size:17px}
+
+/* ===== Service pages: connected services as a plain ruled list ===== */
+html[data-interior] .service-related div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid #ad8d5566}
+html[data-interior] .service-related .interior-text-link{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:18px 0;border:0;border-bottom:1px solid #ad8d5566;background:none;font-size:clamp(17px,1.5vw,21px);text-decoration:none;color:#efe6d6}
+html[data-interior] .service-related .interior-text-link+.interior-text-link{padding-left:clamp(16px,2vw,28px);border-left:1px solid #ad8d5566}
+html[data-interior] .service-related .interior-text-link::after{content:"\2192";color:#d99a1d;padding-right:clamp(12px,2vw,24px);transition:transform .35s ease}
+html[data-interior] .service-related .interior-text-link:hover{background:none;color:#f3dfb4}
+html[data-interior] .service-related .interior-text-link:hover::after{transform:translateX(6px)}
+
+/* ===== Automation journey: open layout, one primary button on the page ===== */
+html[data-interior] .journey-experience{background:none;border:0;border-top:1px solid #ad8d5566;border-bottom:1px solid #ad8d5566;margin-inline:0}
+html[data-interior] .journey-controls .interior-cta{background:none;color:#e5c995;box-shadow:none;border:1px solid #ad8d5580;padding:11px 18px}
+html[data-interior] .journey-controls .interior-cta:hover{background:#d99a1d1a;border-color:#d99a1d}
 
 /* reveal */
 html[data-interior="services"] .b41-in{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
 html[data-interior="services"] .b41-in.is-in{opacity:1;transform:none}
 html.motion-reduced[data-interior="services"] .b41-in{opacity:1;transform:none;transition:none}
-@media (prefers-reduced-motion:reduce){html[data-interior="services"] .b41-in{opacity:1;transform:none;transition:none}html[data-interior="services"] .offer-cards .offer-row,html[data-interior="services"] .offer-cards .offer-row::after{transition:none}}
+html.motion-reduced .offer-cards .offer-row::before,html.motion-reduced .offer-link::before,html.motion-reduced .service-related .interior-text-link::after{transition:none!important}
+@media (prefers-reduced-motion:reduce){html[data-interior="services"] .b41-in{opacity:1;transform:none;transition:none}html[data-interior="services"] .offer-cards .offer-row::before,html[data-interior="services"] .offer-cards .offer-link::before,html[data-interior] .service-related .interior-text-link::after{transition:none}}
 
 @media (max-width:860px){
-html[data-interior="services"] .offer-cards .offer-row{grid-template-columns:52px minmax(0,1fr) 40px;row-gap:12px;padding-inline:0}
-html[data-interior="services"] .offer-cards .offer-row::before{grid-row:1;align-self:start;padding-top:4px}
-html[data-interior="services"] .offer-cards .offer-row::after{grid-column:3;grid-row:1;align-self:start}
-html[data-interior="services"] .offer-cards .offer-row>div:first-child{grid-column:2;grid-row:1}
-html[data-interior="services"] .offer-cards .offer-row>div:last-child{grid-column:2/4;grid-row:2}
+html[data-interior="services"] .offer-cards .offer-row{grid-template-columns:1fr;gap:14px;align-items:start;padding:26px 0}
+html[data-interior="services"] .offer-cards .offer-row h3{font-size:clamp(30px,8.4vw,40px);margin-bottom:8px}
 html[data-interior="services"] #diagnosis .service-detail-list article{grid-template-columns:1fr;gap:12px}
 html[data-interior="services"] #diagnosis .service-detail-list article::after{display:none}
 html[data-interior="services"] #diagnosis .service-detail-list article>div{grid-column:1;border-left:2px solid #d99a1d;padding-left:16px}
+html[data-interior] .service-related div{grid-template-columns:1fr}
+html[data-interior] .service-related .interior-text-link+.interior-text-link{padding-left:0;border-left:0}
+html[data-interior] .service-related .interior-text-link::after{padding-right:4px}
 }
