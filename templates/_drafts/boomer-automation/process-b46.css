@@ -1,5 +1,5 @@
-/* B45 Process: one large photo under the heading in four stages */
+/* B46 Process: one large image under the heading, following one example client */
 .stage-photo{margin:clamp(28px,4vw,52px) 0 0;max-width:680px;border:1px solid var(--chapter-line);background:#0b0e10;overflow:hidden}
-.stage-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.stage-photo picture{display:contents}.stage-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .chapter-inner{align-items:center}
 @media(max-width:700px){.stage-photo{margin-top:22px;max-width:none}}
