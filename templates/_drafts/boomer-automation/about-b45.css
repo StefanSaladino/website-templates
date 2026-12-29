@@ -1,0 +1,4 @@
+/* B45 About: founders right under the hero, then the story, values and close */
+.ab-hero{min-height:min(70svh,700px)}
+.ab-thread>.ab-team{padding-top:clamp(64px,8vw,120px)}
+.ab-story{background:linear-gradient(180deg,#0f1215 0,#0c0f12 100%)}
