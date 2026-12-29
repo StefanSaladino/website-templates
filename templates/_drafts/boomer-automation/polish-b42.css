@@ -26,3 +26,11 @@ html[data-interior] .ab-close .ab-lion-close{opacity:.34}
 
 /* Process: stage headings set tighter so short words don't sit alone */
 html[data-interior] main .chapter-title h3{line-height:1.02;text-wrap:balance}
+
+/* About founders at tablet width: one founder per row, photo beside the words (no orphaned third card) */
+@media (min-width:681px) and (max-width:1080px){
+.ab-team-grid,.ab-team-grid[data-active]{grid-template-columns:1fr;gap:clamp(36px,5vw,56px)}
+.ab-founder{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);column-gap:clamp(24px,4vw,44px);align-items:start}
+.ab-founder>.ab-photo{grid-column:1;grid-row:1}
+.ab-founder>.ab-founder-body{grid-column:2;grid-row:1;padding-top:0}
+}
