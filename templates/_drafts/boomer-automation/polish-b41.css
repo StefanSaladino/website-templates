@@ -31,7 +31,7 @@ html[data-interior="services"] #diagnosis .service-detail-list article>div p{mar
 html[data-interior="services"] #diagnosis .interior-text-link{font-size:17px}
 
 /* ===== Service pages: connected services as a plain ruled list ===== */
-html[data-interior] .service-related div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid #ad8d5566}
+html[data-interior] .service-related div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-top:1px solid #ad8d5566}
 html[data-interior] .service-related .interior-text-link{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:18px 0;border:0;border-bottom:1px solid #ad8d5566;background:none;font-size:clamp(17px,1.5vw,21px);text-decoration:none;color:#efe6d6}
 html[data-interior] .service-related .interior-text-link+.interior-text-link{padding-left:clamp(16px,2vw,28px);border-left:1px solid #ad8d5566}
 html[data-interior] .service-related .interior-text-link::after{content:"\2192";color:#d99a1d;padding-right:clamp(12px,2vw,24px);transition:transform .35s ease}
@@ -56,7 +56,7 @@ html[data-interior="services"] .offer-cards .offer-row h3{font-size:clamp(30px,8
 html[data-interior="services"] #diagnosis .service-detail-list article{grid-template-columns:1fr;gap:12px}
 html[data-interior="services"] #diagnosis .service-detail-list article::after{display:none}
 html[data-interior="services"] #diagnosis .service-detail-list article>div{grid-column:1;border-left:2px solid #d99a1d;padding-left:16px}
-html[data-interior] .service-related div{grid-template-columns:1fr}
+html[data-interior] .service-related div{grid-auto-flow:row;grid-template-columns:1fr}
 html[data-interior] .service-related .interior-text-link+.interior-text-link{padding-left:0;border-left:0}
 html[data-interior] .service-related .interior-text-link::after{padding-right:4px}
 }
