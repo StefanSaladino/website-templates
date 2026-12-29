@@ -65,3 +65,4 @@ html.motion-reduced .ab-photo img{transition:none;transform:none}
 @media (max-width:1080px){.ab-values-grid{grid-template-columns:repeat(2,1fr)}.ab-team-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){.ab-story-grid{grid-template-columns:1fr}.ab-panel{position:static}}
 @media (max-width:680px){.ab-values-grid,.ab-team-grid{grid-template-columns:1fr}.ab-hero-lion{width:92vw;right:-30vw;opacity:.08}.ab-hero{min-height:auto}}
+html[data-interior] main .ab-close h2{font-size:clamp(54px,8.4vw,128px);line-height:.95;letter-spacing:-.055em}
