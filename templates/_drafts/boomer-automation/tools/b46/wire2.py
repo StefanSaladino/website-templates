@@ -4,9 +4,14 @@ from PIL import Image, ImageDraw, ImageFilter
 SHOT='/mnt/project-files/screenshots/page-2026-12-29T20-51-02-698Z.png'
 src=np.asarray(Image.open(SHOT).convert('RGB'))
 a=np.concatenate([src[32:110],src[154:]])          # drop the two preview notice bars
-a=a[:745,20:1212]                                   # stop above the intro paragraph; 16:10
+a=a.copy()
+# paint the intro paragraph out with the page's own dot pattern (period 68px), taken from the clear band beside the heading
+for x in range(30,660):
+    sx=624+((x-624)%136)
+    a[742:812,x]=a[742:812,sx]
+a=a[:790,0:1264]                                    # full width so the page's own right margin shows; 16:10
 real=Image.fromarray(a); W,H=real.size; real.save('/tmp/b46/screen-finished.png')
-OX=-20
+OX=0
 S=3
 wf=Image.new('RGB',(W*S,H*S),(14,20,28)); d=ImageDraw.Draw(wf)
 G=(201,164,92); G2=(120,100,62); L=3*S
