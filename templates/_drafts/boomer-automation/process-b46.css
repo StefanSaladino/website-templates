@@ -6,4 +6,4 @@
 /* B47 Process photo hero (shares the service hero layout in polish-b44.css) */
 html[data-interior] main .service-hero[data-page="process"] h1 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-style:italic;color:#dfc495;letter-spacing:-.03em}
 html[data-interior] main .service-hero[data-page="process"] h1 span{color:#d4a13d}
-@media(min-width:1101px){html[data-interior] main .service-hero[data-page="process"]{--shade-w:56%;--shade-h:82%;--fade-x:240px;--fade-y:300px}html[data-interior] main .service-hero[data-page="process"][data-v="top"] .service-hero-img{transform:translateX(-50%)}}
+@media(min-width:1101px){html[data-interior] main .service-hero[data-page="process"]{--shade-w:56%;--shade-h:94%;--fade-x:260px;--fade-y:240px}html[data-interior] main .service-hero[data-page="process"][data-v="top"] .service-hero-img{transform:translateX(-50%)}}
