@@ -39,3 +39,12 @@ html[data-interior="process"] .stage-navigation a>span{font-size:14px;color:inhe
 html[data-interior="process"] .stage-meta{gap:0}
 html[data-interior="process"] .stage-label{border-left:0;padding-left:0;font-size:15px;letter-spacing:0}
 @media (max-width:700px){html[data-interior="process"] .stage-navigation a>span{font-size:13px}html[data-interior="process"] .stage-navigation a{min-height:50px}}
+/* Small phones (B42c) */
+@media (max-width:400px){
+ .home-polish .project-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 14px;justify-content:flex-start}
+ .home-polish .project-nav::-webkit-scrollbar{display:none}
+ .home-polish .project-nav button{flex:none}
+}
+@media (max-width:374px){
+ html[data-interior] main .process-hero h1{font-size:33px}
+}

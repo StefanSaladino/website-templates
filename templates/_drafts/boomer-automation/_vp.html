@@ -39,4 +39,5 @@ function check(){
   document.getElementById('out').textContent=res.join('\n');
 }
 document.getElementById('chk').onclick=check;
+document.addEventListener('keydown',e=>{if(e.key==='j')document.getElementById('dn').click();if(e.key==='k')document.getElementById('up').click();if(e.key==='t')document.getElementById('top').click();if(e.key==='c')check()});
 </script></body></html>
