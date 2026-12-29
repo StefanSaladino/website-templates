@@ -1,0 +1,28 @@
+/* B42: site-wide inspection fixes */
+
+/* Mobile menu: group headings read like the other links; last submenu link not shrunk */
+.site-chrome .mobile-nav .nav-group>summary{font-size:17px;letter-spacing:0;text-transform:none;color:#f4f1e9}
+.site-chrome .mobile-nav .nav-group[open]>summary{color:#ebcd91}
+.site-chrome .mobile-nav .nav-submenu a:last-child{font-size:15px;color:#f4f1e9;border-bottom:0}
+
+/* Home "What we do": open ruled grid instead of tinted boxes */
+.home-polish .offer-cards.offer-index{border-left:0;border-top:1px solid #ad8d5552}
+.home-polish .offer-cards .offer-row,.home-polish .offer-cards .offer-row:nth-child(n){background:none;border-right:0;border-bottom:1px solid #ad8d5540;padding-inline:0 clamp(18px,3vw,44px)}
+.home-polish .offer-cards .offer-row:nth-child(even){padding-inline:clamp(18px,3vw,44px) 0;border-left:1px solid #ad8d5540}
+.home-polish .offer-cards .offer-row:hover,.home-polish .offer-cards .offer-row:focus-within{background:linear-gradient(180deg,#d99a1d0d,transparent 70%)}
+@media (max-width:700px){.home-polish .offer-cards .offer-row,.home-polish .offer-cards .offer-row:nth-child(n){padding-inline:0;border-left:0}}
+
+/* Home "Why choose us": no decorative numbers */
+.home-polish .why-section .company-principles>div::before{content:none}
+.home-polish .why-section .company-principles>div{padding-left:0}
+
+/* About "What we bring together": no decorative numbers */
+.ab-panel li{grid-template-columns:1fr;gap:0}
+.ab-panel li>span:first-child{display:none}
+
+/* About closing: lion sits back behind the words */
+html[data-interior] .ab-close .ab-lion-close{opacity:.34}
+.ab-close>p{text-shadow:0 1px 14px #080b0e,0 0 2px #080b0e}
+
+/* Process: stage headings set tighter so short words don't sit alone */
+html[data-interior] main .chapter-title h3{line-height:1.02;text-wrap:balance}
