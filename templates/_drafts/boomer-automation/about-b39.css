@@ -84,7 +84,7 @@ html[data-interior] main .ab-close h2{font-size:clamp(54px,8.4vw,128px);line-hei
 .ab-photo-pending b{font-size:40px}
 @media (max-width:680px){.ab-photo{width:min(100%,220px)}}
 /* ===== B40: lion through-line, story that lights up, founder strip ===== */
-.ab-hero-copy{display:block;max-width:min(62%,880px)}
+.ab-hero-copy{display:block;max-width:none;padding-right:min(34vw,470px)}
 .ab-hero-copy>*{grid-column:auto!important}
 .ab-hero-copy .ab-lede,.ab-hero-copy p:not(.ab-kicker){max-width:52ch}
 .ab-hero-copy .ab-actions{margin-top:28px}
@@ -92,7 +92,7 @@ html[data-interior] main .ab-close h2{font-size:clamp(54px,8.4vw,128px);line-hei
 .ab-lion-line{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));vector-effect:non-scaling-stroke}
 .ab-lion-fill{fill:#d99a1d;opacity:0;transition:opacity 1.1s ease}
 .ab-lion.is-whole .ab-lion-fill{opacity:.09}
-.ab-lion-hero{position:absolute;right:max(var(--pad),calc((100% - var(--measure))/2 + 10px));top:50%;width:min(31vw,430px);transform:translateY(-44%)}
+.ab-lion-hero{position:absolute;right:max(var(--pad),calc((100% - var(--measure))/2 + 10px));top:50%;width:min(27vw,370px);transform:translateY(-46%)}
 .ab-lion-close{position:absolute;left:50%;top:50%;width:min(46vw,470px);transform:translate(-50%,-50%);opacity:.5}
 .ab-close .ab-lion-line{stroke-width:2}
 .ab-thread{position:relative}
@@ -124,5 +124,5 @@ html.ab-static .ab-thread-line{transform:none}
 html.ab-static .ab-story-copy .ab-w{opacity:1}
 html.ab-static .ab-team-grid,html.ab-static .ab-photo img,html.ab-static .ab-story-copy .ab-w{transition:none}
 @media (max-width:1080px){.ab-team-grid[data-active]{grid-template-columns:1fr 1fr}.ab-branch{display:none}}
-@media (max-width:860px){.ab-hero-copy{max-width:none}.ab-lion-hero{position:relative;right:auto;top:auto;transform:none;width:min(60vw,260px);margin:0 0 -10px var(--pad);opacity:.9}.ab-hero{align-items:start}}
+@media (max-width:860px){.ab-hero-copy{padding-right:0}.ab-lion-hero{position:relative;right:auto;top:auto;transform:none;width:min(60vw,260px);margin:0 0 -10px var(--pad);opacity:.9}.ab-hero{align-items:start}}
 @media (max-width:680px){.ab-team-grid[data-active]{grid-template-columns:1fr}.ab-thread-line{left:10px;width:1.5px}}
