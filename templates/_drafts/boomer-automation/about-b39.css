@@ -66,3 +66,6 @@ html.motion-reduced .ab-photo img{transition:none;transform:none}
 @media (max-width:860px){.ab-story-grid{grid-template-columns:1fr}.ab-panel{position:static}}
 @media (max-width:680px){.ab-values-grid,.ab-team-grid{grid-template-columns:1fr}.ab-hero-lion{width:92vw;right:-30vw;opacity:.08}.ab-hero{min-height:auto}}
 html[data-interior] main .ab-close h2{font-size:clamp(54px,8.4vw,128px);line-height:.95;letter-spacing:-.055em}
+.ab-linkedin{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;color:#e9dcc2;font-size:14px;font-weight:600;letter-spacing:.02em;text-decoration:none;transition:border-color .25s,color .25s,background .25s}
+.ab-linkedin svg{width:16px;height:16px;fill:var(--gold)}
+.ab-linkedin:hover,.ab-linkedin:focus-visible{border-color:var(--gold);color:var(--paper);background:#d99a1d14}
