@@ -56,3 +56,11 @@ html[data-interior="process"] .stage-label{border-left:0;padding-left:0;font-siz
 /* Resources: guide links readable on the cream shelf */
 html[data-interior] main .publication-links a.interior-text-link{color:#65481e;border-bottom-color:#65481e70;text-decoration-color:#65481e70}
 html[data-interior] main .publication-links a.interior-text-link:hover{color:#2b2418}
+/* Contact: next steps without numerals, matching the service steps */
+html[data-interior] .conversation-next ol{list-style:none;padding:0;position:relative}
+html[data-interior] .conversation-next li{position:relative;padding:7px 0 12px 24px}
+html[data-interior] .conversation-next li::before{content:"";position:absolute;left:0;top:15px;width:7px;height:7px;background:#8b744c}
+html[data-interior] .conversation-next li:first-child::before{background:#d99a1d}
+html[data-interior] .optional-details summary span{float:none;margin-left:8px}
+/* Benchmarks: room above the download button */
+body main a.interior-cta[href$="benchmarks.csv"]{margin-top:18px}
