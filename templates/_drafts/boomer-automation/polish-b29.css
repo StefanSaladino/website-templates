@@ -153,3 +153,10 @@ html[data-interior=process] main .process-hero h1{max-width:20ch}
   .stage-navigation-inner::-webkit-scrollbar{display:none}
 }
 .guide-reader>.page-kicker{max-width:none;letter-spacing:.12em}
+/* B33: page photographs, one page at a time */
+.photo-band{position:relative;margin:clamp(8px,2vw,28px) 0 clamp(24px,4vw,56px);overflow:hidden}
+.photo-band img{display:block;width:100%;height:clamp(280px,46vw,700px);object-fit:cover;object-position:center 40%;transform:scale(1.04);transition:transform 1.4s var(--b29-ease)}
+.photo-band.is-in img{transform:none}
+html.motion-reduced .photo-band img{transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){.photo-band img{transform:none;transition:none}}
+@media (max-width:760px){.photo-band img{height:clamp(240px,66vw,440px);object-position:55% 40%}}
