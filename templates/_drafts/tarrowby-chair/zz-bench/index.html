@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>bench</title>
+<body style="margin:0;display:flex;font:13px monospace;background:#222;color:#eee"><iframe id=f style="width:390px;height:700px;border:0"></iframe><pre id=o style="padding:12px;margin:0">starting</pre>
+<script type=module>
+const q=new URLSearchParams(location.search),burn=+(q.get('burn')??6),versions=(q.get('v')||'old,new').split(','),f=document.querySelector('#f'),o=document.querySelector('#o');
+const cum=await(await fetch('cum.json')).json(),C=p=>{const i=Math.min(238,Math.floor(p));return cum[i]+(cum[i+1]-cum[i])*(p-i)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));const lines=[`cores ${navigator.hardwareConcurrency}, main thread burn ${burn} ms a frame, ${q.get('spin')??2} busy workers`];const say=s=>{lines.push(s);o.textContent=lines.join('\n')};
+for(let i=0;i<+(q.get('spin')??2);i++)new Worker(URL.createObjectURL(new Blob(['for(;;){const t=performance.now();while(performance.now()-t<50);}'])));
+async function open(v,net){f.src='about:blank';await wait(100);f.src=`${v}/index.html?net=${net||0}&r=${Math.random()}`;await new Promise(r=>f.onload=r);const d=f.contentDocument;while(!d.querySelector('.stage.is-painted'))await wait(20);return d}
+const median=a=>a[a.length>>1]??0;
+async function run(name,d,from,pos,secs){const w=f.contentWindow,cv=d.querySelector('canvas');w.scrollTo({top:from,behavior:'instant'});await wait(name.startsWith('first')?0:1200);const log=[];let t0=performance.now();
+ await new Promise(done=>w.requestAnimationFrame(function step(){const n=performance.now(),t=(n-t0)/1000;while(performance.now()-n<burn);log.push([n,w.scrollY,+cv.dataset.frame]);if(t>secs)return done();w.scrollTo({top:from+pos(t),behavior:'instant'});w.requestAnimationFrame(step)}));
+ let ch=[],back=0,dir=Math.sign(log.at(-1)[1]-log[0][1]),gaps=[],hold=0,holds=[];for(let i=1;i<log.length;i++){gaps.push(log[i][0]-log[i-1][0]);const a=log[i-1][2],b=log[i][2];if(a!==b){ch.push(Math.abs(C(b)-C(a)));if((b-a)*dir<0)back++;holds.push(log[i][0]-hold);hold=log[i][0]}}
+ holds.shift();const s=(log.at(-1)[0]-log[0][0])/1000,dist=Math.abs(log.at(-1)[1]-log[0][1]);ch.sort((a,b)=>a-b);gaps.sort((a,b)=>a-b);holds.sort((a,b)=>a-b);const p=(a,x)=>(a[Math.floor(a.length*x)]??0).toFixed(1);
+ say(`${name.padEnd(22)} new picture ${(ch.length/s).toFixed(0).padStart(3)}/s  every ${(dist/ch.length).toFixed(0).padStart(3)}px scrolled | jump typical ${p(ch,.5).padStart(5)} p95 ${p(ch,.95).padStart(5)} worst ${p(ch,.999).padStart(5)}px | longest wait p95 ${p(holds,.95).padStart(5)}ms | backwards ${back} | screen frames ${(gaps.length/s).toFixed(0)}/s, over 25ms: ${gaps.filter(x=>x>25).length}`)}
+for(const v of versions){say(`--- ${v}`);
+ let d=await open(v);const n=v==='old'?240:724;for(let i=0;i<400&&+(d.querySelector('.stage').dataset.loaded||0)<n;i++)await wait(100);say(`loaded ${d.querySelector('.stage').dataset.loaded}`);
+ const h=700;
+ await run('slow drag 150px/s',d,h*.9,t=>150*t,6);
+ await run('normal 800px/s',d,0,t=>800*t,7.5);
+ await run('normal, going back',d,6200,t=>-800*t,7);
+ const flick=t=>{let x=0;for(let k=0;k<4;k++){const u=t-k*1.1;if(u>0)x+=1500*(1-Math.exp(-Math.min(u,1.1)/.325))}return x};
+ await run('four fast flicks',d,h*.6,flick,4.6);
+ d=await open(v,20);await wait(800);await run('first visit, 20 Mbit',d,0,t=>800*t,7.5);
+}
+say('done');
+</script>
