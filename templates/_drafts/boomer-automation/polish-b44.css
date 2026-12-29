@@ -15,7 +15,7 @@ html[data-interior] .service-hero+.service-detail{padding-top:clamp(56px,7vw,110
 }
 @media (max-width:374px){html[data-interior] main .service-hero h1{font-size:32px}}
 @media (min-width:1101px){
- html[data-interior] .service-hero:not([data-page="search"]){--hero-h:clamp(560px,62.5vw,calc(100svh - var(--site-header-h,72px)));--hw:130%;--shade-w:52%;--shade-h:60%;--fade-x:140px;--fade-y:60px;--copy-w:27rem;min-height:var(--hero-h);display:flex;align-items:flex-end}
+ html[data-interior] .service-hero:not([data-page="search"]){--hero-h:clamp(560px,62.5vw,calc(100svh - var(--site-header-h,72px)));--hw:130%;--shade-w:52%;--shade-h:60%;--fade-x:140px;--fade-y:60px;--copy-w:min(27rem,calc(52vw - 140px - clamp(20px,5vw,76px) - 12px));min-height:var(--hero-h);display:flex;align-items:flex-end}
  html[data-interior] .service-hero:not([data-page="search"]) .service-hero-img{position:absolute;z-index:-2;top:50%;left:0;width:max(var(--hw),calc(var(--hero-h) * 2));max-width:none;height:auto;transform:translateY(-50%)}
  html[data-interior] .service-hero:not([data-page="search"])[data-anchor="right"] .service-hero-img{left:auto;right:0}
  html[data-interior] .service-hero:not([data-page="search"])[data-anchor="center"] .service-hero-img{left:50%;transform:translate(-50%,-50%)}
