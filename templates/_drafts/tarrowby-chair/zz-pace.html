@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>pace</title><style>body{margin:0;overflow:hidden;font:20px monospace}iframe{border:0;width:100vw;height:100vh;display:block}pre{position:fixed;left:10px;bottom:70px;background:#000;color:#fff;padding:10px;z-index:9}</style>
+<iframe src="index.html"></iframe><pre id="o">press r</pre>
+<script>
+addEventListener('keydown',async e=>{if(e.key!=='r')return;const f=document.querySelector('iframe'),w=f.contentWindow,d=f.contentDocument,s=d.querySelector('[data-scene]'),c=d.querySelector('canvas'),h=s.offsetHeight-w.innerHeight,out=[];
+for(const [name,a,b,T] of [['down 9s',0,1,9000],['up 5s',1,0,5000]]){const gaps=[],seen=new Set();let lag=0,n=0,t0=performance.now(),last=t0;await new Promise(done=>{(function step(t){const p=Math.min(1,(t-t0)/T);w.scrollTo(0,h*(a+(b-a)*p));if(t>last)gaps.push(t-last);last=t;seen.add(c.dataset.frame);p<1?requestAnimationFrame(step):done()})(performance.now())});
+gaps.sort((x,y)=>x-y);out.push(`${name}: ${seen.size}/240 pictures shown, ${(1000/(gaps.reduce((x,y)=>x+y,0)/gaps.length)).toFixed(0)} fps, 95% of ticks under ${gaps[Math.floor(gaps.length*.95)].toFixed(0)} ms, worst ${gaps.at(-1).toFixed(0)} ms`)}
+out.push('loaded '+d.querySelector('.stage').dataset.loaded+'/240');document.getElementById('o').textContent=out.join('\n')});
+</script>

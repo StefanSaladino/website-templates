@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>phones</title><style>body{margin:0;display:flex;gap:12px;background:#444}iframe{border:0;flex:none}</style>
+<iframe src="index.html" width="335" height="568"></iframe><iframe src="index.html" width="405" height="700"></iframe><iframe src="index.html" width="620" height="880"></iframe>
+<script>
+const at=[0,.1,.24,.36,.5,.62,.74,.86,1,1.5,2.2,3];
+const go=(p)=>{for(const f of document.querySelectorAll('iframe')){const w=f.contentWindow,d=f.contentDocument,s=d.querySelector('[data-scene]'),h=s.offsetHeight-w.innerHeight;w.scrollTo(0,p<=1?h*p:h+w.innerHeight*(p-1))}};
+addEventListener('keydown',e=>{const i='abcdefghijkl'.indexOf(e.key);if(i>=0)go(at[i])});
+</script>

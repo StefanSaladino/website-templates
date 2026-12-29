@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>still</title><style>body{margin:0;display:flex;gap:12px;background:#444}iframe{border:0;height:100vh;flex:none}</style>
+<iframe width="900"></iframe><iframe width="405"></iframe>
+<script>
+fetch('index.html').then(r=>r.text()).then(t=>{for(const f of document.querySelectorAll('iframe'))f.srcdoc=t.replace('<head>','<head><base href="'+location.href.replace(/[^/]*$/,'')+'"><script>const _m=matchMedia;window.matchMedia=q=>/reduce/.test(q)?{matches:true}:_m.call(window,q)<\/script>')});
+addEventListener('keydown',e=>{const i='abcdefgh'.indexOf(e.key);for(const f of document.querySelectorAll('iframe'))f.contentWindow.scrollTo(0,i*900)});
+</script>

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>one</title><style>body{margin:0;overflow:hidden}iframe{border:0;width:100vw;height:100vh;display:block}</style>
+<iframe src="index.html"></iframe>
+<script>
+const at=[0,.1,.24,.36,.5,.62,.74,.86,1,1.5,2.0,2.6,3.4];
+addEventListener('keydown',e=>{const i='abcdefghijklm'.indexOf(e.key);if(i<0)return;const p=at[i],f=document.querySelector('iframe'),w=f.contentWindow,s=f.contentDocument.querySelector('[data-scene]'),h=s.offsetHeight-w.innerHeight;w.scrollTo(0,p<=1?h*p:h+w.innerHeight*(p-1))});
+</script>
