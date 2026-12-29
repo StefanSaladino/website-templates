@@ -7,7 +7,7 @@
 
 /* ===== Services overview: editorial service list (no numbers, no boxes) ===== */
 html[data-interior="services"] .offer-index.offer-cards{display:block;border:0;background:none;gap:0;border-top:1px solid #ad8d5566}
-html[data-interior="services"] .offer-cards .offer-row{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,4vw,72px);align-items:end;padding:clamp(22px,2.6vw,34px) 0;border:0;border-bottom:1px solid #ad8d5566;border-radius:0;background:none}
+html[data-interior="services"] .offer-cards .offer-row{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 clamp(18px,4vw,72px);align-items:end;padding:clamp(22px,2.6vw,34px) 0;border:0;border-bottom:1px solid #ad8d5566;border-radius:0;background:none}
 html[data-interior="services"] .offer-cards .offer-row::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:#d99a1d;transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 html[data-interior="services"] .offer-cards .offer-row>div:first-child,html[data-interior="services"] .offer-cards .offer-row>div:last-child{grid-column:auto}
 html[data-interior="services"] .offer-cards .offer-row h3{font-size:clamp(32px,4vw,58px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px;transition:color .35s ease}
