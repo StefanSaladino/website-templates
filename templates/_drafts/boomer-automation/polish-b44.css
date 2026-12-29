@@ -1,0 +1,33 @@
+/* B44: service pages open on their photo, words set over it */
+html[data-interior] .service-hero{--hero-h:clamp(560px,62.5vw,calc(100svh - var(--site-header-h,72px)));--hw:130%;--shade-w:52%;--shade-h:60%;--fade-x:140px;--fade-y:60px;--copy-w:27rem;position:relative;isolation:isolate;min-height:var(--hero-h);display:flex;align-items:flex-end;overflow:hidden;background:#0b0e11;border-bottom:1px solid #ad8d5533}
+html[data-interior] .service-hero-img{position:absolute;z-index:-2;top:50%;left:0;width:max(var(--hw),calc(var(--hero-h) * 2));max-width:none;height:auto;transform:translateY(-50%);user-select:none}
+html[data-interior] .service-hero[data-anchor="right"] .service-hero-img{left:auto;right:0}
+html[data-interior] .service-hero[data-anchor="center"] .service-hero-img{left:50%;transform:translate(-50%,-50%)}
+html[data-interior] .service-hero[data-v="top"] .service-hero-img{top:0;transform:none}
+html[data-interior] .service-hero-shade{position:absolute;z-index:-1;left:0;bottom:0;width:var(--shade-w);height:var(--shade-h);background:rgba(8,11,14,.86);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fade-x)),transparent),linear-gradient(to top,#000 calc(100% - var(--fade-y)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,#000 calc(100% - var(--fade-x)),transparent),linear-gradient(to top,#000 calc(100% - var(--fade-y)),transparent);mask-composite:intersect}
+html[data-interior] .service-hero-copy{position:relative;width:100%;padding-block:40px clamp(44px,5vw,64px)}
+html[data-interior] .service-hero-copy>*{max-width:var(--copy-w)}
+html[data-interior] .service-hero .service-breadcrumb{margin-bottom:18px}
+html[data-interior] main .service-hero h1{font-size:clamp(38px,3.7vw,56px);line-height:1.04;letter-spacing:-.045em;margin:10px 0 16px;color:#f4f1e9;max-width:var(--copy-w)}
+html[data-interior] .service-hero p:not(.page-kicker){color:#d8d3c8;font-size:clamp(17px,1.4vw,20px);line-height:1.5;margin:0}
+html[data-interior] .service-hero .interior-cta{margin-top:24px}
+html[data-interior] .service-hero+.service-detail{padding-top:clamp(56px,7vw,110px)}
+
+/* per page: keep each photo's subject clear of the words */
+html[data-interior] .service-hero[data-page="search"]{--hw:115%;--shade-w:33%;--shade-h:58%;--fade-x:40px;--copy-w:20rem}
+html[data-interior] .service-hero[data-page="search"] h1{font-size:clamp(36px,3.2vw,48px)}
+
+/* tablet and phone: the photo sits on top, the words follow on the page colour */
+@media (max-width:1100px){
+ html[data-interior] .service-hero{display:block;min-height:0}
+ html[data-interior] .service-hero-img,html[data-interior] .service-hero[data-anchor] .service-hero-img,html[data-interior] .service-hero[data-v] .service-hero-img{position:relative;inset:auto;transform:none;display:block;width:100%;height:clamp(260px,56svh,560px);object-fit:cover;object-position:var(--mx,50%) center}
+ html[data-interior] .service-hero-shade{display:none}
+ html[data-interior] .service-hero-copy{margin-top:-56px;padding-top:56px;background:linear-gradient(180deg,rgba(11,14,17,0),#0b0e11 56px)}
+ html[data-interior] .service-hero-copy>*,html[data-interior] main .service-hero h1{max-width:34rem}
+ html[data-interior] main .service-hero h1{font-size:clamp(34px,6vw,52px)}
+}
+@media (max-width:760px){
+ html[data-interior] .service-hero-img,html[data-interior] .service-hero[data-anchor] .service-hero-img,html[data-interior] .service-hero[data-v] .service-hero-img{height:clamp(240px,54svh,480px)}
+ html[data-interior] .service-hero-copy{margin-top:-40px;padding-top:44px;background:linear-gradient(180deg,rgba(11,14,17,0),#0b0e11 40px)}
+}
+@media (max-width:374px){html[data-interior] main .service-hero h1{font-size:32px}}
