@@ -68,7 +68,7 @@ export async function startScene(stage, url = 'scene.json') {
     return [1, 2, 3].map((n) => a[n] + (b[n] - a[n]) * t);
   }
 
-  // ---- loading: a coarse pass over the whole film first, then dense around the reader and thinner further away ----
+  // ---- loading: a coarse pass over the whole film first, then the gaps, nearest pictures first ----
   let files = [], ready = 0, generation = 0;
   const bitmaps = new Map(), decoding = new Set();
   const LIMIT = 28, LANES = 4;            // pictures kept decoded (phones close tabs that hold more), and decoded at once
@@ -85,8 +85,8 @@ export async function startScene(stage, url = 'scene.json') {
     const next = () => {
       let pick = coarse.shift();
       if (pick === undefined) {
-        let best = Infinity; const here = pictureAt(shown);
-        for (const i of left) { const d = (i - here) * heading, c = (d < 0 ? -d * 2 : d) / level(i); if (c < best) { best = c; pick = i; } }
+        let best = Infinity; const here = pictureAt(ahead(250));
+        for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } }
       }
       left.delete(pick); return pick;
     };
@@ -117,15 +117,20 @@ export async function startScene(stage, url = 'scene.json') {
   const nearestFile = (i) => files[i] ? i : nearest(i, (k) => files[k]);
 
   // ---- draw ----
-  let shown = 0, target = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now(), gap = 0, speed = 0;
+  let shown = 0, target = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now(), gap = 0, speed = 0, stride = 1;
   /** Where the film will be some milliseconds from now, if the reader keeps going. */
   const ahead = (ms) => { const k = 1 - Math.exp(-ms / 95); return clamp(shown + gap * k + speed * (ms - 95 * k), 0, last); };
   function paint() {
     const f = pictureAt(shown), want = nearest(f, (k) => files[k]);
-    if (want >= 0) decode(want);
-    // Decode what will be on screen by the time the decode is done, rather than every picture on the way there.
-    for (let ms = cost, n = 0; n < 8; n++, ms += 16.7) decode(nearestFile(pictureAt(ahead(ms))));
-    for (let n = 1; n <= 4; n++) { decode(clamp(f + n * heading, 0, count - 1)); if (n < 3) decode(clamp(f - n * heading, 0, count - 1)); }
+    // Decode what will be on screen by the time the decode is done. When the scroll outruns this device,
+    // take every second, fourth or eighth picture, because even steps look smoother than uneven ones.
+    const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.25);
+    while (need > stride && stride < 32) stride *= 2;
+    while (need < stride * 0.4 && stride > 1) stride /= 2;
+    const fast = rate * cost > 2; if (want >= 0 && (!fast || !bitmaps.size)) decode(want);
+    const start = fast ? pictureAt(ahead(cost * 0.8)) : f, grid = (heading > 0 ? Math.ceil : Math.floor)(start / stride) * stride;
+    for (let n = 0; n < 7; n++) { const i = grid + n * heading * stride; if (i >= 0 && i < count) decode(nearestFile(i)); }
+    if (stride === 1) for (let n = 1; n < 3; n++) decode(clamp(f - n * heading, 0, count - 1));
     let use = nearest(f, (k) => bitmaps.has(k)); if (use < 0) return;
     // A picture that arrives late must not pull the film back a step.
     if (drawn >= 0 && bitmaps.has(drawn) && (use - drawn) * heading < 0 && Math.abs(spots[drawn] - shown) < 1.5 && Math.abs(gap) > 0.02) use = drawn;
