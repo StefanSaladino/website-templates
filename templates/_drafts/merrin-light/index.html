@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merrin Light, a lighthouse with five rooms</title>
+<meta name="description" content="Climb a lighthouse from the sea to the lamp. Five rooms, one above the other, let to two people at a time.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4689b8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7f4ea' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23a3195b' d='M13 17C16 9 23 3 28 3c3 1 2 4 0 6-4 5-9 8-13 9z'/%3E%3Cpath fill='%231c2b3f' d='m11 13 1.6 4.2 4.5.2-3.5 2.8 1.2 4.3-3.8-2.4-3.8 2.4 1.2-4.3-3.5-2.8 4.5-.2z'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="type/caslon-condensed.woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#dates">Skip to dates</a>
+<header>
+  <a class="mark" href="#top">Merrin Light</a>
+  <a class="ask" href="#dates">Ask for dates</a>
+</header>
+
+<main id="top">
+  <section class="climb" style="--screens:13.9" aria-label="A climb through the lighthouse">
+    <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.parentNode.classList.add('is-live')</script>
+    <div class="stage">
+      <picture class="poster"><source media="(min-aspect-ratio: 105/100)" srcset="frames/wide/0000.webp"><img src="frames/tall/0000.webp" alt="" fetchpriority="high"></picture>
+      <canvas role="img" aria-label="A white lighthouse on a rock. Its wall slides open and the view climbs through five rooms to the lamp as night falls."></canvas>
+      <ol>
+        <li id="sea" class="sky">
+          <h1>Merrin Light</h1>
+          <p>A lighthouse with five rooms</p>
+          <img src="stills/sea.webp" alt="A white lighthouse on a dark rock at the end of the afternoon" loading="lazy">
+        </li>
+        <li id="hall" class="floor">
+          <h2>Hall</h2>
+          <p>Boots off. The boat’s <br>back on Thursday.</p>
+          <img src="stills/hall.webp" alt="A whitewashed stone hall with oilskins on hooks, boots under a curved bench and a stair" loading="lazy">
+        </li>
+        <li id="kitchen" class="floor">
+          <h2>Kitchen</h2>
+          <p>The range is lit <br>before you land.</p>
+          <img src="stills/kitchen.webp" alt="A round kitchen with green cupboards, copper pans and a table laid for two" loading="lazy">
+        </li>
+        <li id="bath" class="floor">
+          <h2>Bath</h2>
+          <p>Fill it before <br>the sun goes.</p>
+          <img src="stills/bath.webp" alt="A red bath under a window at sunset, with sea-green tiles" loading="lazy">
+        </li>
+        <li id="library" class="floor">
+          <h2>Library</h2>
+          <p>Four hundred books <br>and one good chair.</p>
+          <img src="stills/library.webp" alt="A library with a lit stove, a leather armchair and a telescope" loading="lazy">
+        </li>
+        <li id="bed" class="floor night">
+          <h2>Bed</h2>
+          <p>The sea does <br>the rest.</p>
+          <img src="stills/bed.webp" alt="A bedroom with two lamps lit and night outside the window" loading="lazy">
+        </li>
+        <li id="lamp" class="low">
+          <h2>The light</h2>
+          <p>Lit at dusk every night since 1871. <br>There’s room up here for two.</p>
+          <img src="stills/lamp.webp" alt="The great glass lens lit at night inside the lantern room" loading="lazy">
+        </li>
+        <li id="night" class="sky">
+          <h2>Stay the night</h2>
+          <p>The whole tower, two people at a time</p>
+          <img src="stills/night.webp" alt="The lighthouse at night with its beam across the sky" loading="lazy">
+        </li>
+      </ol>
+      <nav class="tower" aria-label="Floors" hidden></nav>
+    </div>
+  </section>
+
+  <section class="crossing" id="crossing" aria-labelledby="crossing-title">
+    <picture><source media="(min-width: 800px)" srcset="chart/wide.svg"><img src="chart/tall.svg" width="800" height="1200" alt="A sea chart with the boat’s route from Sallow Quay across Sallow Sound to Merrin Rock" loading="lazy"></picture>
+    <div>
+      <h2 id="crossing-title">The boat leaves Sallow Quay at two.</h2>
+      <p>Davy meets you on the slip with the key and a flask. It’s twenty-five minutes across when the Sound behaves. When it doesn’t, you get the night in Sallow on us and go over in the morning.</p>
+      <p>Bring one soft bag each. Everything goes up the steps by hand.</p>
+    </div>
+  </section>
+
+  <section class="stay" id="dates" aria-labelledby="stay-title">
+    <h2 id="stay-title">One key opens the whole tower.</h2>
+    <dl>
+      <div><dt>Price</dt><dd>$640 a night for two, with two nights the least we do. The boat both ways is in that.</dd></div>
+      <div><dt>Season</dt><dd>April to the end of October. After that the landing belongs to the seals.</dd></div>
+      <div><dt>Food</dt><dd>A crate comes over with you: fish, bread, eggs, wine, and what the garden in Sallow has going.</dd></div>
+      <div><dt>Stairs</dt><dd>Eighty-four steps and one ladder. There’s no way round them.</dd></div>
+      <div><dt>Signal</dt><dd>None indoors. One bar on the gallery if you face the quay.</dd></div>
+    </dl>
+    <form id="ask">
+      <h3>Ask for dates</h3>
+      <p class="pair"><label for="from">First night</label><input id="from" name="from" type="date" required></p>
+      <p class="pair"><label for="nights">Nights</label><select id="nights" name="nights"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></p>
+      <p><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required></p>
+      <button type="submit">Ask for dates</button>
+      <p class="sum" id="sum"></p>
+      <p class="said" id="said" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>Merrin Light, Sallow Sound</p>
+  <p>An invented place, drawn and rendered for this page. There’s nothing here to book.</p>
+</footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

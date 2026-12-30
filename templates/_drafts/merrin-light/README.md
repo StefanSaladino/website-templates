@@ -1,0 +1,36 @@
+# Merrin Light
+
+A page for an invented lighthouse hotel, and a kit for walking visitors through any building. Scrolling opens the tower, climbs its five rooms in one unbroken shot and ends at the lit lamp.
+
+- **Concept:** an architect's section of a lighthouse that comes alive. The front wall slides round, the day ends as you climb, and each room's name is lettered on the cut edge of its floor.
+- **Audience and action:** two people looking for somewhere odd and quiet to stay; the page asks them to ask for dates.
+- **Look:** chalk-white masonry, a colour for every room, Caslon as on old sea charts, chart magenta for the one action. Below the climb, the boat crossing is a drawn sea chart. No cards.
+- **What it adds to the library:** a camera that climbs through a place, with words fixed to the building. It suits hotels, restaurants and homes for sale.
+
+Status: draft. Not in the gallery.
+
+## How it works
+
+- `climb.json` says where the camera stood for every picture, in metres. `climb.js` takes the nearest picture and slides and scales it to where the camera should be at this instant, so the view moves on every screen refresh. That is why about 390 pictures on a phone feel like far more.
+- Words with a `z` in `climb.json` sit at that height on the building and travel with the picture. The others fade in and out between `from` and `to`, counted in screens of scrolling.
+- Two separate shots: `frames/tall` for phones and `frames/wide` for computers. The phone sees two floors at a time, a computer sees one.
+- Pictures load coarsely first, then fill in around the reader. At most 18 are decoded at once, because phones close tabs that hold too many.
+- With reduced motion, or without JavaScript, the rooms read as an illustrated page.
+
+## Make another one
+
+1. Change the building: `source/tower.py` has the floors, walls, stair and windows, `source/room1.py` to `room5.py` furnish the rooms, `source/light.py` sets the hour in each, `source/outside.py` has the rock, sea and lamp.
+2. Change the climb: `source/path.py` lists where the camera is at each point of the scroll. It works out how many pictures are needed so nothing jumps more than about 3 pixels on a phone.
+3. Try a room: `python still.py 2 kitchen.png`.
+4. Settle the light once per room: `python bake.py 1` to `5`, about five minutes each. If a lamp leaves bright grains on the walls, `python despeckle.py 5` takes them out. Pictures then share the same light, so nothing flickers.
+5. Render: `python film.py tall film-tall` and `python film.py wide film-wide`. It skips pictures that exist, so it can be stopped and started. Expect several hours without a graphics card.
+6. Pack: `python pack.py ..` writes `climb.json` and the web pictures.
+7. `python chart.py ROMAN.ttf ITALIC.ttf ../chart` draws the sea chart.
+
+Needs Python 3.13 with `pip install bpy numpy scipy pillow contourpy fonttools`.
+
+Open the page through a web server (`python -m http.server`), not as a file: it fetches its pictures.
+
+## Sources
+
+The tower, rooms, sea, sky and chart are original and made by the scripts in `source/`. No photographs, stock models or scanned textures are used. Libre Caslon Text and Libre Caslon Condensed are bundled under the Open Font License in `type/`. The place, prices and people are invented.
