@@ -9,6 +9,7 @@ html[data-interior="portfolio"] main .pf-section-title{font-size:14px;font-weigh
 html[data-interior="portfolio"] main .pf-clients{padding-bottom:clamp(48px,7vw,96px)}
 html[data-interior="portfolio"] main .pf-client{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;margin-bottom:clamp(48px,7vw,104px)}
 html[data-interior="portfolio"] main .pf-client:last-child{margin-bottom:0}
+html[data-interior="portfolio"] main .pf-client:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 html[data-interior="portfolio"] main .pf-client:nth-of-type(even) .pf-scene{order:2}
 html[data-interior="portfolio"] main .pf-scene{margin:0;overflow:hidden;background:#111519;border:1px solid #ad8d552e}
 html[data-interior="portfolio"] main .pf-scene img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center}
@@ -32,10 +33,9 @@ html[data-interior="portfolio"] main .pf-close .interior-cta{margin-top:0}
 
 @media(max-width:900px){
 
-html[data-interior="portfolio"] main .pf-client{grid-template-columns:1fr;gap:20px}
+html[data-interior="portfolio"] main .pf-client,html[data-interior="portfolio"] main .pf-client:nth-of-type(even){grid-template-columns:1fr;gap:20px}
 html[data-interior="portfolio"] main .pf-client:nth-of-type(even) .pf-scene{order:0}
 }
 
 @media(max-width:640px){html[data-interior="portfolio"] main .pf-concept-grid{grid-template-columns:1fr}
 html[data-interior="portfolio"] main .pf-client p:not(.pf-kind),html[data-interior="portfolio"] main .pf-concept p:not(.pf-kind){font-size:16px}}
-html[data-interior="portfolio"] main .pf-scene img.pf-flat{object-fit:contain;background:#0e1215}
