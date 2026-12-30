@@ -135,9 +135,9 @@ export async function startScene(stage, url = 'scene.json') {
     const f = Math.round(u), step = Math.abs(plan[3] - u) / 4, moving = step > 0.05;
     // Decode the very pictures the coming refreshes will show, starting with the first one that can still be ready in time.
     // On a device that cannot decode one per refresh, plan for every second or third refresh.
-    const pace = Math.max(1, Math.ceil((cost / LANES / refresh) * 1.05)), near = Math.floor((step * pace) / 3);
+    const pace = Math.max(1, Math.ceil((cost / LANES / refresh) * 1.05)), slack = Math.floor((step * pace) / 3);
     window.__st?.push(pace);
-    const covered = (i) => { for (let d = 0; d <= near; d++) for (const k of [i - d, i + d]) if (bitmaps.has(k) || decoding.has(k)) return true; return false; };
+    const covered = (i) => { for (let d = 0; d <= slack; d++) for (const k of [i - d, i + d]) if (bitmaps.has(k) || decoding.has(k)) return true; return false; };
     if (step < 1.5 || !bitmaps.size) decode(nearestFile(f));
     if (moving) for (let n = Math.min(8, Math.floor(cost / refresh)); n < plan.length; n += pace) { const i = nearestFile(Math.round(plan[n])); if (!covered(i)) decode(i); }
     if (step < 1) for (let n = 1; n <= 4; n++) { decode(clamp(f + n * heading, 0, count - 1)); if (n < 3) decode(clamp(f - n * heading, 0, count - 1)); }
