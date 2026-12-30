@@ -768,11 +768,11 @@
         "Google Search reaches people actively searching for your services. Start with the offer, geography, local search demand, landing page, conversion action and economics. E-commerce planning may include Shopping or other Google campaigns; purchase CPA is not Search-only. Budget is paid directly to Google; no guarantee of lead volume or sales."
       ],
       [
-        "Management tiers — draft commercial framework",
+        "Management tiers",
         "Essential Visibility | $450/month management; recommended media $500-$1,500/month; indicative setup from $350. One focused Search campaign; tightly grouped keywords and responsive search ads; monthly optimization and reporting.",
         "Campaign Momentum | $850/month management; recommended media $1,500-$4,000/month; indicative setup from $500. 2-3 campaigns where demand supports them; search-term reviews, conversion measurement, testing and twice-monthly optimization.",
         "Full Campaign Strategy | $1,500+/month management; recommended media $4,000+/month; indicative setup from $750. 3-5 campaigns where warranted; extensive testing, weekly optimization, tracking and strategic reporting; scope by quote.",
-        "Google management pricing is provisional for review before production. Final tier depends on complexity, not spend alone. Media, taxes, additional landing pages, creative and complex tracking excluded from management fees."
+        "Final tier depends on complexity, not spend alone. Media, taxes, additional landing pages, creative and complex tracking excluded from management fees."
       ],
       [
         "Campaign development and measurement",
@@ -801,7 +801,7 @@
         "blocks": [
           {
             "kind": "p",
-            "text": "Google Search management. Management rates are provisional for review."
+            "text": "Google Search management."
           },
           {
             "kind": "table",
