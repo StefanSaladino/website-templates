@@ -35,12 +35,12 @@ export async function startClimb(root, url = 'climb.json') {
   /** How picture i has to be slid and scaled to stand in for camera c. Units: picture widths, from the picture's middle. */
   function slide(i, c) { const a = set.cam[i], r = c[4], da = r - a[1], dc = r - c[1], k = da / dc; return { k, x: (set.focal * (a[0] - c[0])) / dc, y: (set.focal * (c[2] - a[2])) / dc + c[3] - a[3] * k }; }
 
-  // ---- loading: the picture for this very spot, then a coarse pass over the whole climb, then the gaps, nearest first ----
+  // ---- loading: some hands work outward from this very spot, the others make a coarse pass over the whole climb and then fill the gaps ----
   async function load(gen) {
-    const count = files.length, level = (i) => i % 16 === 0 ? 16 : i % 8 === 0 ? 8 : i % 4 === 0 ? 4 : i % 2 === 0 ? 2 : 1, left = new Set(files.keys()), coarse = new Set([...left].filter((i) => level(i) >= 8 || i === count - 1)); let first = true;
-    const next = () => { let pick, best = Infinity; const here = indexAt(u); if (first) { first = false; pick = Math.round(here); } else if (coarse.size) { for (const i of coarse) { const c = Math.abs(i - here) - level(i) * 1e3; if (c < best) { best = c; pick = i; } } } else { for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } } } left.delete(pick); coarse.delete(pick); return pick; };
-    const worker = async () => {
-      for (let i = next(); i !== undefined; i = next()) {
+    const count = files.length, level = (i) => i % 16 === 0 ? 16 : i % 8 === 0 ? 8 : i % 4 === 0 ? 4 : i % 2 === 0 ? 2 : 1, left = new Set(files.keys()), coarse = new Set([...left].filter((i) => level(i) >= 8 || i === count - 1));
+    const next = (near) => { let pick, best = Infinity; const here = indexAt(goal); if (near) { for (const i of left) { const d = (i - here) * heading, c = d < 0 ? -d * 2 : d; if (c < best) { best = c; pick = i; } } } else if (coarse.size) { for (const i of coarse) { const c = Math.abs(i - here) - level(i) * 1e3; if (c < best) { best = c; pick = i; } } } else { for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } } } left.delete(pick); coarse.delete(pick); return pick; };
+    const worker = async (_, hand) => {
+      for (let i = next(hand < 4); i !== undefined; i = next(hand < 4)) {
         for (let tries = 0; tries < 3 && gen === generation && !files[i]; tries++) { try { const r = await fetch(`${set.dir}/${String(i).padStart(4, '0')}.webp`); if (r.ok) files[i] = await r.blob(); } catch { await new Promise((r) => setTimeout(r, 600 * (tries + 1))); } }
         if (gen !== generation) return; dirty = true; stage.dataset.loaded = files.reduce((n, f) => n + !!f, 0);
       }

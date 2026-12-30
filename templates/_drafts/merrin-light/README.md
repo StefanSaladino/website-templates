@@ -14,7 +14,7 @@ Status: draft. Not in the gallery.
 - `climb.json` says where the camera stood for every picture, in metres. `climb.js` takes the nearest picture and slides and scales it to where the camera should be at this instant, so the view moves on every screen refresh. That is why about 390 pictures on a phone feel like far more.
 - Words with a `z` in `climb.json` sit at that height on the building and travel with the picture. The others fade in and out between `from` and `to`, counted in screens of scrolling.
 - Two separate shots: `frames/tall` for phones and `frames/wide` for computers. The phone sees two floors at a time, a computer sees one.
-- Pictures load coarsely first, then fill in around the reader. At most 18 are decoded at once, because phones close tabs that hold too many.
+- Some pictures load outward from where the reader is, others coarsely over the whole climb, so a jump lands on the right one within about half a second. At most 18 are decoded at once, because phones close tabs that hold too many.
 - With reduced motion, or without JavaScript, the rooms read as an illustrated page.
 
 ## Make another one
