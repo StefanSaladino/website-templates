@@ -7,7 +7,7 @@ A product page for an invented chair maker, and a kit for making more pages like
 - **Look:** one tomato-red ground, pale ash, heavy slab lettering, a joiner's rule for progress. No cards.
 - **What it adds to the library:** a film that visitors play with the scroll, and a repeatable way to build the next one.
 
-Status: draft for review. It is not registered in the gallery.
+Status: in the main gallery since 2026-12-29. The old draft address redirects here.
 
 ## Make the next one
 

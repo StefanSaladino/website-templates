@@ -1019,3 +1019,7 @@ MECCANICA retired at owner's request; archive only, no further phases/gallery pr
 ## ARANCIA A05 · 2026-12-14
 
 Approved for the [main gallery](templates/arancia/) with the new serving ritual. A04.1 remains available at its existing preview URL. The reformed can pours over ice, the glass dissolves into the wave and the camera surfaces at Cefalù. A gesture during the pour waits for the glass to fill. Includes English and Italian, replay, reduced motion, alternate players and a captured opening thumbnail. The gallery now has 47 concepts. ARANCIA is gallery-only pending separate configurator testing. See the [playback, source and credit notes](templates/arancia/README.md).
+
+## TARROWBY · 2026-12-29
+
+Approved for the [main gallery](templates/tarrowby-chair/). A made-up chair maker whose ash chair puts itself together as you scroll, drawn from 724 rendered pictures. The draft address redirects. The gallery now has 48 concepts. TARROWBY is gallery-only pending separate configurator testing. See [how it works and how to make another](templates/tarrowby-chair/README.md).

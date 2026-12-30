@@ -237,6 +237,13 @@
     "route": "../templates/strata-architecture/"
   },
   {
+    "slug": "tarrowby-chair",
+    "title": "TARROWBY / Here is your chair",
+    "route": "../templates/tarrowby-chair/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "The scroll-controlled picture film needs separate testing in the configurator."
+  },
+  {
     "slug": "tattoo-studio",
     "title": "Tattoo Studio",
     "route": "../templates/tattoo-studio/"
