@@ -9,7 +9,7 @@
   const want=()=>seen&&!reduced()&&!save&&!document.hidden&&(!art||!root.classList.contains('cinema-active')||art.dataset.visible==='true');
   const sync=()=>{
    if(want()){
-    if(!v.getAttribute('src')){v.addEventListener('loadedmetadata',()=>{try{v.currentTime=1.7}catch{}},{once:true});v.src=v.dataset.pour}
+    if(!v.getAttribute('src')){v.addEventListener('loadedmetadata',()=>{try{v.currentTime=2.0}catch{}},{once:true});v.src=v.dataset.pour}
     const p=v.play();if(p)p.catch(()=>{});
    }else{if(!v.paused)v.pause();if(reduced())v.classList.remove('is-playing')}
   };
