@@ -1,4 +1,4 @@
-import { startClimb } from './climb.js';
+import { startClimb } from './climb.js?v=3';
 
 const $ = (s) => document.querySelector(s), climb = $('.climb'), body = document.body;
 const player = await startClimb(climb).catch(() => null);
@@ -13,6 +13,7 @@ if (player) {
     windows.forEach((b, i) => b.toggleAttribute('data-lit', u > floors[i].at - 0.5));
     body.dataset.at = u < 0.5 ? 'start' : 'inside';
   });
+  if (new URLSearchParams(location.search).has('timing')) import('./timing.js?v=3').then((t) => t.show(player));
 } else climb.classList.remove('is-live');
 
 // Asking for dates

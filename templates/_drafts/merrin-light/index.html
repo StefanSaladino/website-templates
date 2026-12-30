@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#4689b8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f7f4ea' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23a3195b' d='M13 17C16 9 23 3 28 3c3 1 2 4 0 6-4 5-9 8-13 9z'/%3E%3Cpath fill='%231c2b3f' d='m11 13 1.6 4.2 4.5.2-3.5 2.8 1.2 4.3-3.8-2.4-3.8 2.4 1.2-4.3-3.5-2.8 4.5-.2z'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="type/caslon-condensed.woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <a class="skip" href="#dates">Skip to dates</a>
@@ -22,7 +22,7 @@
   <section class="climb" style="--screens:13.9" aria-label="A climb through the lighthouse">
     <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.parentNode.classList.add('is-live')</script>
     <div class="stage">
-      <picture class="poster"><source media="(min-aspect-ratio: 105/100)" srcset="frames/wide/0000.webp"><img src="frames/tall/0000.webp" alt="" fetchpriority="high"></picture>
+      <picture class="poster"><source media="(min-aspect-ratio: 105/100)" srcset="pictures/computer/0000.webp"><img src="pictures/phone/0000.webp" alt="" fetchpriority="high"></picture>
       <canvas role="img" aria-label="A white lighthouse on a rock. Its wall slides open and the view climbs through five rooms to the lamp as night falls."></canvas>
       <ol>
         <li id="sea" class="sky">
@@ -71,7 +71,7 @@
   </section>
 
   <section class="crossing" id="crossing" aria-labelledby="crossing-title">
-    <picture><source media="(min-width: 800px)" srcset="chart/wide.svg"><img src="chart/tall.svg" width="800" height="1200" alt="A sea chart with the boat’s route from Sallow Quay across Sallow Sound to Merrin Rock" loading="lazy"></picture>
+    <picture><source media="(min-width: 800px)" srcset="chart/wide.webp"><img src="chart/tall.webp" decoding="async" width="800" height="1200" alt="A sea chart with the boat’s route from Sallow Quay across Sallow Sound to Merrin Rock" loading="lazy"></picture>
     <div>
       <h2 id="crossing-title">The boat leaves Sallow Quay at two.</h2>
       <p>Davy meets you on the slip with the key and a flask. It’s twenty-five minutes across when the Sound behaves. When it doesn’t, you get the night in Sallow on us and go over in the morning.</p>
@@ -104,6 +104,6 @@
   <p>Merrin Light, Sallow Sound</p>
   <p>An invented place, drawn and rendered for this page. There’s nothing here to book.</p>
 </footer>
-<script type="module" src="page.js"></script>
+<script type="module" src="page.js?v=3"></script>
 </body>
 </html>
