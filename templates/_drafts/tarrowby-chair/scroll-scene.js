@@ -21,21 +21,20 @@ export async function startScene(stage, url = 'scene.json') {
   for (let i = 0; i < last; i++) { const n = Number(scene.between?.[i] ?? 1); for (let k = 0; k < n; k++) spots.push(i + k / n); }
   spots.push(last);
   const count = spots.length;
-  const pictureAt = (f) => {              // the picture nearest to a film position
-    let a = 0, b = count - 1;
-    while (b - a > 1) { const m = (a + b) >> 1; if (spots[m] <= f) a = m; else b = m; }
-    return f - spots[a] <= spots[b] - f ? a : b;
-  };
+  const starts = []; spots.forEach((f, i) => { if (Number.isInteger(f)) starts.push(i); });
+  // Two ways to say where the film is: in steps, as scene.json does, and in pictures. Pictures are spaced by movement,
+  // so easing and pacing in pictures keeps the visible speed even.
+  const toPicture = (f) => { const i = Math.min(last - 1, Math.floor(f)); return starts[i] + (f - i) * (starts[i + 1] - starts[i]); };
+  const toStep = (u) => { const i = Math.min(count - 2, Math.floor(u)); return spots[i] + (u - i) * (spots[i + 1] - spots[i]); };
   const listeners = [];
 
   // ---- scroll position to frame, and back ----
   const total = chapters.reduce((s, c) => s + c.scroll, 0) + scene.hold;
   let at = 0;
   const legs = chapters.map((c) => { const a = at / total; at += c.scroll; return { a, b: at / total, from: c.from, to: c.to }; });
-  const frameAt = (p) => {
-    const l = legs.find((x) => p < x.b);
-    return l ? l.from + (l.to - l.from) * ((p - l.a) / (l.b - l.a)) : last;
-  };
+  const EVEN = 0.6;                       // 0 follows the film's own timing within a chapter, 1 spreads its movement evenly over the scroll
+  const within = (l, t) => { const mix = (a, b, k) => a + (b - a) * k; return mix(toPicture(mix(l.from, l.to, t)), mix(toPicture(l.from), toPicture(l.to), t), EVEN); };
+  const filmAt = (p) => { const l = legs.find((x) => p < x.b); return l ? within(l, (p - l.a) / (l.b - l.a)) : count - 1; };
   root.style.setProperty('--screens', total + 1);
   root.classList.add('is-live');
 
@@ -71,7 +70,7 @@ export async function startScene(stage, url = 'scene.json') {
   // ---- loading: a coarse pass over the whole film first, then the gaps, nearest pictures first ----
   let files = [], ready = 0, generation = 0;
   const bitmaps = new Map(), decoding = new Set();
-  const LIMIT = 28, LANES = 4, STRIDES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];            // pictures kept decoded (phones close tabs that hold more), and decoded at once
+  const LIMIT = 28, LANES = 4;            // pictures kept decoded (phones close tabs that hold more), and decoded at once
   let cost = 14;                          // milliseconds one decode takes on this device, measured as we go
   function openSet() {
     generation++; files = new Array(count).fill(null); ready = 0;
@@ -85,7 +84,7 @@ export async function startScene(stage, url = 'scene.json') {
     const next = () => {
       let pick = coarse.shift();
       if (pick === undefined) {
-        let best = Infinity; const here = pictureAt(ahead(250));
+        let best = Infinity; const here = plan.at(-1) ?? u;
         for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } }
       }
       left.delete(pick); return pick;
@@ -96,7 +95,7 @@ export async function startScene(stage, url = 'scene.json') {
           try { const r = await fetch(`${set.dir}/${String(i).padStart(4, '0')}.webp`); if (r.ok) files[i] = await r.blob(); } catch { await new Promise((r) => setTimeout(r, 600 * (tries + 1))); }
         }
         if (gen !== generation) return;
-        if (files[i]) { ready++; if (Math.abs(spots[i] - shown) < 12) dirty = true; stage.dataset.loaded = ready; }
+        if (files[i]) { ready++; if (Math.abs(i - u) < 24) dirty = true; stage.dataset.loaded = ready; }
       }
     };
     await Promise.all(Array.from({ length: 10 }, worker));
@@ -108,8 +107,8 @@ export async function startScene(stage, url = 'scene.json') {
       const b = await createImageBitmap(files[i]);
       if (gen !== generation) return b.close();
       cost += (Math.min(120, performance.now() - t0) - cost) * 0.15;
-      bitmaps.set(i, b); if (Math.abs(spots[i] - shown) < 3) dirty = true;
-      if (bitmaps.size > LIMIT) { const here = pictureAt(shown); let far = -1, d = -1; for (const k of bitmaps.keys()) { const x = (k - here) * heading, y = x < 0 ? -x * 2 : x; if (k !== drawn && y > d) { d = y; far = k; } } bitmaps.get(far).close(); bitmaps.delete(far); }
+      bitmaps.set(i, b); if (Math.abs(i - u) < 8) dirty = true;
+      if (bitmaps.size > LIMIT) { const here = Math.round(u); let far = -1, d = -1; for (const k of bitmaps.keys()) { const x = (k - here) * heading, y = x < 0 ? -x * 2 : x; if (k !== drawn && y > d) { d = y; far = k; } } bitmaps.get(far).close(); bitmaps.delete(far); }
     } catch { if (gen === generation) files[i] = null; } finally { if (gen === generation) decoding.delete(i); }
   }
   const nearest = (i, has) => { for (let d = 0; d < count; d++) { if (has(i - d)) return i - d; if (has(i + d)) return i + d; } return -1; };
@@ -117,22 +116,33 @@ export async function startScene(stage, url = 'scene.json') {
   const nearestFile = (i) => files[i] ? i : nearest(i, (k) => files[k]);
 
   // ---- draw ----
-  let shown = 0, target = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now(), gap = 0, speed = 0, stride = 1;
-  /** Where the film will be some milliseconds from now, if the reader keeps going. */
-  const ahead = (ms) => { const k = 1 - Math.exp(-ms / 95); return clamp(shown + gap * k + speed * (ms - 95 * k), 0, last); };
+  // u is the film position in pictures, shown is the same place in steps, plan is where u will be at the coming screen refreshes.
+  let u = 0, goal = 0, speed = 0, push = 0, refresh = 16.7, plan = [], shown = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now();
+  const SMOOTH = 0.13;                    // seconds the film trails the finger
+  const FASTEST = 270;                    // pictures a second; a hard flick plays out over a few more refreshes instead of leaping
+  /** One refresh of a critically damped spring: it follows the scroll without sudden starts, stops or overshoot. */
+  function ease1(from, to, v, dt) {
+    const reach = FASTEST * (1 + ((to - from) / 70) ** 2) * SMOOTH, d = clamp(from - to, -reach, reach), end = from - d;
+    const w = 2 / SMOOTH, x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), t = (v + w * d) * dt;
+    const next = end + (d + t) * k;
+    return (to > from) === (next > to) ? [to, 0] : [next, (v - w * t) * k];
+  }
+  function look() {
+    plan = []; let x = u, v = speed;
+    for (let n = 1; n <= 14; n++) { [x, v] = ease1(x, clamp(goal + push * refresh * n * 0.97 ** n, 0, count - 1), v, refresh / 1000); plan.push(clamp(x, 0, count - 1)); }
+  }
   function paint() {
-    const f = pictureAt(shown), want = nearest(f, (k) => files[k]);
-    // Decode what will be on screen by the time the decode is done. When the scroll outruns this device,
-    // take every second, third or fourth picture and so on, because even steps look smoother than uneven ones.
-    const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.05);
-    if (need > stride || need * 1.4 < stride) stride = STRIDES.find((s) => s >= need) ?? STRIDES.at(-1);
-    const fast = rate * cost > 2; if (want >= 0 && (!fast || !bitmaps.size)) decode(want);
-    const start = fast ? pictureAt(ahead(cost * 0.8)) : f, grid = (heading > 0 ? Math.ceil : Math.floor)(start / stride) * stride;
-    for (let n = 0; n < 7; n++) { const i = grid + n * heading * stride; if (i >= 0 && i < count) decode(nearestFile(i)); }
-    if (stride === 1) for (let n = 1; n < 3; n++) decode(clamp(f - n * heading, 0, count - 1));
+    const f = Math.round(u), step = Math.abs(plan[3] - u) / 4, moving = step > 0.05;
+    // Decode the very pictures the coming refreshes will show, starting with the first one that can still be ready in time.
+    // On a device that cannot decode one per refresh, plan for every second or third refresh.
+    const pace = Math.max(1, Math.ceil((cost / LANES / refresh) * 1.05)), slack = Math.floor((step * pace) / 3);
+    const covered = (i) => { for (let d = 0; d <= slack; d++) for (const k of [i - d, i + d]) if (bitmaps.has(k) || decoding.has(k)) return true; return false; };
+    if (step < 1.5 || !bitmaps.size) decode(nearestFile(f));
+    if (moving) for (let n = Math.min(8, Math.floor(cost / refresh)); n < plan.length; n += pace) { const i = nearestFile(Math.round(plan[n])); if (!covered(i)) decode(i); }
+    if (step < 1) for (let n = 1; n <= 4; n++) { decode(clamp(f + n * heading, 0, count - 1)); if (n < 3) decode(clamp(f - n * heading, 0, count - 1)); }
     let use = nearest(f, (k) => bitmaps.has(k)); if (use < 0) return;
     // A picture that arrives late must not pull the film back a step.
-    if (drawn >= 0 && bitmaps.has(drawn) && (use - drawn) * heading < 0 && Math.abs(spots[drawn] - shown) < 1.5 && Math.abs(gap) > 0.02) use = drawn;
+    if (drawn >= 0 && bitmaps.has(drawn) && moving && (use - drawn) * heading < 0 && Math.abs(drawn - u) < 12) use = drawn;
     let [cx, cy, zoom] = camera(shown);
     if (!wide && sh < 600) { zoom *= 0.9; cy += 0.04; }     // short phones: leave the words their room
     const s = base(vw, vh) * zoom * dpr, x = cx * vw * dpr - s / 2, y = cy * (wide ? vh : sh) * dpr - s / 2;
@@ -160,27 +170,33 @@ export async function startScene(stage, url = 'scene.json') {
       c.el.style.opacity = v; c.el.style.transform = `translateY(${(inn < 1 ? 1 - inn : out - 1) * 26}px)`; c.el.classList.toggle('is-off', v < 0.4);
     });
     const now = chapters.findLastIndex((c) => shown >= c.from - 0.5);
-    listeners.forEach((fn) => fn({ frame: shown, chapter: Math.max(0, now), progress: progressOf(shown) }));
+    listeners.forEach((fn) => fn({ frame: shown, chapter: Math.max(0, now), progress: progressOf(u) }));
   }
-  const progressOf = (f) => { const i = legs.findIndex((l) => f <= l.to); const l = legs[i < 0 ? legs.length - 1 : i]; return clamp((l.a + (l.b - l.a) * clamp((f - l.from) / (l.to - l.from || 1), 0, 1)) / legs[legs.length - 1].b, 0, 1); };
+  function progressOf(x) {                // the scroll position that shows picture x, as a share of the whole film
+    const l = legs.find((k) => x <= toPicture(k.to)) ?? legs[legs.length - 1]; let a = 0, b = 1;
+    for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (within(l, m) < x) a = m; else b = m; }
+    return clamp((l.a + (l.b - l.a) * b) / legs[legs.length - 1].b, 0, 1);
+  }
   function read() {
-    const r = root.getBoundingClientRect(); target = clamp(frameAt(clamp(-r.top / Math.max(1, r.height - vh), 0, 1)), 0, last);
+    const r = root.getBoundingClientRect(); goal = clamp(filmAt(clamp(-r.top / Math.max(1, r.height - vh), 0, 1)), 0, count - 1);
   }
   let awake = false;
   function tick(now) {
-    const dt = clamp(now - clock, 1, 64), was = target; clock = now; read();
-    speed += ((target - was) / dt - speed) * 0.35; gap = target - shown;
-    if (Math.abs(gap) > 0.02) { heading = gap > 0 ? 1 : -1; shown += gap * (1 - Math.exp(-dt / 95)); dirty = true; } else if (gap) { shown = target; gap = 0; dirty = true; }
-    if (dirty || (drawn !== pictureAt(shown) && files[pictureAt(shown)])) { dirty = false; paint(); captions(); }
+    const dt = clamp(now - clock, 1, 64), was = goal; clock = now; read();
+    if (dt < 40) refresh += (dt - refresh) * 0.1;
+    push += ((goal - was) / dt - push) * 0.35;
+    if (Math.abs(goal - u) > 0.02 || Math.abs(speed) > 1) { [u, speed] = ease1(u, goal, speed, dt / 1000); u = clamp(u, 0, count - 1); if (Math.abs(speed) > 1) heading = speed > 0 ? 1 : -1; dirty = true; } else if (u !== goal) { u = goal; speed = 0; dirty = true; }
+    shown = toStep(u);
+    if (dirty || (drawn !== Math.round(u) && files[Math.round(u)])) { dirty = false; look(); paint(); captions(); }
     if (awake) requestAnimationFrame(tick);
   }
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !awake) { awake = true; clock = performance.now(); requestAnimationFrame(tick); } else if (!e.isIntersecting) awake = false; }, { rootMargin: '20%' }).observe(root);
   new ResizeObserver(measure).observe(stage);
-  measure(); read(); shown = target; captions();
+  measure(); read(); u = goal; shown = toStep(u); captions();
 
   return {
     scene,
-    onChange(fn) { listeners.push(fn); captions(); fn({ frame: shown, chapter: 0, progress: progressOf(shown) }); },
+    onChange(fn) { listeners.push(fn); captions(); fn({ frame: shown, chapter: 0, progress: progressOf(u) }); },
     /** Scroll to a chapter, landing where its action is under way. */
     go(i) {
       const l = legs[i], f = i === 0 ? 0 : i === legs.length - 1 ? 1.2 : 0.45, p = l.a + (l.b - l.a) * f, top = root.getBoundingClientRect().top + scrollY;

@@ -40,12 +40,14 @@ A slow scroll shows every gap between two pictures. What matters is how far thin
 - **Aim for a new picture every 12 pixels of scrolling or less.** Ten screens of scroll need about 600 pictures. `make.mjs` takes as many as the clip holds, up to that, and warns when there are too few.
 - **Too few pictures?** In this order: film or render at 60 pictures a second, use a longer or slower clip, shorten the `scroll` numbers, or run `node make.mjs shot.mp4 --fill`, which has ffmpeg draw the in-betweens. Check those on thin and fast parts, where they can smear.
 - **Uneven films.** `frames` counts the film in steps, and `between` says how many pictures each step holds. `make.mjs` writes it. For a folder of pictures, name them by position: `0011.png`, `0011.500.png`, `0012.png`. Chapters and camera keep using steps, so adding pictures never moves a title.
+- **Judge it on a phone, with a flick.** People flick through a page like this at 1,000 to 4,000 pixels a second, so test that as well as a slow drag. A chapter whose parts fly far needs a longer `scroll`.
 - This film has 240 steps and 724 pictures. Steps where a part flies in hold up to 8, the resting end holds 1.
 
 ## How it works
 
 - `scroll-scene.js` turns scroll position into a frame and draws it on a canvas. It loads every 24th picture first, then every 8th, 4th and 2nd, nearest to the reader first, so scrolling works before the download ends.
-- It decodes the pictures that will be on screen a moment from now, going by the speed of the scroll. When a fast flick outruns the device it skips evenly, because even steps look smoother than uneven ones.
+- The film follows the scroll like a weight on a soft spring, so it never starts or stops abruptly, and a hard flick plays out over a few more moments instead of leaping. `SMOOTH`, `FASTEST` and `EVEN` in `scroll-scene.js` set how soft, how fast and how evenly.
+- It works out which picture each coming screen refresh will need and decodes exactly those. A slow device plans for every second or third refresh, because even steps look smoother than uneven ones.
 - Frames stay compressed in memory. At most 28 are decoded at a time, because phones close tabs that hold hundreds of full-size pictures.
 - Scrolling a video file directly was rejected: a video has to decode from its last full frame each time it jumps, and running it backwards is the worst case.
 - With reduced motion, or without JavaScript, the same chapters read as an illustrated page with one still each.
