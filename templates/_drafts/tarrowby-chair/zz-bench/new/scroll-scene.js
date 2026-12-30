@@ -127,6 +127,7 @@ export async function startScene(stage, url = 'scene.json') {
     const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.25);
     while (need > stride && stride < 32) stride *= 2;
     while (need < stride * 0.4 && stride > 1) stride /= 2;
+    window.__st?.push(stride);
     const fast = rate * cost > 2; if (want >= 0 && (!fast || !bitmaps.size)) decode(want);
     const start = fast ? pictureAt(ahead(cost * 0.8)) : f, grid = (heading > 0 ? Math.ceil : Math.floor)(start / stride) * stride;
     for (let n = 0; n < 7; n++) { const i = grid + n * heading * stride; if (i >= 0 && i < count) decode(nearestFile(i)); }

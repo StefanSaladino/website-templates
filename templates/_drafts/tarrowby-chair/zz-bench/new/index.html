@@ -2,6 +2,7 @@
 <html lang="en">
 <head><script>
 Object.defineProperty(window,'devicePixelRatio',{get:()=>3});
+window.__dec=0;window.__ms=0;window.__st=[];{const c=window.createImageBitmap;window.createImageBitmap=async(...a)=>{const t=performance.now(),b=await c.call(window,...a);window.__dec++;window.__ms+=performance.now()-t;return b}}
 (()=>{const q=new URLSearchParams(location.search),mbps=+q.get('net');if(!mbps)return;const real=window.fetch;let free=performance.now();
 window.fetch=async(...a)=>{const r=await real(...a),b=await r.blob();const n=performance.now();free=Math.max(free,n)+b.size*8/(mbps*1000);await new Promise(k=>setTimeout(k,60+free-n));return new Response(b)}})();
 </script>
