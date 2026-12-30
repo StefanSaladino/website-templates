@@ -1,4 +1,4 @@
-(()=>{'use strict';const root=document.documentElement,books=[...document.querySelectorAll('.res-booklet')];if(!books.length)return;root.classList.add('booklets-live');
+(()=>{'use strict';const root=document.documentElement,books=[...document.querySelectorAll('.res-booklet')];if(!books.length)return;root.classList.add('booklets-live');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('booklets-ready')));
 const touch=matchMedia('(hover: none), (pointer: coarse)');
 function openAll(){books.forEach(b=>b.classList.add('is-open'))}
 if(!('IntersectionObserver' in window)){if(touch.matches)openAll();return}
