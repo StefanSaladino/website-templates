@@ -1,10 +1,12 @@
 """A chair builds itself from a flat-lay of its parts. One continuous shot, square frame, transparent ground.
-python chair.py --out DIR --frames 0-239 --h 1400 --samples 96 [--finish ash|smoked|black]"""
+python chair.py --out DIR --frames film --h 1280 --samples 10 [--finish ash|smoked|black]
+"film" renders every step from 0 to 239 plus in-between pictures wherever a part moves more than --step pixels on a phone.
+Files are named by film position: 0011.png is step 11, 0011.500.png is halfway to step 12."""
 import bpy, bmesh, math, os, sys, argparse, time
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 ap = argparse.ArgumentParser()
-ap.add_argument('--out', default='out'); ap.add_argument('--frames', default='0-239'); ap.add_argument('--h', type=int, default=1400)
+ap.add_argument('--out', default='out'); ap.add_argument('--frames', default='film', help='film, or a list such as 0-239, 0-239:8 or 11,11.5'); ap.add_argument('--step', type=float, default=5); ap.add_argument('--h', type=int, default=1400)
 ap.add_argument('--thr', type=float, default=.05); ap.add_argument('--samples', type=int, default=96); ap.add_argument('--shot', default='film', help='film, or weave for the close still'); ap.add_argument('--finish', default='ash'); ap.add_argument('--bg', default='#b9472f'); ap.add_argument('--threads', type=int, default=0)
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 pi, tau = math.pi, math.tau; N = 240
@@ -336,13 +338,26 @@ cy.max_bounces = 3; cy.glossy_bounces = 2; cy.diffuse_bounces = 2; cy.caustics_r
 if A.threads: R.threads_mode = 'FIXED'; R.threads = A.threads
 R.image_settings.file_format = 'PNG'; R.image_settings.color_mode = 'RGBA'; R.image_settings.compression = 20
 S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = 0
+def film():   # how far does the fastest part travel on a phone screen in each step? Split the step until no jump is larger than --step
+    from bpy_extras.object_utils import world_to_camera_view
+    global weave; keep, weave = weave, lambda p: None
+    parts = [o for o in S.objects if o.type == 'MESH' and o.name not in ('catch', 'bounce') and o not in (CO, CC)]
+    at = {o: [o.data.vertices[j].co.copy() for j in np.linspace(0, len(o.data.vertices)-1, 24).astype(int)] for o in parts}
+    def look(f): pose(f); bpy.context.view_layer.update(); return np.array([[world_to_camera_view(S, C, o.matrix_world @ p)[:2] for p in at[o]] for o in parts])
+    out, was = [], look(0)
+    for i in range(N-1):
+        worst = 0
+        for q in range(1, 5): now = look(i+q/4); worst = max(worst, np.linalg.norm(now-was, axis=-1).max()*4*468); was = now   # 468: the shot's width on a 390 px phone
+        n = max(2 if i < 222 else 1, min(8, math.ceil(worst/A.step))); out += [i if k == 0 else round(i+k/n, 3) for k in range(n)]
+    weave = keep; return out+[N-1]
 def frames(s):
+    if s == 'film': return film()
     out = []
     for p in s.split(','):
         if '-' in p: r, *st = p.split(':'); a, b = r.split('-'); out += range(int(a), int(b)+1, int(st[0]) if st else 1)
-        else: out.append(int(p))
+        else: out.append(float(p) if '.' in p else int(p))
     return out
 for f in frames(A.frames):
-    fn = os.path.abspath(f'{A.out}/{f:04d}.png')
+    fn = os.path.abspath(f'{A.out}/{int(f):04d}{f"{f%1:.3f}"[1:] if f % 1 else ""}.png')
     if os.path.exists(fn): continue
     t0 = time.time(); pose(f); A.shot == 'weave' and close_up(); R.filepath = fn; bpy.ops.render.render(write_still=True); print(f'FRAME {f} {time.time()-t0:.1f}s', flush=True)

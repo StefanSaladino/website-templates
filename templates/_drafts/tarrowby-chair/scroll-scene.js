@@ -15,6 +15,17 @@ export async function startScene(stage, url = 'scene.json') {
   const ctx = canvas.getContext('2d', { alpha: false });
   const chapters = scene.chapters.map((c, i) => ({ ...c, el: root.querySelector(`#${c.id}`), to: scene.chapters[i + 1]?.from ?? scene.frames - 1 }));
   const last = scene.frames - 1;
+
+  // ---- pictures: the film is numbered in steps, and a step can hold several pictures where things move fast ----
+  const spots = [];                       // film position of every picture
+  for (let i = 0; i < last; i++) { const n = Number(scene.between?.[i] ?? 1); for (let k = 0; k < n; k++) spots.push(i + k / n); }
+  spots.push(last);
+  const count = spots.length;
+  const pictureAt = (f) => {              // the picture nearest to a film position
+    let a = 0, b = count - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (spots[m] <= f) a = m; else b = m; }
+    return f - spots[a] <= spots[b] - f ? a : b;
+  };
   const listeners = [];
 
   // ---- scroll position to frame, and back ----
@@ -57,55 +68,71 @@ export async function startScene(stage, url = 'scene.json') {
     return [1, 2, 3].map((n) => a[n] + (b[n] - a[n]) * t);
   }
 
-  // ---- loading: a coarse pass over the whole film first, then the gaps, nearest frames first ----
+  // ---- loading: a coarse pass over the whole film first, then the gaps, nearest pictures first ----
   let files = [], ready = 0, generation = 0;
   const bitmaps = new Map(), decoding = new Set();
-  const LIMIT = 28;                       // decoded frames kept in memory; phones close tabs that hold more
+  const LIMIT = 28, LANES = 4, STRIDES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];            // pictures kept decoded (phones close tabs that hold more), and decoded at once
+  let cost = 14;                          // milliseconds one decode takes on this device, measured as we go
   function openSet() {
-    generation++; files = new Array(scene.frames).fill(null); ready = 0;
+    generation++; files = new Array(count).fill(null); ready = 0;
     for (const b of bitmaps.values()) b.close?.(); bitmaps.clear(); decoding.clear();
     load(generation);
   }
   async function load(gen) {
-    const order = [], seen = new Set();
-    for (const step of [24, 8, 4, 2, 1]) for (let i = 0; i < scene.frames; i += step) if (!seen.has(i)) { seen.add(i); order.push({ i, step }); }
+    const level = (i) => i % 24 === 0 ? 24 : i % 8 === 0 ? 8 : i % 4 === 0 ? 4 : i % 2 === 0 ? 2 : 1;
+    const left = new Set(files.keys()); left.delete(count - 1);
+    const coarse = [...left].filter((i) => level(i) >= 8).sort((a, b) => level(b) - level(a) || a - b); coarse.splice(12, 0, count - 1); left.add(count - 1);
     const next = () => {
-      if (!order.length) return null;
-      const step = order[0].step; let best = 0;
-      if (step < 8) for (let n = 1; n < order.length && order[n].step === step; n++) if (Math.abs(order[n].i - shown) < Math.abs(order[best].i - shown)) best = n;
-      return order.splice(best, 1)[0].i;
+      let pick = coarse.shift();
+      if (pick === undefined) {
+        let best = Infinity; const here = pictureAt(ahead(250));
+        for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } }
+      }
+      left.delete(pick); return pick;
     };
     const worker = async () => {
-      for (let i = next(); i !== null; i = next()) {
+      for (let i = next(); i !== undefined; i = next()) {
         for (let tries = 0; tries < 3 && gen === generation && !files[i]; tries++) {
           try { const r = await fetch(`${set.dir}/${String(i).padStart(4, '0')}.webp`); if (r.ok) files[i] = await r.blob(); } catch { await new Promise((r) => setTimeout(r, 600 * (tries + 1))); }
         }
         if (gen !== generation) return;
-        if (files[i]) { ready++; if (Math.abs(i - shown) < 12) dirty = true; stage.dataset.loaded = ready; }
+        if (files[i]) { ready++; if (Math.abs(spots[i] - shown) < 12) dirty = true; stage.dataset.loaded = ready; }
       }
     };
-    await Promise.all(Array.from({ length: 6 }, worker));
+    await Promise.all(Array.from({ length: 10 }, worker));
   }
   async function decode(i) {
-    if (bitmaps.has(i) || decoding.has(i) || !files[i]) return;
-    const gen = generation; decoding.add(i);
+    if (bitmaps.has(i) || decoding.has(i) || !files[i] || decoding.size >= LANES) return;
+    const gen = generation, t0 = performance.now(); decoding.add(i);
     try {
       const b = await createImageBitmap(files[i]);
       if (gen !== generation) return b.close();
-      bitmaps.set(i, b); if (Math.abs(i - shown) < 3) dirty = true;
-      if (bitmaps.size > LIMIT) { let far = -1, d = -1; for (const k of bitmaps.keys()) { const x = Math.abs(k - shown); if (x > d) { d = x; far = k; } } bitmaps.get(far).close(); bitmaps.delete(far); }
-    } catch { files[i] = null; } finally { decoding.delete(i); }
+      cost += (Math.min(120, performance.now() - t0) - cost) * 0.15;
+      bitmaps.set(i, b); if (Math.abs(spots[i] - shown) < 3) dirty = true;
+      if (bitmaps.size > LIMIT) { const here = pictureAt(shown); let far = -1, d = -1; for (const k of bitmaps.keys()) { const x = (k - here) * heading, y = x < 0 ? -x * 2 : x; if (k !== drawn && y > d) { d = y; far = k; } } bitmaps.get(far).close(); bitmaps.delete(far); }
+    } catch { if (gen === generation) files[i] = null; } finally { if (gen === generation) decoding.delete(i); }
   }
-  const nearest = (i, has) => { for (let d = 0; d < scene.frames; d++) { if (has(i - d)) return i - d; if (has(i + d)) return i + d; } return -1; };
+  const nearest = (i, has) => { for (let d = 0; d < count; d++) { if (has(i - d)) return i - d; if (has(i + d)) return i + d; } return -1; };
+
+  const nearestFile = (i) => files[i] ? i : nearest(i, (k) => files[k]);
 
   // ---- draw ----
-  let shown = 0, target = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now();
+  let shown = 0, target = 0, drawn = -1, heading = 1, overlay = null, under = null, overlayMix = 0, clock = performance.now(), gap = 0, speed = 0, stride = 1;
+  /** Where the film will be some milliseconds from now, if the reader keeps going. */
+  const ahead = (ms) => { const k = 1 - Math.exp(-ms / 95); return clamp(shown + gap * k + speed * (ms - 95 * k), 0, last); };
   function paint() {
-    const f = Math.round(shown), want = nearest(f, (k) => files[k]);
-    if (want >= 0) decode(want);
-    for (let n = 1; n <= 9; n++) decode(clamp(f + n * heading, 0, last));
-    for (let n = 1; n <= 3; n++) decode(clamp(f - n * heading, 0, last));
-    const use = nearest(f, (k) => bitmaps.has(k)); if (use < 0) return;
+    const f = pictureAt(shown), want = nearest(f, (k) => files[k]);
+    // Decode what will be on screen by the time the decode is done. When the scroll outruns this device,
+    // take every second, third or fourth picture and so on, because even steps look smoother than uneven ones.
+    const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.05);
+    if (need > stride || need * 1.4 < stride) stride = STRIDES.find((s) => s >= need) ?? STRIDES.at(-1);
+    const fast = rate * cost > 2; if (want >= 0 && (!fast || !bitmaps.size)) decode(want);
+    const start = fast ? pictureAt(ahead(cost * 0.8)) : f, grid = (heading > 0 ? Math.ceil : Math.floor)(start / stride) * stride;
+    for (let n = 0; n < 7; n++) { const i = grid + n * heading * stride; if (i >= 0 && i < count) decode(nearestFile(i)); }
+    if (stride === 1) for (let n = 1; n < 3; n++) decode(clamp(f - n * heading, 0, count - 1));
+    let use = nearest(f, (k) => bitmaps.has(k)); if (use < 0) return;
+    // A picture that arrives late must not pull the film back a step.
+    if (drawn >= 0 && bitmaps.has(drawn) && (use - drawn) * heading < 0 && Math.abs(spots[drawn] - shown) < 1.5 && Math.abs(gap) > 0.02) use = drawn;
     let [cx, cy, zoom] = camera(shown);
     if (!wide && sh < 600) { zoom *= 0.9; cy += 0.04; }     // short phones: leave the words their room
     const s = base(vw, vh) * zoom * dpr, x = cx * vw * dpr - s / 2, y = cy * (wide ? vh : sh) * dpr - s / 2;
@@ -117,7 +144,7 @@ export async function startScene(stage, url = 'scene.json') {
     const near = clamp((shown - last + 6) / 5, 0, 1);
     for (const [still, mix] of [[under, 1], [overlay, overlayMix]]) if (still && near) { ctx.globalAlpha = near * mix; ctx.drawImage(still, x, y, s, s); ctx.globalAlpha = 1; }
     if (scene.fit !== 'cover') seams(x, y, s);
-    drawn = use; canvas.dataset.frame = use; stage.classList.add('is-painted');
+    drawn = use; canvas.dataset.frame = spots[use]; stage.classList.add('is-painted');
   }
   /** Compression shifts the ground by a shade or two, so melt the picture's outline into the page. */
   function seams(x, y, s) {
@@ -141,10 +168,10 @@ export async function startScene(stage, url = 'scene.json') {
   }
   let awake = false;
   function tick(now) {
-    const dt = Math.min(64, now - clock); clock = now; read();
-    const gap = target - shown;
-    if (Math.abs(gap) > 0.02) { heading = gap > 0 ? 1 : -1; shown += gap * (1 - Math.exp(-dt / 95)); dirty = true; } else if (gap) { shown = target; dirty = true; }
-    if (dirty || (drawn !== Math.round(shown) && files[Math.round(shown)])) { dirty = false; paint(); captions(); }
+    const dt = clamp(now - clock, 1, 64), was = target; clock = now; read();
+    speed += ((target - was) / dt - speed) * 0.35; gap = target - shown;
+    if (Math.abs(gap) > 0.02) { heading = gap > 0 ? 1 : -1; shown += gap * (1 - Math.exp(-dt / 95)); dirty = true; } else if (gap) { shown = target; gap = 0; dirty = true; }
+    if (dirty || (drawn !== pictureAt(shown) && files[pictureAt(shown)])) { dirty = false; paint(); captions(); }
     if (awake) requestAnimationFrame(tick);
   }
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !awake) { awake = true; clock = performance.now(); requestAnimationFrame(tick); } else if (!e.isIntersecting) awake = false; }, { rootMargin: '20%' }).observe(root);
@@ -161,7 +188,7 @@ export async function startScene(stage, url = 'scene.json') {
     },
     /** Cross-fade the closing frame to another still, for example a different finish. No argument returns to the film's own frame. */
     async finish(src) {
-      const r = await fetch(src || `${set.dir}/${String(last).padStart(4, '0')}.webp`), next = await createImageBitmap(await r.blob());
+      const r = await fetch(src || `${set.dir}/${String(count - 1).padStart(4, '0')}.webp`), next = await createImageBitmap(await r.blob());
       if (overlay) under = overlay;
       overlay = next; overlayMix = 0;
       const t0 = performance.now();

@@ -13,11 +13,12 @@ if (player) {
   const all = chapters.reduce((s, c) => s + c.scroll, 0);
   steps.forEach((b, i) => { b.querySelector('span').textContent = chapters[i].label; b.setAttribute('aria-label', chapters[i].label); b.style.flexGrow = chapters[i].scroll / all; b.addEventListener('click', () => player.go(i)); });
   rule.hidden = false;
+  let now = -1;
   player.onChange(({ frame, chapter, progress }) => {
     rule.style.setProperty('--at', progress);
-    steps.forEach((b, i) => (i === chapter ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    if (chapter !== now) { now = chapter; steps.forEach((b, i) => (i === chapter ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))); }
     const end = frame > frames - 14;
-    finish.hidden = !end;
+    if (finish.hidden === end) finish.hidden = !end;
   });
 } else {
   film.classList.remove('is-live');

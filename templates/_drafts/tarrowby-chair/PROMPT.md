@@ -32,6 +32,7 @@ AVOID: text, logos, hands, people, extra objects, reflections of a studio, lens 
 - **Make the ends first.** Create a still of the empty start and one of the finished thing in the same light, then give Flow both as the first and last frame. It keeps the subject from changing on the way.
 - **Four or five steps is plenty.** A clip of ten seconds with nine steps rushes all of them.
 - **Reject a take if** the ground changes colour, the subject drifts, an edge wobbles, or a part melts into place. Scrolling lets people stop on any frame, so every frame has to hold up as a still.
+- **Smooth scrolling needs many pictures.** An eight-second clip holds about 190, and a long scroll wants about 600. Keep the movement slow, ask for the highest frame rate on offer, and use `node make.mjs shot.mp4 --fill` for the rest.
 - **Check the plain version:** pause on the first and last frame. If neither looks good as a poster, no amount of page work will save it.
 
 ## Example
