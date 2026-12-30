@@ -85,3 +85,4 @@ html[data-interior] .svc-mock-ai .m-line{background:#454a50}
  html[data-interior] .svc-places-list article{border-left:0;padding:24px 0 20px;border-bottom:1px solid #ffffff14}
  html[data-interior] .svc-mock{max-width:420px}
 }
+@media(min-width:761px) and (max-width:1000px){html[data-interior] .svc-table{min-width:0;font-size:14px}html[data-interior] .svc-table th,html[data-interior] .svc-table td{padding:12px 10px}}
