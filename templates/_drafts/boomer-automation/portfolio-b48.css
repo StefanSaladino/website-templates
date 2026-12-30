@@ -1,0 +1,35 @@
+/* B48 Portfolio: plain list of work, one scene per project, clients first */
+html[data-interior="portfolio"] main{background:#0b0e11}
+.pf-hero{padding-top:clamp(56px,8vw,112px);padding-bottom:clamp(36px,5vw,64px)}
+.pf-hero h1{font-size:clamp(40px,6.2vw,80px);line-height:1;letter-spacing:-.05em;color:#f4f1e9;margin:14px 0 22px;max-width:14ch}
+.pf-hero h1 span,.pf-close h2 span{color:#d4a13d}
+.pf-hero>p:not(.page-kicker){max-width:36rem;color:#d8d3c8;font-size:clamp(17px,1.5vw,20px);line-height:1.55;margin:0;background:none}
+.pf-section-title{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d4b983;margin:0 0 clamp(22px,3vw,34px);padding-top:clamp(22px,3vw,32px);border-top:1px solid #ad8d5533}
+.pf-clients{padding-bottom:clamp(48px,7vw,96px)}
+.pf-client{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;margin-bottom:clamp(48px,7vw,104px)}
+.pf-client:last-child{margin-bottom:0}
+.pf-client:nth-of-type(even) .pf-scene{order:2}
+.pf-scene{margin:0;overflow:hidden;background:#111519;border:1px solid #ad8d552e}
+.pf-scene img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center}
+.pf-kind{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#d4b983}
+.pf-client h3{font-size:clamp(28px,3vw,42px);line-height:1.05;letter-spacing:-.035em;color:#f4f1e9;margin:0 0 14px}
+.pf-client p:not(.pf-kind),.pf-concept p:not(.pf-kind),.pf-concepts-head p,.pf-close p{color:#d8d3c8;font-size:17px;line-height:1.55;margin:0;max-width:34rem}
+.pf-link{display:inline-block;margin-top:18px;color:#f4f1e9;font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:#d4a13d;text-decoration-thickness:2px;text-underline-offset:6px;padding-block:6px}
+.pf-link:hover,.pf-link:focus-visible{color:#dfc495}
+.pf-link:focus-visible{outline:2px solid #d4a13d;outline-offset:4px}
+.pf-concepts{padding-bottom:clamp(56px,8vw,112px)}
+.pf-concepts-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 32px;border-top:1px solid #ad8d5533;padding-top:clamp(22px,3vw,32px);margin-bottom:clamp(24px,3vw,40px)}
+.pf-concepts-head .pf-section-title{border:0;padding:0;margin:0}
+.pf-concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4vw,56px) clamp(24px,3vw,40px)}
+.pf-concept .pf-scene{margin-bottom:18px}
+.pf-concept h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.025em;color:#f4f1e9;margin:0 0 10px}
+.pf-close{border-top:1px solid #ad8d5533;padding-block:clamp(48px,7vw,96px)}
+.pf-close h2{font-size:clamp(30px,4vw,52px);letter-spacing:-.04em;line-height:1.05;color:#f4f1e9;margin:0 0 14px}
+.pf-close-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:24px}
+.pf-close-actions .pf-link{margin-top:0}
+.pf-close .interior-cta{margin-top:0}
+@media(max-width:900px){
+ .pf-client{grid-template-columns:1fr;gap:20px}
+ .pf-client:nth-of-type(even) .pf-scene{order:0}
+}
+@media(max-width:640px){.pf-concept-grid{grid-template-columns:1fr}.pf-client p:not(.pf-kind),.pf-concept p:not(.pf-kind){font-size:16px}}
