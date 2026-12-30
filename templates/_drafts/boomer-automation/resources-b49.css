@@ -1,0 +1,34 @@
+/* B49 resources: two questions, three guides, one planner */
+html[data-interior="resources"] main .res-hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,4.5vw,72px);align-items:center;padding-block:clamp(36px,5vw,80px) clamp(34px,5vw,72px)}
+html[data-interior="resources"] main .res-hero h1{font-size:clamp(40px,5.4vw,80px);line-height:.98;letter-spacing:-.055em;margin:16px 0 20px;max-width:12ch}
+html[data-interior="resources"] main .res-hero h1 em{font-family:Georgia,serif;font-weight:400;color:#dfc495;letter-spacing:-.06em}
+html[data-interior="resources"] main .res-hero h1 em span{color:var(--metal,#c9a45c);font-family:inherit}
+html[data-interior="resources"] main .res-hero-copy>p:not(.page-kicker){font-size:clamp(17px,1.5vw,20px);color:var(--muted);line-height:1.6;max-width:40ch}
+html[data-interior="resources"] main .res-hero-photo{margin:0;border:1px solid var(--line);overflow:hidden;background:#0d0b09}
+html[data-interior="resources"] main .res-hero-photo img{display:block;width:100%;height:auto}
+html[data-interior="resources"] main .res-section{border-top:1px solid var(--line);padding-block:clamp(34px,5vw,72px);display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:clamp(22px,4vw,64px);align-items:start}
+html[data-interior="resources"] main .res-section-head h2{font-size:clamp(30px,3.4vw,48px);letter-spacing:-.045em;line-height:1.05;margin:12px 0 0}
+html[data-interior="resources"] main .res-section-head h2 span{color:var(--metal,#c9a45c)}
+html[data-interior="resources"] main .res-guide-list{display:grid;gap:0}
+html[data-interior="resources"] main .res-guide{display:grid;grid-template-columns:118px minmax(0,1fr);gap:clamp(18px,2.6vw,32px);align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+html[data-interior="resources"] main .res-guide:first-child{padding-top:0}
+html[data-interior="resources"] main .res-cover{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:11px 10px;background:#141a1e;color:#f4f1e9;border:1px solid #8e7a58;box-shadow:5px 6px 0 rgba(183,168,140,.12);text-decoration:none;gap:6px}
+html[data-interior="resources"] main .res-cover-light{background:#efe9dc;color:#23231f}
+html[data-interior="resources"] main .res-cover-brown{background:#33281c}
+html[data-interior="resources"] main .res-cover-brand{display:flex;align-items:center;gap:5px;font-size:8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+html[data-interior="resources"] main .res-cover-brand img{width:14px;height:14px;object-fit:contain}
+html[data-interior="resources"] main .res-cover strong{font-size:13px;line-height:1.1;letter-spacing:-.02em}
+html[data-interior="resources"] main .res-cover em{font-style:normal;font-size:8.5px;color:#d6b97f;line-height:1.3}
+html[data-interior="resources"] main .res-cover-light em{color:#7a5d2c}
+html[data-interior="resources"] main .res-guide h3{font-size:clamp(19px,1.7vw,23px);letter-spacing:-.025em;margin:0 0 6px}
+html[data-interior="resources"] main .res-guide p{color:var(--muted);font-size:16px;line-height:1.55;margin:0}
+html[data-interior="resources"] main .res-guide-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:10px!important}
+html[data-interior="resources"] main .res-read{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#f4e0b7;text-decoration:underline;text-decoration-color:var(--metal,#c9a45c);text-decoration-thickness:2px;text-underline-offset:6px}
+html[data-interior="resources"] main .res-read:hover{color:#fff}
+html[data-interior="resources"] main .res-guide-links .interior-text-link{font-size:14px}
+html[data-interior="resources"] main .res-planner-body>p:first-child{font-size:clamp(17px,1.5vw,20px);color:var(--muted);line-height:1.6;max-width:44ch;margin:0}
+html[data-interior="resources"] main .res-planner-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:24px}
+html[data-interior="resources"] main .res-closing{border-top:1px solid var(--line)}
+html[data-interior="resources"] main :is(.res-cover,.res-read):focus-visible{outline:2px solid #dfc495;outline-offset:3px}
+@media(max-width:900px){html[data-interior="resources"] main .res-hero,html[data-interior="resources"] main .res-section{grid-template-columns:1fr}html[data-interior="resources"] main .res-hero h1{max-width:14ch}}
+@media(max-width:540px){html[data-interior="resources"] main .res-hero{padding-block:28px 30px;gap:24px}html[data-interior="resources"] main .res-hero h1{font-size:clamp(36px,10vw,48px)}html[data-interior="resources"] main .res-guide{grid-template-columns:78px minmax(0,1fr);gap:16px;align-items:start}html[data-interior="resources"] main .res-cover{padding:7px 6px}html[data-interior="resources"] main .res-cover strong{font-size:9.5px}html[data-interior="resources"] main .res-cover em,html[data-interior="resources"] main .res-cover-brand{display:none}}

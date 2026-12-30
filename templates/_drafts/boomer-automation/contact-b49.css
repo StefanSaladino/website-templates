@@ -1,5 +1,5 @@
 /* B49 contact: short top, form first, quiet notes beside it */
-html[data-interior="contact"] main .contact-top{padding-block:clamp(40px,6vw,92px) clamp(28px,4vw,54px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:end}
+html[data-interior="contact"] main .contact-top{padding-block:clamp(36px,5vw,76px) clamp(26px,3.5vw,46px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:end}
 html[data-interior="contact"] main .contact-top h1{font-size:clamp(40px,5.8vw,84px);line-height:.98;letter-spacing:-.055em;margin:16px 0 18px;max-width:15ch}
 html[data-interior="contact"] main .contact-top h1 em{font-family:Georgia,serif;color:#dfc495;font-weight:400;letter-spacing:-.06em}
 html[data-interior="contact"] main .contact-top h1 em span{color:var(--metal,#c9a45c);font-family:inherit}
