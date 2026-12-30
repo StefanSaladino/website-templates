@@ -1,5 +1,5 @@
 """The whole climb. python film.py tall|wide OUT [--list 0,40,80 | --part 0/2] [--w 780] [--spp 8]"""
-import argparse, os, sys; ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('out'); ap.add_argument('--list'); ap.add_argument('--q'); ap.add_argument('--part', default='0/1'); ap.add_argument('--w', type=int); ap.add_argument('--spp', type=int, default=8); ap.add_argument('--threads', type=int, default=0)
+import argparse, os, sys; ap = argparse.ArgumentParser(); ap.add_argument('kind'); ap.add_argument('out'); ap.add_argument('--list'); ap.add_argument('--q'); ap.add_argument('--part', default='0/1'); ap.add_argument('--w', type=int); ap.add_argument('--spp', type=int, default=8); ap.add_argument('--threads', type=int, default=0); ap.add_argument('--depth', action='store_true', help='how far away everything is, as small EXR pictures, in place of the colours')
 A = ap.parse_args()
 from shot import *; import light, outside as O, path as PA
 NAMES = {1: 'hall', 2: 'kitchen', 3: 'bath', 4: 'library', 5: 'bedroom'}; HERE = os.path.dirname(os.path.abspath(__file__)); t0 = time.time()
@@ -121,8 +121,22 @@ if A.q: todo = [(f'q{q}', float(q)) for q in A.q.split(',')]
 else:
     p, n = [int(v) for v in A.part.split('/')]; ids = [int(v) for v in A.list.split(',')] if A.list else range(p, len(pics), n); todo = [(f'{i:04d}', pics[i]) for i in ids]
 os.makedirs(A.out, exist_ok=True)
+if A.depth:   # every surface shows 1/distance in red and who it moves with in green (0 building, 1 front wall, 2 steps); what glass shows is far away
+    m = bpy.data.materials.new('depth'); m.use_nodes = True; g = G(m); g.n.remove(g.b); d = g.n.new('ShaderNodeCameraData').outputs['View Z Depth']; o = g.n.new('ShaderNodeObjectInfo').outputs['Object Index']; far_ = g.m('GREATER_THAN', o, 8.5); e = g.n.new('ShaderNodeEmission'); g.link(g.comb(g.m('MULTIPLY', g.m('DIVIDE', 1., d), g.m('SUBTRACT', 1., far_)), g.m('MULTIPLY', o, g.m('SUBTRACT', 1., far_)), 0.), e.inputs[0]); g.l.new(e.outputs[0], g.n['Material Output'].inputs[0])
+    for o in bpy.data.objects: o.pass_index = 0
+    for o, _ in TURNS: o.pass_index = 1
+    for o, _ in STEPS: o.pass_index = 2
+    CLEAR = [o for o in bpy.data.objects if o.name.startswith('panes') or (o.name.startswith('pane') and any(m_ and not m_.name.startswith('view') for m_ in o.data.materials[:]))]+B
+    for o in bpy.data.objects:
+        if o.name.startswith('pane') and o not in CLEAR: o.pass_index = 9
+    print('CLEAR', len(CLEAR), 'FAR', sum(o.pass_index == 9 for o in bpy.data.objects))
+    for v in S.view_layers: v.material_override = m
+    bg.inputs[1].default_value = 0; W.node_tree.links.clear(); W.use_nodes = False; W.color = (0, 0, 0); R_ = S.render; R_.resolution_x, R_.resolution_y = (612, 1320) if w < h else (900, 504); C.samples = 1; C.use_adaptive_sampling = False; C.use_denoising = False; C.pixel_filter_type = 'BOX'; C.filter_width = .01; C.max_bounces = 0; C.film_exposure = 1.; R_.image_settings.file_format = 'OPEN_EXR'; R_.image_settings.color_mode = 'RGB'; R_.image_settings.color_depth = "16"; R_.image_settings.exr_codec = "ZIP"
+EXT = '.exr' if A.depth else '.png'
 todo.sort(key=lambda t: 0) if A.q or A.list else todo.sort(key=lambda t: next(n for n, k in enumerate((16, 8, 4, 2, 1)) if int(t[0]) % k == 0))   # a coarse pass first
 for nm, q in todo:
-    fn = f'{A.out}/{nm}.png'
+    fn = f'{A.out}/{nm}{EXT}'
     if os.path.exists(fn) and not A.q: continue
-    pose(q); [setattr(v.inputs[1], 'default_value', .55*max(.001, PA.smooth(8.3, 9.3, q))) for v in POW]; t = time.time(); S.render.filepath = os.path.abspath(fn)[:-4]+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, fn); print('PIC', nm, round(q, 2), round(time.time()-t, 1), flush=True)
+    pose(q)
+    if A.depth: [setattr(b_, 'hide_render', True) for b_ in CLEAR]
+    [setattr(v.inputs[1], 'default_value', .55*max(.001, PA.smooth(8.3, 9.3, q))) for v in POW]; t = time.time(); S.render.filepath = os.path.abspath(fn)[:-4]+'.tmp'+EXT; bpy.ops.render.render(write_still=True); os.replace(S.render.filepath, fn); print('PIC', nm, round(q, 2), round(time.time()-t, 1), flush=True)
