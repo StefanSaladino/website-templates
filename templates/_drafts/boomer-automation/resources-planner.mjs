@@ -3,7 +3,7 @@ const __still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||docume
 __num=/\d[\d,]*(?:\.\d+)?/g,__runs=new WeakMap();
 function tween(el,t){const prev=__runs.get(el);if(prev){cancelAnimationFrame(prev.raf);__runs.delete(el)}const from=el.dataset.final??el.textContent;el.dataset.final=t;
 const a=from.match(__num)||[],b=t.match(__num)||[];
-if(__still()||el.getAttribute('aria-live')||!a.length||a.length!==b.length||from.replace(__num,'#')!==t.replace(__num,'#')||from===t){el.textContent=t;return}
+if(__still()||/^(polite|assertive)$/.test(el.getAttribute('aria-live')||'')||el.getAttribute('role')==='status'||!a.length||a.length!==b.length||from.replace(__num,'#')!==t.replace(__num,'#')||from===t){el.textContent=t;return}
 const parts=t.split(__num),fa=a.map(x=>parseFloat(x.replace(/,/g,''))),fb=b.map(x=>parseFloat(x.replace(/,/g,''))),dec=b.map(x=>(x.split('.')[1]||'').length),comma=b.map(x=>x.includes(',')||parseFloat(x.replace(/,/g,''))>=1000&&a.some(y=>y.includes(',')));
 const t0=performance.now(),dur=520,ease=k=>1-Math.pow(1-k,3);
 const step=now=>{const k=Math.min(1,(now-t0)/dur),e=ease(k);let out=parts[0];for(let i=0;i<fb.length;i++){const v=fa[i]+(fb[i]-fa[i])*e;out+=(comma[i]?v.toLocaleString('en-US',{minimumFractionDigits:dec[i],maximumFractionDigits:dec[i]}):v.toFixed(dec[i]))+parts[i+1]}
