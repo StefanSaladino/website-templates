@@ -24,3 +24,5 @@ html.cinema-active .home-polish .cinema{--project-run:.725}
 @media(max-width:700px){html.cinema-active .home-polish .cinema{--project-run:.625}}
 html:not(.cinema-active) .home-polish .art-plane .pour-film{transition:opacity .7s ease,transform .55s var(--ease)}
 html:not(.cinema-active) .home-polish .art-plane a:hover .pour-film{transform:scale(1.012)}
+/* B53 sideways phones: the lion keeps the exact place it had before (13% of the old 540px hero) */
+@media(max-height:500px) and (min-width:560px){html:not(.cinema-active) .home-polish .hero .signature-emblem{top:calc(540px * .13)}}
