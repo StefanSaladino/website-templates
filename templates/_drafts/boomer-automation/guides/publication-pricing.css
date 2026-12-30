@@ -26,4 +26,5 @@
 .guide-reader table.guide-stack td:last-child{border-bottom:0}
 .guide-reader table.guide-stack td::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:600;line-height:1.4}
 .guide-reader table.guide-stack td.guide-price{font-size:16px}
+.guide-reader table.guide-stack:not(:has(thead th:nth-child(3))) td{grid-template-columns:1fr}.guide-reader table.guide-stack:not(:has(thead th:nth-child(3))) td::before{display:none}
 }
