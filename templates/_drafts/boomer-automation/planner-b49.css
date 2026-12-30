@@ -1,0 +1,13 @@
+/* B49 planner: plain labels, folded extras with plus and minus markers */
+html[data-interior="planner"] main .economics{display:block;padding-block:0;border-block:1px solid var(--line)}
+html[data-interior="planner"] main .economics-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:30px;padding:6px 0 30px}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:52px;padding:12px 0;cursor:pointer;font-weight:600;color:#e8cf9c}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary::-webkit-details-marker{display:none}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary::before{content:none}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary::after{content:"+";margin-left:auto;flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid #766349;color:#e8cf9c;font-size:19px;line-height:1;font-weight:400}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)[open]>summary::after{content:"\2212"}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary span{font-weight:400;font-size:12px;color:var(--muted)}
+html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summary:focus-visible{outline:2px solid #dfc495;outline-offset:3px}
+html[data-interior="planner"] main .planner-fold>summary{font-size:clamp(18px,1.8vw,22px);letter-spacing:-.02em;color:var(--paper,#f4f1e9)}
+html[data-interior="planner"] main .research{margin-top:30px;border-bottom:1px solid var(--line)}
+@media(max-width:900px){html[data-interior="planner"] main .economics-inner{grid-template-columns:1fr}}
