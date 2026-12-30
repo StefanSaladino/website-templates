@@ -1023,3 +1023,7 @@ Approved for the [main gallery](templates/arancia/) with the new serving ritual.
 ## TARROWBY · 2026-12-29
 
 Approved for the [main gallery](templates/tarrowby-chair/). A made-up chair maker whose ash chair puts itself together as you scroll, drawn from 724 rendered pictures. The draft address redirects. The gallery now has 48 concepts. TARROWBY is gallery-only pending separate configurator testing. See [how it works and how to make another](templates/tarrowby-chair/README.md).
+
+## Affogato al caffè · 2026-12-30
+
+Approved for the [main gallery](templates/affogato/). One continuous shot follows two scoops of vanilla gelato from the empty glass to the last pistachio. Visitors can scroll, play the film, turn on sound effects and adjust the recipe in Italian or English. The gallery now has 49 concepts. Affogato remains gallery-only pending separate configurator testing. See the [playback and asset notes](templates/affogato/README.md).

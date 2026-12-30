@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6e6d6">
+<title>Affogato al caffè</title>
+<meta name="description" content="Una coppa di gelato alla vaniglia, espresso, cioccolato e pistacchi. Scorri per preparare l’affogato e scopri la ricetta.">
+<link rel="canonical" href="https://stefansaladino.github.io/website-templates/templates/affogato/">
+<link rel="icon" href="coppa.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Affogato al caffè">
+<meta property="og:description" content="Due palline di gelato alla vaniglia, un espresso caldo e il tempo di un affogato. Scorri per seguire la preparazione.">
+<meta property="og:url" content="https://stefansaladino.github.io/website-templates/templates/affogato/">
+<meta property="og:image" content="https://stefansaladino.github.io/website-templates/templates/affogato/affogato.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Affogato al caffè con pistacchi e cioccolato in una coppa di cristallo.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="coppa.webp?v=finale-1">
+<link rel="preload" as="font" type="font/woff" href="ITALIC.woff" crossorigin>
+<link rel="stylesheet" href="rituale.css?v=finale-1">
+<script defer src="frames.js?v=finale-1"></script>
+<script defer src="frames-cache.js?v=finale-1"></script>
+<script defer src="foley.js?v=finale-1"></script>
+<script defer src="rituale.js?v=finale-1"></script>
+</head>
+<body>
+<a class="skip-link" href="#progress" data-t="skip">Vai ai controlli di riproduzione</a>
+<a class="skip-link" href="#recipeName" data-t="skipRecipe">Vai alla ricetta</a>
+<div id="scroll" tabindex="0">
+<main>
+  <div id="picture">
+    <div id="lens">
+      <img id="lower-shadow" class="shadow" src="ombra-0.webp" alt="">
+      <img id="upper-shadow" class="shadow" src="ombra-1.webp" alt="">
+      <video id="film" width="688" height="664" playsinline muted preload="none" disablepictureinpicture aria-hidden="true"></video>
+      <canvas width="688" height="664" role="img"></canvas></div>
+  </div>
+  <header>
+    <h1>Affogato</h1>
+    <button data-recipe class="micro"><span data-t="recipe">La ricetta</span></button>
+    <div id="language">
+      <button lang="it" class="micro" aria-label="Italiano" aria-pressed="true">IT</button>
+      <button lang="en" class="micro" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <nav>
+    <button aria-current="step">La coppa</button>
+    <button>Il gelato</button>
+    <button>L’espresso</button>
+    <button>Il cioccolato</button>
+    <button>Il pistacchio</button>
+    <button>L’affogato</button>
+  </nav>
+  <div id="caption" aria-hidden="true">La coppa</div>
+  <footer>
+    <div id="track" role="group" aria-label="Riproduzione">
+      <div class="numbers micro" aria-hidden="true"><span id="counter">01</span><span class="slash">/</span><span>06</span></div>
+      <input id="progress" type="range" aria-label="Avanzamento" min="0" max="359" step="0.5" value="0">
+      <button id="play" aria-label="Riproduci">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2L15 9 4 16Z"/></svg>
+      </button>
+      <button id="sound" type="button" aria-pressed="false" aria-label="Effetti sonori" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="off" d="m16 10 5 5m-5 0 5-5"/>
+          <path class="on" d="M16 8.6a5 5 0 0 1 0 6.8M19 5.6a9.3 9.3 0 0 1 0 12.8"/>
+        </svg>
+      </button>
+    </div>
+    <div id="cue">
+      <button id="start" class="micro"><span data-t="begin">Scorri per iniziare</span>
+        <svg width="12" height="21" viewBox="0 0 12 21" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 1V19M1 14L6 19 11 14"/></svg>
+      </button>
+      <button data-recipe id="finish" hidden class="micro"><span data-t="discover">Scopri la ricetta</span></button>
+    </div>
+    <div id="hint" role="status"></div>
+  </footer>
+</main>
+<div id="travel" aria-hidden="true"></div>
+</div>
+<dialog id="sheet" aria-labelledby="recipeName">
+  <div class="paper">
+    <div class="topline">
+      <span class="micro" data-t="recipe">La ricetta</span>
+      <button id="close" aria-label="Chiudi la ricetta" autofocus><svg width="22" height="22" stroke="currentColor" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2L20 20M2 20L20 2"/></svg></button>
+    </div>
+    <h2 id="recipeName" tabindex="-1" data-t="title">Affogato al caffè</h2>
+    <div class="portions">
+      <span class="micro" id="serves"></span>
+      <div class="adjust">
+        <button id="less" disabled>−</button>
+        <output id="amount" aria-live="polite" aria-labelledby="serves">1</output>
+        <button id="more">+</button>
+      </div>
+    </div>
+    <dl>
+      <div><dt data-t="vanilla"></dt><dd id="scoops"></dd></div>
+      <div><dt data-t="coffee"></dt><dd id="ml"></dd></div>
+      <div><dt data-t="chocolate"></dt><dd id="choc"></dd></div>
+      <div><dt data-t="nuts"></dt><dd id="nut"></dd></div>
+    </dl>
+    <h3 class="micro" data-t="method"></h3>
+    <ol><li data-t="one">Metti due palline di gelato alla vaniglia in una coppa fredda.</li><li data-t="two">Versa subito un espresso caldo sul gelato.</li><li data-t="three">Completa con cioccolato e pistacchi tritati.</li></ol>
+    <button id="return" class="micro" data-t="back"></button>
+  </div>
+</dialog>
+<noscript><style>.skip-link[href="#progress"]{display:none}.skip-link[href="#recipeName"]{display:block}#scroll{height:auto}main{display:none}#travel{display:none}#sheet{display:block;position:static}#sheet button,.portions,dl,.topline{display:none}</style></noscript>
+</body></html>

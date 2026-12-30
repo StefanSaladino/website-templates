@@ -6,7 +6,7 @@ A static gallery of website concepts, cinematic product stories and reusable com
 
 ## What's inside
 
-- **The gallery:** 40 concepts registered in [index.html](index.html) at the time of writing, from quiet SaaS and law-firm sites to restaurant, real-estate and storefront pages. Three featured picks lead, and the rest sit in a filterable library. Counts are calculated from the registered cards.
+- **The gallery:** 49 concepts registered in [index.html](index.html) at the time of writing, from quiet SaaS and law-firm sites to restaurant, real-estate and storefront pages. Three featured picks lead, and the rest sit in a filterable library. Counts are calculated from the registered cards.
 - **Cinematic concepts:** scroll-driven product stories built around a single transformation, such as a blood orange becoming a can or headphones breaking into particles.
 - **Component showroom:** a Vite catalogue of isolated previews, alternate mobile layouts and a configuration journey, with its own checks. See [its README](components/README.md).
 
