@@ -28,3 +28,4 @@
 .guide-reader table.guide-stack td.guide-price{font-size:16px}
 .guide-reader table.guide-stack:not(:has(thead th:nth-child(3))) td{grid-template-columns:1fr}.guide-reader table.guide-stack:not(:has(thead th:nth-child(3))) td::before{display:none}
 }
+.guide-reader #section-1{margin-top:clamp(34px,5vw,60px)}.guide-reader .interior-actions{margin-bottom:0}
