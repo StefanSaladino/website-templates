@@ -38,3 +38,4 @@ html[data-interior="portfolio"] main .pf-client:nth-of-type(even) .pf-scene{orde
 
 @media(max-width:640px){html[data-interior="portfolio"] main .pf-concept-grid{grid-template-columns:1fr}
 html[data-interior="portfolio"] main .pf-client p:not(.pf-kind),html[data-interior="portfolio"] main .pf-concept p:not(.pf-kind){font-size:16px}}
+html[data-interior="portfolio"] main .pf-scene img.pf-flat{object-fit:contain;background:#0e1215}
