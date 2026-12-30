@@ -71,7 +71,7 @@ export async function startScene(stage, url = 'scene.json') {
   // ---- loading: a coarse pass over the whole film first, then the gaps, nearest pictures first ----
   let files = [], ready = 0, generation = 0;
   const bitmaps = new Map(), decoding = new Set();
-  const LIMIT = 28, LANES = 4;            // pictures kept decoded (phones close tabs that hold more), and decoded at once
+  const LIMIT = 28, LANES = 4, STRIDES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];            // pictures kept decoded (phones close tabs that hold more), and decoded at once
   let cost = 14;                          // milliseconds one decode takes on this device, measured as we go
   function openSet() {
     generation++; files = new Array(count).fill(null); ready = 0;
@@ -123,10 +123,9 @@ export async function startScene(stage, url = 'scene.json') {
   function paint() {
     const f = pictureAt(shown), want = nearest(f, (k) => files[k]);
     // Decode what will be on screen by the time the decode is done. When the scroll outruns this device,
-    // take every second, fourth or eighth picture, because even steps look smoother than uneven ones.
-    const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.25);
-    while (need > stride && stride < 32) stride *= 2;
-    while (need < stride * 0.4 && stride > 1) stride /= 2;
+    // take every second, third or fourth picture and so on, because even steps look smoother than uneven ones.
+    const span = cost + 60, rate = Math.abs(pictureAt(ahead(span)) - f) / span, need = rate * Math.max(12, (cost / LANES) * 1.05);
+    if (need > stride || need * 1.4 < stride) stride = STRIDES.find((s) => s >= need) ?? STRIDES.at(-1);
     window.__st?.push(stride);
     const fast = rate * cost > 2; if (want >= 0 && (!fast || !bitmaps.size)) decode(want);
     const start = fast ? pictureAt(ahead(cost * 0.8)) : f, grid = (heading > 0 ? Math.ceil : Math.floor)(start / stride) * stride;
