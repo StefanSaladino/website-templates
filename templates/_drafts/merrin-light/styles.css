@@ -36,7 +36,7 @@ body[data-at="start"] .mark { transform: translateY(-110%); visibility: hidden; 
 .is-live .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #4689b8; --metre: 100px; }
 .is-live canvas, .is-live .poster, .is-live .poster img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-live .poster img { object-fit: cover; object-position: 50% 0; transition: opacity .4s; }
-.is-live .is-painted .poster { visibility: hidden; }
+.is-live :is(.is-painted, .is-midway) .poster { visibility: hidden; }
 .is-live li { position: absolute; padding: 0; }
 .is-live li > * { margin-inline: 0; }
 .is-live li > img { display: none; }
@@ -70,6 +70,7 @@ body[data-at="start"] .mark { transform: translateY(-110%); visibility: hidden; 
 .is-live [data-shape="wide"] .low::before { inset: -12vh auto -30vh calc(var(--side) * -1); width: 60vw; background: radial-gradient(ellipse at 0 70%, #081226e0, #08122600 70%); }
 .is-live [data-shape="wide"] .low h2 { font-size: min(8.6vw, 17vh); line-height: .9; width: min-content; }
 .is-live [data-shape="wide"] .low p { font-size: clamp(17px, 1.7vw, 32px); margin-top: min(2.6vw, 5vh); }
+@media (max-height: 480px) { .is-live [data-shape="wide"] .low p { font-size: 15px; } }
 
 /* a small tower whose windows light as you pass, for wide screens */
 .tower { display: none; }

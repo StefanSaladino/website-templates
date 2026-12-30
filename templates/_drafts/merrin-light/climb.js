@@ -25,7 +25,8 @@ export async function startClimb(root, url = 'climb.json') {
     const full = Math.max(w, h * next.aspect);                    // how wide a whole picture is on this screen
     dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, (next.size * 1.25) / full));
     if (w !== vw || h !== vh || canvas.width !== Math.round(w * dpr)) { vw = w; vh = h; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-    if (next !== set) { set = next; generation++; files = new Array(set.q.length).fill(null); for (const b of bitmaps.values()) b.close?.(); bitmaps.clear(); decoding.clear(); drawn = -1; stage.dataset.shape = set === film.wide ? 'wide' : 'tall'; load(generation); }
+    if (next !== set) { if (set && u > 0 && u < end) scrollTo({ top: root.getBoundingClientRect().top + scrollY + (u / end) * (root.offsetHeight - h), behavior: 'instant' });     // a turned phone stays on the same floor
+      set = next; generation++; files = new Array(set.q.length).fill(null); for (const b of bitmaps.values()) b.close?.(); bitmaps.clear(); decoding.clear(); drawn = -1; stage.classList.remove('is-painted'); stage.dataset.shape = set === film.wide ? 'wide' : 'tall'; read(); u = goal; speed = 0; load(generation); }
     const m = (set.focal * full) / (film.cut - set.near); stage.style.setProperty('--metre', `${m}px`); dirty = true;
   }
   // ---- where the camera is ----
@@ -34,10 +35,10 @@ export async function startClimb(root, url = 'climb.json') {
   /** How picture i has to be slid and scaled to stand in for camera c. Units: picture widths, from the picture's middle. */
   function slide(i, c) { const a = set.cam[i], r = c[4], da = r - a[1], dc = r - c[1], k = da / dc; return { k, x: (set.focal * (a[0] - c[0])) / dc, y: (set.focal * (c[2] - a[2])) / dc + c[3] - a[3] * k }; }
 
-  // ---- loading: a coarse pass over the whole climb first, then the gaps, nearest first ----
+  // ---- loading: the picture for this very spot, then a coarse pass over the whole climb, then the gaps, nearest first ----
   async function load(gen) {
-    const count = files.length, level = (i) => i % 16 === 0 ? 16 : i % 8 === 0 ? 8 : i % 4 === 0 ? 4 : i % 2 === 0 ? 2 : 1, left = new Set(files.keys()), coarse = [...left].filter((i) => level(i) >= 8 || i === count - 1).sort((a, b) => level(b) - level(a) || a - b);
-    const next = () => { let pick = coarse.shift(); if (pick === undefined) { let best = Infinity; const here = indexAt(u); for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } } } left.delete(pick); return pick; };
+    const count = files.length, level = (i) => i % 16 === 0 ? 16 : i % 8 === 0 ? 8 : i % 4 === 0 ? 4 : i % 2 === 0 ? 2 : 1, left = new Set(files.keys()), coarse = new Set([...left].filter((i) => level(i) >= 8 || i === count - 1)); let first = true;
+    const next = () => { let pick, best = Infinity; const here = indexAt(u); if (first) { first = false; pick = Math.round(here); } else if (coarse.size) { for (const i of coarse) { const c = Math.abs(i - here) - level(i) * 1e3; if (c < best) { best = c; pick = i; } } } else { for (const i of left) { const d = (i - here) * heading, c = -level(i) * 1e4 + (d < 0 ? count - d : d); if (c < best) { best = c; pick = i; } } } left.delete(pick); coarse.delete(pick); return pick; };
     const worker = async () => {
       for (let i = next(); i !== undefined; i = next()) {
         for (let tries = 0; tries < 3 && gen === generation && !files[i]; tries++) { try { const r = await fetch(`${set.dir}/${String(i).padStart(4, '0')}.webp`); if (r.ok) files[i] = await r.blob(); } catch { await new Promise((r) => setTimeout(r, 600 * (tries + 1))); } }
@@ -72,10 +73,11 @@ export async function startClimb(root, url = 'climb.json') {
     if (Math.abs(speed) < 0.6) for (let n = 1; n <= 3; n++) { decode(here + n * heading); decode(here - n * heading); }
   }
   function paint() {
-    const p = indexAt(u), c = camera(p); let i = nearest(Math.round(p), (k) => bitmaps.has(k)); if (i < 0) return;
+    const p = indexAt(u), c = camera(p); let i = nearest(Math.round(p), (k) => bitmaps.has(k));
+    if (i < 0 || Math.abs(set.q[i] - u) > 0.7) { if (drawn < 0) stage.classList.toggle('is-midway', u > 0.6); return; }     // never stand in with another floor's picture
     // stay on the picture in hand until the next one is clearly nearer
     if (drawn >= 0 && bitmaps.has(drawn) && Math.abs(drawn - p) < 0.62 && Math.abs(i - p) > 0.38) i = drawn;
-    const full = Math.max(vw, vh * set.aspect), tall = full / set.aspect, top = mix(0.5, 0, set.crop * clamp(c[3] / set.lift, 0, 1)), ox = vw / 2, oy = tall / 2 - (tall - vh) * top;
+    const full = Math.max(vw, vh * set.aspect), tall = full / set.aspect, top = mix(set.crop ? 0.5 : 0.95, set.crop ? 0 : 0.5, clamp(c[3] / set.lift, 0, 1)), ox = vw / 2, oy = tall / 2 - (tall - vh) * top;
     const place = (k) => { const s = slide(k, c), W = full * film.over * s.k, H = tall * film.over * s.k, x = ox + s.x * full, y = oy + s.y * full; return { k, s, W, H, x: x - W / 2, y: y - H / 2, bare: Math.max(x - W / 2, vw - x - W / 2, y - H / 2, vh - y - H / 2) }; };
     const put = (o) => ctx.drawImage(bitmaps.get(o.k), o.x * dpr, o.y * dpr, o.W * dpr, o.H * dpr), main = place(i), s = main.s; ctx.imageSmoothingQuality = 'high';
     if (main.bare > 0) {               // the picture stops short of an edge: what lies there is on a neighbour, slid to the same place
