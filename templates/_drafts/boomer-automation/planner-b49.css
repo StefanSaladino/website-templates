@@ -11,3 +11,9 @@ html[data-interior="planner"] main :is(.planner-fold,.override,.research)>summar
 html[data-interior="planner"] main .planner-fold>summary{font-size:clamp(18px,1.8vw,22px);letter-spacing:-.02em;color:var(--paper,#f4f1e9)}
 html[data-interior="planner"] main .research{margin-top:30px;border-bottom:1px solid var(--line)}
 @media(max-width:900px){html[data-interior="planner"] main .economics-inner{grid-template-columns:1fr}}
+/* B50: the range band and marker glide to new values */
+html[data-interior="resources"] main #budget-band{transition:left .52s cubic-bezier(.25,.6,.3,1),width .52s cubic-bezier(.25,.6,.3,1)}
+html[data-interior="resources"] main #budget-marker{transition:left .52s cubic-bezier(.25,.6,.3,1)}
+html[data-interior="resources"] main .result-figure,html[data-interior="resources"] main .recommended-value{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){html[data-interior="resources"] main :is(#budget-band,#budget-marker){transition:none}}
+html.motion-reduced[data-interior="resources"] main :is(#budget-band,#budget-marker){transition:none}
