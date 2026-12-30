@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head><script>
+Object.defineProperty(window,'devicePixelRatio',{get:()=>3});
+window.__dec=0;window.__ms=0;window.__st=[];{const c=window.createImageBitmap;window.createImageBitmap=async(...a)=>{const t=performance.now(),b=await c.call(window,...a);window.__dec++;window.__ms+=performance.now()-t;return b}}
+(()=>{const q=new URLSearchParams(location.search),mbps=+q.get('net');if(!mbps)return;const real=window.fetch;let free=performance.now();
+window.fetch=async(...a)=>{const r=await real(...a),b=await r.blob();const n=performance.now();free=Math.max(free,n)+b.size*8/(mbps*1000);await new Promise(k=>setTimeout(k,60+free-n));return new Response(b)}})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarrowby chair</title>
+<meta name="description" content="A dining chair in ash and paper cord, made to order. Scroll to watch one go together.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#b9472f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b9472f' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23fff3e2' stroke-width='3' stroke-linecap='round' d='M10 5v22M10 17h12v10'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="type/rokkitt.woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#order">Skip to ordering</a>
+<header class="bar">
+  <a class="mark" href="#top">Tarrowby</a>
+  <a class="bar-link" href="#order">Order</a>
+</header>
+
+<main id="top">
+  <section class="film" data-scene style="--screens:10.5" aria-label="How the chair goes together">
+    <script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.parentNode.classList.add('is-live')</script>
+    <div class="stage">
+      <img class="poster" src="frames/tall/0000.webp" srcset="frames/tall/0000.webp 900w, frames/wide/0000.webp 1280w" sizes="(max-aspect-ratio: 112/100) 100vw, 70vw" alt="" fetchpriority="high">
+      <canvas role="img" aria-label="A wooden chair assembling itself from its parts"></canvas>
+      <!-- chapters:start (written by make.mjs from scene.json) -->
+      <ol>
+        <li id="parts">
+          <div>
+            <h1>Here is your chair.</h1>
+            <p>Thirteen pieces of ash, two walnut pegs and a coil of paper cord. Scroll, and we’ll put it together.</p>
+          </div>
+          <img src="frames/wide/0000.webp" alt="" loading="lazy">
+        </li>
+        <li id="legs">
+          <div>
+            <h2>Legs</h2>
+            <p>The back pair are cut from boards that grew with a curve, so the grain follows the bend all the way up.</p>
+          </div>
+          <img src="frames/wide/0039.webp" alt="" loading="lazy">
+        </li>
+        <li id="stretchers">
+          <div>
+            <h2>Stretchers</h2>
+            <p>Two high, two low. They stop the legs from walking apart over the next forty years.</p>
+          </div>
+          <img src="frames/wide/0062.webp" alt="" loading="lazy">
+        </li>
+        <li id="rails">
+          <div>
+            <h2>Seat rails</h2>
+            <p>Everything goes in loose. Then the whole frame is pulled tight in one go.</p>
+          </div>
+          <img src="frames/wide/0091.webp" alt="" loading="lazy">
+        </li>
+        <li id="back">
+          <div>
+            <h2>Backrest</h2>
+            <p>Steamed, bent over a form and held by two walnut pegs. There isn’t a screw in it.</p>
+          </div>
+          <img src="frames/wide/0119.webp" alt="" loading="lazy">
+        </li>
+        <li id="cord">
+          <div>
+            <h2>Cord</h2>
+            <p>About 110 metres of it, woven by hand from the corners in. It takes one person most of a day.</p>
+          </div>
+          <img src="frames/wide/0185.webp" alt="" loading="lazy">
+        </li>
+        <li id="oil">
+          <div>
+            <h2>Oil</h2>
+            <p>Two coats, rubbed in from the feet up. This is when the ash wakes up.</p>
+          </div>
+          <img src="frames/wide/0217.webp" alt="" loading="lazy">
+        </li>
+        <li id="chair">
+          <div>
+            <h2>Sit down.</h2>
+            <p>The Tarrowby chair, $1,150. Made when you order it, ready in about six weeks.</p>
+          </div>
+          <img src="frames/wide/0238.webp" alt="" loading="lazy">
+        </li>
+      </ol>
+      <!-- chapters:end -->
+      <div class="finish" id="finish" hidden>
+        <fieldset>
+          <legend>Finish</legend>
+          <label><input type="radio" name="look" value="natural" id="look-natural" checked><i style="--c:#d9ae78"></i>Natural</label>
+          <label><input type="radio" name="look" value="smoked" id="look-smoked"><i style="--c:#5b3b24"></i>Smoked</label>
+          <label><input type="radio" name="look" value="black" id="look-black"><i style="--c:#191818"></i>Black</label>
+        </fieldset>
+        <a class="cta" href="#order">Order this chair</a>
+      </div>
+      <nav class="rule" aria-label="Steps" hidden></nav>
+    </div>
+  </section>
+
+  <section class="weave" aria-labelledby="weave-title">
+    <img src="stills/weave.webp" width="2000" height="1250" alt="Close view of the paper cord seat where two woven sides meet at a corner post" loading="lazy">
+    <div>
+      <h2 id="weave-title">The seat will wear out before the chair does.</h2>
+      <p>Paper cord lasts about twenty years of dinners. When yours goes slack, send the chair back and we’ll weave it again for $180.</p>
+    </div>
+  </section>
+
+  <section class="order" id="order" aria-labelledby="order-title">
+    <div class="order-head">
+      <h2 id="order-title">Order the chair</h2>
+      <p>We make them in batches of twelve. Order now and yours goes in the next one, ready in about six weeks.</p>
+    </div>
+    <dl>
+      <div><dt>Height</dt><dd>78 cm</dd></div>
+      <div><dt>Seat height</dt><dd>44 cm</dd></div>
+      <div><dt>Width</dt><dd>56 cm</dd></div>
+      <div><dt>Depth</dt><dd>58 cm</dd></div>
+      <div><dt>Wood</dt><dd>Solid ash, two coats of oil</dd></div>
+      <div><dt>Seat</dt><dd>Unbleached paper cord</dd></div>
+    </dl>
+    <form id="order-form">
+      <fieldset>
+        <legend>Finish</legend>
+        <label><input type="radio" name="finish" value="natural" id="finish-natural" checked><i style="--c:#d9ae78"></i>Natural</label>
+        <label><input type="radio" name="finish" value="smoked" id="finish-smoked"><i style="--c:#5b3b24"></i>Smoked</label>
+        <label><input type="radio" name="finish" value="black" id="finish-black"><i style="--c:#191818"></i>Black</label>
+      </fieldset>
+      <div class="count">
+        <label for="count">How many</label>
+        <button type="button" data-step="-1" aria-label="One fewer">−</button>
+        <input id="count" name="count" inputmode="numeric" value="1" autocomplete="off">
+        <button type="button" data-step="1" aria-label="One more">+</button>
+      </div>
+      <button class="cta" type="submit">Order for <span id="sum">$1,150</span></button>
+      <p class="note" id="said" role="status">Delivery is quoted before you pay.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p class="mark">Tarrowby</p>
+  <p>Chairs, and only chairs.</p>
+  <p class="small">Tarrowby is an invented maker and this is a design concept. The film is a 3D render.</p>
+</footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>
