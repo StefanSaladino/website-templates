@@ -231,7 +231,7 @@ const frameKey=intro<1?intro.toFixed(5):q>5?'bridge-'+(q-5).toFixed(5):'assemble
   if(q<=5||!frameMotionKey.startsWith('bridge-')||!framePieces.length)pieces(intro);
   buildHandoff(clamp(q-5));frameMotionKey=frameKey;
  }if(q>5.18){work.inert=true;prop(stage,'--gallery-events','none')}
-const t=clamp(q-1,0,4),lo=Math.floor(t),blend=smooth((t-lo-.52)/.48),chosen=blend<.60?lo:Math.min(4,lo+1);select(chosen);ambient(lo,Math.min(4,lo+1),blend);prop(stage,'--project-progress',((t+1)*20).toFixed(2)+'%');arts.forEach((a,i)=>{const first=i===lo,next=i===lo+1&&lo<4&&blend>0;const vis=String(first||next);if(a.dataset.visible!==vis)a.dataset.visible=vis;const z=next?'2':'1';if(a.style.zIndex!==z)a.style.zIndex=z;prop(a,'--image-clip',(q<1?(1-artReveal)*100:next?(1-blend)*100:0).toFixed(2)+'%');prop(a,'--image-scale',1);prop(a,'--image-y','0px');if(first||next||i===lo+1)a.querySelector('img').loading='eager'})
+const last=arts.length-1,t=clamp(q-1,0,4)*last/4,lo=Math.min(last,Math.floor(t+1e-6)),blend=smooth((t-lo-.52)/.48),chosen=blend<.60?lo:Math.min(last,lo+1);select(chosen);ambient(lo,Math.min(last,lo+1),blend);prop(stage,'--project-progress',((t+1)*100/arts.length).toFixed(2)+'%');arts.forEach((a,i)=>{const first=i===lo,next=i===lo+1&&lo<last&&blend>0;const vis=String(first||next);if(a.dataset.visible!==vis)a.dataset.visible=vis;const z=next?'2':'1';if(a.style.zIndex!==z)a.style.zIndex=z;prop(a,'--image-clip',(q<1?(1-artReveal)*100:next?(1-blend)*100:0).toFixed(2)+'%');prop(a,'--image-scale',1);prop(a,'--image-y','0px');if(first||next||i===lo+1)a.querySelector('img').loading='eager'})
 }
 const ease=1-Math.exp(-dt/150);x+=(tx-x)*ease;y+=(ty-y)*ease;const strength=on?1-smooth((q-.02)/.12):1;prop(emblem,'--lion-x',(x*18*strength).toFixed(2)+'px');prop(emblem,'--lion-y',(y*11*strength).toFixed(2)+'px');prop(emblem,'--lion-rx',(-y*6*strength).toFixed(2)+'deg');prop(emblem,'--lion-ry',(x*8*strength).toFixed(2)+'deg');if(strength>0){const attr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v)};attr(light,'cx',(.46+x*.29).toFixed(4));attr(light,'cy',(.34+y*.29).toFixed(4));attr(face,'x1',(.12+x*.13).toFixed(3));attr(face,'x2',(.89+x*.08).toFixed(3));}emblem.dataset.lightX=x.toFixed(3);emblem.dataset.lightY=y.toFixed(3);cinema.dataset.phase=q.toFixed(4);if(!motionReduced()&&(Math.abs(targetPhase-q)>.0015||Math.abs(tx-x)+Math.abs(ty-y)>.005))request();else last=0}
 function request(){if(!raf&&visible&&!document.hidden&&!playing&&!motionReduced())raf=requestAnimationFrame(draw)}
@@ -240,7 +240,7 @@ function setup(){projectRequest++;geometry=null;frameMotionKey='';lastRenderedPh
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:motionReduced()?'instant':'smooth'})}
 // Accessible direct-selection alternative for reduced motion and short screens.
 let selectedProject=0,requestedProject=0,projectRequest=0;
-const workAccents=['37 69 76','46 58 79','84 49 32','70 65 55','46 73 63'];
+const workAccents=['37 69 76','46 58 79','92 70 48','70 65 55','84 49 32','46 73 63'];
 function showProject(index){
  selectedProject=(index+arts.length)%arts.length;
  requestedProject=selectedProject;
@@ -267,14 +267,14 @@ async function chooseProject(index){
  try{if(!img.complete||!img.naturalWidth)await img.decode()}catch{}
  if(token===projectRequest&&!enabled())showProject(next);
 }
-buttons.forEach((b,i)=>b.addEventListener('click',()=>enabled()?seek(i+1):eventGallery?chooseProject(i):null));
+buttons.forEach((b,i)=>b.addEventListener('click',()=>enabled()?seek(1+i*4/Math.max(1,arts.length-1)):eventGallery?chooseProject(i):null));
 if(eventGallery)nav.addEventListener('keydown',e=>{
  const keys=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Home','End'];
  if(!keys.includes(e.key))return;
  e.preventDefault();
  const current=enabled()?Math.max(0,active):requestedProject;
  const next=e.key==='Home'?0:e.key==='End'?arts.length-1:current+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
- if(enabled())seek((next+arts.length)%arts.length+1);else chooseProject(next);
+ if(enabled())seek(1+((next+arts.length)%arts.length)*4/Math.max(1,arts.length-1));else chooseProject(next);
  buttons[(next+arts.length)%arts.length].focus({preventScroll:true});
 });
 document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));

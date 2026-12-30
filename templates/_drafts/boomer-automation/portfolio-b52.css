@@ -1,0 +1,10 @@
+/* B52 Affogato leads the concepts at a larger size */
+html[data-interior="portfolio"] main .pf-concept-lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:center;padding-bottom:clamp(36px,4vw,56px);border-bottom:1px solid #ad8d5533}
+html[data-interior="portfolio"] main .pf-concept-lead .pf-scene{margin:0;position:relative}
+html[data-interior="portfolio"] main .pf-concept-lead .pf-scene img{aspect-ratio:16/10;object-fit:cover;object-position:center}
+html[data-interior="portfolio"] main .pf-concept-lead h3{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.035em}
+html[data-interior="portfolio"] main .pf-scene .pour-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none}
+html[data-interior="portfolio"] main .pf-scene .pour-film.is-playing{opacity:1}
+html.motion-reduced[data-interior="portfolio"] main .pf-scene .pour-film{display:none}
+@media(prefers-reduced-motion:reduce){html[data-interior="portfolio"] main .pf-scene .pour-film{display:none}}
+@media(max-width:900px){html[data-interior="portfolio"] main .pf-concept-lead{grid-template-columns:1fr;gap:18px}}
