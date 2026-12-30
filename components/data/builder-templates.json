@@ -12,6 +12,13 @@
     "configuratorBlocker": "Photographic shared-element transitions, autonomous reversible GPU particles and custom editorial choreography require dedicated configurator review"
   },
   {
+    "slug": "affogato",
+    "title": "Affogato al caffè",
+    "route": "../templates/affogato/",
+    "configuratorStatus": "gallery-only",
+    "configuratorBlocker": "Scroll playback, sound and the recipe controls need separate configurator testing."
+  },
+  {
     "slug": "apex-automotive",
     "title": "Apex Automotive",
     "route": "../templates/apex-automotive/"
