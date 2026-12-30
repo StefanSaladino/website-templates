@@ -1,3 +1,7 @@
 /* B51 visual pass, service pages */
 /* "All services" in the breadcrumb: a full-size tap area without moving the line */
 .service-breadcrumb a{display:inline-block;padding-block:14px;margin-block:-14px}
+
+/* B52 starting prices on the service cards, taken from the price guides */
+.offer-row .offer-price{margin:12px 0 16px;font-size:15px;line-height:1.5;color:var(--muted,#c9c4b8);max-width:44ch}
+.offer-row .offer-price strong{display:block;font-size:clamp(19px,1.6vw,22px);letter-spacing:-.02em;color:#dfc495;font-variant-numeric:tabular-nums;margin-bottom:2px}
