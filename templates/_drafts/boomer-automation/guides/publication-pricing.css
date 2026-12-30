@@ -1,2 +1,29 @@
 /* B21r1 publication pricing layout */.guide-reader .guide-table-scroll{max-width:100%;overflow:auto;margin:18px 0 26px;border:1px solid var(--line)}.guide-reader table{border-collapse:collapse;width:100%;min-width:420px;font-size:15px}.guide-reader th,.guide-reader td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.guide-reader thead th{background:#25231e;color:#dfc495;font-size:13px}.guide-reader tbody tr:nth-child(odd){background:#151a1d}.guide-reader tbody th{font-weight:600}.guide-reader td.guide-price{font-weight:700;color:#dfc495;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}.guide-reader h3{margin:25px 0 9px;font-size:22px;color:#dfc495;line-height:1.25}.guide-reader .guide-note{border-left:3px solid var(--metal);padding:14px 18px;background:#161a1c;font-size:14px}.guide-reader .guide-table-scroll:focus-visible{outline:2px solid #dfc495}.guide-reader .ad-table td{font-variant-numeric:tabular-nums}@media(max-width:600px){.guide-reader table{font-size:13px;min-width:400px}.guide-reader th,.guide-reader td{padding:11px 9px}.guide-reader td.guide-price{font-size:15px}.guide-reader h3{font-size:19px}}
 .guide-reader .guide-list{margin:12px 0 22px;padding-inline-start:24px;color:var(--muted)}.guide-reader .guide-list li{padding-block:5px;max-width:65ch}.guide-reader .guide-list li::marker{color:#cba568}.guide-reader .guide-toc li{padding-block:5px}.guide-reader section{scroll-margin-top:16px}.guide-reader td.guide-price{white-space:normal}.guide-reader table:has(th:nth-child(5)){min-width:720px}.guide-reader table:has(th:nth-child(4)){min-width:620px}
+/* B49 folded guide sections and phone tables */
+.guide-reader .guide-more-title{margin:clamp(40px,6vw,72px) 0 6px;font-size:clamp(26px,3vw,38px);letter-spacing:-.04em}
+.guide-reader .guide-more-note{color:var(--muted);margin:0 0 18px;font-size:15px}
+.guide-reader .guide-fold-section{border-top:1px solid var(--line)}
+.guide-reader .guide-fold-section:last-of-type{border-bottom:1px solid var(--line)}
+.guide-reader .guide-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:56px;padding:14px 0;cursor:pointer}
+.guide-reader .guide-fold>summary::-webkit-details-marker{display:none}
+.guide-reader .guide-fold>summary h2{margin:0;font-size:clamp(19px,2vw,24px);letter-spacing:-.025em;line-height:1.25}
+.guide-reader .guide-fold>summary::after{content:"+";flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid #766349;color:#e8cf9c;font-size:20px;line-height:1;font-weight:400}
+.guide-reader .guide-fold[open]>summary::after{content:"\2212"}
+.guide-reader .guide-fold>summary:hover h2{color:#f4e0b7}
+.guide-reader .guide-fold>summary:focus-visible{outline:2px solid #dfc495;outline-offset:4px}
+.guide-reader .guide-fold-body{padding:0 0 26px}
+.guide-reader .guide-fold-body>:first-child{margin-top:0}
+@media(max-width:640px){
+.guide-reader .guide-table-scroll{overflow:visible;border:0}
+.guide-reader table.guide-stack,.guide-reader table.guide-stack:has(th:nth-child(4)),.guide-reader table.guide-stack:has(th:nth-child(5)){min-width:0;width:100%;font-size:15px}
+.guide-reader table.guide-stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.guide-reader table.guide-stack,.guide-reader table.guide-stack tbody,.guide-reader table.guide-stack tr,.guide-reader table.guide-stack th,.guide-reader table.guide-stack td{display:block}
+.guide-reader table.guide-stack tr{border:1px solid var(--line);margin:0 0 12px;background:#12171a!important}
+.guide-reader table.guide-stack tbody th{padding:12px 14px;background:#25231e;color:#f4e0b7;border-bottom:1px solid var(--line);font-size:16px}
+.guide-reader table.guide-stack tbody th::before{display:none}
+.guide-reader table.guide-stack td{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;padding:10px 14px;border-bottom:1px solid rgba(173,141,85,.18)}
+.guide-reader table.guide-stack td:last-child{border-bottom:0}
+.guide-reader table.guide-stack td::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:600;line-height:1.4}
+.guide-reader table.guide-stack td.guide-price{font-size:16px}
+}
