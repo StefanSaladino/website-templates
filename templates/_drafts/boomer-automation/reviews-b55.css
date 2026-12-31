@@ -68,12 +68,32 @@ html[data-interior="portfolio"] main .pf-told{grid-column:1/-1;order:3;position:
 html[data-interior="portfolio"] main #longonot .pf-told{padding-inline-start:clamp(0px,8vw,130px)}
 html[data-interior="portfolio"] main .pf-client-told .pf-told blockquote p{max-width:22em;font-size:clamp(27px,3.5vw,54px);line-height:1.16;letter-spacing:-.028em;color:#f8f0de;text-indent:-.42em}
 html[data-interior="portfolio"] main .pf-told figcaption{margin-top:18px;color:#d8d0c0}
+/* Curbside: one night drive across the whole page, the phone on the left, the words on the dark side. The city lights come on. */
+html[data-interior="portfolio"] main #curbside::before{content:none}
+html[data-interior="portfolio"] main #curbside{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;row-gap:clamp(24px,2.6vw,40px);min-height:50vw;padding-block:clamp(36px,5vw,84px)}
+html[data-interior="portfolio"] main #curbside .pf-scene{position:absolute;inset:0 calc(50% - 50vw);margin:0}
+html[data-interior="portfolio"] main #curbside .pf-scene img{height:100%;aspect-ratio:auto;object-position:0 50%}
+html[data-interior="portfolio"] main #curbside .pf-scene picture:first-child{display:block;height:100%}
+html[data-interior="portfolio"] main #curbside.rv-live .pf-soft{opacity:1;transition:opacity 1.6s linear}
+html[data-interior="portfolio"] main #curbside.rv-live.is-clear .pf-soft{opacity:0}
+html[data-interior="portfolio"] main #curbside .pf-client-copy{grid-area:2/2}
+html[data-interior="portfolio"] main #curbside .pf-told{grid-area:3/2;margin:0}
+html[data-interior="portfolio"] main #curbside .pf-told blockquote p{font-size:clamp(27px,3.1vw,48px)}
+@media(min-width:901px) and (max-width:1240px){html[data-interior="portfolio"] main #curbside{grid-template-columns:minmax(0,23fr) minmax(0,25fr)}}
+@media(min-width:901px) and (max-width:1010px){html[data-interior="portfolio"] main #curbside{grid-template-columns:minmax(0,53fr) minmax(0,50fr)} html[data-interior="portfolio"] main #curbside .pf-scene img{object-position:45% 50%}}
 @media(max-width:900px){
  html[data-interior="portfolio"] main .pf-client-told .pf-scene,html[data-interior="portfolio"] main #longonot .pf-scene,html[data-interior="portfolio"] main #david .pf-scene{margin-inline:calc(-1*var(--bleed))}
  html[data-interior="portfolio"] main #longonot::before{background-image:url(media/b55/longonot-room-phone.webp)}
  html[data-interior="portfolio"] main #david::before{background-image:url(media/b55/david-room-phone.webp)}
  html[data-interior="portfolio"] main .pf-told,html[data-interior="portfolio"] main #longonot .pf-told{margin-top:30px;padding:0}
  html[data-interior="portfolio"] main .pf-client-told .pf-told blockquote p{text-indent:0}
+ html[data-interior="portfolio"] main #curbside{grid-template-columns:1fr;grid-template-rows:none;row-gap:20px;min-height:0;padding-block:clamp(8px,2vw,28px) clamp(36px,5vw,76px)}
+ html[data-interior="portfolio"] main #curbside .pf-scene{position:relative;inset:auto;margin-inline:calc(-1*var(--bleed));margin-bottom:-9vw}
+ html[data-interior="portfolio"] main #curbside .pf-scene img{aspect-ratio:1;height:auto}
+ html[data-interior="portfolio"] main #curbside .pf-soft img{height:100%}
+ html[data-interior="portfolio"] main #curbside .pf-client-copy,html[data-interior="portfolio"] main #curbside .pf-told{grid-area:auto}
+ html[data-interior="portfolio"] main #curbside .pf-told{margin-top:10px}
+ html[data-interior="portfolio"] main #curbside .pf-told blockquote p{font-size:clamp(27px,3.5vw,54px)}
 }
 
 /* Contact: a sealed note beside the form */
