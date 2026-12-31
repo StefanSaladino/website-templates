@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PHASE — The anatomy of a cocktail</title>
+<meta name="description" content="Build a butterfly pea gin and tonic in seven steps. Watch citrus turn botanical blue into a swirl of violet and pink.">
+<meta name="theme-color" content="#d8ceff">
+<link rel="icon" href="orbit.svg">
+<link rel="preload" as="image" href="open.webp?v=4">
+<link rel="preload" as="font" type="font/woff" crossorigin href="type/SpaceGrotesk_700Bold.woff">
+<link rel="stylesheet" href="phase.css?v=4">
+<script defer src="map.js?v=4"></script>
+<script defer src="phase.js?v=4"></script>
+</head>
+<body>
+<a href="#chapters" class="skip-link">Skip to chapters</a>
+<main>
+ <div id="scenes" aria-hidden="true">
+  <div class="scene" style="--focus:67%;--tone:#ceafd6"><img src="sets/0.webp" alt="" fetchpriority="high"></div>
+  <div class="scene" style="--focus:28%;--tone:#cae5f6"><img src="sets/1.webp" alt="" fetchpriority="high"></div>
+  <div class="scene" style="--focus:72%;--tone:#061b4a"><img src="sets/2.webp" alt="" fetchpriority="low"></div>
+  <div class="scene" style="--focus:28%;--tone:#ffdf75"><img src="sets/3.webp" alt="" fetchpriority="low"></div>
+  <div class="scene" style="--focus:72%;--tone:#c4e3d5"><img src="sets/4.webp" alt="" fetchpriority="low"></div>
+  <div class="scene" style="--focus:28%;--tone:#fba7a8"><img src="sets/5.webp" alt="" fetchpriority="low"></div>
+  <div class="scene" style="--focus:77%;--tone:#240712"><img src="sets/6.webp" alt="" fetchpriority="low"></div>
+ </div>
+ <div id="shadow"></div>
+ <div id="glass">
+  <img id="poster" src="open.webp?v=4" alt="A crystal balloon glass" width="448" height="1120">
+  <canvas width="448" height="1120" aria-hidden="true"></canvas>
+ </div>
+ <header>
+  <button id="home" aria-label="Phase, return to the beginning">
+   <svg width="48" height="44" viewBox="0 0 68 50" fill="none" stroke="currentColor" stroke-width="3.3" aria-hidden="true">
+    <g transform="matrix(1 0 -.5 1 12 0)"><ellipse cx="20" cy="25" rx="13" ry="21"/><ellipse cx="35" cy="25" rx="13" ry="21"/><ellipse cx="50" cy="25" rx="13" ry="21"/></g>
+   </svg>Liquid Studies
+  </button>
+  <button id="recipe" aria-haspopup="dialog">Recipe <span aria-hidden="true"></span></button>
+ </header>
+ <section id="text" aria-live="polite" aria-atomic="true">
+   <div class="label">Butterfly pea gin &amp; tonic</div>
+   <h1>PHASE</h1>
+   <p>The anatomy of a colour-changing cocktail.</p>
+   <button id="cue"><i aria-hidden="true"></i>Scroll to mix</button>
+   <button id="again" hidden>Start again</button>
+ </section>
+ <div id="notice" role="status"></div>
+</main>
+<footer>
+   <nav id="chapters" aria-label="Cocktail chapters" tabindex="-1">
+    <button aria-current="step">Glass</button><button>Ice</button><button>Gin</button><button>Citrus</button><button>Tonic</button><button>Garnish</button><button>Serve</button>
+   </nav>
+   <input id="seek" type="range" min="0" max="413" value="0" step="1" aria-label="Scrub through the cocktail">
+    <button id="play" aria-label="Play" title="Play"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg></button>
+ </footer>
+<dialog aria-labelledby="recipe-name">
+ <form method="dialog"><button aria-label="Close recipe" autofocus>×</button></form>
+ <div class="label">One gin &amp; tonic</div><h2 id="recipe-name">Phase</h2>
+ <dl>
+  <div><dt>Clear ice</dt><dd>3 cubes</dd></div>
+  <div><dt>Butterfly pea gin</dt><dd>45 ml</dd></div>
+  <div><dt>Fresh lemon juice</dt><dd>15 ml</dd></div>
+  <div><dt>Chilled tonic water</dt><dd>90 ml</dd></div>
+  <div><dt>Lemon peel</dt><dd>1 twist</dd></div>
+  <div><dt>Edible viola</dt><dd>1 flower</dd></div>
+ </dl>
+ <p>Fill a chilled balloon glass with ice and pour in the gin. Drip the lemon juice over the top. Let the colours curl together, then stir gently until the pink is even.</p>
+ <p>Top with tonic. Twist the peel over the glass and tuck it beside the flower.</p>
+</dialog>
+<noscript><style>#cue,footer,header,#glass{display:none}body{height:auto}main{position:relative;height:65vh}dialog{display:block;position:relative}form{display:none}</style></noscript>
+</body></html>
