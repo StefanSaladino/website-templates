@@ -1,33 +1,43 @@
 # PHASE
 
-Draft V4. Open [PHASE](./index.html) over HTTP from the repository preview. This draft is separate from the gallery.
+Draft V5. Open [PHASE](./index.html) over HTTP from the repository preview. This draft is separate from the gallery. V4 is in the repository's history (commit 7922dbd).
 
 A botanical gin and tonic in seven settings. Scroll, drag the slider, play or select a chapter. The Citrus chapter starts with the first drops of lemon and changes to Bloom as the last blue dissipates. The screen reader description follows the chapter. Reduced motion opens on the finished drink.
 
+V5 keeps V4's composition, settings, copy, timing and choreography. The glass, ice, drink, pour, lemon and garnish are rendered again, the counter has a real shadow and coloured light in place of the drawn caustic, and a new player moves between pictures without steps.
+
 ## Playback
 
-The scene positions, camera movement, animation and chapter text all derive from the same reversible playhead in phase.js. The pace table assigns each transition enough scrolling distance independently of the duration of its pour. The glass remains on a separate transparent canvas throughout. The relatively short chapter transitions use a slower playback speed.
+The scene positions, camera movement, animation and chapter text all derive from the same reversible playhead in phase.js. The pace table assigns each transition enough scrolling distance independently of the duration of its pour. A damped spring follows the finger.
 
-Each of 69 banks contains every third exposure in an 18-frame interval. Update film, map.js and the two posters together. Increment the asset queries in index.html and phase.js when publishing a new render. No runtime third-party requests are needed.
+- `film.js` draws the glass with WebGL. Between two pictures it melts one into the other. Where something falls fast it holds the nearest picture, so nothing shows double.
+- `unpack.js` opens the pictures in two workers and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
+- `film/` holds the 725 pictures (25 MB in all) in small bundles, each with every fourth picture of a run of 24. The bundles around the reader load first, then one of every four over the whole film, then the rest. A picture is an ordinary WebP: colours on the left, how solid each point is on the right.
+- `map.js` lists the moment of every picture, which steps are fast, and where each picture sits in its bundle.
+- The bowl is truly see-through: the page's own setting shows through the empty glass. Only what the glass, ice and drink bend is part of the picture.
+- `counter/` has the shadow and coloured light for each moment, laid under the glass and melted into each other.
+- `stills/` stands in while the film loads, and without WebGL.
+
+Raise `version` in phase.js and the asset queries in index.html together when publishing a new render. No runtime third-party requests are needed.
 
 ## Rebuilding the film
 
-Use C++17, OpenMP, FFmpeg, libwebp.so.7 and Python 3.9 or newer. Run from this directory with WORK set to a scratch directory outside the repository. The check command verifies the motion history, published bytes and independent reverse seeks using the same renderer binary.
+Use Python 3.13 with `pip install bpy numpy scipy pillow numba opencv-python-headless`, a C++17 compiler and several hours without a graphics card. The scripts in `source/` use fixed folders: scratch files in `/home/user/work` and this repository in `/home/user/website-templates`. Replace both paths if yours differ.
 
-    export WORK=$(mktemp -d)
-    bash source/render.sh 0 413
-    python3 source/pack.py
-    python3 source/check.py
+1. `physics_fine.cpp` settles the ice, `export.cpp` writes ice, dew, bubbles and pour for any moment. Both use V4's headers.
+2. `python plan.py` chooses the moments: close together where things move fast on a phone, further apart where little does. Run the exporter for all of them.
+3. `python dye.py 269` lets the lemon fall through the gin: a small three-dimensional flow that carries 2.3 million points, so threads stay fine.
+4. `python drink.py out.exr 201 1 32` renders one moment. `python film.py OUT 1.25 20 2` renders every moment that is missing, coarse first, and can be stopped and started.
+5. `grounds.sh 0 60 201 ...` renders the counter with and without the drink; `pools.py` turns the difference into see-through pictures.
+6. `python jumps.py` points out single pictures that differ from their neighbours. Look at those before packing.
+7. `python pack.py FRAMES SITE 44` writes `film/`, `map.js` and `stills/`.
 
-The hollow bowl uses inner and outer surfaces of revolution with separate curvatures above and below the widest point. The ray tracer samples the local set through the glass and the moving ice. The renderer loads a deterministic precomputed history for the glass. A partial render uses the same previous states, so scrubbing backward and seeking reproduce the same motion.
+Look for the drink's colour, the light bars behind it and the strength of the set in `CARD` and `ROSE` in drink.py. The shapes are in geo.py, ice and dew in extras.py, the pour in pour.py, the flower and peel in garnish.py, light and settings in scene.py.
 
-## Physics
+## Sources
 
-- physics.cpp integrates translation and rotation at 14 substeps per exposure. Samples of each rounded cube resolve contact against the other cubes and the interior of the bowl. Submerged volume and the centre of buoyancy are estimated on a 4 × 4 × 4 grid.
-- pour.h casts the jet against the moving cubes and fill level. Three paths trace the upper ice surface, fall from its edges and drive damped surface ripples. The splash particles are ballistic.
-- mix.cpp advects a two-dimensional concentration field. The three projected ice shapes change the flow, and each lemon drop pulses the source. The renderer samples the result at several depths before blending to uniform absorption.
-- carbonation.h grows bubbles at sites fixed to the glass or moving ice. Released bubbles rise with drag and are displaced by nearby faces. moisture.h merges exterior droplets by volume and moves the larger drops downhill.
+Seven generated set photographs in sets provide the backgrounds and lighting. The viola's petals come from the generated study source/materials/bloom.png, bent and lit in the scene; the lemon peel, glass, ice and drink are modelled. The three local fonts include their open font licenses.
 
-The collision and buoyancy solver uses approximate shapes and tuned forces. The liquid height, current, splash geometry and mixing duration are art directed. This is a visual simulation, with no full volumetric fluid solve.
+## Tested
 
-Seven generated set photographs in sets provide the backgrounds and lighting. Source material studies in source/materials supply local fracture detail for moving ice, condensation highlights and the colours and cutouts of the curved garnish surfaces. The three local fonts include their open font licenses.
+In Chromium and in Safari's engine (WebKitGTK), at phone and computer sizes: every chapter, slow scrolling and quick flicks, buttons, keys, play, the recipe, a turned phone, reduced motion and no WebGL (the last ones in Chromium only). Not tested on a real iPhone.
