@@ -1,19 +1,23 @@
-/* B55 Client words, taken exactly from the Google listing. Each one sits in a scene of its own. */
-.review-quote{margin:0;--told:1}
+/* B57 Client words, taken exactly from the Google listing. Each one sits in a scene of its own. */
+.review-quote{margin:0}
 .review-quote blockquote{margin:0}
 .review-quote blockquote p{font-family:Georgia,"Times New Roman",serif;font-weight:400;text-wrap:pretty}
 .review-quote figcaption{font-size:15px;line-height:1.5}
-.rv-w{transition:color .5s ease}
-.rv-live .rv-w:not(.on){color:#b0a898}
+.rv-live .rv-w{opacity:.7;transition:opacity .5s linear}
+.rv-live .rv-w.on{opacity:1}
+.rv-mark{position:absolute;left:50%;width:1px;height:1px;pointer-events:none}
+/* Pictures of one scene, stacked: each step fades the next one in and nothing is redrawn */
+.rv-stack picture{position:absolute;inset:0}
+.rv-stack img{display:block;width:100%;height:100%;object-fit:cover}
+.rv-live .rv-stack picture+picture{opacity:0;transition:opacity 1.1s linear}
+.rv-live .rv-stack picture.is-lit{opacity:1}
+.rv-stack::after{content:"";position:absolute;inset:0}
 
 /* Home, Arjun: a wine cellar in the evening, its lamps coming on one after another */
 .home-polish .home-reviews{position:relative;overflow:hidden;background:#0b0e11;border-top:1px solid #ad8d5538}
 .home-polish .rv-cellar{position:relative;isolation:isolate;min-height:clamp(680px,64vw,1080px);padding:clamp(56px,6.4vw,104px) var(--pad) 40px var(--chapter-inset)}
-.home-polish .rv-barrels{position:absolute;z-index:-1;right:-3vw;bottom:0;width:106vw;aspect-ratio:2560/1331;-webkit-mask-image:linear-gradient(transparent,#000 34% 74%,transparent);mask-image:linear-gradient(transparent,#000 34% 74%,transparent)}
-.home-polish .rv-barrels picture{position:absolute;inset:0}
-.home-polish .rv-barrels img{display:block;width:100%;height:100%;object-fit:cover}
-.home-polish .rv-live .rv-barrels picture+picture{opacity:0;transition:opacity 1.1s ease}
-.home-polish .rv-live .rv-barrels picture.is-lit{opacity:1}
+.home-polish .rv-barrels{position:absolute;z-index:-1;right:-3vw;bottom:0;width:106vw;aspect-ratio:2560/1331}
+.home-polish .rv-barrels::after{inset:-1px 0;background:linear-gradient(#0b0e11,#0b0e1100 34% 74%,#0b0e11)}
 .home-polish .rv-cellar::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:66%;background:linear-gradient(90deg,#0b0e11d9 0 22%,#0b0e1100 66%);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .home-polish .home-reviews h2{margin:0;color:#d4b983;font-size:15px;font-weight:500;letter-spacing:.01em;line-height:1.5}
 .home-polish .rv-cellar blockquote p{max-width:13.4em;margin:clamp(16px,1.6vw,24px) 0 20px;font-size:clamp(36px,min(5.4vw,9.6vh),84px);line-height:1.04;letter-spacing:-.036em;color:#f8f3e8;text-indent:-.42em}
@@ -22,10 +26,8 @@
 
 /* Home, David: the street lights up from start to finish */
 .home-polish .rv-street{position:relative;isolation:isolate;min-height:clamp(560px,52vw,860px);padding:clamp(48px,6vw,96px) var(--pad) 40px var(--chapter-inset);background:linear-gradient(#0b0e11,#161a1e 24%,#1b2025 40%,#0b0e11)}
-.home-polish .rv-houses{position:absolute;z-index:-1;right:-5vw;bottom:0;width:112vw;aspect-ratio:3/1;-webkit-mask-image:linear-gradient(transparent,#000 46%);mask-image:linear-gradient(transparent,#000 46%)}
-.home-polish .rv-houses picture{position:absolute;inset:0}
-.home-polish .rv-houses img{display:block;width:100%;height:100%;object-fit:cover}
-.home-polish .rv-houses-on{--edge:calc(34% + var(--told)*62%);-webkit-mask-image:linear-gradient(90deg,#000 var(--edge),transparent calc(var(--edge) + 5%));mask-image:linear-gradient(90deg,#000 var(--edge),transparent calc(var(--edge) + 5%))}
+.home-polish .rv-houses{position:absolute;z-index:-1;right:-5vw;bottom:0;width:112vw;aspect-ratio:3/1}
+.home-polish .rv-houses::after{inset:-1px 0 0;background:linear-gradient(#191d22,#171b2000 46%)}
 .home-polish .rv-street blockquote p{max-width:17em;margin:0 0 20px;font-size:clamp(26px,3vw,46px);line-height:1.2;letter-spacing:-.022em;color:#f4f1e9;text-indent:-.42em}
 .home-polish .rv-more{padding:clamp(20px,2vw,30px) var(--pad) clamp(36px,4vw,60px) var(--chapter-inset)}
 @media(max-width:760px){
@@ -36,42 +38,54 @@
  .home-polish .rv-barrels{right:0;width:100%;aspect-ratio:1000/838}
  .home-polish .rv-street{min-height:0;padding:44px 20px 64vw var(--chapter-inset);background:linear-gradient(#0b0e11,#1a1f24 48%,#0b0e11)}
  .home-polish .rv-houses{right:0;width:100%;aspect-ratio:1100/618}
- .home-polish .rv-houses-on{--edge:calc(var(--told)*100% - 5%)}
+ .home-polish .rv-houses::after{background:linear-gradient(#161a1f,#12161a00 46%)}
  .home-polish .rv-street blockquote p{font-size:clamp(25px,7vw,31px);line-height:1.24}
 }
 
 /* Portfolio: the project's own room carries on behind the page, and the client's words finish the picture */
 html[data-interior="portfolio"] main .pf-client-told{--bleed:max(var(--pad),calc((100vw - var(--measure))/2 + var(--pad)));position:relative;isolation:isolate;padding-block:clamp(8px,2vw,28px) clamp(36px,5vw,76px);row-gap:0}
-html[data-interior="portfolio"] main .pf-client-told::before{content:"";position:absolute;z-index:-2;inset:-6% calc(50% - 50vw) 0;background:center/cover no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 26% 72%,transparent);mask-image:linear-gradient(transparent,#000 26% 72%,transparent)}
-html[data-interior="portfolio"] main #longonot::before{background-image:url(media/b55/longonot-room.webp)}
-html[data-interior="portfolio"] main #david::before{background-image:url(media/b55/david-room.webp)}
-html[data-interior="portfolio"] main .pf-client-told .pf-scene{border:0;background:none;margin-inline-start:calc(50% - 50vw);z-index:-1}
+/* the soft edges of these pictures are in the files, so nothing is masked or blurred while scrolling */
+html[data-interior="portfolio"] main .pf-client-told::before{content:"";position:absolute;z-index:-2;inset:-6% calc(50% - 50vw) 0;background:center/100% 100% no-repeat}
+html[data-interior="portfolio"] main #longonot::before{background-image:url(media/b55/longonot-room-wide.webp)}
+html[data-interior="portfolio"] main #david::before{background-image:url(media/b55/david-room-wide.webp)}
+html[data-interior="portfolio"] main .pf-client-told .pf-scene{border:0;background:none;margin-inline-start:calc(50% - 50vw);position:relative;overflow:visible;z-index:-1}
 html[data-interior="portfolio"] main .pf-client-told .pf-scene img{aspect-ratio:15/10;object-position:center}
-html[data-interior="portfolio"] main .pf-client-told .pf-scene{--side:90deg;-webkit-mask-image:linear-gradient(transparent,#000 14% 70%,transparent 98%),linear-gradient(var(--side),#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 14% 70%,transparent 98%),linear-gradient(var(--side),#000 80%,transparent);mask-composite:intersect}
-html[data-interior="portfolio"] main #david .pf-scene{--side:270deg}
 html[data-interior="portfolio"] main .pf-client-told .pf-client-copy{align-self:center}
 html[data-interior="portfolio"] main #longonot .pf-scene{margin-inline-start:calc(-1*var(--bleed));margin-inline-end:-4vw}
 html[data-interior="portfolio"] main #david .pf-scene{margin-inline-end:calc(-1*var(--bleed));margin-inline-start:-4vw}
-html[data-interior="portfolio"] main #longonot .pf-scene img{filter:brightness(calc(.4 + .68*var(--clear,1))) blur(calc((1 - var(--clear,1))*9px))}
-html[data-interior="portfolio"] main #david .pf-scene img{transform:scale(calc(1 + .07*var(--clear,1)));transform-origin:70% 45%}
+html[data-interior="portfolio"] main .pf-soft{position:absolute;inset:0;opacity:0;pointer-events:none}
+html[data-interior="portfolio"] main .pf-soft img{height:100%}
+html[data-interior="portfolio"] main #longonot.rv-live .pf-scene picture{opacity:0;transition:opacity 1.2s linear}
+html[data-interior="portfolio"] main #longonot.rv-live .pf-scene .pf-soft{opacity:1}
+html[data-interior="portfolio"] main #longonot.rv-live.is-clear .pf-scene picture{opacity:1}
+html[data-interior="portfolio"] main #longonot.rv-live.is-clear .pf-scene .pf-soft{opacity:0}
+html[data-interior="portfolio"] main #david .pf-scene img{transform:scale(1.07);transform-origin:70% 45%}
+html[data-interior="portfolio"] main #david.rv-live .pf-scene img{transform:none;transition:transform 1.8s cubic-bezier(.25,.1,.3,1)}
+html[data-interior="portfolio"] main #david.rv-live.is-clear .pf-scene img{transform:scale(1.07)}
 html[data-interior="portfolio"] main .pf-told{grid-column:1/-1;order:3;position:relative;margin-top:clamp(-70px,-4.4vw,-24px)}
 html[data-interior="portfolio"] main #longonot .pf-told{padding-inline-start:clamp(0px,8vw,130px)}
 html[data-interior="portfolio"] main .pf-client-told .pf-told blockquote p{max-width:22em;font-size:clamp(27px,3.5vw,54px);line-height:1.16;letter-spacing:-.028em;color:#f8f0de;text-indent:-.42em}
 html[data-interior="portfolio"] main .pf-told figcaption{margin-top:18px;color:#d8d0c0}
 @media(max-width:900px){
  html[data-interior="portfolio"] main .pf-client-told .pf-scene,html[data-interior="portfolio"] main #longonot .pf-scene,html[data-interior="portfolio"] main #david .pf-scene{margin-inline:calc(-1*var(--bleed))}
- html[data-interior="portfolio"] main .pf-client-told .pf-scene{-webkit-mask-image:linear-gradient(transparent,#000 10% 74%,transparent 99%);mask-image:linear-gradient(transparent,#000 10% 74%,transparent 99%)}
+ html[data-interior="portfolio"] main #longonot::before{background-image:url(media/b55/longonot-room-phone.webp)}
+ html[data-interior="portfolio"] main #david::before{background-image:url(media/b55/david-room-phone.webp)}
  html[data-interior="portfolio"] main .pf-told,html[data-interior="portfolio"] main #longonot .pf-told{margin-top:30px;padding:0}
  html[data-interior="portfolio"] main .pf-client-told .pf-told blockquote p{text-indent:0}
 }
 
 /* Contact: a sealed note beside the form */
 html[data-interior="contact"] main .contact-after .rv-note{position:relative;isolation:isolate;overflow:hidden;margin-top:26px;padding:min(62%,230px) 22px 22px;background:#0f1317}
-html[data-interior="contact"] main .contact-after .rv-note img{position:absolute;z-index:-1;inset:0 0 auto;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 48%,#0004 84%,transparent);mask-image:linear-gradient(#000 48%,#0004 84%,transparent);filter:brightness(calc(.5 + .62*var(--told)));transition:filter .4s linear}
+html[data-interior="contact"] main .contact-after .rv-note img,html[data-interior="contact"] main .contact-after .rv-note::before,html[data-interior="contact"] main .contact-after .rv-note::after{position:absolute;z-index:-1;inset:0 0 auto;width:100%;height:auto;aspect-ratio:1}
+html[data-interior="contact"] main .contact-after .rv-note::before{content:"";background:#000}
+html[data-interior="contact"] main .contact-after .rv-note::after{content:"";background:linear-gradient(#0f131700 48%,#0f1317bb 84%,#0f1317)}
+html[data-interior="contact"] main .contact-after .rv-note.rv-live img{opacity:.45;transition:opacity 1.2s linear}
+html[data-interior="contact"] main .contact-after .rv-note.rv-live.is-told img{opacity:1}
 html[data-interior="contact"] main .contact-after .rv-note blockquote p{margin:0;font-size:20px;line-height:1.42;color:#f5ecd8}
 html[data-interior="contact"] main .contact-after .rv-note figcaption{margin-top:14px;color:#d0cabd}
 html[data-interior="portfolio"] main{overflow-x:clip}
 @media(min-width:560px) and (max-width:900px){
  html[data-interior="contact"] main .contact-after .rv-note{padding:40px 32px 40px 47%}
- html[data-interior="contact"] main .contact-after .rv-note img{inset:0 auto 0 0;width:46%;height:100%;object-fit:cover;object-position:60% 40%;-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent)}
+ html[data-interior="contact"] main .contact-after .rv-note img,html[data-interior="contact"] main .contact-after .rv-note::before,html[data-interior="contact"] main .contact-after .rv-note::after{inset:0 auto 0 0;width:46%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:60% 40%}
+ html[data-interior="contact"] main .contact-after .rv-note::after{width:calc(46% + 1px);background:linear-gradient(90deg,#0f131700 62%,#0f1317)}
 }

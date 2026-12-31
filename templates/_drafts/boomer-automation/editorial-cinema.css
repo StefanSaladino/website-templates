@@ -61,8 +61,7 @@ html:not(.cinema-active) .work{background:radial-gradient(ellipse at 50% 0%,#302
 /* B10f — an ambient light field driven by real portfolio pixels.
    The gold mount and all screenshot dimensions remain untouched. */
 .cinema-stage{--ambient-primary:102 91 71;--ambient-secondary:65 76 75}
-html.cinema-active .scene-light::after{
- opacity:var(--stage-light,0);
+html.cinema-active .scene-glow{
  background:
   linear-gradient(180deg,#080b0e55 0%,transparent 27%,transparent 58%,#080b0ec4 88%,#080b0e 100%),
   radial-gradient(ellipse at 12% 44%,rgb(var(--ambient-primary) / .57) 0%,rgb(var(--ambient-primary) / .24) 29%,transparent 65%),
@@ -80,7 +79,7 @@ html.cinema-active .gallery-head p,html.cinema-active .art-caption p,html.cinema
  text-shadow:0 1px 8px #070b0e;
 }
 @media(max-width:700px){
- html.cinema-active .scene-light::after{
+ html.cinema-active .scene-glow{
   background:
    linear-gradient(180deg,#080b0e77 0%,transparent 24%,transparent 54%,#080b0eac 82%,#080b0e 100%),
    radial-gradient(ellipse at 8% 28%,rgb(var(--ambient-primary) / .62) 0%,rgb(var(--ambient-primary) / .30) 27%,transparent 63%),
@@ -113,7 +112,7 @@ html.cinema-active .build-bridge{position:absolute;inset:0;display:flex;flex-dir
 .build-bridge .sample-art{min-height:0;height:85%;max-height:180px}
 .build-bridge .sample-footer{height:30px;min-height:30px;flex:none;display:flex;align-items:center;padding:0 16px}
 html.cinema-active .work{opacity:var(--work-exit,1)}
-html.cinema-active .scene-light::after{opacity:calc(var(--stage-light,0) * (1 - var(--bridge-dim,0) * .65))}
+html.cinema-active .scene-glows{opacity:calc(var(--stage-light,0) * (1 - var(--bridge-dim,0) * .65))}
 @media(max-width:700px){
  html.cinema-active .cinema{--bridge-run:1.18}
  html.cinema-active .build-bridge{padding:20px 14px;gap:16px}
@@ -434,3 +433,20 @@ html.cinema-active .build-bridge .bridge-description{margin-top:14px;font-size:c
 /* B25a: allow more scroll distance for the signature transition and project changes. */
 html.cinema-active .cinema{--intro-run:1.9;--project-run:.88}
 @media(max-width:700px){html.cinema-active .cinema{--intro-run:1.85;--project-run:.78}}
+/* B57 Even movement: what moves with the scroll is a layer of its own, so it is moved and faded, not redrawn */
+.fragments>*{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+.fragment-slice{overflow:hidden}
+.fragment-strip{background:linear-gradient(#f4ddb0,#cba568 24%,#a88040 55%,#765426 82%,#d1b079)}
+html.cinema-active .fragments[data-moving]{filter:none}
+.project-progress span{width:100%;transform:scaleX(var(--project-share,.2));transform-origin:left}
+html.cinema-active :is(.hero-subject,.hero-copy,.scroll-note,.gallery-head,.art-caption,.project-nav,.project-progress,.bridge-copy){will-change:opacity}
+/* Two sheets of light: the next project's colours fade in over the current ones, and neither is repainted while you scroll */
+.scene-light::after{content:none}
+.scene-glows{display:none}
+html.cinema-active .scene-glows{display:block;position:absolute;inset:0;will-change:opacity}
+.scene-glow{position:absolute;inset:0;will-change:opacity}
+.continuity-light{top:0;transform:none;will-change:transform}
+.continuity-fill{will-change:transform}
+/* Once the opening is well off screen, give its layers back so the rest of the page has less to carry */
+html.cinema-active .cinema[data-away] :is(.fragment-slice,.fragment-strip,.scene-glows,.scene-glow,.hero-subject,.hero-copy,.scroll-note,.gallery-head,.art-caption,.project-nav,.project-progress,.bridge-copy){will-change:auto}
+html.cinema-active .cinema[data-away] .artwork[data-visible] .art-plane{will-change:auto}

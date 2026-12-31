@@ -11,28 +11,30 @@ root.classList.toggle('motion-reduced',motionReduced());
 const bridge=document.querySelector('.build-bridge'),bridgeGuide=bridge.querySelector('.bridge-rail-guide');
 function svgElement(tag,attrs,parent){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(parent)parent.append(e);return e}
 /* Twelve cut areas of the approved lion, each with a continuous destination on the frame.
-   The silhouette hands off to an elongated metal strip inside the same moving group.
+   Every piece is drawn once, as its own small picture, and then only moved, turned and faded.
    At the end the strips themselves ARE the border; no independent outline is faded in. */
+const cellW=890/3,cellH=250;
 function makePieces(){
  fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];
- const batch=document.createDocumentFragment(),defs=svgElement('defs',{},batch),shape=document.querySelector('#hero-shape').getAttribute('d');
- const grad=svgElement('linearGradient',{id:'piece-metal',x1:'.12',y1:'.08',x2:'.89',y2:'.92'},defs);
- for(const [offset,color] of [[0,'#65512b'],[.21,'#b8944d'],[.36,'#f1d49a'],[.43,'#957137'],[.63,'#5b4425'],[.81,'#d2af66'],[1,'#8b6b35']])svgElement('stop',{offset,'stop-color':color},grad);
- const rail=svgElement('linearGradient',{id:'rail-metal',x1:'0',y1:'0',x2:'0',y2:'1'},defs);
- for(const [offset,color] of [[0,'#f4ddb0'],[.24,'#cba568'],[.55,'#a88040'],[.82,'#765426'],[1,'#d1b079']])svgElement('stop',{offset,'stop-color':color},rail);
+ const batch=document.createDocumentFragment(),shape=document.querySelector('#hero-shape').getAttribute('d'),base=heroRect.w/890;
  // Clockwise frame order; source cells are mapped in perimeter order (including the four inner cells).
  const cells=[[0,0],[0,1],[0,2],[1,2],[2,2],[3,2],[3,1],[3,0],[2,0],[1,0],[2,1],[1,1]];
  cells.forEach(([row,col],i)=>{
-  const xx=180+col*890/3,yy=100+row*250,cx=xx+890/6,cy=yy+125;
-  const clip=svgElement('clipPath',{id:'fragment-'+i},defs);svgElement('rect',{x:xx,y:yy,width:890/3+.25,height:250.25},clip);
-  const group=svgElement('g',{'data-frame-piece':i},batch);
-  const slice=svgElement('g',{},group),inner=svgElement('g',{'clip-path':'url(#fragment-'+i+')',transform:'translate('+(-cx)+' '+(-cy)+')'},slice);
-  svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'#4b3922',transform:'translate(6 9)'},inner);
-  svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'url(#piece-metal)',stroke:'#cfb071','stroke-width':2.3},inner);
-  const strip=svgElement('rect',{'data-frame-strip':i,fill:'url(#rail-metal)',opacity:0,rx:0},group);
-  framePieces.push({group,slice,strip,cx,cy,row,col})
+  const xx=180+col*cellW,yy=100+row*cellH,cx=xx+cellW/2,cy=yy+cellH/2,w=cellW+.25,h=cellH+.25;
+  const slice=svgElement('svg',{class:'fragment-slice','data-frame-piece':i,viewBox:[xx,yy,w,h].join(' '),width:w*base,height:h*base},batch);
+  const grad=svgElement('linearGradient',{id:'piece-metal-'+i,x1:'.12',y1:'.08',x2:'.89',y2:'.92'},svgElement('defs',{},slice));
+  for(const [offset,color] of [[0,'#65512b'],[.21,'#b8944d'],[.36,'#f1d49a'],[.43,'#957137'],[.63,'#5b4425'],[.81,'#d2af66'],[1,'#8b6b35']])svgElement('stop',{offset,'stop-color':color},grad);
+  svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'#4b3922',transform:'translate(6 9)'},slice);
+  svgElement('path',{d:shape,'fill-rule':'evenodd',fill:'url(#piece-metal-'+i+')',stroke:'#cfb071','stroke-width':2.3},slice);
+  const strip=document.createElement('div');strip.className='fragment-strip';strip.dataset.frameStrip=i;batch.append(strip);
+  framePieces.push({slice,strip,cx,cy,row,col,base,w:0,h:0})
  });
  fragmentSvg.append(batch);
+}
+/* Place a strip by moving and scaling it. Its real size changes only when it comes to rest. */
+function placeStrip(p,x,y,angle,length,thickness,w,h){
+ if(p.w!==w||p.h!==h){p.w=w;p.h=h;p.strip.style.width=w.toFixed(3)+'px';p.strip.style.height=h.toFixed(3)+'px'}
+ p.strip.style.transform='translate('+x.toFixed(3)+'px,'+y.toFixed(3)+'px) rotate('+angle.toFixed(3)+'deg) scale('+(length/w).toFixed(5)+','+(thickness/h).toFixed(5)+') translate(-50%,-50%)';
 }
 function clearPieces(){fragmentSvg.setAttribute('hidden','');fragmentSvg.dataset.renderReady='false';fragmentSvg.style.opacity='0';fragmentSvg.replaceChildren();framePieces=[];}
 /* Find the largest complete 16:10 exhibition that fits the measured content.
@@ -59,7 +61,7 @@ function measure(){
  if(innerWidth>700){
   const copy=hero.querySelector('.hero-copy'),offer=copy.querySelector('.hero-offer'),header=document.querySelector('[data-site-header]');
   // Use the real rendered offer position; offsetParent differs between engines.
-  const copyShift=parseFloat(getComputedStyle(stage).getPropertyValue('--hero-copy-y'))||0;
+  const copyShift=parseFloat(getComputedStyle(copy).getPropertyValue('--hero-copy-y'))||0;
   const height=Math.max(120,offer.getBoundingClientRect().top-hero.getBoundingClientRect().top-copyShift-(header?.offsetHeight||72)-28);
   prop(hero,'--hero-emblem-width',Math.floor(height*.89)+'px');
  }else hero.style.removeProperty('--hero-emblem-width');
@@ -70,7 +72,7 @@ function measure(){
  const style=getComputedStyle(emblem),sub=subject.getBoundingClientRect(),ew=parseFloat(style.width),eh=ew*1000/890;
  const left=sub.right-parseFloat(style.right)-ew+(innerWidth<=700?ew/2:0),top=sub.top+parseFloat(style.top);
  const e={left,top,width:ew,height:eh};
- fragmentSvg.setAttribute('viewBox','0 0 '+s.width+' '+s.height);
+ 
  heroRect={x:e.left-s.left,y:e.top-s.top,w:e.width,h:e.height};
  // The article starts with the image plane. Use its untransformed grid box, NOT the clipped/revealing plane.
  // All five images are 16:10 and occupy exactly the same grid area.
@@ -92,7 +94,8 @@ function pieces(p){
  fragmentSvg.style.opacity=String(smooth((p-.15)/.07));
  fragmentSvg.dataset.assembled=String(p>=.81);
  fragmentSvg.dataset.thickness=String(border);
- framePieces.forEach(({group,slice,strip,cx,cy,row,col},i)=>{
+ framePieces.forEach((piece,i)=>{
+  const {slice,strip,cx,cy,row,col,base}=piece;
   const edge=edges[Math.floor(i/3)],j=i%3,along=(j+.5)/3;
   const ex=edge.x+edge.dx*along,ey=edge.y+edge.dy*along;
   const length=Math.hypot(edge.dx,edge.dy)/3+border+.25;
@@ -109,17 +112,23 @@ function pieces(p){
   const angle=mix((i%2?1:-1)*separation*7,targetAngle,q);
   const sxScale=mix(baseScale,length/(890/3),morph);
   const syScale=mix(baseScale,border/250,morph);
-  group.setAttribute('transform','translate('+px.toFixed(3)+' '+py.toFixed(3)+') rotate('+angle.toFixed(3)+')');
-  slice.setAttribute('transform','scale('+sxScale.toFixed(5)+' '+syScale.toFixed(5)+')');
+  slice.style.transform='translate('+px.toFixed(3)+'px,'+py.toFixed(3)+'px) rotate('+angle.toFixed(3)+'deg) scale('+(sxScale/base).toFixed(5)+','+(syScale/base).toFixed(5)+') translate('+(-cellW/2*base)+'px,'+(-cellH/2*base)+'px)';
   const stripMix=smooth((morph-.28)/.72);
-  slice.setAttribute('opacity',(1-stripMix).toFixed(3));
+  slice.style.opacity=(1-stripMix).toFixed(3);
   const railLength=mix(Math.max(10,baseScale*85),length,morph),railThickness=mix(Math.max(4,baseScale*30),border,morph);
-  strip.setAttribute('x',(-railLength/2).toFixed(3));strip.setAttribute('y',(-railThickness/2).toFixed(3));
-  strip.setAttribute('width',railLength.toFixed(3));strip.setAttribute('height',railThickness.toFixed(3));strip.setAttribute('opacity',stripMix.toFixed(3));
+  placeStrip(piece,px,py,angle,railLength,railThickness,length,morph===1?border:border*2);
+  strip.style.opacity=stripMix.toFixed(3);
  });
- // Explicit SVG attribute removal is required; SVGElement.hidden is not reflected.
+ // The pieces are ready before the group is shown.
  fragmentSvg.dataset.renderReady='true';fragmentSvg.removeAttribute('hidden');
 }
+/* Each value is written on the element that uses it, never on the whole stage,
+   so a scroll step does not ask the browser to restyle everything inside. */
+const glows=document.createElement('div');glows.className='scene-glows';glows.setAttribute('aria-hidden','true');
+const sheets=[0,1].map(()=>{const el=document.createElement('div');el.className='scene-glow';glows.append(el);return{el,key:''}});document.querySelector('.scene-light').append(glows);
+const lit=glows,heroCopyParts=[...stage.querySelectorAll('.hero-copy,.scroll-note')],labelParts=[...stage.querySelectorAll('.gallery-head,.art-caption,.project-nav,.project-progress')],bridgeText=[...stage.querySelectorAll('.bridge-copy,.bridge-note')],progressBar=stage.querySelector('.project-progress span'),written=new Map();
+function put(els,key,val){for(const el of Array.isArray(els)?els:[els]){let keys=written.get(el);if(!keys)written.set(el,keys={});const v=String(val);if(keys[key]!==v){keys[key]=v;el.style.setProperty(key,v)}}}
+function unput(){written.forEach((keys,el)=>{for(const k in keys)el.style.removeProperty(k)});written.clear()}
 /* Allocate independent scroll distances to the transformation and four artwork changes.
    The stage still uses native scrolling, with no wheel or touch interception. */
 function readDistances(){
@@ -132,15 +141,21 @@ function progress(){
  const d=distances(),s=clamp(scrollY-(geometry?.origin??(scrollY+cinema.getBoundingClientRect().top)),0,d.run);
  const galleryEnd=d.intro+4*d.project;return s<=d.intro?s/d.intro:s<=galleryEnd||!d.bridge?Math.min(5,1+(s-d.intro)/d.project):5+(s-galleryEnd)/d.bridge;
 }
+let pace=0;
 function easedPhase(target,dt){
  const delta=target-phase;
- if(Math.abs(delta)<.0015)return target;
+ if(Math.abs(delta)<.0015){pace=0;return target}
  // More deliberate motion across the first phase, including fast/reverse swipes.
  // Project browsing catches up quickly; do not slow normal page scrolling.
  const crossing=phase<1&&target>phase||phase>0&&target<1||phase>=5&&target>phase||phase>5&&target<phase;
  const distant=Math.abs(delta)>1.25;
  const tau=distant?95:crossing?180:115,rate=distant?7.5:crossing?1.55:5.5;
- return phase+Math.sign(delta)*Math.min(Math.abs(delta),Math.abs(delta)*(1-Math.exp(-dt/tau)),rate*dt/1000);
+ // The speed itself builds up and dies down, so a flick or a change of direction never starts with a jerk.
+ const wanted=Math.sign(delta)*Math.min(Math.abs(delta)/tau,rate/1000);
+ pace+=(wanted-pace)*(1-Math.exp(-dt*4/tau));
+ const step=pace*dt;
+ if(step*delta>0&&Math.abs(step)>=Math.abs(delta)){pace=0;return target}
+ return phase+step;
 }
 /* B10f — light reflected from the actual artwork, not another image or scene.
    Sample each local, authentic screenshot once. Only two small RGB vectors survive;
@@ -172,7 +187,7 @@ function samplePalette(img){
  }
  return [region(1,24),region(24,47)];
 }
-let ambientKey='',lastRenderedPhase=NaN,paletteDirty=true;
+let lastRenderedPhase=NaN,paletteDirty=true;
 arts.forEach((a,i)=>{
  const img=a.querySelector('img');
  function readPalette(){
@@ -184,13 +199,12 @@ arts.forEach((a,i)=>{
  if(img.complete&&img.naturalWidth)readPalette();
 });
 
+function paintSheet(sheet,p){const a=p[0].join(' '),b=p[1].join(' ');if(sheet.key===a+'|'+b)return;sheet.key=a+'|'+b;sheet.el.style.setProperty('--ambient-primary',a);sheet.el.style.setProperty('--ambient-secondary',b)}
+/* The current project's light lies underneath, the next one fades in above it: the same colours as mixing them, without repainting. */
 function ambient(lo,next,blend){
- const p=palettes[lo],n=palettes[next];
- // Quantize expensive lighting repaints; the moving artwork remains continuous.
- const lightingBlend=Math.round(blend*24)/24;
- const rgb=i=>p[i].map((v,j)=>Math.round(mix(v,n[i][j],lightingBlend))).join(' ');
- const a=rgb(0),b=rgb(1),key=a+'|'+b;
- if(key!==ambientKey){prop(stage,'--ambient-primary',a);prop(stage,'--ambient-secondary',b);ambientKey=key}
+ const under=sheets[lo%2],over=sheets[(lo+1)%2];
+ paintSheet(under,palettes[lo]);put(under.el,'opacity',1);put(under.el,'z-index',0);
+ put(over.el,'opacity',next===lo?0:blend.toFixed(3));put(over.el,'z-index',1);if(next!==lo)paintSheet(over,palettes[next]);
  stage.dataset.ambientFrom=String(lo);stage.dataset.ambientTo=String(next);
  stage.dataset.ambientBlend=blend.toFixed(3);
 }
@@ -199,8 +213,9 @@ function ambient(lo,next,blend){
 function buildHandoff(p){
  const moving=p>.01,t=clamp(p);
  const leave=smooth((t-.03)/.29),copy=smooth((t-.38)/.35);
- prop(stage,'--work-exit',1-leave);prop(stage,'--bridge-visible',moving?'visible':'hidden');prop(stage,'--bridge-copy',copy);prop(stage,'--bridge-copy-y',((1-copy)*14)+'px');prop(stage,'--bridge-surface',smooth((t-.12)/.5));prop(stage,'--bridge-dim',smooth((t-.25)/.65));
+ put(work,'--work-exit',1-leave);put(bridge,'--bridge-visible',moving?'visible':'hidden');put(bridgeText,'--bridge-copy',copy);put(bridgeText,'--bridge-copy-y',((1-copy)*14)+'px');put(bridge,'--bridge-surface',smooth((t-.12)/.5));put(lit,'--bridge-dim',smooth((t-.25)/.65));
  cinema.dataset.bridgeProgress=t.toFixed(4);
+ fragmentSvg.toggleAttribute('data-moving',moving);
  if(!moving||!artRect){fragmentSvg.dataset.bridgeAssembled='false';return;}
  const guide=geometry.guide,border=innerWidth<=700?2.5:3,pad=1+border/2;
  const l=guide.left,r=guide.right,top=guide.top,bottom=geometry.stageHeight;
@@ -208,14 +223,13 @@ function buildHandoff(p){
  const targets=Array.from({length:12},(_,i)=>i<4?[r-(r-l)*i/4,top,r-(r-l)*(i+1)/4,top]:[l,top+(bottom-top)*(i-4)/8,l,top+(bottom-top)*(i-3)/8]);
  const al=artRect.x-pad,ar=artRect.x+artRect.w+pad,at=artRect.y-pad,ab=artRect.y+artRect.h+pad,aw=ar-al,ah=ab-at;
  const oldEdges=[[al,at,aw,0,0],[ar,at,0,ah,90],[ar,ab,-aw,0,0],[al,ab,0,-ah,-90]];
- framePieces.forEach(({group,strip},i)=>{
+ framePieces.forEach((piece,i)=>{
   const [x,y,dx,dy,angle]=oldEdges[Math.floor(i/3)],fraction=(i%3+.5)/3,sx=x+dx*fraction,sy=y+dy*fraction,oldLen=Math.hypot(dx,dy)/3+border+.25;
   const [x1,y1,x2,y2]=targets[i],ex=(x1+x2)/2,ey=(y1+y2)/2,newAngle=x1===x2?(angle<0?-90:90):0;
   const delay=(i%4)*.025,move=smooth((t-.12-delay)/(.62-delay)),open=Math.sin(move*Math.PI);
   const px=mix(sx,ex,move)+(i%2?1:-1)*open*8,py=mix(sy,ey,move)+(i%3-1)*open*6;
   const len=mix(oldLen,Math.hypot(x2-x1,y2-y1)+border+.25,move),rot=mix(angle,newAngle,move);
-  group.setAttribute('transform','translate('+px.toFixed(3)+' '+py.toFixed(3)+') rotate('+rot.toFixed(3)+')');
-  strip.setAttribute('x',(-len/2).toFixed(3));strip.setAttribute('width',len.toFixed(3));
+  placeStrip(piece,px,py,rot,len,border,oldLen,border);
  });
  fragmentSvg.dataset.bridgeAssembled=String(t>=.74);
 }
@@ -224,19 +238,19 @@ function draw(now){raf=0;if(document.hidden||!visible||playing)return;const dt=l
  const end=geometry?.distance.bridge?6:5,exiting=targetPhase>=end-.001&&geometry&&scrollY>geometry.origin+geometry.distance.run+2;
  const candidate=exiting?end:easedPhase(targetPhase,dt),q=Math.abs(candidate-targetPhase)<.0015?targetPhase:candidate;phase=q;cinema.dataset.targetPhase=targetPhase.toFixed(4);
  const intro=clamp(q),gallery=smooth((intro-.32)/.47),artReveal=smooth((intro-.81)/.18),heroCopy=1-smooth((intro-.17)/.23),labels=smooth((intro-.47)/.24);if(on&&(frameMotionKey===''||q!==lastRenderedPhase||paletteDirty)){lastRenderedPhase=q;paletteDirty=false;
-prop(stage,'--stage-light',gallery);prop(stage,'--hero-copy-opacity',heroCopy);prop(stage,'--hero-copy-y',(-18*(1-heroCopy))+'px');prop(stage,'--hero-copy-visible',intro<.40?'visible':'hidden');prop(stage,'--hero-visible',q<.98?'visible':'hidden');prop(stage,'--hero-events',q<.36?'auto':'none');prop(stage,'--lion-opacity',1-smooth((intro-.15)/.07));prop(stage,'--gallery-label-opacity',labels);prop(stage,'--gallery-label-y',(14*(1-labels))+'px');prop(stage,'--gallery-visible',q>.28?'visible':'hidden');prop(stage,'--gallery-events',q>.97?'auto':'none');hero.inert=q>=.36;work.inert=q<=.97;
+put(lit,'--stage-light',gallery);put(heroCopyParts,'--hero-copy-opacity',heroCopy);put(heroCopyParts,'--hero-copy-y',(-18*(1-heroCopy))+'px');put(heroCopyParts,'--hero-copy-visible',intro<.40?'visible':'hidden');put(hero,'--hero-visible',q<.98?'visible':'hidden');put(hero,'--hero-events',q<.36?'auto':'none');put(subject,'--lion-opacity',1-smooth((intro-.15)/.07));put(labelParts,'--gallery-label-opacity',labels);put(work,'--gallery-visible',q>.28?'visible':'hidden');put(work,'--gallery-events',q>.97?'auto':'none');hero.inert=q>=.36;work.inert=q<=.97;
 const frameKey=intro<1?intro.toFixed(5):q>5?'bridge-'+(q-5).toFixed(5):'assembled';
  if(frameKey!==frameMotionKey){
   // During the rail handoff, only write the final interpolated strip transforms.
   if(q<=5||!frameMotionKey.startsWith('bridge-')||!framePieces.length)pieces(intro);
   buildHandoff(clamp(q-5));frameMotionKey=frameKey;
- }if(q>5.18){work.inert=true;prop(stage,'--gallery-events','none')}
-const last=arts.length-1,t=clamp(q-1,0,4)*last/4,lo=Math.min(last,Math.floor(t+1e-6)),blend=smooth((t-lo-.52)/.48),chosen=blend<.60?lo:Math.min(last,lo+1);select(chosen);ambient(lo,Math.min(last,lo+1),blend);prop(stage,'--project-progress',((t+1)*100/arts.length).toFixed(2)+'%');arts.forEach((a,i)=>{const first=i===lo,next=i===lo+1&&lo<last&&blend>0;const vis=String(first||next);if(a.dataset.visible!==vis)a.dataset.visible=vis;const z=next?'2':'1';if(a.style.zIndex!==z)a.style.zIndex=z;prop(a,'--image-clip',(q<1?(1-artReveal)*100:next?(1-blend)*100:0).toFixed(2)+'%');prop(a,'--image-scale',1);prop(a,'--image-y','0px');if(first||next||i===lo+1)a.querySelector('img').loading='eager'})
+ }if(q>5.18){work.inert=true;put(work,'--gallery-events','none')}
+const last=arts.length-1,t=clamp(q-1,0,4)*last/4,lo=Math.min(last,Math.floor(t+1e-6)),blend=smooth((t-lo-.52)/.48),chosen=blend<.60?lo:Math.min(last,lo+1);select(chosen);ambient(lo,Math.min(last,lo+1),blend);put(progressBar,'--project-share',((t+1)/arts.length).toFixed(4));arts.forEach((a,i)=>{const first=i===lo,next=i===lo+1&&lo<last&&blend>0;const vis=String(first||next);if(a.dataset.visible!==vis)a.dataset.visible=vis;const z=next?'2':'1';if(a.style.zIndex!==z)a.style.zIndex=z;prop(a,'--image-clip',(q<1?(1-artReveal)*100:next?(1-blend)*100:0).toFixed(2)+'%');prop(a,'--image-scale',1);prop(a,'--image-y','0px');if(first||next||i===lo+1)a.querySelector('img').loading='eager'})
 }
 const ease=1-Math.exp(-dt/150);x+=(tx-x)*ease;y+=(ty-y)*ease;const strength=on?1-smooth((q-.02)/.12):1;prop(emblem,'--lion-x',(x*18*strength).toFixed(2)+'px');prop(emblem,'--lion-y',(y*11*strength).toFixed(2)+'px');prop(emblem,'--lion-rx',(-y*6*strength).toFixed(2)+'deg');prop(emblem,'--lion-ry',(x*8*strength).toFixed(2)+'deg');if(strength>0){const attr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v)};attr(light,'cx',(.46+x*.29).toFixed(4));attr(light,'cy',(.34+y*.29).toFixed(4));attr(face,'x1',(.12+x*.13).toFixed(3));attr(face,'x2',(.89+x*.08).toFixed(3));}emblem.dataset.lightX=x.toFixed(3);emblem.dataset.lightY=y.toFixed(3);cinema.dataset.phase=q.toFixed(4);if(!motionReduced()&&(Math.abs(targetPhase-q)>.0015||Math.abs(tx-x)+Math.abs(ty-y)>.005))request();else last=0}
 function request(){if(!raf&&visible&&!document.hidden&&!playing&&!motionReduced())raf=requestAnimationFrame(draw)}
 function resetLion(){clearTimeout(touchTimer);tx=ty=x=y=0;for(const key of ['--lion-x','--lion-y','--lion-rx','--lion-ry'])emblem.style.removeProperty(key);light.setAttribute('cx','.46');light.setAttribute('cy','.34');emblem.dataset.lightX='0';emblem.dataset.lightY='0'}
-function setup(){projectRequest++;geometry=null;frameMotionKey='';lastRenderedPhase=NaN;const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on&&!eventGallery;active=-1;dirty=true;if(on){nav.closest('.gallery').removeAttribute('data-gallery-ready');arts.forEach(a=>{a.hidden=false;a.inert=false;a.removeAttribute('aria-hidden')});measure();phase=targetPhase=progress();select(Math.min(arts.length-1,Math.max(0,Math.round(phase-1))));request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');ambientKey='';clearPieces();fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(eventGallery)showProject(selectedProject);if(motionReduced()){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
+function setup(){projectRequest++;geometry=null;frameMotionKey='';lastRenderedPhase=NaN;const on=enabled();root.classList.toggle('cinema-active',on);nav.hidden=!on&&!eventGallery;active=-1;dirty=true;if(on){nav.closest('.gallery').removeAttribute('data-gallery-ready');arts.forEach(a=>{a.hidden=false;a.inert=false;a.removeAttribute('aria-hidden')});measure();phase=targetPhase=progress();select(Math.min(arts.length-1,Math.max(0,Math.round(phase-1))));request()}else{phase=targetPhase=0;hero.inert=work.inert=false;stage.removeAttribute('style');unput();clearPieces();fragmentSvg.dataset.assembled='false';arts.forEach(a=>{a.inert=false;a.removeAttribute('style');a.removeAttribute('aria-hidden');delete a.dataset.active;delete a.dataset.visible});if(eventGallery)showProject(selectedProject);if(motionReduced()){cancelAnimationFrame(raf);raf=0;resetLion()}else request()}}
 function seek(q){if(!enabled())return;const top=scrollY+cinema.getBoundingClientRect().top,d=distances(),offset=q<=1?d.intro*q:q<=5?d.intro+d.project*(q-1):d.intro+4*d.project+d.bridge*(q-5);scrollTo({top:top+offset,behavior:motionReduced()?'instant':'smooth'})}
 // Accessible direct-selection alternative for reduced motion and short screens.
 let selectedProject=0,requestedProject=0,projectRequest=0;
@@ -280,32 +294,43 @@ if(eventGallery)nav.addEventListener('keydown',e=>{
 document.querySelectorAll('[data-work-link]').forEach(a=>a.addEventListener('click',e=>{if(enabled()){e.preventDefault();seek(1);history.replaceState(null,'','#work')}}));
 function pointer(e){if(motionReduced()||playing||phase>.15)return;const r=hero.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()}
 hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pointer(e)},{passive:true});hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){tx=ty=0;request()}},{passive:true});hero.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){clearTimeout(touchTimer);pointer(e);touchTimer=setTimeout(()=>{tx=ty=0;request()},1150)}},{passive:true});hero.addEventListener('pointercancel',()=>{tx=ty=0;request()},{passive:true});
-addEventListener('scroll',()=>{if(enabled())request()},{passive:true});addEventListener('resize',()=>{dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;request()}}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
+addEventListener('scroll',()=>{if(enabled())request()},{passive:true});/* A phone's address bar sliding away also counts as a resize, but the stage keeps its size (svh) and nothing has moved. */
+let lastWidth=innerWidth;const touchScreen=matchMedia('(pointer: coarse)');
+addEventListener('resize',()=>{if(touchScreen.matches&&innerWidth===lastWidth)return;lastWidth=innerWidth;dirty=true;if(playing)finish(false);request()},{passive:true});reduced.addEventListener('change',()=>{if(playing)finish(false);setup()});sufficient.addEventListener('change',setup);new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible){cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;
+ // Back on screen after a jump: start from where the page is now instead of replaying everything in between.
+ if(enabled()&&!playing){measure();phase=progress();pace=0}
+ request()}}).observe(cinema);new IntersectionObserver(([e])=>cinema.toggleAttribute('data-away',!e.isIntersecting),{rootMargin:'60% 0px'}).observe(cinema);document.addEventListener('visibilitychange',()=>{last=0;request()});
 setup();if('ResizeObserver' in window){const layoutObserver=new ResizeObserver(()=>{dirty=true;request()});layoutObserver.observe(stage);layoutObserver.observe(hero.querySelector('.hero-copy'));layoutObserver.observe(hero.querySelector('.hero-offer'))}document.fonts?.ready.then(()=>{dirty=true;request()});if(location.hash==='#work'&&enabled())requestAnimationFrame(()=>seek(1));
 /* B12r: a reversible travelling light on the actual document rail.
    All service text is static and visible, including reduced motion and no JS. */
 const connected=document.querySelector('.connected-experience'),chapters=[...connected.querySelectorAll('[data-chapter]')];
-let railRaf=0;
+let railRaf=0,railBox=null,railChapter=null;
+const railFill=connected.querySelector('.continuity-fill'),railLight=connected.querySelector('.continuity-light');
+function measureRail(){const y=scrollY,b=connected.getBoundingClientRect();railBox={top:b.top+y,height:Math.max(1,b.height),focus:innerHeight*.45,chapters:chapters.map(e=>{const r=e.getBoundingClientRect();return[e,r.top+y,r.bottom+y]})}}
 function drawRail(){
  railRaf=0;
- if(motionReduced()){connected.removeAttribute('data-rail-motion');connected.style.removeProperty('--rail-progress');connected.style.removeProperty('--rail-scale');connected.style.removeProperty('--rail-glint');chapters.forEach(e=>e.removeAttribute('data-current'));return;}
- const box=connected.getBoundingClientRect(),focus=innerHeight*.45;
- if(box.top>innerHeight||box.bottom<0)return;
- const percent=clamp((focus-box.top)/Math.max(1,box.height))*100;
- connected.setAttribute('data-rail-motion','');
- const current=chapters.find(e=>{const r=e.getBoundingClientRect();return r.top<=focus&&r.bottom>focus});
- prop(connected,'--rail-progress',percent.toFixed(3)+'%');prop(connected,'--rail-scale',(percent/100).toFixed(5));prop(connected,'--rail-glint',clamp(percent,0.5,99.5).toFixed(3)+'%');
- chapters.forEach(e=>e.toggleAttribute('data-current',e===current));
+ if(motionReduced()){connected.removeAttribute('data-rail-motion');railFill.style.removeProperty('transform');railLight.style.removeProperty('transform');chapters.forEach(e=>e.removeAttribute('data-current'));railChapter=null;railBox=null;return;}
+ if(!railBox)measureRail();
+ const {top,height,focus}=railBox,y=scrollY,at=y+focus;
+ if(top-y>innerHeight||top+height<y)return;
+ const share=clamp((at-top)/height);
+ if(!connected.hasAttribute('data-rail-motion'))connected.setAttribute('data-rail-motion','');
+ railFill.style.transform='scaleY('+share.toFixed(5)+')';
+ railLight.style.transform='translate3d(0,'+(clamp(share,.005,.995)*height).toFixed(1)+'px,0) translateY(-50%)';
+ const current=railBox.chapters.find(([,a,b])=>a<=at&&b>at)?.[0]||null;
+ if(current!==railChapter){railChapter?.removeAttribute('data-current');current?.setAttribute('data-current','');railChapter=current}
 }
 function requestRail(){if(!railRaf)railRaf=requestAnimationFrame(drawRail)}
- addEventListener('scroll',requestRail,{passive:true});addEventListener('resize',requestRail,{passive:true});reduced.addEventListener('change',requestRail);requestRail();
+const railMoved=()=>{railBox=null;requestRail()};let railWidth=innerWidth;
+addEventListener('scroll',requestRail,{passive:true});addEventListener('resize',()=>{if(touchScreen.matches&&innerWidth===railWidth)return;railWidth=innerWidth;railMoved()},{passive:true});reduced.addEventListener('change',railMoved);
+if('ResizeObserver' in window){const o=new ResizeObserver(railMoved);o.observe(connected);o.observe(cinema)}requestRail();
 /* Restore the original 2.25s centered lion travel and match cut.
    The original vector is rendered as a self-contained image, not a second inline SVG. */
-const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),introImage=travel.querySelector('img'),veil=opening.querySelector('.opening-veil'),skip=opening.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let introRaf=0,timer=0,keyboard=false,prior=null,openingToken=0;
+const opening=document.querySelector('#opening'),travel=opening.querySelector('.opening-travel'),introImage=travel.querySelector('img'),veil=opening.querySelector('.opening-veil'),skip=opening.querySelector('#skip-opening'),replay=document.querySelector('#replay-opening'),outside=[...document.body.children].filter(e=>e!==opening&&!['SCRIPT','STYLE'].includes(e.tagName));let travels=[],primer=0,timer=0,keyboard=false,prior=null,openingToken=0;
 function finish(manual=false){
- if(!playing)return;playing=false;openingToken++;cancelAnimationFrame(introRaf);introRaf=0;clearTimeout(timer);
+ if(!playing)return;playing=false;openingToken++;clearTimeout(timer);clearTimeout(primer);
  const had=opening.contains(document.activeElement);if(had)document.activeElement.blur();
- travel.style.visibility='hidden';opening.hidden=true;root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);
+ travel.style.visibility='hidden';opening.hidden=true;travels.forEach(a=>a.cancel());travels=[];root.classList.remove('opening-active','intro-arriving');outside.forEach(e=>e.inert=false);
  if(keyboard&&had){const target=prior&&prior.isConnected&&prior!==document.body&&prior!==replay?prior:document.querySelector('.brand');target.focus({preventScroll:true})}
  prior=null;dirty=true;last=0;request();
 }
@@ -314,22 +339,24 @@ function play(){
  if(emblem.getBoundingClientRect().width<10){request();return;}
  playing=true;prior=document.activeElement;if(prior!==document.body)prior.blur();root.classList.add('opening-active');outside.forEach(e=>e.inert=true);
  const rect=emblem.getBoundingClientRect(),duration=2450,w=Math.min(innerWidth*.62,innerHeight*.45,300),h=w*1000/890,fromX=(innerWidth-w)/2,fromY=(innerHeight-h)/2;
- function place(x,y,width,height){travel.style.transform='translate3d('+(x-fromX)+'px,'+(y-fromY)+'px,0) scale('+(width/w)+','+(height/h)+')';}
- Object.assign(travel.style,{left:fromX+'px',top:fromY+'px',width:w+'px',height:h+'px'});
- place(fromX,fromY,w,h);travel.style.visibility='visible';travel.style.opacity='1';veil.style.opacity='1';opening.hidden=false;if(keyboard)skip.focus({preventScroll:true});
- const token=++openingToken;
+ // Drawn at its final size, so it lands sharp, and handed to the browser as one finished movement:
+ // pictures and fonts that are still arriving can no longer hold it up.
+ const start='translate3d('+(fromX-rect.left)+'px,'+(fromY-rect.top)+'px,0) scale('+(w/rect.width)+','+(h/rect.height)+')';
+ Object.assign(travel.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:start,visibility:'visible',opacity:'1'});
+ veil.style.opacity='1';opening.hidden=false;if(keyboard)skip.focus({preventScroll:true});
+ const token=++openingToken,live=()=>playing&&token===openingToken,even='cubic-bezier(.33333,0,.66667,1)',arrive=duration*.86;
  function run(){
-  if(!playing||token!==openingToken)return;
-  const started=performance.now();
-  function tick(now){
-   if(!playing||token!==openingToken)return;
-   const p=clamp((now-started)/duration),q=smooth((p-.35)/.51);
-   place(mix(fromX,rect.left,q),mix(fromY,rect.top,q),mix(w,rect.width,q),mix(h,rect.height,q));
-   if(p>=.86){travel.style.visibility='hidden';root.classList.add('intro-arriving');}
-   veil.style.opacity=String(1-smooth((p-.86)/.14));
-   if(p>=1){finish();return;}introRaf=requestAnimationFrame(tick);
-  }
-  introRaf=requestAnimationFrame(tick);
+  if(!live())return;
+  // Two frames, so the first picture is on screen before it starts to move.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!live())return;
+   travels=[travel.animate([{transform:start,easing:'linear'},{transform:start,offset:.35/.86,easing:even},{transform:'translate3d(0,0,0) scale(1,1)'}],{duration:arrive,fill:'forwards'}),
+    veil.animate([{opacity:1},{opacity:0}],{duration:duration-arrive,delay:arrive,easing:even,fill:'both'})];
+   // The page's own lion is drawn early, behind the closed curtain.
+   primer=setTimeout(()=>{if(live())root.classList.add('intro-arriving')},duration*.04);
+   travels[0].finished.then(()=>{if(live()){travel.style.visibility='hidden';root.classList.add('intro-arriving')}},()=>{});
+   travels[1].finished.then(()=>{if(live())finish()},()=>{});
+  }));
  }
  timer=setTimeout(()=>finish(),duration+1200);
  if(introImage.complete&&introImage.naturalWidth)run();else introImage.decode().then(run,()=>finish());
@@ -347,7 +374,7 @@ motionButton.addEventListener('click',()=>{
  manualReduction=!manualReduction;
  try{sessionStorage.setItem('boomer-motion-reduced',manualReduction?'1':'0')}catch{}
  if(playing)finish(false);
- syncMotionButton();setup();requestRail();
+ syncMotionButton();setup();railMoved();
  // Layout changes from pinned to normal flow. Keep the focused footer control in view.
  motionButton.scrollIntoView({block:'nearest',behavior:'instant'});
 });
