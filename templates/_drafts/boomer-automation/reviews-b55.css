@@ -25,9 +25,12 @@
 .home-polish .home-reviews figcaption strong{color:#f4f1e9;font-weight:600}
 
 /* Home, David: the street lights up from start to finish */
-.home-polish .rv-street{position:relative;isolation:isolate;min-height:clamp(560px,52vw,860px);padding:clamp(48px,6vw,96px) var(--pad) 40px var(--chapter-inset);background:linear-gradient(#0b0e11,#161a1e 24%,#1b2025 40%,#0b0e11)}
+.home-polish .rv-street{position:relative;isolation:isolate;min-height:clamp(560px,52vw,860px);padding:clamp(48px,6vw,96px) var(--pad) 40px var(--chapter-inset);--sky:#171c20;--sky-clear:#171c2000;background:linear-gradient(#0b0e11,var(--sky) calc(100% - 37.33vw),var(--sky))}
 .home-polish .rv-houses{position:absolute;z-index:-1;right:-5vw;bottom:0;width:112vw;aspect-ratio:3/1}
-.home-polish .rv-houses::after{inset:-1px 0 0;background:linear-gradient(#191d22,#171b2000 46%)}
+/* the picture's fade starts in exactly the colour the sky above it ends in */
+.home-polish .rv-houses::after{inset:-1px 0 0;background:linear-gradient(var(--sky),var(--sky-clear) 46%)}
+@media(min-width:1700px){.home-polish .rv-street{--sky:#12161a;--sky-clear:#12161a00}}
+@media(min-width:2200px){.home-polish .rv-street{--sky:#0b0e11;--sky-clear:#0b0e1100}}
 .home-polish .rv-street blockquote p{max-width:17em;margin:0 0 20px;font-size:clamp(26px,3vw,46px);line-height:1.2;letter-spacing:-.022em;color:#f4f1e9;text-indent:-.42em}
 .home-polish .rv-more{padding:clamp(20px,2vw,30px) var(--pad) clamp(36px,4vw,60px) var(--chapter-inset)}
 @media(max-width:760px){
@@ -36,9 +39,8 @@
  .home-polish .rv-cellar blockquote p{font-size:clamp(34px,10.4vw,46px);line-height:1.06}
  .home-polish .rv-cellar::after{display:none}
  .home-polish .rv-barrels{right:0;width:100%;aspect-ratio:1000/838}
- .home-polish .rv-street{min-height:0;padding:44px 20px 64vw var(--chapter-inset);background:linear-gradient(#0b0e11,#1a1f24 48%,#0b0e11)}
+ .home-polish .rv-street{min-height:0;padding:44px 20px 64vw var(--chapter-inset);--sky:#181e22;--sky-clear:#181e2200;background:linear-gradient(#0b0e11,#1a1f24 min(48%,100% - 62vw),var(--sky) calc(100% - 56.18vw),var(--sky))}
  .home-polish .rv-houses{right:0;width:100%;aspect-ratio:1100/618}
- .home-polish .rv-houses::after{background:linear-gradient(#161a1f,#12161a00 46%)}
  .home-polish .rv-street blockquote p{font-size:clamp(25px,7vw,31px);line-height:1.24}
 }
 
