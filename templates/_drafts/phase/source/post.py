@@ -6,9 +6,8 @@ def develop(path):
     a=np.load(path).astype(np.float64)
     c=np.maximum(np.nan_to_num(a[...,:3]),0);al=np.clip(a[...,3],0,1)
     # the see-through amount keeps some sampling noise: smooth it wherever the picture itself is smooth
-    from scipy.ndimage import gaussian_filter as G,maximum_filter as MX
-    k=im_scale=a.shape[1]/448;lum=c.mean(-1);gr=np.hypot(*np.gradient(G(lum,.6)))*k;ga=np.hypot(*np.gradient(G(al,2.*k)))*k
-    w=np.exp(-(MX(gr,5)/.035)**2)*np.exp(-(ga/.03)**2);w=G(w,1.);al=al*(1-w)+G(al,2.2*k)*w
+    from still import still
+    al=np.clip(still(al,c),0,1)
     c=np.where(c>.7,.7+.3*(1-np.exp(-(c-.7)/.3)),c) # premultiplied, highlights roll off
     al=np.maximum(al,c.max(-1));al=np.where(al<.004,0,al)
     s=c/np.maximum(al,1e-6)[...,None]

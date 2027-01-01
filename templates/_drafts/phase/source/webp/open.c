@@ -1,6 +1,6 @@
 // Opens a WebP with Google's own decoder (libwebp 1.3.2, BSD licence, see COPYING) in a fixed piece of memory.
-// planes(): the brightness plane as it is stored, and the two colour planes side by side, for a picture of the film.
-// colours(): ordinary premultiplied colours, for a set or the light on the counter.
+// planes(): the brightness plane as it is stored, and the two colour planes side by side, for a picture of the film or a set.
+// colours(): ordinary premultiplied colours, for the light on the counter.
 #include "src/webp/decode.h"
 #include <stdlib.h>
 #include <string.h>
@@ -33,12 +33,12 @@ static int wide, high; static unsigned char *out;
 OUT("room") unsigned char *room(int n) { top = base; out = 0; return take(n); }
 OUT("wide") int get_wide(void) { return wide; }
 OUT("high") int get_high(void) { return high; }
-OUT("planes") unsigned char *planes(const unsigned char *d, int n) {
+OUT("planes") unsigned char *planes(const unsigned char *d, int n, int whole) {
   if (!WebPGetInfo(d, n, &wide, &high)) return 0;
-  int w = wide, h = high, cw = (w + 1) / 2, ch = (h + 1) / 2, half = (cw + 1) / 2;
+  int w = wide, h = high, cw = (w + 1) / 2, ch = (h + 1) / 2, half = whole ? cw : (cw + 1) / 2;
   out = take((size_t)w * h + half * 2 * ch); unsigned char *c = take((size_t)cw * ch * 2); if (!out || !c) return 0;
   if (!WebPDecodeYUVInto(d, n, out, (size_t)w * h, w, c, (size_t)cw * ch, cw, c + cw * ch, (size_t)cw * ch, cw)) return 0;
-  // only the left half holds colour
+  // in a picture of the film only the left half holds colour; a set is colour all over (whole)
   unsigned char *t = out + w * h; for (int y = 0; y < ch; y++) { const unsigned char *u = c + y * cw, *v = u + cw * ch; for (int x = 0; x < half; x++) { *t++ = u[x]; *t++ = v[x]; } }
   return out;
 }

@@ -1,5 +1,5 @@
 'use strict';
-const version=7;
+const version=8;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
@@ -132,7 +132,7 @@ function speak(){
  const c=turned?bloom:chapters[index].slice(5);$('.read .label').textContent=c[0];$('h1').textContent=c[1];$('.read p').textContent=c[2];poster.alt=c[3];
 }
 // Everything is drawn by film.js. Without WebGL the chapter pictures stand in.
-const reel=openFilm(canvas,film,'film',version,scenes.map((el,i)=>({file:el.firstElementChild.getAttribute('src'),tone:tones[i]})),pools);
+const reel=openFilm(canvas,film,'film',version,scenes.map((el,i)=>({file:navigator.connection?.saveData||i>5?el.firstElementChild.getAttribute('src'):`sets/large/${i}.webp?v=${version}`,tone:tones[i]})),pools);
 const still=f=>chapters.reduce((a,c)=>Math.abs(c[2]-f)<Math.abs(a-f)?c[2]:a,0);
 let posterAt=0,live=false;
 function paint(f,pace,v){

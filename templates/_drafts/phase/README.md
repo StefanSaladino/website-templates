@@ -13,8 +13,10 @@ The scene positions, camera movement, animation and chapter text all derive from
 Nothing may be decoded, laid out or repainted in the middle of a change of scene, because a phone drops frames exactly there.
 
 - `film.js` draws the whole stage in one WebGL canvas: the two sets in view, the light on the counter and the glass. Between two pictures of the glass it melts one into the other. Where something falls fast it holds the nearest picture, so nothing shows double.
-- `unpack.js` opens the pictures in two workers with Google's WebP decoder, built for the web as `open.wasm` (150 KB, source in `source/webp`), and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. Opening them through a canvas left six megabytes of waste per picture, which made memory climb and the phone stop to clear it. Now the same few blocks are used again and again, and a picture stays in its stored form (brightness, and colour at half the size) until the graphics chip finishes it. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
+- `unpack.js` opens the pictures in two workers with Google's WebP decoder, built for the web as `open.wasm` (150 KB, source in `source/webp`), and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. Opening them through a canvas left six megabytes of waste per picture, which made memory climb and the phone stop to clear it. Now the same few blocks are used again and again, and a picture stays in its stored form (brightness, and colour at half the size; the sets too) until the graphics chip finishes it. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
 - `film/` holds the 725 pictures (25 MB in all) in small bundles, each with every fourth picture of a run of 24. They are kept on the visitor's disk (the browser's cache storage), and only the bundles near the reader sit in memory. The bundles around the reader load first, then one of every four over the whole film, then the rest. A picture is an ordinary WebP: colours on the left, how solid each point is on the right.
+- `sharp/` holds a copy of every second picture at one and a half times the size (840 by 2100, about 90 KB each, 32 MB in all). When the scroll comes to rest the page settles on the nearest of these, fetches that one and fades it in, so only the pictures someone stops on are ever downloaded. Three at most are held at a time. Phones in data-saving mode and small, coarse screens skip them.
+- `sets/large/` holds the first six set photographs at twice the size for the canvas: enlarged from the 1024 wide originals, with cleaner contours and fine grain, nothing added. Serve keeps its original, which is larger and soft by design.
 - `map.js` lists the moment of every picture, which steps are fast, and where each picture sits in its bundle.
 - The titles stand ready in eight blocks that only move and fade. On a phone a title appears above the glass once the new set is behind it. The section screen readers use is separate and follows when the scroll rests.
 - `place()` in phase.js repeats the numbers of phase.css for the sets and their soft wash. Change both together.
@@ -22,7 +24,7 @@ Nothing may be decoded, laid out or repainted in the middle of a change of scene
 
 Raise `version` in phase.js and the asset queries in index.html together when publishing a new render. No runtime third-party requests are needed.
 
-Memory, measured in Chromium at phone size over an empty tab, scrolling through once: about 410 MB at most with this player, 720 MB before it.
+Memory, measured in Chromium at phone size over an empty tab, scrolling through once: about 420 MB at most with this player and the sharp pictures, 720 MB before it. Opening the page downloads about 27.5 MB.
 
 ## Rebuilding the film
 
@@ -36,6 +38,8 @@ Use Python 3.13 with `pip install bpy numpy scipy pillow numba opencv-python-hea
 5. `grounds.sh 0 60 201 ...` renders the counter with and without the drink; `pools.py` turns the difference into see-through pictures.
 6. `python jumps.py` points out single pictures that differ from their neighbours. Look at those before packing.
 7. `python pack.py FRAMES SITE 44` writes `film/`, `map.js` and `stills/`.
+8. For the sharp copies: `AT=.018 python film.py HI 1.875 13 2`, which can be stopped once every second picture is there, then `python match.py` (does each show the same moment as the film?) and `python pack_fine.py HI SITE 72`. `still.py` takes the sampling grain out of the clear glass.
+9. `python enlarge.py sets/3.webp sets/large/3.webp` enlarges a set.
 
 Look for the drink's colour, the light bars behind it and the strength of the set in `CARD` and `ROSE` in drink.py. The shapes are in geo.py, ice and dew in extras.py, the pour in pour.py, the flower and peel in garnish.py, light and settings in scene.py.
 

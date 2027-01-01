@@ -8,7 +8,7 @@
  */
 'use strict';
 function openFilm(canvas, map, folder, version, sets, pools) {
- const KEEP = 9, HANDS = 2, QUEUE = 4, PARTS = 4, BITE = 540000, PER = 3, FINE = 3, AHEAD = 5, BEHIND = 3, { at, held: sharp, size: [W, H], skip, banks, span, fine = null } = map, count = at.length;
+ const KEEP = 9, HANDS = 2, QUEUE = 4, PARTS = 4, BITE = 540000, PER = 3, FINE = 3, AHEAD = 5, BEHIND = 3, { at, held: sharp, size: [W, H], skip, banks, span, fine = null, each = 1 } = map, count = at.length;
  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
  if (!gl) return null;
  // every piece is a rectangle on the stage, in screen dots from the top left
@@ -20,8 +20,8 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  return vec4(clamp(vec3(l+1.596*q.y,l-.391*q.x-.813*q.y,l+2.018*q.x),0.,s),s);}
  void main(){vec4 c=crisp.x<1.?take(a,ac,topA,EDGE):vec4(0.);if(crisp.x>0.)c=mix(c,take(fa,fac,topA,EDGE),crisp.x);if(w>0.){vec4 d=crisp.y<1.?take(b,bc,topB,EDGE):vec4(0.);if(crisp.y>0.)d=mix(d,take(fb,fbc,topB,EDGE),crisp.y);c=mix(c,d,w);}gl_FragColor=c*clamp((v.y-fade.x)/(fade.y-fade.x),0.,1.);}`.replace(/EDGE/g, (.5 / W).toFixed(7));
  // a set: the photograph, placed and scaled as `put` says, under a soft wash of its own colour
- const SET = `precision highp float;varying vec2 v,s;uniform sampler2D a;uniform vec4 put,wash,stops;uniform vec3 tone;uniform vec2 dir;
- void main(){vec2 u=v*put.zw+put.xy;vec3 c=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?tone:texture2D(a,u).rgb;
+ const SET = `precision highp float;varying vec2 v,s;uniform sampler2D a,ac;uniform vec4 put,wash,stops;uniform vec3 tone;uniform vec2 dir;
+ void main(){vec2 u=v*put.zw+put.xy;float l=1.164*(texture2D(a,u).r-.0627);vec2 q=texture2D(ac,u).ra-.502;vec3 c=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?tone:clamp(vec3(l+1.596*q.y,l-.391*q.x-.813*q.y,l+2.018*q.x),0.,1.);
  float t=dot(v-.5,dir)+.5,k=t<stops.y?mix(stops.x,stops.z,clamp((t-.01)/(stops.y-.01),0.,1.)):mix(stops.z,0.,clamp((t-stops.y)/(stops.w-stops.y),0.,1.));c=mix(c,wash.rgb,k);
  gl_FragColor=vec4(c,1.);}`;
  const SHINE = 'precision highp float;varying vec2 v,s;uniform float w;void main(){float d=length(v*2.-1.),a=.6*w*max(0.,1.-d);gl_FragColor=vec4(a);}';
@@ -41,10 +41,10 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  }
  const pair = (w, h) => ({ t: texture(w * 2, h, gl.LUMINANCE), c: texture(w / 2, h / 2, gl.LUMINANCE_ALPHA), i: -1 });
  function begin() {
-  kit = { glass: program(GLASS, ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp']), set: program(SET, ['a', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']) };
+  kit = { glass: program(GLASS, ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp']), set: program(SET, ['a', 'ac', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']) };
   if (!kit.glass || !kit.set || !kit.shine || !kit.light) return false;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.useProgram(kit.glass.p); ['a', 'b', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc'].forEach((n, k) => gl.uniform1i(kit.glass[n], k)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.activeTexture(gl.TEXTURE0);
+  gl.useProgram(kit.glass.p); ['a', 'b', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc'].forEach((n, k) => gl.uniform1i(kit.glass[n], k)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.useProgram(kit.set.p); gl.uniform1i(kit.set.a, 0); gl.uniform1i(kit.set.ac, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.activeTexture(gl.TEXTURE0);
   slots = Array.from({ length: KEEP }, () => pair(W, H)); still = plain.map(() => null); ready.clear(); crisp.clear(); lenses = []; fresh = true; return true;
  }
  if (!begin()) return null;
@@ -87,15 +87,15 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   w.load = 0; w.onmessage = ({ data }) => { if (!data.hello) { ok(null); return; } w.onmessage = e => { w.load--; e.data.from = w; taken(e.data); }; ok(w); }; w.onerror = () => ok(null); w.postMessage({ hello: `open.wasm?v=${version}` });
  }))), new Promise(ok => setTimeout(ok, 15000, []))]).then(all => { hands = all.length && all.every(Boolean) ? all : null; furnish(); changed(); });
  // where workers are not allowed, open them here, one at a time
- let alone = null;
+ let alone = null; const what = key => key >= 0 ? 'film' : -1 - key < sets.length ? 'set' : 'light';
  async function byHand(key, data) {
-  const t0 = performance.now(); try { alone ||= opener(`open.wasm?v=${version}`); const made = await alone; taken({ key, ...made.open(data, key >= 0), took: performance.now() - t0, from: { postMessage: ({ back, kind }) => made.back(back, kind) } }); } catch { taken({ failed: key }); }
+  const t0 = performance.now(); try { alone ||= opener(`open.wasm?v=${version}`); const made = await alone; taken({ key, ...made.open(data, what(key)), took: performance.now() - t0, from: { postMessage: ({ back, w }) => made.back(back, w) } }); } catch { taken({ failed: key }); }
  }
- function pass(key, data) { if (!hands) { byHand(key, data); return; } const w = key >= 1e5 ? hands[0] : hands.reduce((a, b) => b.load < a.load ? b : a); w.load++; w.postMessage({ key, data, film: key >= 0 }, [data]); }
+ function pass(key, data) { if (!hands) { byHand(key, data); return; } const w = key >= 1e5 ? hands[0] : hands.reduce((a, b) => b.load < a.load ? b : a); w.load++; w.postMessage({ key, data, what: what(key) }, [data]); }
  // finer copies, one file each: only for what is on show, and the next ones while someone scrolls slowly
  function refine() {
   if (!fine || !hands?.length || !film.finer || flow > .012 || opening.size > 1) return; const p = index(now), lo = Math.floor(p), hi = Math.ceil(p), first = heading > 0 ? hi : lo;
-  for (const i of flow < .0008 ? [Math.round(p), lo, hi] : [lo, hi, first + heading, first + 2 * heading]) {
+  for (const i of flow < .0008 ? [rest(p)] : each > 1 ? [] : [lo, hi, first + heading, first + 2 * heading]) {
    if (i < 0 || i >= count || crisp.has(i) || coming.has(i) || coming.size >= 2 || !canTry('c' + i)) continue; coming.add(i);
    fetched(`sharp/${i}.webp?v=${version}`).then(d => pass(1e5 + i, d)).catch(() => { coming.delete(i); missed.set('c' + i, performance.now()); });
   }
@@ -109,7 +109,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   for (let n = 0; n < PER; n++) {
    if (!busy) {
     busy = waiting.shift(); if (!busy) return; gl.activeTexture(gl.TEXTURE0);
-    if (busy.key < 0) busy.t = texture(busy.w, busy.h);
+    if (what(busy.key) === 'set') { busy.t = texture(busy.w, busy.h, gl.LUMINANCE); busy.c = texture(Math.ceil(busy.w / 2), Math.ceil(busy.h / 2), gl.LUMINANCE_ALPHA); } else if (busy.key < 0) busy.t = texture(busy.w, busy.h);
     else if (busy.key >= 1e5) {
      const here = index(now); let s = lenses.length < FINE ? null : lenses.reduce((a, b) => Math.abs(b.i - here) > Math.abs(a.i - here) ? b : a);
      if (!s) lenses.push(s = pair(...fine)); crisp.delete(s.i); s.i = busy.key - 1e5; busy.slot = s;
@@ -121,12 +121,12 @@ function openFilm(canvas, map, folder, version, sets, pools) {
    }
    if (!busy.todo) {
     const { w, h, slot } = busy; busy.todo = [];
-    for (const [t, wide, high, dot, kind, from] of slot ? [[slot.t, w, h, 1, gl.LUMINANCE, 0], [slot.c, Math.ceil(w / 4), Math.ceil(h / 2), 2, gl.LUMINANCE_ALPHA, w * h]] : [[busy.t, w, h, 4, gl.RGBA, 0]])
+    for (const [t, wide, high, dot, kind, from] of slot ? [[slot.t, w, h, 1, gl.LUMINANCE, 0], [slot.c, Math.ceil(w / 4), Math.ceil(h / 2), 2, gl.LUMINANCE_ALPHA, w * h]] : busy.c ? [[busy.t, w, h, 1, gl.LUMINANCE, 0], [busy.c, Math.ceil(w / 2), Math.ceil(h / 2), 2, gl.LUMINANCE_ALPHA, w * h]] : [[busy.t, w, h, 4, gl.RGBA, 0]])
      for (let y = 0, line = wide * dot, step = Math.floor(BITE / line); y < high; y += step) busy.todo.push([t, y, wide, Math.min(step, high - y), kind, from + y * line, line]);
    }
    const [t, y, wide, rows, kind, from, line] = busy.todo.shift(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, wide, rows, kind, gl.UNSIGNED_BYTE, new Uint8Array(busy.out, from, rows * line));
    if (!busy.todo.length) {
-    if (busy.key < 0) { still[-1 - busy.key] = { t: busy.t, w: busy.w, h: busy.h }; } else { if (busy.key >= 1e5) { busy.slot.since = performance.now(); crisp.set(busy.slot.i, busy.slot); coming.delete(busy.slot.i); } else { ready.set(busy.key, busy.slot); opening.delete(busy.key); } busy.from?.postMessage({ back: busy.out, kind: busy.w }, [busy.out]); }
+    if (busy.key < 0) { still[-1 - busy.key] = { t: busy.t, c: busy.c, w: busy.w, h: busy.h }; } else { if (busy.key >= 1e5) { busy.slot.since = performance.now(); crisp.set(busy.slot.i, busy.slot); coming.delete(busy.slot.i); } else { ready.set(busy.key, busy.slot); opening.delete(busy.key); } busy.from?.postMessage({ back: busy.out, w: busy.w }, [busy.out]); }
     busy = null; fresh = true;
    }
   }
@@ -147,13 +147,13 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   if (eager) { const runs = Math.ceil(count / span); for (const k of [0, 2, 1, 3]) for (let d = 0; d < runs; d++) g.push((run + d) * 4 + k, (run - d) * 4 + k); }
   wants = [...new Set(g)].filter(x => banks[x]); fetching();
  }
- let eager = false; const clampIndex = i => Math.min(count - 1, Math.max(0, i));
+ let eager = false; const rest = p => Math.round(Math.min(p, Math.floor((count - 1) / each) * each) / each) * each, clampIndex = i => Math.min(count - 1, Math.max(0, i));
  const nearestFile = i => { for (let d = 0; d < span; d++) { if (files.has(bundle(clampIndex(i + d)))) return clampIndex(i + d); if (files.has(bundle(clampIndex(i - d)))) return clampIndex(i - d); } return -1; };
  function piece(k, x, y, w, h) { gl.useProgram(k.p); gl.uniform4f(k.box, x, y, w, h); gl.uniform2f(k.stage, canvas.width, canvas.height); }
  const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); }, stamp = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
  function draw(v) {
-  // at rest the picture settles on the nearest one, so that it is sharp and not a blend of two
-  let p = index(now); p += (Math.round(p) - p) * settled * settled * (3 - 2 * settled); let a = -1, b = -1;
+  // at rest the picture settles on the nearest one that has a finer copy, so that it is sharp and not a blend of two
+  let p = index(now); p += (rest(p) - p) * settled * settled * (3 - 2 * settled); let a = -1, b = -1;
   for (const k of ready.keys()) { if (k <= p && k > a) a = k; if (k >= p && (b < 0 || k < b)) b = k; }
   if (a < 0 && b < 0) return false; if (a < 0) a = b; if (b < 0) b = a;
   // never stand in with a picture from another scene
@@ -166,7 +166,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   const key = a + '/' + b + '/' + w.toFixed(3) + '/' + v.key + '/' + ca.toFixed(2) + '/' + cb.toFixed(2); if (key === shown && !fresh) return true; shown = key; fresh = false;
   const D = v.dots, A = ready.get(a), B = ready.get(b); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
   for (const x of v.sets) {
-   const k = kit.set, s = still[x.i], q = sets[x.i]; piece(k, 0, x.y * D, canvas.width, x.h * D); bind(0, s.t); const f = v.place(x, s.w, s.h);
+   const k = kit.set, s = still[x.i], q = sets[x.i]; piece(k, 0, x.y * D, canvas.width, x.h * D); bind(1, s.c); bind(0, s.t); const f = v.place(x, s.w, s.h);
    gl.uniform4f(k.put, ...f.put); gl.uniform3f(k.tone, ...q.tone); gl.uniform4f(k.wash, ...f.wash, 1); gl.uniform4f(k.stops, ...f.stops); gl.uniform2f(k.dir, ...f.dir); stamp();
   }
   gl.enable(gl.BLEND);
