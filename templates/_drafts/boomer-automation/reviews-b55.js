@@ -6,7 +6,7 @@
 const root=document.documentElement,mq=matchMedia('(prefers-reduced-motion: reduce)');
 const still=()=>mq.matches||root.classList.contains('motion-reduced');
 /* Where each step waits: how far down its picture (or quote) must have entered the screen. */
-const plan={cellar:['.rv-barrels',[.5,.62,.74,.86]],street:['.rv-houses',[.6,.71,.82,.93]],room:['.pf-told',[.2,.62]],note:['',[.45]]};
+const plan={cellar:['.rv-barrels',[.5,.62,.74,.86]],street:['.rv-houses',[.6,.71,.82,.93]],room:['.pf-told',[.2,.62]],note:['',[.45]],view:['',[]]};
 const scenes=[...document.querySelectorAll('[data-review-scene]')].map(el=>{
   const kind=el.dataset.reviewScene,[at,marks]=plan[kind],words=[];
   el.querySelectorAll('[data-light-words]').forEach(p=>{

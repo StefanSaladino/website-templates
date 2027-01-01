@@ -1,0 +1,29 @@
+/* B62 Feds N' Shences and Affogato: the project's own surroundings carry on across the page, like the three above.
+   Softness, shade and edges are in the picture files. Only opacity changes here. */
+html[data-interior="portfolio"] main .pf-client-set{--bleed:max(var(--pad),calc((100vw - var(--measure))/2 + var(--pad)));position:relative;isolation:isolate}
+html[data-interior="portfolio"] main .pf-client-set .pf-scene{position:relative;z-index:-1;overflow:visible;border:0;background:none}
+html[data-interior="portfolio"] main .pf-client-set .pf-dusk,html[data-interior="portfolio"] main .pf-client-set .pf-wall,html[data-interior="portfolio"] main #feds .pf-scene picture{position:absolute;pointer-events:none}
+html[data-interior="portfolio"] main #feds .pf-scene picture img,html[data-interior="portfolio"] main #affogato .pf-wall img{width:100%;height:100%;aspect-ratio:auto;object-fit:fill}
+/* Feds N' Shences: the deck table, out of focus behind the words; the evening light comes up around the screen */
+html[data-interior="portfolio"] main #feds{margin-top:clamp(56px,8vw,128px)}
+html[data-interior="portfolio"] main #feds .pf-scene{aspect-ratio:3/2;margin-inline:-4vw calc(-1*var(--bleed))}
+html[data-interior="portfolio"] main #feds .pf-scene picture{left:-100%;top:-11%;width:200%;height:126%}
+html[data-interior="portfolio"] main #feds .pf-dusk{opacity:0}
+html[data-interior="portfolio"] main #feds.rv-live .pf-dusk{opacity:1;transition:opacity 1.6s linear}
+html[data-interior="portfolio"] main #feds.rv-live.is-clear .pf-dusk{opacity:0}
+/* Affogato: the site's studio wall runs to the edge of the page and falls into espresso shadow behind the words */
+html[data-interior="portfolio"] main .pf-concepts-head{position:relative;z-index:1}
+html[data-interior="portfolio"] main #affogato{border-bottom:0;padding-block:clamp(70px,7.4vw,120px) clamp(110px,10vw,170px)}
+html[data-interior="portfolio"] main #affogato .pf-scene{margin-inline:-3.8vw -1vw}
+html[data-interior="portfolio"] main #affogato .pf-wall{left:-100%;top:-30%;width:330%;height:162%}
+html[data-interior="portfolio"] main #affogato .pf-scene::after{content:"";position:absolute;inset:-30% -130% -32% -100%;background:#0b0e11;opacity:0;pointer-events:none}
+html[data-interior="portfolio"] main #affogato.rv-live .pf-scene::after{opacity:.6;transition:opacity 1.6s linear}
+html[data-interior="portfolio"] main #affogato.rv-live.is-clear .pf-scene::after{opacity:0}
+@media(max-width:900px){
+ html[data-interior="portfolio"] main #feds .pf-scene{aspect-ratio:5/4;margin-inline:calc(-1*var(--bleed))}
+ html[data-interior="portfolio"] main #feds .pf-scene picture{left:0;top:-9%;width:100%;height:142%}
+ html[data-interior="portfolio"] main #affogato{padding-block:clamp(40px,9vw,80px) 30px;gap:clamp(44px,13vw,110px)}
+ html[data-interior="portfolio"] main #affogato .pf-scene{margin-inline:calc(-1*var(--bleed))}
+ html[data-interior="portfolio"] main #affogato .pf-wall{left:0;top:-18%;width:100%;height:184%}
+ html[data-interior="portfolio"] main #affogato .pf-scene::after{inset:-18% 0 -66%}
+}
