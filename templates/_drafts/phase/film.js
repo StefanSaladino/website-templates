@@ -1,7 +1,7 @@
 /**
  * Draws the whole picture: the sets, the light on the counter and the film of the glass, all in one WebGL canvas.
  * It holds no clock of its own: show(f, pace, view) draws moment f, a fraction included, with everything placed as `view` says.
- * Between two pictures of the glass it melts one into the other; where something falls fast it holds the nearest picture instead, so nothing shows double.
+ * Between two pictures of the glass it melts one into the other. Where ice or garnish falls, drift.bin says how everything travels from one picture to the next, and both are moved along before they melt, so nothing steps or shows double.
  * Pictures are fetched in small bundles, coarse ones first, and unpacked in two workers. A screen refresh never takes on more than three quarters of a picture.
  * Pictures stay in the form they are stored in, brightness and half-size colour, all the way to the graphics chip: five eighths of the memory of finished dots.
  * When the scroll slows down or rests, a finer copy of the picture on show is fetched and fades in over it.
@@ -9,16 +9,24 @@
 'use strict';
 function openFilm(canvas, map, folder, version, sets, pools) {
  const KEEP = 9, HANDS = 2, QUEUE = 4, PARTS = 4, BITE = 540000, PER = 3, FINE = 3, AHEAD = 5, BEHIND = 3, { at, held: sharp, size: [W, H], skip, banks, span, fine = null, each = 1 } = map, count = at.length;
+ const PARTSOF = ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp'], UNITS = ['a', 'b', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc'];
  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
  if (!gl) return null;
  // every piece is a rectangle on the stage, in screen dots from the top left
  const VERTEX = 'attribute vec2 p;uniform vec4 box;uniform vec2 stage;varying vec2 v,s;void main(){v=p;s=box.xy+p*box.zw;vec2 q=s/stage*2.-1.;gl_Position=vec4(q.x,-q.y,0.,1.);}';
  const GLASS = `precision highp float;varying vec2 v,s;uniform sampler2D a,b,fa,fb,ac,bc,fac,fbc;uniform float w;uniform vec2 topA,topB,fade,crisp;
+#ifdef MOVES
+ uniform sampler2D drift;uniform vec2 reach;vec2 way(vec2 u){return (texture2D(drift,u).ra-.50196)*reach;}
+#endif
  // brightness on the left, how solid on the right, colour in a picture of its own; near-black noise around the glass is cut off
- vec4 take(sampler2D t,sampler2D k,vec2 top,float e){float y=v.y-top.x;if(y<0.||y>top.y)return vec4(0.);float x=clamp(v.x,e,1.-e);
+ vec4 take(sampler2D t,sampler2D k,vec2 top,float e,vec2 u){float y=u.y-top.x;if(y<0.||y>top.y)return vec4(0.);float x=clamp(u.x,e,1.-e);
  float l=1.164*(texture2D(t,vec2(x*.5,y)).r-.0627),s=1.164*(texture2D(t,vec2(x*.5+.5,y)).r-.0627);vec2 q=texture2D(k,vec2(x,y)).ra-.502;s=s*smoothstep(.01,.022,s);s=mix(s,1.,smoothstep(.97,.983,s));
  return vec4(clamp(vec3(l+1.596*q.y,l-.391*q.x-.813*q.y,l+2.018*q.x),0.,s),s);}
- void main(){vec4 c=crisp.x<1.?take(a,ac,topA,EDGE):vec4(0.);if(crisp.x>0.)c=mix(c,take(fa,fac,topA,EDGE),crisp.x);if(w>0.){vec4 d=crisp.y<1.?take(b,bc,topB,EDGE):vec4(0.);if(crisp.y>0.)d=mix(d,take(fb,fbc,topB,EDGE),crisp.y);c=mix(c,d,w);}gl_FragColor=c*clamp((v.y-fade.x)/(fade.y-fade.x),0.,1.);}`.replace(/EDGE/g, (.5 / W).toFixed(7));
+ void main(){vec2 m=v,n=v;
+#ifdef MOVES
+ vec2 g=way(v);g=way(v+(.5-w)*g);g=way(v+(.5-w)*g);m=v-w*g;n=v+(1.-w)*g;
+#endif
+ vec4 c=crisp.x<1.?take(a,ac,topA,EDGE,m):vec4(0.);if(crisp.x>0.)c=mix(c,take(fa,fac,topA,EDGE,m),crisp.x);if(w>0.){vec4 d=crisp.y<1.?take(b,bc,topB,EDGE,n):vec4(0.);if(crisp.y>0.)d=mix(d,take(fb,fbc,topB,EDGE,n),crisp.y);c=mix(c,d,w);}gl_FragColor=c*clamp((v.y-fade.x)/(fade.y-fade.x),0.,1.);}`.replace(/EDGE/g, (.5 / W).toFixed(7));
  // a set: the photograph, placed and scaled as `put` says, under a soft wash of its own colour
  const SET = `precision highp float;varying vec2 v,s;uniform sampler2D a,ac;uniform vec4 put,wash,stops;uniform vec3 tone;uniform vec2 dir;
  void main(){vec2 u=v*put.zw+put.xy;float l=1.164*(texture2D(a,u).r-.0627);vec2 q=texture2D(ac,u).ra-.502;vec3 c=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?tone:clamp(vec3(l+1.596*q.y,l-.391*q.x-.813*q.y,l+2.018*q.x),0.,1.);
@@ -26,8 +34,8 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  gl_FragColor=vec4(c,1.);}`;
  const SHINE = 'precision highp float;varying vec2 v,s;uniform float w;void main(){float d=length(v*2.-1.),a=.6*w*max(0.,1.-d);gl_FragColor=vec4(a);}';
  const LIGHT = 'precision highp float;varying vec2 v,s;uniform sampler2D a;uniform float w;void main(){gl_FragColor=texture2D(a,v)*w;}';
- let kit = {}, slots = [], still = []; const ready = new Map(), files = new Map(), asked = new Set(), opening = new Set(), missed = new Map(), waiting = [], crisp = new Map(), coming = new Set();
- let lenses = [], settled = 0, lastShow = 0, easing = false, busy = null, cost = 14, now = 0, heading = 1, speed = 0, flow = 0, stride = 1, wants = [], changed = () => {}, shown = '', fresh = true;
+ const way = { map: null, t: null, shown: null }; let kit = {}, slots = [], still = []; const ready = new Map(), files = new Map(), asked = new Set(), opening = new Set(), missed = new Map(), waiting = [], crisp = new Map(), coming = new Set();
+ let lenses = [], easing = false, busy = null, cost = 14, now = 0, heading = 1, speed = 0, flow = 0, stride = 1, wants = [], changed = () => {}, shown = '', fresh = true;
  const plain = [...sets.map(x => x.file), ...pools.map(x => x.file)];
  function program(fragment, names) {
   const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }
@@ -41,10 +49,10 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  }
  const pair = (w, h) => ({ t: texture(w * 2, h, gl.LUMINANCE), c: texture(w / 2, h / 2, gl.LUMINANCE_ALPHA), i: -1 });
  function begin() {
-  kit = { glass: program(GLASS, ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp']), set: program(SET, ['a', 'ac', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']) };
+  kit = { glass: program(GLASS, PARTSOF), moving: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) > 8 ? program('#define MOVES\n' + GLASS, [...PARTSOF, 'drift', 'reach']) : null, set: program(SET, ['a', 'ac', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']) };
   if (!kit.glass || !kit.set || !kit.shine || !kit.light) return false;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  gl.useProgram(kit.glass.p); ['a', 'b', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc'].forEach((n, k) => gl.uniform1i(kit.glass[n], k)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.useProgram(kit.set.p); gl.uniform1i(kit.set.a, 0); gl.uniform1i(kit.set.ac, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.activeTexture(gl.TEXTURE0);
+  for (const k of [kit.glass, kit.moving]) if (k) { gl.useProgram(k.p); UNITS.forEach((n, i) => gl.uniform1i(k[n], i)); if (k.drift) gl.uniform1i(k.drift, 8); } way.t = null; way.shown = null; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.useProgram(kit.set.p); gl.uniform1i(kit.set.a, 0); gl.uniform1i(kit.set.ac, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.activeTexture(gl.TEXTURE0);
   slots = Array.from({ length: KEEP }, () => pair(W, H)); still = plain.map(() => null); ready.clear(); crisp.clear(); lenses = []; fresh = true; return true;
  }
  if (!begin()) return null;
@@ -76,6 +84,22 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   const order = [0, 1, sets.length, sets.length + 1, 2, 3, 4, 5, 6]; for (let i = 0; i < plain.length; i++) if (!order.includes(i)) order.push(i);
   for (const i of order) { if (still[i]) continue; for (let n = 0; n < 4; n++) try { pass(-1 - i, await fetched(plain[i])); break; } catch { await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); } }
  }
+ // how things travel between pictures 1, 2, 4 and 8 apart, where they fall: small fields of steps, kept as they come, one of them at a time on the graphics chip
+ async function learn() {
+  if (!kit.moving || !self.DecompressionStream) return;
+  for (let n = 0; n < 3; n++) try {
+   const d = new Uint8Array(await new Response(new Blob([await fetched(`drift.bin?v=${version}`)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+   const count = d[0] + d[1] * 256, w = d[2], h = d[3], size = w * h, m = new Map(); let o = 8 + count * 4; const last = new Uint8Array(size * 2);
+   for (let k = 0; k < count; k++) { const out = new Uint8Array(size * 2); for (let c = 0; c < 2; c++) for (let j = 0; j < size; j++, o++) { const x = last[c * size + j] = last[c * size + j] + d[o] & 255; out[j * 2 + c] = x + 128 & 255; } m.set((d[8 + k * 4] + d[9 + k * 4] * 256) * 16 + d[10 + k * 4], out); if (k % 60 === 59) await new Promise(ok => setTimeout(ok, 4)); }
+   Object.assign(way, { map: m, w, h }); fresh = true; changed(); return;
+  } catch { await new Promise(ok => setTimeout(ok, 2500)); }
+ }
+ const travels = (a, b) => way.map && b - a <= 8 && way.map.has(a * 16 + b - a);
+ function steer(k, a, b) {
+  gl.activeTexture(gl.TEXTURE8); if (!way.t) way.t = texture(way.w, way.h, gl.LUMINANCE_ALPHA); gl.bindTexture(gl.TEXTURE_2D, way.t); const key = a * 16 + b - a;
+  if (way.shown !== key) { way.shown = key; gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, way.w, way.h, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, way.map.get(key)); }
+  const step = 255 * (b - a) / 4; gl.uniform2f(k.reach, step / W, step / H);
+ }
  // ---- unpacking ----
  let hands = [];
  const taken = data => {
@@ -85,7 +109,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  const start = Promise.race([Promise.all(Array.from({ length: HANDS }, () => new Promise(ok => {
   let w; try { w = new Worker(`unpack.js?v=${version}`); } catch { ok(null); return; }
   w.load = 0; w.onmessage = ({ data }) => { if (!data.hello) { ok(null); return; } w.onmessage = e => { w.load--; e.data.from = w; taken(e.data); }; ok(w); }; w.onerror = () => ok(null); w.postMessage({ hello: `open.wasm?v=${version}` });
- }))), new Promise(ok => setTimeout(ok, 15000, []))]).then(all => { hands = all.length && all.every(Boolean) ? all : null; furnish(); changed(); });
+ }))), new Promise(ok => setTimeout(ok, 15000, []))]).then(all => { hands = all.length && all.every(Boolean) ? all : null; furnish().then(learn); changed(); });
  // where workers are not allowed, open them here, one at a time
  let alone = null; const what = key => key >= 0 ? 'film' : -1 - key < sets.length ? 'set' : 'light';
  async function byHand(key, data) {
@@ -147,19 +171,20 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   if (eager) { const runs = Math.ceil(count / span); for (const k of [0, 2, 1, 3]) for (let d = 0; d < runs; d++) g.push((run + d) * 4 + k, (run - d) * 4 + k); }
   wants = [...new Set(g)].filter(x => banks[x]); fetching();
  }
- let eager = false; const rest = p => Math.round(Math.min(p, Math.floor((count - 1) / each) * each) / each) * each, clampIndex = i => Math.min(count - 1, Math.max(0, i));
+ let eager = false; const rest = p => { const n = (heading > 0 ? Math.ceil(p / each - .02) : Math.floor(p / each + .02)) * each; return Math.min(Math.floor((count - 1) / each) * each, Math.max(0, n)); }, clampIndex = i => Math.min(count - 1, Math.max(0, i));
  const nearestFile = i => { for (let d = 0; d < span; d++) { if (files.has(bundle(clampIndex(i + d)))) return clampIndex(i + d); if (files.has(bundle(clampIndex(i - d)))) return clampIndex(i - d); } return -1; };
  function piece(k, x, y, w, h) { gl.useProgram(k.p); gl.uniform4f(k.box, x, y, w, h); gl.uniform2f(k.stage, canvas.width, canvas.height); }
  const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); }, stamp = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
  function draw(v) {
-  // at rest the picture settles on the nearest one that has a finer copy, so that it is sharp and not a blend of two
-  let p = index(now); p += (rest(p) - p) * settled * settled * (3 - 2 * settled); let a = -1, b = -1;
+  let p = index(now), a = -1, b = -1;
   for (const k of ready.keys()) { if (k <= p && k > a) a = k; if (k >= p && (b < 0 || k < b)) b = k; }
   if (a < 0 && b < 0) return false; if (a < 0) a = b; if (b < 0) b = a;
   // never stand in with a picture from another scene
   if (Math.min(Math.abs(at[a] - now), Math.abs(at[b] - now)) > 14) return false;
-  let w = a === b ? 0 : (p - a) / (b - a); let fast = b - a > 5; for (let k = a; k < b && !fast; k++) fast = sharp[k] === '1';
-  if (fast) w = w < .5 ? 0 : 1; if (w === 1) { a = b; w = 0; }
+  let falls = false; for (let k = a; k < b && !falls; k++) falls = sharp[k] === '1';
+  if (falls && !travels(a, b)) for (const n of [2, 4, 8]) { const c = Math.floor(p / n) * n; if (ready.has(c) && ready.has(c + n) && travels(c, c + n)) { a = c; b = c + n; break; } }
+  let w = a === b ? 0 : (p - a) / (b - a); const moves = w > 0 && falls && travels(a, b);
+  if (!moves && (falls || b - a > 8)) w = w < .5 ? 0 : 1; if (w === 1) { a = b; w = 0; }
   for (const x of v.sets) if (!still[x.i]) return false;
   const t = performance.now(), sa = crisp.get(a), sb = crisp.get(b), ca = sa ? Math.min(1, (t - sa.since) / 220) : 0, cb = sb ? Math.min(1, (t - sb.since) / 220) : 0;
   easing = sa && ca < 1 || w > 0 && sb && cb < 1;
@@ -172,21 +197,22 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   gl.enable(gl.BLEND);
   if (v.shine.w > 0) { piece(kit.shine, v.shine.x * D, v.shine.y * D, v.shine.wide * D, v.shine.high * D); gl.uniform1f(kit.shine.w, v.shine.w); stamp(); }
   for (const x of v.pools) { const s = still[sets.length + x.i]; if (!s) continue; const n = v.glass.w * 2; piece(kit.light, (v.glass.x - v.glass.w * .5) * D, (v.glass.y + v.glass.w * 2.5 * .74286) * D, n * D, n * s.h / s.w * D); bind(0, s.t); gl.uniform1f(kit.light.w, x.o); stamp(); }
-  const g = kit.glass; piece(g, v.glass.x * D, v.glass.y * D, v.glass.w * D, v.glass.w * 2.5 * D); [A, B, sa || sb || A, sb || sa || B].forEach((x, k) => { bind(k + 4, x.c); bind(k, x.t); }); gl.uniform2f(g.crisp, ca, cb);
-  gl.uniform1f(g.w, w); gl.uniform2f(g.topA, skip[a] / H, (H - skip[a] - 1.2) / H); gl.uniform2f(g.topB, skip[b] / H, (H - skip[b] - 1.2) / H); gl.uniform2f(g.fade, ...v.glass.fade); stamp(); film.view = [a, b, w]; film.crisp = [ca, cb]; return true;
+  const g = moves && w > 0 ? kit.moving : kit.glass; piece(g, v.glass.x * D, v.glass.y * D, v.glass.w * D, v.glass.w * 2.5 * D); [A, B, sa || sb || A, sb || sa || B].forEach((x, k) => { bind(k + 4, x.c); bind(k, x.t); }); gl.uniform2f(g.crisp, ca, cb); if (g === kit.moving) steer(g, a, b);
+  gl.uniform1f(g.w, w); gl.uniform2f(g.topA, skip[a] / H, (H - skip[a] - 1.2) / H); gl.uniform2f(g.topB, skip[b] / H, (H - skip[b] - 1.2) / H); gl.uniform2f(g.fade, ...v.glass.fade); stamp(); film.view = [a, b, w]; film.crisp = [ca, cb]; film.moves = moves && w > 0; return true;
  }
  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { begin(); opening.clear(); waiting.length = 0; busy = null; furnish(); changed(); });
  const film = {
-  start, view: null, ready, files, get cost() { return cost; }, finer: false, crisp: null, get idle() { return !busy && !waiting.length && !easing && (settled === 1 || !fine); },
+  start, view: null, ready, files, get cost() { return cost; }, finer: false, crisp: null, get idle() { return !busy && !waiting.length && !easing && !(film.finer && flow >= .0008); },
   onchange(fn) { changed = fn; }, eager() { eager = true; plan(); },
   /** Moment f, how many film frames pass in a millisecond, and where everything stands. Says whether it could be drawn. */
   show(f, pace, view) {
    now = f; if (Math.abs(pace) > 1e-5) heading = Math.sign(pace);
    // how close together the pictures lie just ahead
    const p = Math.floor(index(f)), q = clampIndex(p + heading * 8), d = Math.abs(at[q] - at[p]) / Math.abs(q - p) || 1; speed = pace / d; flow += (Math.abs(speed) - flow) * .3; if (flow < 1e-5) flow = 0;
-   const t = performance.now(), gone = Math.min(50, t - lastShow); lastShow = t; if (fine) settled = Math.min(1, Math.max(0, settled + (Math.abs(pace) < 1e-5 ? gone / 260 : -gone / 120)));
    if (hands === null || hands.length) { hand(); plan(); } else plan(); refine(); return draw(view);
   },
+  // the moment of the next picture that has a finer copy, the way the film was going: a good place to come to rest, sharp and not a blend of two
+  rest(f) { return at[rest(index(f))]; },
   can(f) { const p = index(f); return ready.has(Math.floor(p)) && ready.has(Math.ceil(p)); },
   resize(w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; fresh = true; } },
  };

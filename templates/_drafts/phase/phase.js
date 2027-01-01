@@ -1,5 +1,5 @@
 'use strict';
-const version=11;
+const version=12;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
@@ -144,7 +144,7 @@ function paint(f,pace,v){
  if(waiting)paint.late=setTimeout(()=>{$('#notice').textContent='Loading the next frames…'},900);
  else if($('#notice').textContent)$('#notice').textContent='';
 }
-let stalled=0,cursor=0,target=0,playing=false,clock=0,raf=0,writing=-1,span=1,automatic=false;
+let stalled=0,cursor=0,target=0,playing=false,clock=0,raf=0,writing=-1,span=1,automatic=false,lead=0,asked=0;
 // Reserve travel for every scene boundary. A short garnish movement
 // should get as much room to enter as the longer colour change.
 const pace=[[0,0],[.29,4],[1.03,22],[1.94,61],[2.67,79],[3.62,125],[4.39,151],[6.06,262],[6.86,287],[7.69,319],[8.53,343],[9.36,373],[10.35,403],[10.90,413]];
@@ -154,11 +154,19 @@ function convert(value,axis){
  return a[1-axis]+(b[1-axis]-a[1-axis])*clamp((value-a[axis])/(b[axis]-a[axis]));
 }
 function writeScroll(n){
+ lead=0;asked=clamp(n,0,end);
  const y=Math.round(convert(clamp(n,0,end),1)/10.90*span);
  if(Math.abs(window.scrollY-y)>.45){window.scrollTo(0,y);writing=window.scrollY}
 }
 function tick(){if(!raf)raf=requestAnimationFrame(update)}
 reel?.onchange(tick);
+// Once the finger pauses, the film runs on to the next picture that has a sharp copy, at most two ahead, while the spring is still easing out.
+// What it is ahead by is worked off during the next scroll, so nothing ever steps back.
+function comeToRest(){
+ if(!reel||!live||playing||motion.matches)return;
+ const n=clamp(reel.rest(target),0,end);if(Math.abs(n-target)>.001){if(!automatic)lead+=n-target;target=n;tick()}
+}
+function soon(){clearTimeout(soon.t);soon.t=setTimeout(comeToRest,90)}
 // A damped spring follows the finger, so the drink never starts or stops with a knock.
 let pull=0;
 function follow(dt){
@@ -193,7 +201,7 @@ function update(now){
  clearTimeout(update.rest);update.rest=setTimeout(speak,350);
 }
 function setPlaying(value){
- playing=value;automatic=false;pull=0;stalled=performance.now();
+ playing=value;automatic=false;pull=0;lead=0;if(!value)soon();else clearTimeout(soon.t);stalled=performance.now();
  const label=playing?'Pause':'Play';play.title=label;play.setAttribute('aria-label',label);
  $('#play path').setAttribute('d',playing?'M6 4H10V20H6Z M14 4H18V20H14Z':'M7 4 20 12 7 20Z');tick();
 }
@@ -202,14 +210,15 @@ function toggle(){
  setPlaying(!playing);
 }
 function go(n,instant=false){
- setPlaying(false);target=clamp(n,0,end);automatic=true;
+ setPlaying(false);target=clamp(n,0,end);automatic=true;asked=target;
  if(instant||motion.matches)cursor=target;
  tick();
 }
 function takeOver(){if(playing||automatic){setPlaying(false);target=cursor;writing=-1}}
 window.addEventListener('scroll',()=>{
  if(sheet.open||Math.abs(window.scrollY-writing)<.7)return;
- writing=-1;automatic=false;if(playing)setPlaying(false);target=convert(clamp(window.scrollY/span)*10.90,0);tick();
+ writing=-1;automatic=false;if(playing)setPlaying(false);
+ const now=convert(clamp(window.scrollY/span)*10.90,0);lead-=Math.sign(lead)*Math.min(Math.abs(lead),Math.abs(now-asked)*.5);asked=now;target=clamp(now+lead,0,end);soon();tick();
 },{passive:true});
 for(const event of ['wheel','touchstart'])window.addEventListener(event,e=>{
  if(!sheet.open&&!e.target.closest('button,input,dialog'))takeOver();
