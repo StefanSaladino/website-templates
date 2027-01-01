@@ -4,6 +4,7 @@
  * Between two pictures of the glass it melts one into the other; where something falls fast it holds the nearest picture instead, so nothing shows double.
  * Pictures are fetched in small bundles, coarse ones first, and unpacked in two workers. A screen refresh never takes on more than three quarters of a picture.
  * Pictures stay in the form they are stored in, brightness and half-size colour, all the way to the graphics chip: five eighths of the memory of finished dots.
+ * At the very end the drink goes on sparkling: the last finer copy is without its loose bubbles, and those are drawn one by one on top, rising from where the film left them.
  * When the scroll slows down or rests, a finer copy of the picture on show is fetched and fades in over it.
  */
 'use strict';
@@ -26,12 +27,18 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  gl_FragColor=vec4(c,1.);}`;
  const SHINE = 'precision highp float;varying vec2 v,s;uniform float w;void main(){float d=length(v*2.-1.),a=.6*w*max(0.,1.-d);gl_FragColor=vec4(a);}';
  const LIGHT = 'precision highp float;varying vec2 v,s;uniform sampler2D a;uniform float w;void main(){gl_FragColor=texture2D(a,v)*w;}';
+ // a loose bubble: a small pale disc, pinker the deeper it sits in the drink, lost in the bright reflections on the glass in front of it
+ const BEAD = 'attribute vec2 at;attribute vec4 how;uniform vec4 box;uniform vec2 stage;uniform float grow;varying vec4 h;varying vec3 u;void main(){u=vec3(at,how.x);h=how;h.x=how.x*box.z*grow;vec2 q=(box.xy+at*box.zw)/stage*2.-1.;gl_Position=vec4(q.x,-q.y,0.,1.);gl_PointSize=2.*h.x*max(1.,h.y)+2.5;}';
+ const PALE = `precision highp float;varying vec4 h;varying vec3 u;uniform sampler2D a;uniform float w,top;void main(){
+ float size=2.*h.x*max(1.,h.y)+2.5;vec2 p=(gl_PointCoord-.5)*size;float d=length(vec2(p.x,p.y/h.y)),soft=max(.75,h.x*.3),k=clamp((h.x+.5*soft-d)/soft,0.,1.)*min(1.,h.x/.55);
+ float l=1.164*(texture2D(a,vec2(u.x*.5,u.y-top)).r-.0627),s=min(texture2D(a,vec2((u.x-u.z)*.5+.5,u.y-top)).r,texture2D(a,vec2((u.x+u.z)*.5+.5,u.y-top)).r);k*=h.z*w*.66*smoothstep(.55,.85,s)*(1.-smoothstep(.55,.85,l));
+ vec3 c=vec3(.69,.66,.64)*exp(-h.w*vec3(.02,.85,.48));c+=.28*smoothstep(.62,.0,length(vec2(p.x,p.y/h.y)/max(h.x,1.)+vec2(.32,.38)))*smoothstep(2.,5.,h.x);gl_FragColor=vec4(c*k,k);}`;
  let kit = {}, slots = [], still = []; const ready = new Map(), files = new Map(), asked = new Set(), opening = new Set(), missed = new Map(), waiting = [], crisp = new Map(), coming = new Set();
- let lenses = [], settled = 0, lastShow = 0, easing = false, busy = null, cost = 14, now = 0, heading = 1, speed = 0, flow = 0, stride = 1, wants = [], changed = () => {}, shown = '', fresh = true;
+ let lastDraw = 0, restless = false, lenses = [], settled = 0, lastShow = 0, easing = false, busy = null, cost = 14, now = 0, heading = 1, speed = 0, flow = 0, stride = 1, wants = [], changed = () => {}, shown = '', fresh = true;
  const plain = [...sets.map(x => x.file), ...pools.map(x => x.file)];
- function program(fragment, names) {
-  const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }
-  gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+ function program(fragment, names, vertex = VERTEX, first = 'p') {
+  const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); }
+  gl.bindAttribLocation(p, 0, first); if (first !== 'p') gl.bindAttribLocation(p, 1, 'how'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
   const at = { p }; for (const n of ['box', 'stage', ...names]) at[n] = gl.getUniformLocation(p, n); return at;
  }
  function texture(w, h, kind = gl.RGBA) {
@@ -41,9 +48,9 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  }
  const pair = (w, h) => ({ t: texture(w * 2, h, gl.LUMINANCE), c: texture(w / 2, h / 2, gl.LUMINANCE_ALPHA), i: -1 });
  function begin() {
-  kit = { glass: program(GLASS, ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp']), set: program(SET, ['a', 'ac', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']) };
+  kit = { glass: program(GLASS, ['a', 'b', 'w', 'topA', 'topB', 'fade', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc', 'crisp']), set: program(SET, ['a', 'ac', 'put', 'wash', 'stops', 'tone', 'dir']), shine: program(SHINE, ['w']), light: program(LIGHT, ['a', 'w']), bead: program(PALE, ['a', 'w', 'top', 'grow'], BEAD, 'at') };
   if (!kit.glass || !kit.set || !kit.shine || !kit.light) return false;
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  kit.corners = gl.createBuffer(); kit.beads = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, kit.corners); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.useProgram(kit.glass.p); ['a', 'b', 'fa', 'fb', 'ac', 'bc', 'fac', 'fbc'].forEach((n, k) => gl.uniform1i(kit.glass[n], k)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.useProgram(kit.set.p); gl.uniform1i(kit.set.a, 0); gl.uniform1i(kit.set.ac, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.activeTexture(gl.TEXTURE0);
   slots = Array.from({ length: KEEP }, () => pair(W, H)); still = plain.map(() => null); ready.clear(); crisp.clear(); lenses = []; fresh = true; return true;
  }
@@ -76,6 +83,38 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   const order = [0, 1, sets.length, sets.length + 1, 2, 3, 4, 5, 6]; for (let i = 0; i < plain.length; i++) if (!order.includes(i)) order.push(i);
   for (const i of order) { if (still[i]) continue; for (let n = 0; n < 4; n++) try { pass(-1 - i, await fetched(plain[i])); break; } catch { await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); } }
  }
+ // ---- the drink at rest at the end ----
+ const last = count - 1, RATE = 18, closing = index(at[last] - 5); let swarm = null, calling = false, live = 0, aged = 0;
+ async function callSwarm() {
+  calling = true;
+  try {
+   const d = new DataView(await fetched(`rise.bin?v=${version}`)), n = d.getUint16(0, true), step = d.getUint16(2, true), paths = []; let o = 4, room = 0;
+   for (let i = 0; i < n; i++) {
+    const kind = d.getUint8(o), cycle = d.getUint8(o + 1), wait = d.getUint16(o + 2, true), len = d.getUint16(o + 4, true); o += 8; const t = new Float32Array(len * 6);
+    for (let k = 0; k < len * 6; k += 6, o += 8) { t[k] = d.getUint16(o, true) / 65535; t[k + 1] = d.getUint16(o + 2, true) / 65535; t[k + 2] = d.getUint8(o + 4) / 12000; t[k + 3] = d.getUint8(o + 5) / 128; t[k + 4] = d.getUint8(o + 6) / 255; t[k + 5] = d.getUint8(o + 7) / 100; }
+    const long = (len - 1) * step; paths.push({ once: kind === 0, cycle, wait, long, t }); room += kind ? Math.ceil(long / cycle) + 1 : 1;
+   }
+   swarm = { paths, step, dots: new Float32Array(room * 6) }; changed();
+  } catch { setTimeout(() => { calling = false; }, 4000); }
+ }
+ // every path is walked again and again, each in its own rhythm
+ function gather(time) {
+  const { paths, step, dots } = swarm; let n = 0;
+  for (const p of paths) {
+   let age = time - p.wait; if (age < 0) continue; if (!p.once) { const turns = Math.floor(age / p.cycle); age -= turns * p.cycle; age += p.cycle * Math.min(turns, Math.floor((p.long - age) / p.cycle)); }
+   for (; age >= 0; age -= p.cycle) {
+    if (age < p.long) { const x = age / step, k = Math.floor(x), f = x - k, a = k * 6, t = p.t; if (t[a + 4] + t[a + 10] > .02) { for (let j = 0; j < 6; j++) dots[n * 6 + j] = t[a + j] + (t[a + 6 + j] - t[a + j]) * f; n++; } }
+    if (p.once) break;
+   }
+  }
+  return n;
+ }
+ function sparkle(v, A) {
+  const n = gather(aged); if (!n) return; const k = kit.bead, D = v.dots; gl.useProgram(k.p); gl.uniform4f(k.box, v.glass.x * D, v.glass.y * D, v.glass.w * D, v.glass.w * 2.5 * D); gl.uniform2f(k.stage, canvas.width, canvas.height);
+  gl.uniform1f(k.w, live); gl.uniform1f(k.grow, 1); gl.uniform1f(k.top, skip[last] / H); bind(0, A.t);
+  gl.bindBuffer(gl.ARRAY_BUFFER, kit.beads); gl.bufferData(gl.ARRAY_BUFFER, swarm.dots.subarray(0, n * 6), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+  gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, kit.corners); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+ }
  // ---- unpacking ----
  let hands = [];
  const taken = data => {
@@ -94,7 +133,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  function pass(key, data) { if (!hands) { byHand(key, data); return; } const w = key >= 1e5 ? hands[0] : hands.reduce((a, b) => b.load < a.load ? b : a); w.load++; w.postMessage({ key, data, what: what(key) }, [data]); }
  // finer copies, one file each: only for what is on show, and the next ones while someone scrolls slowly
  function refine() {
-  if (!fine || !hands?.length || !film.finer || flow > .012 || opening.size > 1) return; const p = index(now), lo = Math.floor(p), hi = Math.ceil(p), first = heading > 0 ? hi : lo;
+  if (!fine || !hands?.length || !film.finer && !(film.lively && rest(index(now)) === last) || flow > .012 || opening.size > 1) return; const p = index(now), lo = Math.floor(p), hi = Math.ceil(p), first = heading > 0 ? hi : lo;
   for (const i of flow < .0008 ? [rest(p)] : each > 1 ? [] : [lo, hi, first + heading, first + 2 * heading]) {
    if (i < 0 || i >= count || crisp.has(i) || coming.has(i) || coming.size >= 2 || !canTry('c' + i)) continue; coming.add(i);
    fetched(`sharp/${i}.webp?v=${version}`).then(d => pass(1e5 + i, d)).catch(() => { coming.delete(i); missed.set('c' + i, performance.now()); });
@@ -141,13 +180,14 @@ function openFilm(canvas, map, folder, version, sets, pools) {
    const soon = first + heading * Math.min(24, Math.ceil(flow * (cost + 17 * PARTS / PER + 17))), from = heading > 0 ? Math.ceil(soon / stride) : Math.floor(soon / stride);
    for (let n = 0; n < QUEUE; n++) list.push((from + heading * n) * stride); if (heading > 0 ? list.at(-1) >= count - 1 : list.at(-1) <= 0) list.push(heading > 0 ? count - 1 : 0); list.push(first);
   }
+  if (film.lively && here >= closing && here < last && calm) list.splice(2, 0, last);
   for (const k of list) { const i = clampIndex(k); open(files.has(bundle(i)) ? i : nearestFile(i)); }
   const g = []; for (const i of [lo, hi]) g.push(bundle(i)); const run = Math.floor(here / span), other = [run, run + heading, run + 2 * heading, run - heading]; for (let d = 3; d <= AHEAD; d++) other.push(run + d * heading); for (const k of files.keys()) if (!near(k)) files.delete(k);
   for (const r of other) g.push(r * 4); for (const r of other) if (r !== run - heading) for (const k of [2, 1, 3]) g.push(r * 4 + k);
   if (eager) { const runs = Math.ceil(count / span); for (const k of [0, 2, 1, 3]) for (let d = 0; d < runs; d++) g.push((run + d) * 4 + k, (run - d) * 4 + k); }
   wants = [...new Set(g)].filter(x => banks[x]); fetching();
  }
- let eager = false; const rest = p => Math.round(Math.min(p, Math.floor((count - 1) / each) * each) / each) * each, clampIndex = i => Math.min(count - 1, Math.max(0, i));
+ let eager = false; const rest = p => film.lively && p >= closing ? last : Math.round(Math.min(p, Math.floor((count - 1) / each) * each) / each) * each, clampIndex = i => Math.min(count - 1, Math.max(0, i));
  const nearestFile = i => { for (let d = 0; d < span; d++) { if (files.has(bundle(clampIndex(i + d)))) return clampIndex(i + d); if (files.has(bundle(clampIndex(i - d)))) return clampIndex(i - d); } return -1; };
  function piece(k, x, y, w, h) { gl.useProgram(k.p); gl.uniform4f(k.box, x, y, w, h); gl.uniform2f(k.stage, canvas.width, canvas.height); }
  const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); }, stamp = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -163,6 +203,8 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   for (const x of v.sets) if (!still[x.i]) return false;
   const t = performance.now(), sa = crisp.get(a), sb = crisp.get(b), ca = sa ? Math.min(1, (t - sa.since) / 220) : 0, cb = sb ? Math.min(1, (t - sb.since) / 220) : 0;
   easing = sa && ca < 1 || w > 0 && sb && cb < 1;
+  // bubbles go on rising from where the picture has them, gently at first
+  const sparkling = film.lively && swarm && settled === 1 && a === last && ca > 0, gone = Math.min(50, t - lastDraw); lastDraw = t; if (sparkling && live === 0) aged = 0; live = Math.min(1, Math.max(0, live + (sparkling ? gone / 260 : -gone / 180))); if (live > 0 && !film.hush) { aged += gone / 1000 * RATE * Math.min(1, .15 + aged / 9); fresh = true; } restless = live > 0 && !film.hush;
   const key = a + '/' + b + '/' + w.toFixed(3) + '/' + v.key + '/' + ca.toFixed(2) + '/' + cb.toFixed(2); if (key === shown && !fresh) return true; shown = key; fresh = false;
   const D = v.dots, A = ready.get(a), B = ready.get(b); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
   for (const x of v.sets) {
@@ -173,11 +215,11 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   if (v.shine.w > 0) { piece(kit.shine, v.shine.x * D, v.shine.y * D, v.shine.wide * D, v.shine.high * D); gl.uniform1f(kit.shine.w, v.shine.w); stamp(); }
   for (const x of v.pools) { const s = still[sets.length + x.i]; if (!s) continue; const n = v.glass.w * 2; piece(kit.light, (v.glass.x - v.glass.w * .5) * D, (v.glass.y + v.glass.w * 2.5 * .74286) * D, n * D, n * s.h / s.w * D); bind(0, s.t); gl.uniform1f(kit.light.w, x.o); stamp(); }
   const g = kit.glass; piece(g, v.glass.x * D, v.glass.y * D, v.glass.w * D, v.glass.w * 2.5 * D); [A, B, sa || sb || A, sb || sa || B].forEach((x, k) => { bind(k + 4, x.c); bind(k, x.t); }); gl.uniform2f(g.crisp, ca, cb);
-  gl.uniform1f(g.w, w); gl.uniform2f(g.topA, skip[a] / H, (H - skip[a] - 1.2) / H); gl.uniform2f(g.topB, skip[b] / H, (H - skip[b] - 1.2) / H); gl.uniform2f(g.fade, ...v.glass.fade); stamp(); film.view = [a, b, w]; film.crisp = [ca, cb]; return true;
+  gl.uniform1f(g.w, w); gl.uniform2f(g.topA, skip[a] / H, (H - skip[a] - 1.2) / H); gl.uniform2f(g.topB, skip[b] / H, (H - skip[b] - 1.2) / H); gl.uniform2f(g.fade, ...v.glass.fade); stamp(); if (live > 0) sparkle(v, ca > 0 ? sa : A); film.view = [a, b, w]; film.crisp = [ca, cb]; return true;
  }
  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { begin(); opening.clear(); waiting.length = 0; busy = null; furnish(); changed(); });
  const film = {
-  start, view: null, ready, files, get cost() { return cost; }, finer: false, crisp: null, get idle() { return !busy && !waiting.length && !easing && (settled === 1 || !fine); },
+  start, view: null, ready, files, get cost() { return cost; }, finer: false, lively: false, hush: false, crisp: null, get live() { return [live, aged]; }, get idle() { return !busy && !waiting.length && !easing && !restless && (settled === 1 || !fine); },
   onchange(fn) { changed = fn; }, eager() { eager = true; plan(); },
   /** Moment f, how many film frames pass in a millisecond, and where everything stands. Says whether it could be drawn. */
   show(f, pace, view) {
@@ -185,6 +227,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
    // how close together the pictures lie just ahead
    const p = Math.floor(index(f)), q = clampIndex(p + heading * 8), d = Math.abs(at[q] - at[p]) / Math.abs(q - p) || 1; speed = pace / d; flow += (Math.abs(speed) - flow) * .3; if (flow < 1e-5) flow = 0;
    const t = performance.now(), gone = Math.min(50, t - lastShow); lastShow = t; if (fine) settled = Math.min(1, Math.max(0, settled + (Math.abs(pace) < 1e-5 ? gone / 260 : -gone / 120)));
+   if (film.lively && !calling && (f >= at[last] - 10 || flow === 0 && f > at[last] - 75)) callSwarm(); // never in the middle of a change of scene
    if (hands === null || hands.length) { hand(); plan(); } else plan(); refine(); return draw(view);
   },
   can(f) { const p = index(f); return ready.has(Math.floor(p)) && ready.has(Math.ceil(p)); },

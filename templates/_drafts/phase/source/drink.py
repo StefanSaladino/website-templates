@@ -196,6 +196,8 @@ if wet:
 T_=time.time()
 import extras,garnish
 extras.add(globals());garnish.add(globals())
+if os.environ.get('RISE'):
+    import rise;rise.bake(globals(),os.environ['RISE']);sys.exit()
 print('extras',round(time.time()-T_,1));print('built',round(time.time()-T0,1),flush=True)
 def shoot(p):
     bpy.context.scene.render.filepath=p;T1=time.time();bpy.ops.render.render(write_still=True);print('rendered',round(time.time()-T1,1),flush=True)
