@@ -1,9 +1,12 @@
 'use strict';
-const version=12;
+const version=13;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
 const end=413,motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(max-aspect-ratio:11/10)');
+// How much of the stage the glass takes, over the widths in `chapters`. On a phone it may grow until it nears the lines above it (see layout), on a wide screen until the falling peel nears the top edge.
+// It stands low on the counter. Serve's counter ends early, so that photograph is a little larger and reaches under the foot.
+const MOST=[1.2,1.08],STAND=.94,REACH=[1,1,1,1,1,1,1.07];let big=MOST[1];
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x)),ramp=(a,b,f)=>{let x=clamp((f-a)/(b-a));return x*x*(3-2*x)};
 const scenes=[...document.querySelectorAll('.scene')];
 // First and last frame of the vertical transition, chapter landing,
@@ -45,8 +48,8 @@ const focus=scenes.map(el=>parseFloat(el.style.getPropertyValue('--focus'))/100)
 const angle=(d,w,h)=>{const s=Math.sin(d*Math.PI/180),c=-Math.cos(d*Math.PI/180),l=Math.abs(w*s)+Math.abs(h*c);return[s*w/l,c*h/l]};
 function place(x,iw,ih){
  const W=screenBox.width,H=x.h,z=1+.06*x.lift,t=-x.offset*.16*H,mobile=portrait.matches;
- const k=mobile?Math.max(W/iw,H/ih):0,dw=mobile?iw*k:W,dh=mobile?ih*k:H,ox=(W-dw)*(mobile?focus[x.i]:0),oy=(H-dh)*.8;
- const put=[((W/2-W/2/z)-ox)/dw,((.8*H-(t+.8*H)/z)-oy)/dh,W/z/dw,H/z/dh],d=dark(x.i);
+ const more=REACH[x.i],k=mobile?Math.max(W/iw,H/ih):0,dw=mobile?iw*k:W,dh=mobile?ih*k:H,ox=(W-dw)*(mobile?focus[x.i]:0),oy=(H-dh)*.8;
+ const put=[((W/2-W/2/z/more)-ox)/dw,((.8*H-(t+.8*H)/z)-oy)/dh,W/z/more/dw,H/z/more/dh],d=dark(x.i);
  if(mobile)return{put,wash:tones[x.i],stops:d?[1,.3,.5,.6]:[1,.25,.82,.54],dir:[0,1]};
  if(d)return{put,wash:[4/255,3/255,21/255],stops:[1/3,.315,1/6,.63],dir:angle(155,W,H)};
  if(x.i===0)return{put,wash:[245/255,228/255,1],stops:[2/3,.27,1/3,.54],dir:angle(110,W,H)};
@@ -70,14 +73,14 @@ function arrange(f){
   w=30.3-3.5*ramp(319,350,f);
  }
  const closeUp=ramp(152,185,f)*(1-ramp(219,257,f));
- const factor=motion.matches?1:1+(next>=5?-.032:.028)*lift+.067*closeUp;
- const size=Math.min(h*w/100,width*(mobile?.705:.349))*factor;
- const foot=mobile?.866:.881;
+ const factor=motion.matches?1:1+(next>=5?-.032:.028)*lift+(mobile?.03:.067)*closeUp;
+ const size=Math.min(h*w/100,width*(mobile?.705:.349))*factor*big;
+ const foot=STAND;
  const y=h*(foot-(motion.matches?0:(next>=5?.023:.045)*lift))-.806*size;
  // the light corner behind the name fades where a dark set comes up to it
  const low=Math.floor(scene),glow=1-(dark(low)?1:0)-((dark(low+1)?1:0)-(dark(low)?1:0))*ramp(.5,.82,scene-low),dressed=clamp(scene-4);
  return{f,next,slide,scene,index,direction,mobile,lift,sets,place,x,y,size,dots:canvas.width/width,
-  glass:{x:width*x/100-size/2,y:y-.6171*2.5*size,w:size,fade:mobile?[.16-.09*dressed,.26-.10*dressed]:[-2,-1]},
+  glass:{x:width*x/100-size/2,y:y-.6171*2.5*size,w:size,fade:mobile?[.18-.06*dressed,.25-.08*dressed]:[-2,-1]},
   shine:{w:glow,x:width*(mobile?.09-.27:.09-.27),y:h*.05-innerHeight*.15,wide:innerWidth*.54,high:innerHeight*.3},
   pools:light(index,f,Math.max(0,1-lift*1.15)),key:f};
 }
@@ -88,7 +91,7 @@ function standIn(v){
   el.hidden=!visible;
   if(!visible)continue;
   el.style.transform='translate3d(0,'+offset*100+'%,0)';
-  el.firstElementChild.style.transform='translate3d(0,'+(-offset*16)+'%,0) scale('+(1+.06*v.lift)+')';
+  el.firstElementChild.style.transform='translate3d(0,'+(-offset*16+80*(REACH[i]-1))+'%,0) scale('+(1+.06*v.lift)*REACH[i]+')';
  }
  glass.classList.toggle('dressed',v.index>=5);
  for(const el of[glass,shadow]){el.style.left=v.x+'%';el.style.top=v.y+'px';el.style.width=v.size+'px'}
@@ -234,16 +237,25 @@ window.addEventListener('keydown',e=>{
  const n=({ArrowRight:active+1,ArrowLeft:active-1,Home:0,End:6})[e.key];
  if(n!=null){e.preventDefault();go(chapters[clamp(n,0,6)][2])}
 });
+// The room between each scene's lines and the foot, over the height of its glass: 1.67 widths to the rim, 1.9 to the top of the flower.
+function room(){
+ if(!portrait.matches)return MOST[1];
+ const h=screenBox.height,width=screenBox.width,foot=h*STAND;
+ return words.reduce((most,{el},n)=>{
+  const i=n===7?3:n,bottom=el.offsetTop+Math.max(...[...el.children].filter(x=>x.offsetParent===el&&x.id!=='cue').map(x=>x.offsetTop+x.offsetHeight));
+  return Math.min(most,(foot-bottom-11)/(i>4?1.9:i===3?1.72:1.67)/Math.min(h*(i>4?.268:.303),width*.705));
+ },MOST[0]);
+}
 function layout(){
- screenBox=stage.getBoundingClientRect();
+ screenBox=stage.getBoundingClientRect();big=Math.max(1,room());
  // sharp enough for the pictures, without asking a phone for dots nobody sees
  const dpr=Math.min(devicePixelRatio||1,film.fine?3:2.5,Math.sqrt(4.2e6/(screenBox.width*screenBox.height)));
  reel?.resize(Math.round(screenBox.width*dpr),Math.round(screenBox.height*dpr));
- if(reel)reel.finer=!navigator.connection?.saveData&&(portrait.matches?Math.min(screenBox.height*.303,screenBox.width*.705):Math.min(screenBox.height*.46,screenBox.width*.349))*dpr>400;
+ if(reel)reel.finer=!navigator.connection?.saveData&&(portrait.matches?Math.min(screenBox.height*.303,screenBox.width*.705):Math.min(screenBox.height*.46,screenBox.width*.349))*dpr*big>400;
  span=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
  previous=active=-1;writeScroll(cursor);tick();
 }
-window.addEventListener('resize',layout);
+window.addEventListener('resize',layout);document.fonts?.ready.then(layout);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)takeOver()});
 motion.addEventListener('change',()=>go(motion.matches?end:0,true));
 if('scrollRestoration' in history)history.scrollRestoration='manual';
