@@ -1,5 +1,5 @@
 'use strict';
-const version=6;
+const version=7;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
@@ -228,8 +228,9 @@ window.addEventListener('keydown',e=>{
 function layout(){
  screenBox=stage.getBoundingClientRect();
  // sharp enough for the pictures, without asking a phone for dots nobody sees
- const dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(4.2e6/(screenBox.width*screenBox.height)));
+ const dpr=Math.min(devicePixelRatio||1,film.fine?3:2.5,Math.sqrt(4.2e6/(screenBox.width*screenBox.height)));
  reel?.resize(Math.round(screenBox.width*dpr),Math.round(screenBox.height*dpr));
+ if(reel)reel.finer=!navigator.connection?.saveData&&(portrait.matches?Math.min(screenBox.height*.303,screenBox.width*.705):Math.min(screenBox.height*.46,screenBox.width*.349))*dpr>600;
  span=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
  previous=active=-1;writeScroll(cursor);tick();
 }

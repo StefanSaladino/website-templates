@@ -13,14 +13,16 @@ The scene positions, camera movement, animation and chapter text all derive from
 Nothing may be decoded, laid out or repainted in the middle of a change of scene, because a phone drops frames exactly there.
 
 - `film.js` draws the whole stage in one WebGL canvas: the two sets in view, the light on the counter and the glass. Between two pictures of the glass it melts one into the other. Where something falls fast it holds the nearest picture, so nothing shows double.
-- `unpack.js` opens the pictures in two workers and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. The same few blocks of memory are used again and again. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
-- `film/` holds the 725 pictures (25 MB in all) in small bundles, each with every fourth picture of a run of 24. The bundles around the reader load first, then one of every four over the whole film, then the rest. A picture is an ordinary WebP: colours on the left, how solid each point is on the right.
+- `unpack.js` opens the pictures in two workers with Google's WebP decoder, built for the web as `open.wasm` (150 KB, source in `source/webp`), and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. Opening them through a canvas left six megabytes of waste per picture, which made memory climb and the phone stop to clear it. Now the same few blocks are used again and again, and a picture stays in its stored form (brightness, and colour at half the size) until the graphics chip finishes it. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
+- `film/` holds the 725 pictures (25 MB in all) in small bundles, each with every fourth picture of a run of 24. They are kept on the visitor's disk (the browser's cache storage), and only the bundles near the reader sit in memory. The bundles around the reader load first, then one of every four over the whole film, then the rest. A picture is an ordinary WebP: colours on the left, how solid each point is on the right.
 - `map.js` lists the moment of every picture, which steps are fast, and where each picture sits in its bundle.
 - The titles stand ready in eight blocks that only move and fade. On a phone a title appears above the glass once the new set is behind it. The section screen readers use is separate and follows when the scroll rests.
 - `place()` in phase.js repeats the numbers of phase.css for the sets and their soft wash. Change both together.
 - The page's own pictures of the sets, `counter/` and `stills/` stand in while the film loads, and without WebGL.
 
 Raise `version` in phase.js and the asset queries in index.html together when publishing a new render. No runtime third-party requests are needed.
+
+Memory, measured in Chromium at phone size over an empty tab, scrolling through once: about 410 MB at most with this player, 720 MB before it.
 
 ## Rebuilding the film
 
