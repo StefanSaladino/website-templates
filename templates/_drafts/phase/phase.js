@@ -1,5 +1,5 @@
 'use strict';
-const version=9;
+const version=10;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];

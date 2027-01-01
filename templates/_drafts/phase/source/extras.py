@@ -99,7 +99,12 @@ def add(g):
         # sheets of bubbles sit against the ice, never inside it
         if os.environ.get('CALM'): # the picture under the moving bubbles: only those still clinging to ice and glass
             from scipy.spatial import cKDTree
-            free=np.array([[float(x) for x in l.split()[5:8]] for l in open(SIM+'rise.txt') if l[0]=='0']);ok&=cKDTree(free).query(np.array(D['fizz'])[:,:3])[0]>.0005
+            free=[];x=F-396 # the frame rise.cpp starts at
+            for l in open(SIM+'rise.txt'):
+                l=l.split();k=x-int(l[2]);n_=int(l[4])
+                if l[0]!='2' and -1e-6<=k<n_-1+1e-6:
+                    a=int(min(max(k,0),n_-1));b_=min(a+1,n_-1);p_=np.array(l[5:],float).reshape(-1,4)[:,:3];free.append(p_[a]+(p_[b_]-p_[a])*(k-a))
+            near_=cKDTree(np.array(free)).query(np.array(D['fizz'])[:,:3])[0]<.0015;print('loose',len(free),'found',near_.sum(),flush=True);ok&=~near_
         P=b[ok,:3];r=r[ok];in_=g['ice_dist'](P)>r*.6;P=P[in_];r=r[in_]
         v,f,n=balls(P,np.stack([r,r*.94,r],-1),8,12);fz=dielectric('fizz',LIQ,AIR);b=[x for x in fz.t.nodes if x.type=='BSDF_GLASS'][0];mx=[x for x in fz.t.nodes if x.type=='MIX_SHADER'][0]
         fz.t.links.new(fz.n('MixShader',{0:.16,1:b.outputs[0],2:fz.n('BsdfDiffuse',{'Color':(1,1,1,1)}).outputs[0]}).outputs[0],mx.inputs[1]);mesh('fizz',v,f,fz.m,n)

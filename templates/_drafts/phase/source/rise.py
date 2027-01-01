@@ -32,10 +32,16 @@ def bake(g,out):
     for l in L:R.append(np.array(l[5:]).reshape(-1,4));at.append(at[-1]+len(R[-1]))
     A=np.vstack(R);P=A[:,:3].copy();r=A[:,3]*.85
     lim=rad(np.clip(P[:,1],BASE,RIM))-r-.004;q=np.hypot(P[:,0],P[:,2]);k=np.where(q>lim,lim/np.maximum(q,1e-6),1);P[:,0]*=k;P[:,2]*=k
-    Q,ok,p,_=see(P,ob);up=eye_of(ob)[2];sx=np.abs(see(P+np.array([1.,0,0])*r[:,None],ob)[0]-see(P-np.array([1.,0,0])*r[:,None],ob)[0])[:,0]/2;sy=np.abs(see(P+up*r[:,None],ob)[0]-see(P-up*r[:,None],ob)[0])[:,1]/2
-    # what stands between the wall and the bubble
-    ice=np.zeros(len(P),bool)
-    for s in np.linspace(.02,.97,40):ice|=g['ice_dist'](p+(P-p)*s)<-.012
+    import seen
+    e_,a_,up=[np.asarray(q,float) for q in eye_of(ob)];pr=[g['pose'](k) for k in range(3)];pos=np.array([q[0] for q in pr]);rot=np.array([q[1] for q in pr]);nan=np.full((len(P),2),np.nan)
+    view=lambda P,q=nan:seen.see(P.copy(),e_,a_,up,pos,rot,q)
+    Q,E,wet,ice=view(P)
+    for _ in range(2): # a bubble that lost its way starts again from its neighbour on the path
+        bad=E>.004;near=Q.copy();near[1:][bad[1:]]=Q[:-1][bad[1:]];q2=np.where(bad[:,None],near,np.nan);n_=np.where(bad)[0]
+        if len(n_):
+            A_=view(P[n_],q2[n_]);b=A_[1]<E[n_];Q[n_[b]],E[n_[b]],wet[n_[b]],ice[n_[b]]=A_[0][b],A_[1][b],A_[2][b],A_[3][b]
+    ok=E<.004;h=np.maximum(r,.004);X1,X2=view(P+np.array([1.,0,0])*h[:,None],Q),view(P-np.array([1.,0,0])*h[:,None],Q);Y1,Y2=view(P+up*h[:,None],Q),view(P-up*h[:,None],Q)
+    sx=np.abs(X1[0]-X2[0])[:,0]/2*r/h;sy=np.abs(Y1[0]-Y2[0])[:,1]/2*r/h;p=ray(Q,ob)[0]
     import bpy
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
@@ -49,6 +55,6 @@ def bake(g,out):
                 if t.ray_cast(a,v.normalized(),v.length)[0] is not None:gar[i]=True;continue
                 a=Vector(to_b(e));b=Vector(to_b(p[i]));v=b-a
                 if t.ray_cast(a,v.normalized(),v.length)[0] is not None:gar[i]=True
-    print('bubbles',len(L),'points',len(P),'found',ok.mean().round(3),'behind ice',ice.mean().round(3),'behind garnish',gar.mean().round(3),[o.name for o in bpy.data.objects if o.type=='MESH'])
+    print('bubbles',len(L),'points',len(P),'found',ok.mean().round(3),'behind ice',(ice>0).mean().round(3),'behind garnish',gar.mean().round(3),[o.name for o in bpy.data.objects if o.type=='MESH'])
     # as fractions of the picture's width and height
-    np.savez(out,kind=[int(l[0]) for l in L],wait=[l[2] for l in L],cycle=[l[3] for l in L],at=at,x=Q[:,0]/2.8+.5,y=.5-(Q[:,1]-.82)/7,rx=sx/2.8,ry=sy/7,ok=ok,ice=ice,gar=gar,z=P[:,2],P=P,depth=np.linalg.norm(P-p,axis=1))
+    np.savez(out,kind=[int(l[0]) for l in L],wait=[l[2] for l in L],cycle=[l[3] for l in L],at=at,x=Q[:,0]/2.8+.5,y=.5-(Q[:,1]-.82)/7,rx=sx/2.8,ry=sy/7,ok=ok,ice=ice,gar=gar,z=P[:,2],P=P,depth=wet,miss=E)
