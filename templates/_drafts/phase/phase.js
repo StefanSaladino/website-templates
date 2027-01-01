@@ -1,5 +1,5 @@
 'use strict';
-const version=10;
+const version=8;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
@@ -120,13 +120,13 @@ function compose(v){
  if(index!==active){
   active=index;
   buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  cue.inert=index!==0;again.inert=index!==6;
  }
  const part=(Math.round(f/end*500)/5)+'%';if(part!==bar){bar=part;seek.value=Math.round(f);seek.style.setProperty('--progress',part)}
 }
 // What a screen reader hears follows once the scroll has come to rest.
 function speak(){
  const index=active,turned=index===3&&cursor>=235,now=turned?7:index;
- if(cue.inert!==(index!==0))cue.inert=index!==0;if(again.inert!==(index!==6))again.inert=index!==6;
  seek.setAttribute('aria-valuetext',buttons[index].textContent+' · '+Math.round(cursor/end*100)+'%');
  if(now===spoken)return;spoken=now;
  const c=turned?bloom:chapters[index].slice(5);$('.read .label').textContent=c[0];$('h1').textContent=c[1];$('.read p').textContent=c[2];poster.alt=c[3];
@@ -190,8 +190,7 @@ function update(now){
  if(cursor!==previous){view=arrange(cursor);compose(view);previous=cursor}
  paint(cursor,playing?.022:(cursor-before)/dt,view);
  if(cursor!==target||playing||reel&&!reel.idle)tick();else clock=0;
- // the drink at the end keeps moving, which is no news for a screen reader
- if(cursor!==before||!update.rest){clearTimeout(update.rest);update.rest=setTimeout(speak,350)}
+ clearTimeout(update.rest);update.rest=setTimeout(speak,350);
 }
 function setPlaying(value){
  playing=value;automatic=false;pull=0;stalled=performance.now();
@@ -218,8 +217,7 @@ for(const event of ['wheel','touchstart'])window.addEventListener(event,e=>{
 buttons.forEach((b,i)=>b.addEventListener('click',()=>go(chapters[i][2])));
 seek.addEventListener('input',()=>go(+seek.value,true));play.onclick=toggle;
 $('#home').onclick=again.onclick=()=>go(0);cue.onclick=()=>go(chapters[1][2]);
-$('#recipe').onclick=()=>{takeOver();sheet.showModal();if(reel)reel.hush=true};
-sheet.addEventListener('close',()=>{if(reel)reel.hush=false;tick()});
+$('#recipe').onclick=()=>{takeOver();sheet.showModal()};
 sheet.onclick=e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)sheet.close()}};
 window.addEventListener('keydown',e=>{
  if(sheet.open||e.target.matches('input')||e.altKey||e.metaKey||e.ctrlKey)return;
@@ -232,7 +230,6 @@ function layout(){
  // sharp enough for the pictures, without asking a phone for dots nobody sees
  const dpr=Math.min(devicePixelRatio||1,film.fine?3:2.5,Math.sqrt(4.2e6/(screenBox.width*screenBox.height)));
  reel?.resize(Math.round(screenBox.width*dpr),Math.round(screenBox.height*dpr));
- if(reel)reel.lively=!motion.matches&&!navigator.connection?.saveData;
  if(reel)reel.finer=!navigator.connection?.saveData&&(portrait.matches?Math.min(screenBox.height*.303,screenBox.width*.705):Math.min(screenBox.height*.46,screenBox.width*.349))*dpr>600;
  span=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
  previous=active=-1;writeScroll(cursor);tick();
