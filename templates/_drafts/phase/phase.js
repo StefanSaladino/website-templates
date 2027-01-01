@@ -1,8 +1,8 @@
 'use strict';
-const version=5;
+const version=6;
 const $=s=>document.querySelector(s);
-const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('#glass canvas');
-const seek=$('#seek'),play=$('#play'),text=$('#text'),cue=$('#cue'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
+const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
+const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
 const end=413,motion=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(max-aspect-ratio:11/10)');
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x)),ramp=(a,b,f)=>{let x=clamp((f-a)/(b-a));return x*x*(3-2*x)};
 const scenes=[...document.querySelectorAll('.scene')];
@@ -17,89 +17,128 @@ const chapters=[
  [319,343,371,36,43,'Lemon twist  /  Viola','Garnish','Twist the peel to release its oils. Rest it on the rim beside an edible viola.','A lemon twist and a violet flower settling on the rim'],
  [373,403,413,67.2,43,'Butterfly pea gin & tonic','PHASE','Serve it cold, while the tonic still sparkles.','The finished rose gin and tonic on a dark marble bar']
 ];
-// Shadow and coloured light on the counter, rendered with the same glass. Each
+// Every title stands ready in a block of its own, so that a change of scene only moves and fades: nothing is written, coloured or laid out while someone scrolls.
+const bloom=['Butterfly pea  /  Colour change','Bloom','Lemon lowers the pH. The last blue streaks dissolve into rose pink.','The whole drink has turned rose pink'];
+const dark=i=>i===2||i===6;
+const words=[...chapters.map(c=>c.slice(5)),bloom].map(([label,title,copy],n)=>{
+ const i=n===7?3:n,el=document.createElement('div');el.className='text'+(i>0&&i<6?' chapter':'')+(i%2?' right':'')+(i===5?' long':'')+(i===6?' final':'')+(dark(i)?' light':'');
+ for(const[tag,line]of[['label',label],['title',title],['p',copy]]){const part=document.createElement(tag==='p'?'p':'div');part.textContent=line;part.setAttribute('aria-hidden','true');if(tag!=='p')part.className=tag;el.append(part)}
+ if(n===0)el.append($('#cue'));if(n===6)el.append($('#again'));
+ stage.insertBefore(el,$('#notice'));return{el,o:-1,y:null};
+});
+const cue=$('#cue'),again=$('#again');again.hidden=false;
+text.className='read';
+// The counter's shadow and coloured light, rendered with the same glass. Each
 // belongs to a moment of the film; neighbours in one setting melt into each other.
-const pools=counter.map(([f,file])=>{const im=new Image();im.alt='';im.decoding='async';im.src='counter/'+file+'?v='+version;shadow.append(im);return{f,im,o:-1}});
+const pools=counter.map(([f,file],i)=>({i,f,file:'counter/'+file+'?v='+version,scene:chapters.findLastIndex(c=>f>=c[0]),im:null}));
 function light(index,f,strength){
- const own=pools.filter(p=>chapters.findLastIndex(c=>p.f>=c[0])===index);
- for(const p of pools){
-  let o=0;const i=own.indexOf(p);
-  if(i>=0){
-   const a=own[i-1],b=own[i+1];
-   o=f<=p.f?(a?ramp(a.f,p.f,f):1):(b?1-ramp(p.f,b.f,f):1);
-  }
-  o=Math.round(o*strength*200)/200;
-  if(o!==p.o){p.o=o;p.im.style.opacity=o;p.im.style.visibility=o?'visible':'hidden'}
- }
+ const own=pools.filter(p=>p.scene===index),out=[];
+ own.forEach((p,i)=>{
+  const a=own[i-1],b=own[i+1],o=strength*(f<=p.f?(a?ramp(a.f,p.f,f):1):(b?1-ramp(p.f,b.f,f):1));
+  if(o>.004)out.push({i:p.i,o});
+ });
+ return out;
+}
+// How a set photograph fills its strip, and the soft wash over it. The numbers are those of phase.css, which shows the same sets while the film loads.
+const tones=scenes.map(el=>el.style.getPropertyValue('--tone').match(/[0-9a-f]{2}/gi).map(h=>parseInt(h,16)/255));
+const focus=scenes.map(el=>parseFloat(el.style.getPropertyValue('--focus'))/100);
+const angle=(d,w,h)=>{const s=Math.sin(d*Math.PI/180),c=-Math.cos(d*Math.PI/180),l=Math.abs(w*s)+Math.abs(h*c);return[s*w/l,c*h/l]};
+function place(x,iw,ih){
+ const W=screenBox.width,H=x.h,z=1+.06*x.lift,t=-x.offset*.16*H,mobile=portrait.matches;
+ const k=mobile?Math.max(W/iw,H/ih):0,dw=mobile?iw*k:W,dh=mobile?ih*k:H,ox=(W-dw)*(mobile?focus[x.i]:0),oy=(H-dh)*.8;
+ const put=[((W/2-W/2/z)-ox)/dw,((.8*H-(t+.8*H)/z)-oy)/dh,W/z/dw,H/z/dh],d=dark(x.i);
+ if(mobile)return{put,wash:tones[x.i],stops:d?[1,.3,.5,.6]:[1,.25,.82,.54],dir:[0,1]};
+ if(d)return{put,wash:[4/255,3/255,21/255],stops:[1/3,.315,1/6,.63],dir:angle(155,W,H)};
+ if(x.i===0)return{put,wash:[245/255,228/255,1],stops:[2/3,.27,1/3,.54],dir:angle(110,W,H)};
+ return{put,wash:[1,1,1],stops:[.4,.15,.2,.3],dir:angle(135,W,H)};
 }
 // One scroll position drives both the strip of sets and the exposure
 // of the transparent film. No resetting or crossfading the glass.
-let active=-1,previous=-1,screenBox;
-function compose(f){
+let active=-1,previous=-1,screenBox,spoken=-1,header=null,view=null,bar='';
+function arrange(f){
  const next=chapters.findLastIndex(c=>f>=c[0]);
  const row=chapters[next],prev=chapters[Math.max(0,next-1)];
  const progress=next?ramp(row[0],row[1],f):1;
  const slide=motion.matches?Math.round(progress):progress;
  const scene=next-1+slide,index=Math.round(scene),lift=Math.sin(slide*Math.PI);
- const direction=scene-index,chapter=chapters[index];
- const mobile=portrait.matches;
- for(let i=0;i<scenes.length;i++){
-  const el=scenes[i],offset=i-scene,visible=Math.abs(offset)<1;
-  el.hidden=!visible;
-  if(!visible)continue;
-  el.style.transform='translate3d(0,'+offset*100+'%,0)';
-  el.firstElementChild.style.transform='translate3d(0,'+(-offset*16)+'%,0) scale('+(1+.06*lift)+')';
- }
- const bloom=index===3&&f>=235;
- if(index!==active){
-  active=index;
-  buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
-  text.className=(index>0&&index<6?'chapter ':'')+(index%2?'right ':'')+(index===5?'long ':'')+(index===6?'final':'');
-  glass.classList.toggle('dressed',index>=5);
-  $('#again').hidden=index!==6;cue.hidden=index!==0;
- }
- const [,,,,,label,title,copy,alt]=chapter;
- const message=bloom?'Lemon lowers the pH. The last blue streaks dissolve into rose pink.':copy;
- if($('#text p').textContent!==message||!poster.dataset.ready){
-  $('.label').textContent=bloom?'Butterfly pea  /  Colour change':label;
-  $('h1').textContent=bloom?'Bloom':title;
-  $('#text p').textContent=message;
-  poster.alt=bloom?'The whole drink has turned rose pink':alt;poster.dataset.ready='1';
- }
- const dark=i=>i===2||i===6;
- stage.classList.toggle('dark',dark(index));
- stage.classList.toggle('dark-top',dark(Math.floor(scene+.1)));
- const swap=motion.matches?1:1-ramp(.22,.47,Math.abs(direction));
- const change=motion.matches||index!==3?1:ramp(0,6,Math.abs(f-235));
- text.style.opacity=swap*change;
- text.style.translate='0 '+(-direction*(mobile?36:68))+'vh';
+ const mobile=portrait.matches,direction=scene-index,width=screenBox.width,h=screenBox.height;
+ const sets=scenes.map((_,i)=>({i,offset:i-scene,lift,y:(i-scene)*(h+1),h:h+1})).filter(x=>Math.abs(x.offset)<1);
  const blend=(a,b)=>a+(b-a)*slide;
  let x=blend(prev[3],row[3]),w=blend(prev[4],row[4]);
- const h=screenBox.height;
  if(mobile){
   x=50+(x-50)*.22;
   w=30.3-3.5*ramp(319,350,f);
  }
  const closeUp=ramp(152,185,f)*(1-ramp(219,257,f));
  const factor=motion.matches?1:1+(next>=5?-.032:.028)*lift+.067*closeUp;
- const size=Math.min(h*w/100,screenBox.width*(mobile?.705:.349))*factor;
+ const size=Math.min(h*w/100,width*(mobile?.705:.349))*factor;
  const foot=mobile?.866:.881;
  const y=h*(foot-(motion.matches?0:(next>=5?.023:.045)*lift))-.806*size;
- glass.style.left=x+'%';glass.style.top=y+'px';glass.style.width=size+'px';
- glass.style.transform='translate(-50%,-61.71%)';
- shadow.style.left=x+'%';shadow.style.top=y+'px';shadow.style.width=size+'px';
- light(index,f,Math.max(0,1-lift*1.15));
- seek.value=Math.round(f);seek.style.setProperty('--progress',f/end*100+'%');
- seek.setAttribute('aria-valuetext',buttons[index].textContent+' · '+Math.round(f/end*100)+'%');
+ // the light corner behind the name fades where a dark set comes up to it
+ const low=Math.floor(scene),glow=1-(dark(low)?1:0)-((dark(low+1)?1:0)-(dark(low)?1:0))*ramp(.5,.82,scene-low),dressed=clamp(scene-4);
+ return{f,next,slide,scene,index,direction,mobile,lift,sets,place,x,y,size,dots:canvas.width/width,
+  glass:{x:width*x/100-size/2,y:y-.6171*2.5*size,w:size,fade:mobile?[.16-.09*dressed,.26-.10*dressed]:[-2,-1]},
+  shine:{w:glow,x:width*(mobile?.09-.27:.09-.27),y:h*.05-innerHeight*.15,wide:innerWidth*.54,high:innerHeight*.3},
+  pools:light(index,f,Math.max(0,1-lift*1.15)),key:f};
 }
-// The glass is drawn by film.js. Without WebGL the chapter pictures stand in.
-const reel=openFilm(canvas,film,'film',version);
+// While the film loads, and without WebGL, the page's own pictures stand in.
+function standIn(v){
+ for(let i=0;i<scenes.length;i++){
+  const el=scenes[i],offset=i-v.scene,visible=Math.abs(offset)<1;
+  el.hidden=!visible;
+  if(!visible)continue;
+  el.style.transform='translate3d(0,'+offset*100+'%,0)';
+  el.firstElementChild.style.transform='translate3d(0,'+(-offset*16)+'%,0) scale('+(1+.06*v.lift)+')';
+ }
+ glass.classList.toggle('dressed',v.index>=5);
+ for(const el of[glass,shadow]){el.style.left=v.x+'%';el.style.top=v.y+'px';el.style.width=v.size+'px'}
+ glass.style.transform='translate(-50%,-61.71%)';
+ for(const p of pools){
+  const o=v.pools.find(q=>q.i===p.i)?.o||0;
+  if(o&&!p.im){p.im=new Image();p.im.alt='';p.im.src=p.file;shadow.append(p.im)}
+  if(p.im)p.im.style.opacity=o;
+ }
+ poster.alt=v.index===3&&v.f>=235?bloom[3]:chapters[v.index][8];
+}
+function compose(v){
+ const{f,index,scene,slide,direction,mobile}=v,turned=index===3&&f>=235;
+ // On a phone the title stands above the glass: the old one leaves before the new set reaches it, and the new one arrives once that set is behind it.
+ // On a wide screen it stands beside the glass and travels with the set.
+ const before=v.next-1,change=motion.matches||index!==3?1:ramp(0,6,Math.abs(f-235));
+ words.forEach((t,n)=>{
+  const i=n===7?3:n,own=n===7?turned:n===3?!turned:true;let o=0,y=0;
+  if(own&&(i===before&&slide<1||i===v.next)){
+   if(motion.matches)o=i===index?1:0;
+   else if(mobile){o=i===before?1-ramp(.12,.42,slide):ramp(.86,.985,slide);y=i===before?-2.4*ramp(.12,.42,slide):2.4*(1-ramp(.86,1,slide))}
+   else{const d=scene-i;o=1-ramp(.12,.36,Math.abs(d));y=-d*68}
+  }
+  o=Math.round(o*change*250)/250;
+  if(o!==t.o){if((o>0)!==(t.o>0))t.el.style.pointerEvents=o>0?'':'none';t.o=o;t.el.style.opacity=o}
+  y=o?y:0;if(o&&y!==t.y){t.y=y;t.el.style.translate='0 '+y+'vh'}
+ });
+ const top=dark(Math.floor(scene+.1));if(top!==header){header=top;stage.classList.toggle('dark-top',top)}
+ if(index!==active){
+  active=index;
+  buttons.forEach((b,i)=>i===index?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+  cue.inert=index!==0;again.inert=index!==6;
+ }
+ const part=(Math.round(f/end*500)/5)+'%';if(part!==bar){bar=part;seek.value=Math.round(f);seek.style.setProperty('--progress',part)}
+}
+// What a screen reader hears follows once the scroll has come to rest.
+function speak(){
+ const index=active,turned=index===3&&cursor>=235,now=turned?7:index;
+ seek.setAttribute('aria-valuetext',buttons[index].textContent+' · '+Math.round(cursor/end*100)+'%');
+ if(now===spoken)return;spoken=now;
+ const c=turned?bloom:chapters[index].slice(5);$('.read .label').textContent=c[0];$('h1').textContent=c[1];$('.read p').textContent=c[2];poster.alt=c[3];
+}
+// Everything is drawn by film.js. Without WebGL the chapter pictures stand in.
+const reel=openFilm(canvas,film,'film',version,scenes.map((el,i)=>({file:el.firstElementChild.getAttribute('src'),tone:tones[i]})),pools);
 const still=f=>chapters.reduce((a,c)=>Math.abs(c[2]-f)<Math.abs(a-f)?c[2]:a,0);
 let posterAt=0,live=false;
-function paint(f,pace){
- const drawn=!!reel&&reel.show(f,pace);
- if(!drawn&&posterAt!==still(f)){posterAt=still(f);poster.src='stills/'+posterAt+'.webp?v='+version}
- if(drawn!==live){live=drawn;poster.style.opacity=drawn?0:1;canvas.style.opacity=drawn?1:0}
+function paint(f,pace,v){
+ const drawn=!!reel&&reel.show(f,pace,v);
+ if(!drawn){standIn(v);if(posterAt!==still(f)){posterAt=still(f);poster.src='stills/'+posterAt+'.webp?v='+version}}
+ if(drawn!==live){live=drawn;stage.classList.toggle('live',drawn)}
  const waiting=reel&&!drawn&&f>0&&f<end;
  clearTimeout(paint.late);
  if(waiting)paint.late=setTimeout(()=>{$('#notice').textContent='Loading the next frames…'},900);
@@ -124,13 +163,20 @@ reel?.onchange(tick);
 let pull=0;
 function follow(dt){
  const smooth=automatic?.26:.12,w=2/smooth,x=w*dt,k=1/(1+x+.48*x*x+.235*x*x*x);
- const reach=(automatic?260:150)*smooth,d=clamp(cursor-target,-reach,reach),goal=cursor-d;
+ const reach=(automatic?260:240)*smooth,d=clamp(cursor-target,-reach,reach),goal=cursor-d;
  const t=(pull+w*d)*dt;let next=goal+(d+t)*k;pull=(pull-w*t)*k;
  if(target>cursor===next>target||Math.abs(target-next)<.012&&Math.abs(pull)<.4){next=target;pull=0}
  cursor=next;
 }
+// Refreshes arrive a little early or late, but the screen shows them evenly: count them in whole beats of the screen.
+// After a hold-up the picture picks up over the next few refreshes instead of leaping.
+const beats=[];let beat=16.7;
+function measure(gap){
+ if(gap>4&&gap<40){beats.push(gap);if(beats.length>21)beats.shift();beat=[...beats].sort((a,b)=>a-b)[beats.length>>1]}
+ return Math.min(Math.max(1,Math.round(gap/beat))*beat,Math.max(34,beat));
+}
 function update(now){
- raf=0;let dt=clock?Math.min(64,now-clock):16;clock=now;
+ raf=0;const dt=clock?measure(now-clock):beat;clock=now;
  let before=cursor;
  if(playing){
   const moving=chapters.some(([a,b])=>cursor>=a&&cursor<b);
@@ -141,9 +187,10 @@ function update(now){
  else if(cursor!==target)follow(dt/1000);
  if(automatic||playing||cursor===end&&before!==end)writeScroll(cursor);
  if(cursor===target)automatic=false;
- paint(cursor,playing?.022:(cursor-before)/dt);
- if(cursor!==previous){compose(cursor);previous=cursor}
+ if(cursor!==previous){view=arrange(cursor);compose(view);previous=cursor}
+ paint(cursor,playing?.022:(cursor-before)/dt,view);
  if(cursor!==target||playing||reel&&!reel.idle)tick();else clock=0;
+ clearTimeout(update.rest);update.rest=setTimeout(speak,350);
 }
 function setPlaying(value){
  playing=value;automatic=false;pull=0;stalled=performance.now();
@@ -162,14 +209,14 @@ function go(n,instant=false){
 function takeOver(){if(playing||automatic){setPlaying(false);target=cursor;writing=-1}}
 window.addEventListener('scroll',()=>{
  if(sheet.open||Math.abs(window.scrollY-writing)<.7)return;
- writing=-1;setPlaying(false);target=convert(clamp(window.scrollY/span)*10.90,0);tick();
+ writing=-1;automatic=false;if(playing)setPlaying(false);target=convert(clamp(window.scrollY/span)*10.90,0);tick();
 },{passive:true});
 for(const event of ['wheel','touchstart'])window.addEventListener(event,e=>{
  if(!sheet.open&&!e.target.closest('button,input,dialog'))takeOver();
 },{passive:true});
 buttons.forEach((b,i)=>b.addEventListener('click',()=>go(chapters[i][2])));
 seek.addEventListener('input',()=>go(+seek.value,true));play.onclick=toggle;
-$('#home').onclick=$('#again').onclick=()=>go(0);cue.onclick=()=>go(chapters[1][2]);
+$('#home').onclick=again.onclick=()=>go(0);cue.onclick=()=>go(chapters[1][2]);
 $('#recipe').onclick=()=>{takeOver();sheet.showModal()};
 sheet.onclick=e=>{if(e.target===sheet){const b=sheet.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)sheet.close()}};
 window.addEventListener('keydown',e=>{
@@ -180,8 +227,9 @@ window.addEventListener('keydown',e=>{
 });
 function layout(){
  screenBox=stage.getBoundingClientRect();
- const dpr=Math.min(devicePixelRatio||1,3),big=Math.min(film.size[0]*1.2,screenBox.width*(portrait.matches?.705:.349)*1.1*dpr,screenBox.height*.47*1.1*dpr);
- reel?.resize(Math.round(big),Math.round(big*2.5));
+ // sharp enough for the pictures, without asking a phone for dots nobody sees
+ const dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(4.2e6/(screenBox.width*screenBox.height)));
+ reel?.resize(Math.round(screenBox.width*dpr),Math.round(screenBox.height*dpr));
  span=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
  previous=active=-1;writeScroll(cursor);tick();
 }

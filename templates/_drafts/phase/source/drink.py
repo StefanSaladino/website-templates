@@ -5,7 +5,8 @@ a=sys.argv
 OUT=a[1];F=float(a[2]);F=int(F) if F==int(F) else F;SC=float(a[3]) if len(a)>3 else 1.;SPP=int(a[4]) if len(a)>4 else 48
 CROP=[float(x) for x in a[5].split(',')] if len(a)>5 else None
 T0=time.time();reset()
-D=json.load(open(SIM+f'f{F:.3f}.json'));lev=D['level'];ob=D['oblique'];wet=lev>BASE+.012
+from turn import turned
+D=turned(json.load(open(SIM+f'f{F:.3f}.json')),F);lev=D['level'];ob=D['oblique'];wet=lev>BASE+.012
 W,H=int(448*SC),int(1120*SC)
 fresh_settings(SPP,W,H)
 if os.environ.get('THREADS'):r0=bpy.context.scene.render;r0.threads_mode='FIXED';r0.threads=int(os.environ['THREADS'])

@@ -8,15 +8,17 @@ V5 keeps V4's composition, settings, copy, timing and choreography. The glass, i
 
 ## Playback
 
-The scene positions, camera movement, animation and chapter text all derive from the same reversible playhead in phase.js. The pace table assigns each transition enough scrolling distance independently of the duration of its pour. A damped spring follows the finger.
+The scene positions, camera movement, animation and chapter text all derive from the same reversible playhead in phase.js. The pace table assigns each transition enough scrolling distance independently of the duration of its pour. A damped spring follows the finger and must keep its speed between scroll events: resetting it there makes the drink lag and then leap.
 
-- `film.js` draws the glass with WebGL. Between two pictures it melts one into the other. Where something falls fast it holds the nearest picture, so nothing shows double.
-- `unpack.js` opens the pictures in two workers and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
+Nothing may be decoded, laid out or repainted in the middle of a change of scene, because a phone drops frames exactly there.
+
+- `film.js` draws the whole stage in one WebGL canvas: the two sets in view, the light on the counter and the glass. Between two pictures of the glass it melts one into the other. Where something falls fast it holds the nearest picture, so nothing shows double.
+- `unpack.js` opens the pictures in two workers and passes them on as plain bytes: picture objects handed over by a worker arrive black in Safari's engine. The same few blocks of memory are used again and again. A refresh sends at most three quarters of a picture to the graphics chip. When someone scrolls faster than the pictures can be opened, it opens every second, fourth or eighth one, evenly.
 - `film/` holds the 725 pictures (25 MB in all) in small bundles, each with every fourth picture of a run of 24. The bundles around the reader load first, then one of every four over the whole film, then the rest. A picture is an ordinary WebP: colours on the left, how solid each point is on the right.
 - `map.js` lists the moment of every picture, which steps are fast, and where each picture sits in its bundle.
-- The bowl is truly see-through: the page's own setting shows through the empty glass. Only what the glass, ice and drink bend is part of the picture.
-- `counter/` has the shadow and coloured light for each moment, laid under the glass and melted into each other.
-- `stills/` stands in while the film loads, and without WebGL.
+- The titles stand ready in eight blocks that only move and fade. On a phone a title appears above the glass once the new set is behind it. The section screen readers use is separate and follows when the scroll rests.
+- `place()` in phase.js repeats the numbers of phase.css for the sets and their soft wash. Change both together.
+- The page's own pictures of the sets, `counter/` and `stills/` stand in while the film loads, and without WebGL.
 
 Raise `version` in phase.js and the asset queries in index.html together when publishing a new render. No runtime third-party requests are needed.
 
@@ -25,6 +27,7 @@ Raise `version` in phase.js and the asset queries in index.html together when pu
 Use Python 3.13 with `pip install bpy numpy scipy pillow numba opencv-python-headless`, a C++17 compiler and several hours without a graphics card. The scripts in `source/` use fixed folders: scratch files in `/home/user/work` and this repository in `/home/user/website-templates`. Replace both paths if yours differ.
 
 1. `physics_fine.cpp` settles the ice, `export.cpp` writes ice, dew, bubbles and pour for any moment. Both use V4's headers.
+`turn.py` turns the first two cubes a little as they fall, so they read as cubes.
 2. `python plan.py` chooses the moments: close together where things move fast on a phone, further apart where little does. Run the exporter for all of them.
 3. `python dye.py 269` lets the lemon fall through the gin: a small three-dimensional flow that carries 2.3 million points, so threads stay fine.
 4. `python drink.py out.exr 201 1 32` renders one moment. `python film.py OUT 1.25 20 2` renders every moment that is missing, coarse first, and can be stopped and started.
