@@ -164,6 +164,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   else {
    const soon = first + heading * Math.min(24, Math.ceil(flow * (cost + 17 * PARTS / PER + 17))), from = heading > 0 ? Math.ceil(soon / stride) : Math.floor(soon / stride);
    for (let n = 0; n < QUEUE; n++) list.push((from + heading * n) * stride); if (heading > 0 ? list.at(-1) >= count - 1 : list.at(-1) <= 0) list.push(heading > 0 ? count - 1 : 0); list.push(first);
+   if (film.held) { const k = Math.floor(here / stride) * stride; list.unshift(k, k + stride); } // the film waits for these two
   }
   for (const k of list) { const i = clampIndex(k); open(files.has(bundle(i)) ? i : nearestFile(i)); }
   const g = []; for (const i of [lo, hi]) g.push(bundle(i)); const run = Math.floor(here / span), other = [run, run + heading, run + 2 * heading, run - heading]; for (let d = 3; d <= AHEAD; d++) other.push(run + d * heading); for (const k of files.keys()) if (!near(k)) files.delete(k);
@@ -202,7 +203,7 @@ function openFilm(canvas, map, folder, version, sets, pools) {
  }
  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { begin(); opening.clear(); waiting.length = 0; busy = null; furnish(); changed(); });
  const film = {
-  start, view: null, ready, files, get cost() { return cost; }, finer: false, crisp: null, get idle() { return !busy && !waiting.length && !easing && !(film.finer && flow >= .0008); },
+  start, view: null, ready, files, get cost() { return cost; }, finer: false, held: false, crisp: null, get idle() { return !busy && !waiting.length && !easing && !(film.finer && flow >= .0008); },
   onchange(fn) { changed = fn; }, eager() { eager = true; plan(); },
   /** Moment f, how many film frames pass in a millisecond, and where everything stands. Says whether it could be drawn. */
   show(f, pace, view) {
@@ -213,7 +214,8 @@ function openFilm(canvas, map, folder, version, sets, pools) {
   },
   // the moment of the next picture that has a finer copy, the way the film was going: a good place to come to rest, sharp and not a blend of two
   rest(f) { return at[rest(index(f))]; },
-  can(f) { const p = index(f); return ready.has(Math.floor(p)) && ready.has(Math.ceil(p)); },
+  // whether the film can go on at moment f: pictures on both sides, near enough to move or melt between (when much happens, not every picture is opened)
+  can(f) { const p = index(f); let a = -1, b = count; for (const k of ready.keys()) { if (k <= p && k > a) a = k; if (k >= p && k < b) b = k; } return a >= 0 && b < count && b - a <= 8; },
   resize(w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; fresh = true; } },
  };
  return film;

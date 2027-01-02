@@ -10,6 +10,8 @@ V5 keeps V4's composition, settings, copy, timing and choreography. The glass, i
 
 The scene positions, camera movement, animation and chapter text all derive from the same reversible playhead in phase.js. The pace table assigns each transition enough scrolling distance independently of the duration of its pour. A damped spring follows the finger and must keep its speed between scroll events: resetting it there makes the drink lag and then leap.
 
+Play goes on as long as there is a picture close by on either side (`can()` in film.js). Where a lot happens in a short time, not every picture is opened, so never make Play wait for one exact picture: it may never come.
+
 The glass is as large as the words allow. `MOST` in phase.js is the limit (1.2 times the widths in `chapters` on a phone, 1.08 on a wide screen); `room()` takes it back on phones where the lines above would come too close to the rim or the flower. `STAND` is how low it stands. On a wide screen anything above 1.08 cuts the falling peel at the top edge.
 
 Nothing may be decoded, laid out or repainted in the middle of a change of scene, because a phone drops frames exactly there.

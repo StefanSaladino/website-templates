@@ -1,5 +1,5 @@
 'use strict';
-const version=13;
+const version=14;
 const $=s=>document.querySelector(s);
 const stage=$('main'),glass=$('#glass'),shadow=$('#shadow'),poster=$('#poster'),canvas=$('main>canvas');
 const seek=$('#seek'),play=$('#play'),text=$('#text'),sheet=$('dialog'),buttons=[...document.querySelectorAll('nav button')];
@@ -188,18 +188,22 @@ function measure(gap){
 }
 function update(now){
  raf=0;const dt=clock?measure(now-clock):beat;clock=now;
- let before=cursor;
+ let before=cursor,run=0;if(reel)reel.held=false;
  if(playing){
   const moving=chapters.some(([a,b])=>cursor>=a&&cursor<b);
   const speed=moving?18:cursor>=140&&cursor<=265?24:26;
-  if(!reel||reel.can(cursor)||performance.now()-stalled>2500){cursor=Math.min(end,cursor+dt*speed/1000);if(!reel||reel.can(cursor))stalled=performance.now()}
+  // where the film waits for a picture it asks for that one, and goes on the moment it is there
+  const then=Math.min(end,cursor+dt*speed/1000);run=speed/1000;
+  if(!reel||reel.can(then)){cursor=then;stalled=performance.now()}
+  else if(performance.now()-stalled>2500)cursor=then;
+  else reel.held=true;
   target=cursor;if(cursor===end)setPlaying(false);
  }else if(motion.matches)cursor=target;
  else if(cursor!==target)follow(dt/1000);
  if(automatic||playing||cursor===end&&before!==end)writeScroll(cursor);
  if(cursor===target)automatic=false;
  if(cursor!==previous){view=arrange(cursor);compose(view);previous=cursor}
- paint(cursor,playing?.022:(cursor-before)/dt,view);
+ paint(cursor,playing?run:(cursor-before)/dt,view);
  if(cursor!==target||playing||reel&&!reel.idle)tick();else clock=0;
  clearTimeout(update.rest);update.rest=setTimeout(speak,350);
 }
