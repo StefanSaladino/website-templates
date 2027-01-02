@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const root=document.documentElement,cinema=document.querySelector('.cinema'),stage=document.querySelector('.cinema-stage'),hero=document.querySelector('.hero'),subject=document.querySelector('.hero-subject'),emblem=document.querySelector('.signature-emblem'),light=document.querySelector('#hero-light'),face=document.querySelector('#hero-face'),work=document.querySelector('.work'),arts=[...document.querySelectorAll('.artwork')],buttons=[...document.querySelectorAll('[data-project]')],nav=document.querySelector('.project-nav'),fragmentSvg=document.querySelector('.fragments'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),sufficient=matchMedia(document.body.classList.contains('home-polish')?'(min-height: 620px)':'(min-height: 520px)'),ns='http://www.w3.org/2000/svg';
+const root=document.documentElement,cinema=document.querySelector('.cinema'),stage=document.querySelector('.cinema-stage'),hero=document.querySelector('.hero'),subject=document.querySelector('.hero-subject'),emblem=document.querySelector('.signature-emblem'),light=document.querySelector('#hero-light'),face=document.querySelector('#hero-face'),work=document.querySelector('.work'),arts=[...document.querySelectorAll('.artwork')],buttons=[...document.querySelectorAll('[data-project]')],nav=document.querySelector('.project-nav'),fragmentSvg=document.querySelector('.fragments'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),sufficient=matchMedia(document.body.classList.contains('home-polish')?'(min-height: 620px), (min-width: 980px) and (min-height: 400px) and (any-hover: hover)':'(min-height: 520px)'),short=matchMedia(document.body.classList.contains('home-polish')?'(min-width: 980px) and (max-height: 619.98px)':'not all'),ns='http://www.w3.org/2000/svg';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t,prop=(el,key,val)=>{const value=String(val);if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value)};
 let raf=0,active=-1,visible=true,tx=0,ty=0,x=0,y=0,touchTimer=0,last=0,phase=0,targetPhase=0,framePieces=[],heroRect=null,artRect=null,dirty=true,playing=false,geometry=null,frameMotionKey='';
 let manualReduction=false;
@@ -45,6 +45,13 @@ function fitGallery(){
  const style=getComputedStyle(work),px=k=>parseFloat(style.getPropertyValue(k))||0;
  const available=work.clientHeight-px('padding-top')-px('padding-bottom');
  const limit=Math.max(1,Math.min(1080,work.clientWidth-px('padding-left')-px('padding-right')));
+ if(short.matches){
+  // Short laptop window: the heading and project names stand beside the picture, so only its caption shares the height.
+  const grid=getComputedStyle(gallery),side=parseFloat(grid.gridTemplateColumns)+(parseFloat(grid.columnGap)||0),progress=work.querySelector('.project-progress');
+  const tall=available-(arts[0].offsetHeight-plane.offsetHeight)-progress.offsetHeight-8;
+  prop(work,'--gallery-width',Math.floor(Math.min(limit,side+Math.max(1,tall)*1.6))+'px');
+  return;
+ }
  let width=limit;
  const gap=()=>parseFloat(getComputedStyle(head).marginBottom)||0;
  for(let pass=0;pass<7;pass++){
@@ -62,7 +69,9 @@ function measure(){
   const copy=hero.querySelector('.hero-copy'),offer=copy.querySelector('.hero-offer'),header=document.querySelector('[data-site-header]');
   // Use the real rendered offer position; offsetParent differs between engines.
   const copyShift=parseFloat(getComputedStyle(copy).getPropertyValue('--hero-copy-y'))||0;
-  const height=Math.max(120,offer.getBoundingClientRect().top-hero.getBoundingClientRect().top-copyShift-(header?.offsetHeight||72)-28);
+  const offerTop=offer.getBoundingClientRect().top-hero.getBoundingClientRect().top-copyShift;
+  // On a short laptop window the lion starts 78px down, and its drawn part ends a little above the bottom of its box.
+  const height=Math.max(120,short.matches?(offerTop-84)/.953:offerTop-(header?.offsetHeight||72)-28);
   prop(hero,'--hero-emblem-width',Math.floor(height*.89)+'px');
  }else hero.style.removeProperty('--hero-emblem-width');
  const s=stage.getBoundingClientRect(),a=arts[0].querySelector('.art-plane').getBoundingClientRect(),im=arts[0].querySelector('img');
